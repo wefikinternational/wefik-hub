@@ -303,10 +303,11 @@ export class EmployeesController {
   resetPassword(
     @Param('id') id: string,
     @OrgId() orgId: string,
-    @Body('sendTo') sendTo?: 'WORK' | 'PERSONAL' | 'BOTH'
+    @Body('sendTo') sendTo?: 'WORK' | 'PERSONAL' | 'BOTH',
+    @CurrentUser() user?: any,
   ) {
     this.requireOrg(orgId);
-    return this.service.resetPassword(id, orgId, sendTo);
+    return this.service.resetPassword(id, orgId, sendTo, user);
   }
 
   @Post(':id/job-change')

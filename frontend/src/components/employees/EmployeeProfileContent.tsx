@@ -1,4 +1,5 @@
 'use client';
+import { showCredentials, showCredentialsFromResponse } from '@/components/employees/CredentialsDialog';
 import { useState, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
@@ -75,9 +76,11 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 
 	const resetPasswordMutation = useMutation({
 		mutationFn: () => api.post(`/employees/${employeeId}/reset-password`, { sendTo: resetSendTo }),
-		onSuccess: () => {
-			toast.success('Password reset email sent successfully.');
+		onSuccess: (res: any) => {
+			const d = res?.data?.data ?? res?.data;
+			toast.success(d?.credentialsEmailed ? 'Password reset and emailed.' : 'Password reset.');
 			setShowResetConfirm(false);
+			showCredentialsFromResponse(res, {}, 'New temporary password');
 		},
 		onError: (e: any) => toast.error(e.response?.data?.message || 'Failed to reset password'),
 	});
@@ -89,8 +92,9 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 			if (sendToPersonalEmail) fd.append('sendToPersonalEmail', 'true');
 			return api.patch(`/employees/${employeeId}`, fd);
 		},
-		onSuccess: () => {
-			toast.success('Login account created and welcome credentials sent.');
+		onSuccess: (res: any) => {
+			toast.success('Login account created.');
+			showCredentialsFromResponse(res, {}, 'New employee login');
 			qc.invalidateQueries({ queryKey: ['employee', employeeId] });
 		},
 		onError: (e: any) => toast.error(e.response?.data?.message || 'Failed to create account'),
@@ -468,7 +472,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 								<div className="pt-3 border-t border-gray-200/60 flex items-center justify-between gap-4">
 									<div>
 										<p className="text-xs font-medium text-gray-700">Reset Password</p>
-										<p className="text-xs text-gray-500">Send password reset link to employee</p>
+										<p className="text-xs text-gray-500">Create a new temporary password (shown to you once)</p>
 									</div>
 									<Button
 										onClick={() => setShowResetConfirm(true)}
@@ -518,12 +522,12 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 								</div>
 								<div>
 									<h3 className="text-gray-900 font-bold text-base leading-snug">Reset Employee Password</h3>
-									<p className="text-gray-500 text-xs mt-0.5">Send reset password  to {emp.firstName} {emp.lastName}</p>
+									<p className="text-gray-500 text-xs mt-0.5">New temporary password for {emp.firstName} {emp.lastName}; shown to you once, old sessions end</p>
 								</div>
 							</div>
 
 							<div className="py-3 border-t border-b border-gray-100 space-y-3 my-4">
-								<label className="block text-xs font-semibold text-gray-700">Send Reset Password To:</label>
+								<label className="block text-xs font-semibold text-gray-700">If email is set up, also email it to:</label>
 								<div className="space-y-2">
 									<label className="flex items-center gap-2.5 cursor-pointer text-xs text-gray-700 bg-gray-50 p-2.5 rounded-lg border border-gray-200/60 hover:bg-gray-100/80 transition-colors">
 										<input
@@ -588,7 +592,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 									}}
 									loading={resetPasswordMutation.isPending}
 									disabled={resetPasswordMutation.isPending}
-									label={resetPasswordMutation.isPending ? 'Sending Link…' : 'Send Reset Link'}
+									label={resetPasswordMutation.isPending ? 'Resetting…' : 'Reset Password'}
 									className="flex-1 text-white text-sm py-2 bg-red-600 hover:bg-red-700"
 								/>
 							</div>

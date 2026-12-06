@@ -1,5 +1,5 @@
 import { generateTempPassword } from '../../common/security/temp-password';
-import { Injectable, Inject, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
+import { Injectable, Inject, NotFoundException, ForbiddenException, ConflictException, BadRequestException } from '@nestjs/common';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -94,6 +94,9 @@ export class EmployeesService {
         const employeeCode = await this.generateEmployeeCode(orgId, dto);
 
         let userId: string | undefined;
+        // Temporary password of a newly created login; returned once to HR (shown with a Copy button),
+        // because without email HR is the only way it reaches the employee.
+        let tempPassword: string | undefined;
         if (dto.createAccount) {
             if (!dto.password) {
                 dto.password = generateTempPassword();
@@ -107,6 +110,7 @@ export class EmployeesService {
             } else {
                 const user = await this.authService.createUser(orgId, dto.email, dto.password, Role.EMPLOYEE);
                 userId = user.id;
+                tempPassword = dto.password;
             }
         }
 
@@ -163,7 +167,7 @@ export class EmployeesService {
         this.learningSync.syncEmployeeInBackground(orgId, employee.id);
 
 
-        try {
+        if (tempPassword) try {
             const org = await this.prisma.organization.findUnique({ where: { id: orgId }, select: { name: true, logoUrl: true } });
             await this.emailService.sendEmployeeWelcomeEmail({
                 to: dto.email,
@@ -200,7 +204,9 @@ export class EmployeesService {
             }).catch(e => console.error('Notification error', e));
         }
 
-        return employee;
+        return tempPassword
+            ? { ...employee, tempPassword, credentialsEmailed: this.emailService.enabled }
+            : employee;
     }
 
     async findAll(orgId: string, filters: FilterEmployeeDto, authContext?: { user: any, canViewAll: boolean }) {
@@ -515,12 +521,14 @@ export class EmployeesService {
         }
 
         let userId = emp.userId;
+        let tempPassword: string | undefined;
         if (dto.createAccount && !emp.userId) {
             if (!dto.password) {
                 dto.password = generateTempPassword();
             }
             const user = await this.authService.createUser(orgId, emp.email, dto.password, Role.EMPLOYEE);
             userId = user.id;
+            tempPassword = dto.password;
 
             try {
                 const org = await this.prisma.organization.findUnique({ where: { id: orgId }, select: { name: true, logoUrl: true } });
@@ -584,7 +592,9 @@ export class EmployeesService {
             this.learningSync.syncEmployeeInBackground(orgId, id);
         }
 
-        return updatedEmp;
+        return tempPassword
+            ? { ...updatedEmp, tempPassword, credentialsEmailed: this.emailService.enabled }
+            : updatedEmp;
     }
 
     /** Department, designation and manager ids sent by a client must belong to this org. */
@@ -649,7 +659,7 @@ export class EmployeesService {
         return { total, byDept, byStatus, byType, recentJoiners };
     }
 
-    async resetPassword(id: string, orgId: string, sendTo: 'WORK' | 'PERSONAL' | 'BOTH' = 'WORK') {
+    async resetPassword(id: string, orgId: string, sendTo: 'WORK' | 'PERSONAL' | 'BOTH' = 'WORK', caller?: { id?: string; role?: string }) {
         const emp = await this.prisma.employee.findUnique({
             where: { id, orgId },
             include: { user: true, org: { select: { logoUrl: true } } },
@@ -657,6 +667,14 @@ export class EmployeesService {
 
         if (!emp) throw new NotFoundException('Employee not found');
         if (!emp.userId || !emp.user) throw new BadRequestException('This employee does not have an active user account.');
+        // The temporary password is shown to the caller, so a reset must never become an account takeover:
+        // nobody resets their own login here (use Change Password), and only an Org Admin resets an admin / HR login.
+        if (caller?.id && caller.id === emp.userId) {
+            throw new ForbiddenException('Use Change Password to change your own password.');
+        }
+        if (['ORG_ADMIN', 'HR_MANAGER', 'SUPER_ADMIN'].includes(String(emp.user.role)) && caller?.role !== 'ORG_ADMIN' && caller?.role !== 'SUPER_ADMIN') {
+            throw new ForbiddenException('Only an Org Admin can reset the password of an admin or HR account.');
+        }
 
         const tempPassword = generateTempPassword();
         const passwordHash = await bcrypt.hash(tempPassword, 12);
@@ -695,13 +713,20 @@ export class EmployeesService {
             }));
         }
 
-        if (sendPromises.length > 0) {
-            await Promise.all(sendPromises);
-        } else {
-            throw new BadRequestException('No valid email address found to send the password reset to.');
+        // Emails are optional: HR always gets the temporary password once to hand over.
+        let emailed = false;
+        if (this.emailService.enabled && sendPromises.length > 0) {
+            emailed = await Promise.all(sendPromises).then(() => true, () => false);
         }
 
-        return { message: 'Password has been reset and email sent.' };
+        return {
+            message: emailed
+                ? 'Password has been reset and emailed. The employee must change it at next sign-in.'
+                : 'Password has been reset. Give the temporary password to the employee; they must change it at next sign-in.',
+            tempPassword,
+            loginEmail: emp.user.email,
+            credentialsEmailed: emailed,
+        };
     }
 
     async logJobChange(id: string, orgId: string, dto: LogJobChangeDto, userId: string) {

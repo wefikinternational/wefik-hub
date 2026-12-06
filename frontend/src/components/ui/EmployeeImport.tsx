@@ -1,4 +1,5 @@
 'use client';
+import { showCredentials, showCredentialsFromResponse } from '@/components/employees/CredentialsDialog';
 import Input from '@/components/ui/Input';
 import { useState, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -14,6 +15,7 @@ interface ImportResult {
     success: number;
     skipped: number;
     errors: { row: number; email: string; reason: string }[];
+    credentials?: { name: string; email: string; tempPassword: string }[];
 }
 
 export default function EmployeeImport({ onClose }: { onClose: () => void }) {
@@ -162,6 +164,8 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
             setProgress(100);
             setProcessedRows(totalTarget);
             setProgressText(`All ${totalTarget} employees successfully imported!`);
+            // Logins created by the import: shown once so HR can hand them over (CSV download).
+            if (data?.credentials?.length) showCredentials(data.credentials, { title: `Login details for ${data.credentials.length} imported employees` });
             setTimeout(() => {
                 setResult(data);
                 setStage('done');

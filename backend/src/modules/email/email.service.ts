@@ -20,6 +20,11 @@ export class EmailService {
     });
   }
 
+  /** True when emails really go out (ENABLE_EMAILS=true and SMTP configured). Without it, callers show credentials to HR instead. */
+  get enabled(): boolean {
+    return process.env.ENABLE_EMAILS === 'true' && !!this.transporter;
+  }
+
   private async send(opts: { to: string; subject: string; html: string }) {
     opts = { ...opts, subject: String(opts.subject).replace(/[\r\n]+/g, ' ') };
     // Global Email Toggle: Disabled by default. Set ENABLE_EMAILS=true in .env to enable.

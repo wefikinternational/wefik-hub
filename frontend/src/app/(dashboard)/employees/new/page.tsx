@@ -1,4 +1,5 @@
 'use client';
+import { showCredentials, showCredentialsFromResponse } from '@/components/employees/CredentialsDialog';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -136,8 +137,9 @@ export default function NewEmployeePage() {
 
     const mutation = useMutation({
         mutationFn: (data: any) => api.post('/employees', data),
-        onSuccess: () => {
+        onSuccess: (res: any) => {
             toast.success('Employee created successfully');
+            showCredentialsFromResponse(res, {}, 'New employee login');
             router.push('/employees');
         },
         onError: (err: any) => {
@@ -486,7 +488,7 @@ export default function NewEmployeePage() {
                                     </div>
                                     <div>
                                         <span className="text-sm font-semibold text-brand-900 block mb-0.5 group-hover:text-brand-700 transition-colors">Create User Account</span>
-                                        <span className="text-xs text-brand-600/80">A secure random password will be generated and emailed to the employee with login instructions.</span>
+                                        <span className="text-xs text-brand-600/80">A secure random password will be generated and shown to you once (and emailed too, if email is set up). The employee sets their own password at first sign-in.</span>
                                     </div>
                                 </label>
 

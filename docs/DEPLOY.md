@@ -46,7 +46,9 @@ Free-tier notes:
 
 Only profile photos (JPG/PNG/WEBP/GIF) go to Cloudinary. Documents, receipts and certificates stay in the private Supabase bucket.
 
-## 4. Resend (email)
+## 4. Resend (email) — optional
+Email is **off** by default (`ENABLE_EMAILS=false` in `render.yaml`). Without it, HR sees each temporary password once (new employee, password reset, import CSV) and hands it over; the employee sets their own password at first sign-in. Do this section only when you want emails (needs your own domain), then set `ENABLE_EMAILS=true`, `SMTP_PASS` and `SMTP_FROM` on Render.
+
 1. Sign up.
 2. Domains → add `wefik.in`.
 3. Add the DNS records Resend shows (SPF/DKIM) in Cloudflare, then wait for "Verified".

@@ -75,6 +75,8 @@ interface ImportResult {
   skipped: number;
   errors: { row: number; email: string; reason: string }[];
   created: string[];
+  /** New logins and their one-time temporary passwords, returned once so HR can hand them over (no email needed). */
+  credentials: { name: string; email: string; tempPassword: string }[];
 }
 
 @Injectable()
@@ -188,7 +190,7 @@ export class EmployeeImportService {
     customFields: Array<{ fieldKey: string; label: string; fieldType: string; isRequired?: boolean }>,
     options: { skipErrors?: boolean; dryRun?: boolean } = {},
   ): Promise<ImportResult> {
-    const result: ImportResult = { total: rows.length, success: 0, skipped: 0, errors: [], created: [] };
+    const result: ImportResult = { total: rows.length, success: 0, skipped: 0, errors: [], created: [], credentials: [] };
 
     // Pre-load lookups
     const [depts, desigs, employees, deptDesigs] = await Promise.all([
@@ -485,6 +487,11 @@ export class EmployeeImportService {
             const tempPassword = generateTempPassword();
             const user = await this.authService.createUser(orgId, email, tempPassword, Role.EMPLOYEE);
             userId = user.id;
+            result.credentials.push({
+              name: `${data.firstName ?? ''} ${data.lastName ?? ''}`.trim(),
+              email,
+              tempPassword,
+            });
           }
 
           const emp = await this.prisma.employee.create({

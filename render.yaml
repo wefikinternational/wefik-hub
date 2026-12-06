@@ -36,8 +36,8 @@ services:
         value: 30d
       - key: TRUST_PROXY_HOPS       # Render's load balancer
         value: "1"
-      - key: ENABLE_EMAILS
-        value: "true"
+      - key: ENABLE_EMAILS          # off: HR is shown each temporary password once and hands it over.
+        value: "false"               # Set "true" (plus SMTP_PASS / SMTP_FROM) once Resend + a domain are set up.
       - key: SMTP_HOST
         value: smtp.resend.com
       - key: SMTP_PORT

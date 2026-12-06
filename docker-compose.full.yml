@@ -1,0 +1,53 @@
+# docker-compose.full.yml
+# Runs ALL services in Docker: Postgres + API + Frontend
+# Usage: docker compose -f docker-compose.full.yml up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wefikhr
+      POSTGRES_USER: wefikhr
+      POSTGRES_PASSWORD: wefikhr123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wefikhr"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://wefikhr:wefikhr123@postgres:5432/wefikhr
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-in-prod-minimum-32-chars}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-refresh-secret-change-in-prod}
+      JWT_ACCESS_EXPIRY: 15m
+      SETUP_KEY: ${SETUP_KEY:-dev-setup-key}
+      CORS_ORIGINS: http://localhost:3001
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3000
+    ports:
+      - "3001:3001"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:

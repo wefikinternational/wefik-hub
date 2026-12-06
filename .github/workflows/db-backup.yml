@@ -1,0 +1,55 @@
+name: Daily database backup
+
+# Dumps the Supabase database every night and keeps it for 30 days as an
+# encrypted workflow artifact (Actions → this workflow → a run → Artifacts).
+# Repository secrets needed (Settings → Secrets and variables → Actions):
+#   BACKUP_DATABASE_URL  Supabase *session pooler* URL with ?sslmode=require
+#   BACKUP_PASSPHRASE    long random passphrase; keep a copy outside GitHub,
+#                        without it the backups cannot be opened.
+# Restore: gpg -d wefik-<date>.dump.gpg > wefik.dump && pg_restore -d "<url>" --no-owner wefik.dump
+
+on:
+  schedule:
+    - cron: '30 20 * * *'   # 20:30 UTC = 02:00 IST
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check secrets
+        env:
+          DB: ${{ secrets.BACKUP_DATABASE_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$PASS" ]; then
+            echo "::error::Set BACKUP_DATABASE_URL and BACKUP_PASSPHRASE repository secrets"; exit 1
+          fi
+
+      - name: Dump and encrypt
+        env:
+          DB: ${{ secrets.BACKUP_DATABASE_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          STAMP=$(date -u +%Y-%m-%d)
+          mkdir -p out
+          # pg_dump must be at least the server's major version (Supabase: 17).
+          docker run --rm -e DB postgres:17-alpine \
+            sh -c 'pg_dump "$DB" --format=custom --no-owner --no-privileges --schema=public' > out/wefik.dump
+          test -s out/wefik.dump
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" \
+            --symmetric --cipher-algo AES256 -o "out/wefik-$STAMP.dump.gpg" out/wefik.dump
+          rm out/wefik.dump
+          ls -lh out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: out/*.gpg
+          retention-days: 30
+          if-no-files-found: error

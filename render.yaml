@@ -1,0 +1,85 @@
+# Render Blueprint: the WEFIK Hub API (backend/) on the free plan.
+# Render → New → Blueprint → pick this repo. Values marked `sync: false` are asked for
+# when the blueprint is created (they are secrets: never commit them).
+# Full walkthrough: docs/DEPLOY.md
+services:
+  - type: web
+    name: wefik-api
+    runtime: node
+    plan: free
+    region: singapore          # keep the Supabase project in Singapore too (ap-southeast-1)
+    rootDir: backend
+    branch: production
+    autoDeploy: true
+    # Migrations run during the build: if one fails, the deploy stops and the old version keeps running.
+    buildCommand: npm ci --include=dev && npm run db:generate && npm run build && npm run db:migrate:deploy
+    startCommand: node dist/main
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: TZ                 # shift / late / payroll logic uses server-local time
+        value: Asia/Kolkata
+      - key: CRON_MODE          # crons are called by cron-job.org (the free instance sleeps)
+        value: http
+      - key: STORAGE_DRIVER
+        value: s3
+      - key: DB_POOL_MAX
+        value: "5"
+      - key: DB_SSL
+        value: "true"
+      - key: JWT_ACCESS_EXPIRY      # short-lived; the apps refresh it automatically
+        value: 1d
+      - key: JWT_REFRESH_EXPIRY     # sign-in lasts this long without activity
+        value: 30d
+      - key: TRUST_PROXY_HOPS       # Render's load balancer
+        value: "1"
+      - key: ENABLE_EMAILS
+        value: "true"
+      - key: SMTP_HOST
+        value: smtp.resend.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_SECURE
+        value: "true"
+      - key: SMTP_USER
+        value: resend
+      - key: CORS_ORIGINS
+        value: https://hr.wefik.in,https://lms.wefik.in
+      - key: LMS_URL
+        value: https://lms.wefik.in
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SETUP_KEY
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      # ── secrets you paste in (asked on first deploy) ──
+      - key: DATABASE_URL           # Supabase session pooler URL, WITHOUT ?sslmode
+        sync: false
+      - key: MIGRATE_DATABASE_URL   # same URL WITH ?sslmode=require (used by prisma migrate)
+        sync: false
+      - key: S3_ENDPOINT            # https://<project-ref>.supabase.co/storage/v1/s3
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: CLOUDINARY_URL         # cloudinary://<key>:<secret>@<cloud>
+        sync: false
+      - key: SMTP_PASS              # Resend API key
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: API_URL
+        sync: false
+      - key: BACKEND_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false

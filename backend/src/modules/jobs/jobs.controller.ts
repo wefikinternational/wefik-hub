@@ -1,0 +1,77 @@
+import {
+  Controller,
+  Headers,
+  HttpCode,
+  Logger,
+  NotFoundException,
+  Param,
+  Post,
+  SetMetadata,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { ApiExcludeController } from '@nestjs/swagger';
+import * as crypto from 'crypto';
+import { IS_PUBLIC_KEY } from '../../common/guards/jwt-auth.guard';
+import { AttendanceCronService } from '../attendance/attendance-cron.service';
+import { EmployeesCronService } from '../employees/employees-cron.service';
+import { LeavesCronService } from '../leaves/leaves-cron.service';
+import { OvertimeCronService } from '../overtime/overtime-cron.service';
+
+/**
+ * Scheduled jobs triggered over HTTP by an outside scheduler (cron-job.org),
+ * for hosts that sleep when idle (Render free). Enable with CRON_MODE=http,
+ * which also turns off the in-process @Cron timers so nothing runs twice.
+ *
+ *   POST /api/v1/jobs/<name>   header  x-cron-secret: <CRON_SECRET>
+ *
+ * The job runs in the background; the call returns at once (schedulers time out
+ * after ~30 s). A job that is still running is not started again.
+ */
+@ApiExcludeController()
+@Controller('jobs')
+export class JobsController {
+  private readonly logger = new Logger(JobsController.name);
+  private readonly running = new Set<string>();
+  private readonly jobs: Record<string, () => Promise<unknown>>;
+
+  constructor(
+    attendance: AttendanceCronService,
+    employees: EmployeesCronService,
+    leaves: LeavesCronService,
+    overtime: OvertimeCronService,
+  ) {
+    this.jobs = {
+      'auto-clock-out': () => attendance.handleAutoClockOut(), // every 10 min (also keeps the API awake)
+      birthdays: () => employees.handleBirthdayNotifications(), // daily 08:00
+      'overtime-evaluation': () => overtime.evaluateOvertime(), // daily 12:00
+      'leave-carry-forward': () => leaves.handleAnnualCarryForward(), // 1 Jan 00:00
+    };
+  }
+
+  @Post(':name')
+  @SetMetadata(IS_PUBLIC_KEY, true)
+  @HttpCode(202)
+  run(@Param('name') name: string, @Headers('x-cron-secret') secret?: string) {
+    this.checkSecret(secret);
+    const job = this.jobs[name];
+    if (!job) throw new NotFoundException('Unknown job');
+    if (this.running.has(name)) return { job: name, started: false, reason: 'already running' };
+
+    this.running.add(name);
+    const started = Date.now();
+    job()
+      .then(() => this.logger.log(`Job ${name} finished in ${Date.now() - started} ms`))
+      .catch((e) => this.logger.error(`Job ${name} failed: ${e?.message ?? e}`, e?.stack))
+      .finally(() => this.running.delete(name));
+    return { job: name, started: true };
+  }
+
+  private checkSecret(given?: string) {
+    const expected = process.env.CRON_SECRET;
+    // No secret configured = endpoint closed (never open by accident).
+    if (!expected || expected.length < 24 || !given) throw new UnauthorizedException();
+    const a = crypto.createHash('sha256').update(given).digest();
+    const b = crypto.createHash('sha256').update(expected).digest();
+    if (!crypto.timingSafeEqual(a, b)) throw new UnauthorizedException();
+  }
+}

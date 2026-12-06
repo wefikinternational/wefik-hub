@@ -1,0 +1,84 @@
+'use client';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { User, AuthTokens } from '@/types';
+import api from './api';
+import { useQueryClient } from '@tanstack/react-query';
+
+interface AuthContextType {
+  user: User | null;
+  loading: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
+  isAuthenticated: boolean;
+}
+
+const AuthContext = createContext<AuthContextType>({} as AuthContextType);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const token = localStorage.getItem('accessToken');
+    if (token) {
+      const cachedUser = localStorage.getItem('user');
+      if (cachedUser) {
+        try { setUser(JSON.parse(cachedUser)); } catch (e) {}
+      }
+
+      api.get('/auth/me')
+        .then(res => {
+          const u = res.data.data || res.data;
+          setUser(u);
+          localStorage.setItem('user', JSON.stringify(u));
+        })
+        .catch(() => {
+          localStorage.clear();
+          setUser(null);
+        })
+        .finally(() => setLoading(false));
+    } else {
+      setLoading(false);
+    }
+  }, []);
+
+  const login = async (email: string, password: string) => {
+    queryClient.clear();
+    const res = await api.post<{ data: AuthTokens }>('/auth/login', { email, password });
+    const { accessToken, refreshToken, user: userData } = res.data.data;
+    localStorage.setItem('accessToken', accessToken);
+    localStorage.setItem('refreshToken', refreshToken);
+    localStorage.setItem('user', JSON.stringify(userData));
+    setUser(userData);
+  };
+
+  const refreshUser = async () => {
+    try {
+      const res = await api.get('/auth/me');
+      const u = res.data.data || res.data;
+      setUser(prev => prev ? { ...prev, ...u, mustChangePass: false } : null);
+      localStorage.setItem('user', JSON.stringify(u));
+    } catch {}
+  };
+
+  const logout = async () => {
+    // Read the tokens before clearing storage: the request is sent asynchronously.
+    const accessToken = localStorage.getItem('accessToken');
+    const refreshToken = localStorage.getItem('refreshToken');
+    api.post('/auth/logout', { refreshToken }, accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : undefined).catch(() => {});
+    localStorage.clear();
+    setUser(null);
+    queryClient.clear();
+    window.location.href = '/login';
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, loading, login, logout, refreshUser, isAuthenticated: !!user }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export const useAuth = () => useContext(AuthContext);

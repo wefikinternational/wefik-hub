@@ -1,0 +1,156 @@
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import { LessonCompletionRule, LessonType } from '@prisma/client';
+
+/** Employee statuses that lose LMS access (docs/LMS-PLAN.md §2). */
+export const NO_LMS_STATUSES = ['EXITED', 'SEPARATED'];
+
+/** Learning endpoints are for people, not API keys (an API key acts as ORG_ADMIN with no user id). */
+export function rejectApiKey(user: any) {
+  if (!user || user.isApiKey || !user.id) {
+    throw new ForbiddenException('Learning endpoints cannot be used with an API key');
+  }
+}
+
+/** Extract the 11-char YouTube video id from any common URL form (or a bare id). */
+export function youtubeId(input?: string | null): string | null {
+  if (!input) return null;
+  const s = input.trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  try {
+    const u = new URL(s);
+    const host = u.hostname.replace(/^www\.|^m\./, '');
+    if (host === 'youtu.be') return valid(u.pathname.slice(1).split('/')[0]);
+    if (host === 'youtube.com' || host === 'youtube-nocookie.com' || host === 'music.youtube.com') {
+      if (u.searchParams.get('v')) return valid(u.searchParams.get('v'));
+      const m = u.pathname.match(/^\/(embed|shorts|live|v)\/([^/?#]+)/);
+      if (m) return valid(m[2]);
+    }
+  } catch {
+    /* not a URL */
+  }
+  return null;
+
+  function valid(id: string | null) {
+    return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+  }
+}
+
+/** Extract a Google Drive / Docs file id. */
+export function driveId(input?: string | null): string | null {
+  if (!input) return null;
+  try {
+    const u = new URL(input.trim());
+    if (!/(^|\.)google\.com$/.test(u.hostname)) return null;
+    const m = u.pathname.match(/\/d\/([A-Za-z0-9_-]{10,})/);
+    if (m) return m[1];
+    const id = u.searchParams.get('id');
+    if (id && /^[A-Za-z0-9_-]{10,}$/.test(id)) return id;
+  } catch {
+    /* not a URL */
+  }
+  return null;
+}
+
+/** Only http(s) links are stored, so a learner can never be sent to javascript: etc. */
+export function safeHttpUrl(input?: string | null): string | null {
+  if (!input) return null;
+  try {
+    const u = new URL(input.trim());
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
+/** Validate a lesson's content fields and return what is stored. */
+export function normalizeLesson(input: {
+  type: LessonType;
+  url?: string | null;
+  content?: string | null;
+  completionRule?: LessonCompletionRule | null;
+}) {
+  const { type } = input;
+  let url: string | null = null;
+  let providerId: string | null = null;
+  let completionRule = input.completionRule ?? null;
+
+  switch (type) {
+    case 'YOUTUBE':
+      providerId = youtubeId(input.url);
+      if (!providerId) throw new BadRequestException('Enter a valid YouTube video link');
+      url = `https://www.youtube.com/watch?v=${providerId}`;
+      completionRule = completionRule ?? 'VIDEO_WATCHED_90';
+      break;
+    case 'DRIVE':
+      providerId = driveId(input.url);
+      if (!providerId) throw new BadRequestException('Enter a valid Google Drive / Docs link');
+      url = safeHttpUrl(input.url);
+      completionRule = completionRule ?? 'ACKNOWLEDGED';
+      break;
+    case 'UDEMY':
+    case 'EXTERNAL_LINK':
+    case 'FILE':
+      url = safeHttpUrl(input.url);
+      if (!url) throw new BadRequestException('Enter a valid http(s) link');
+      completionRule = completionRule ?? (type === 'UDEMY' ? 'SELF_REPORT_WITH_PROOF' : 'OPENED');
+      break;
+    case 'TEXT':
+      if (!input.content?.trim()) throw new BadRequestException('Text lessons need content');
+      completionRule = completionRule ?? 'ACKNOWLEDGED';
+      break;
+  }
+
+  // What each provider can actually prove (docs/LMS-PLAN.md §4).
+  if (completionRule === 'VIDEO_WATCHED_90' && type !== 'YOUTUBE') {
+    throw new BadRequestException('"Watched 90%" can only be tracked for YouTube lessons');
+  }
+  if (type === 'UDEMY' && completionRule !== 'SELF_REPORT_WITH_PROOF') {
+    throw new BadRequestException('Udemy lessons can only be completed by uploading proof');
+  }
+
+  return { url, providerId, content: input.content ?? null, completionRule };
+}
+
+/** Merge [start, end] ranges (seconds) and return the merged list. */
+export function mergeSegments(a: number[][], b: number[][]): number[][] {
+  const all = [...a, ...b]
+    .filter((s) => Array.isArray(s) && s.length === 2 && isFinite(s[0]) && isFinite(s[1]))
+    .map(([s, e]) => [Math.max(0, Math.floor(s)), Math.max(0, Math.ceil(e))])
+    .filter(([s, e]) => e > s)
+    .sort((x, y) => x[0] - y[0]);
+  const out: number[][] = [];
+  for (const seg of all) {
+    const last = out[out.length - 1];
+    if (last && seg[0] <= last[1] + 1) last[1] = Math.max(last[1], seg[1]);
+    else out.push([...seg]);
+  }
+  return out;
+}
+
+export function coveredSeconds(segments: number[][], durationSec: number) {
+  return segments.reduce((sum, [s, e]) => sum + Math.max(0, Math.min(e, durationSec) - Math.min(s, durationSec)), 0);
+}
+
+/** Derived status: OVERDUE is never stored. */
+export function effectiveStatus(e: { status: string; dueAt: Date | null }, now = new Date()) {
+  if (e.status === 'REVOKED' || e.status === 'COMPLETED') return e.status;
+  if (e.dueAt && e.dueAt < now) return 'OVERDUE';
+  return e.status;
+}
+
+export function addDays(d: Date, days: number) {
+  const out = new Date(d);
+  out.setDate(out.getDate() + days);
+  return out;
+}
+
+/** Fisher–Yates on a copy. */
+export function shuffled<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}

@@ -40,7 +40,7 @@ bash deploy.sh
 ```
 
 **What `deploy.sh` does:**
-1. Pulls the latest code from the `main` branch.
+1. Pulls the latest code from the `production` branch (daily work goes to `main`; a release merges `main` into `production`).
 2. Installs backend dependencies, runs database migrations, and regenerates Prisma.
 3. Installs frontend dependencies and runs a production build (`npm run build`).
 4. Starts or restarts the API and Frontend processes via PM2 (`wefikhr-api` and `wefikhr-fe`).

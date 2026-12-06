@@ -19,7 +19,7 @@ Multi-tenant HRMS SaaS for Indian companies: employees, attendance (incl. WatchM
 - Backend build: `tsc -p tsconfig.json`. Prisma CLI needs `--config prisma.config.ts`. `npm run seed:superadmin` seeds the super admin. Unit tests: `npm test` in `backend/` (Jest + ts-jest from the lockfile, `backend/jest.config.js`, specs `src/**/*.spec.ts`, import `describe/it/expect` from `@jest/globals`; no DB needed; also run in CI).
 - Docker: `docker-compose{,.full,.prod}.yml`. Note compose maps Postgres to **5433** and Redis to **6380**, while `.env.example`/README use 5432.
 - Deploy (`deploy.sh`): branch `production`, PM2 `wefikhr-api` / `wefikhr-fe` (cluster, 2 instances each). Steps: pg_dump backup → `npm ci` → prisma generate → build → `migrate deploy` → pm2 reload (frontend is *restarted*) → health check on `/health` → rollback code on failure (**migrations are not reverted**). Removes aaPanel `.user.ini` files (host looks aaPanel-managed).
-- Git flow: feature → dev → staging → production.
+- Git flow: daily work on `main` (CI runs there); release = merge `main` into `production` and push — Render and Vercel deploy from `production`. Only the user releases. No `dev`/`staging` branches yet.
 - Demo seed logins (dev only — never in prod): see README / `backend/prisma/seed.ts`.
 
 ## 4. Backend module map (`backend/src/modules/`)

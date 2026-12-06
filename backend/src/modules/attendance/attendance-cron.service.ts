@@ -31,26 +31,40 @@ export class AttendanceCronService {
 
     const now = new Date();
 
+    // Load once instead of per record: shift assignments of records with no shift on them,
+    // and per-org strict policy / working-day answers (cached for this run).
+    const needShift = [...new Set(activeAttendances.filter((r) => r.checkIn && !r.shift).map((r) => r.employeeId))];
+    const assignments = needShift.length
+      ? await this.prisma.shiftAssignment.findMany({
+          where: { employeeId: { in: needShift } },
+          include: { shift: true },
+          orderBy: { effectiveFrom: 'desc' },
+        })
+      : [];
+    const shiftOn = (employeeId: string, date: Date) =>
+      assignments.find(
+        (a) => a.employeeId === employeeId && a.effectiveFrom <= date && (!a.effectiveTo || a.effectiveTo >= date),
+      )?.shift;
+    const strictByOrg = new Map<string, Promise<any>>();
+    const workDayCache = new Map<string, Promise<boolean>>();
+    const strictPolicyOf = (orgId: string) => {
+      if (!strictByOrg.has(orgId)) {
+        strictByOrg.set(orgId, this.prisma.strictAttendancePolicy.findUnique({ where: { orgId } }).catch(() => null));
+      }
+      return strictByOrg.get(orgId)!;
+    };
+    const isWorkDay = (orgId: string, date: Date) => {
+      const key = `${orgId}:${date.toISOString()}`;
+      if (!workDayCache.has(key)) workDayCache.set(key, this.attendanceService.isWorkingDay(orgId, date));
+      return workDayCache.get(key)!;
+    };
+
     for (const record of activeAttendances) {
       if (!record.checkIn) continue;
 
       try {
         let shift = record.shift as any;
-        if (!shift) {
-          const assignment = await this.prisma.shiftAssignment.findFirst({
-            where: {
-              employeeId: record.employeeId,
-              effectiveFrom: { lte: record.date },
-              OR: [
-                { effectiveTo: null },
-                { effectiveTo: { gte: record.date } }
-              ]
-            },
-            include: { shift: true },
-            orderBy: { effectiveFrom: 'desc' },
-          });
-          shift = assignment?.shift;
-        }
+        if (!shift) shift = shiftOn(record.employeeId, record.date);
 
         let autoClockOutTime: Date;
         let checkoutTime: Date;
@@ -106,12 +120,9 @@ export class AttendanceCronService {
           let halfDay = false;
 
           try {
-            const isWorkDay = await this.attendanceService.isWorkingDay(record.orgId, record.date);
-            const strictPolicy = await this.prisma.strictAttendancePolicy.findUnique({
-              where: { orgId: record.orgId }
-            });
-            
-            if (strictPolicy?.enabled && isWorkDay) {
+            const strictPolicy = await strictPolicyOf(record.orgId);
+            // Working-day check only matters when the strict policy is on.
+            if (strictPolicy?.enabled && (await isWorkDay(record.orgId, record.date))) {
               const workHours = workMinutes / 60;
               if (workHours <= strictPolicy.absentThreshold) {
                 status = AttendanceStatus.ABSENT;

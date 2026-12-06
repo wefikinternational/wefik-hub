@@ -1,4 +1,5 @@
 import { workedMinutes } from './attendance-time';
+import { dayKey, eachDayKey, isWorkDayKey } from '../../common/work-calendar';
 import { assertShiftsInOrg } from '../../common/tenant/tenant.util';
 import {
 	Injectable, BadRequestException, NotFoundException, ForbiddenException,
@@ -748,71 +749,70 @@ export class AttendanceService {
 			this.prisma.employee.count({ where }),
 		]);
 
-		const records = await this.prisma.attendance.findMany({
-			where: { orgId, date: { gte: from, lte: to } },
-			select: {
-				employeeId: true, date: true, status: true,
-				checkIn: true, checkOut: true, lateMark: true, halfDay: true,
-				checkInIp: true, checkOutIp: true, totalMinutes: true, note: true,
-				isOfflineSync: true, shiftId: true, shift: { select: { name: true } }
-			},
-		});
-
-		const leaves = await this.prisma.leaveRequest.findMany({
-			where: {
-				orgId, status: 'APPROVED',
-				fromDate: { lte: to },
-				toDate: { gte: from },
-			},
-			select: { id: true, employeeId: true, fromDate: true, toDate: true, leaveType: true, status: true },
-		});
-
-		const holidays = await this.prisma.holiday.findMany({
-			where: { orgId, date: { gte: from, lte: to } },
-			select: { date: true, name: true },
-		});
-		const holidayDates = new Set(holidays.map(h => h.date.toISOString().split('T')[0]));
-
-		const specialDays = await this.prisma.specialWorkingDay.findMany({
-			where: { orgId, date: { gte: from, lte: to } },
-			select: { date: true },
-		}).catch(() => []);
-		const specialDates = new Set(specialDays.map(s => s.date.toISOString().split('T')[0]));
+		// Only this page's employees; everything else is loaded once (no per-day queries).
+		const empIds = employees.map(e => e.id);
+		const [records, leaves, holidays, specialDays, policy] = await Promise.all([
+			this.prisma.attendance.findMany({
+				where: { orgId, employeeId: { in: empIds }, date: { gte: from, lte: to } },
+				select: {
+					employeeId: true, date: true, status: true,
+					checkIn: true, checkOut: true, lateMark: true, halfDay: true,
+					checkInIp: true, checkOutIp: true, totalMinutes: true, note: true,
+					isOfflineSync: true, shiftId: true, shift: { select: { name: true } }
+				},
+			}),
+			this.prisma.leaveRequest.findMany({
+				where: {
+					orgId, status: 'APPROVED', employeeId: { in: empIds },
+					fromDate: { lte: to },
+					toDate: { gte: from },
+				},
+				select: { id: true, employeeId: true, fromDate: true, toDate: true, leaveType: true, status: true },
+			}),
+			this.prisma.holiday.findMany({
+				where: { orgId, date: { gte: from, lte: to } },
+				select: { date: true, name: true },
+			}),
+			this.prisma.specialWorkingDay.findMany({
+				where: { orgId, date: { gte: from, lte: to } },
+				select: { date: true },
+			}).catch(() => []),
+			this.prisma.workPolicy.findUnique({ where: { orgId } }),
+		]);
+		const holidayNames = new Map(holidays.map(h => [dayKey(h.date), h.name]));
+		const specialDates = new Set(specialDays.map(s => dayKey(s.date)));
 
 		const attMap = new Map<string, Map<string, any>>();
 		for (const r of records) {
 			if (!attMap.has(r.employeeId)) attMap.set(r.employeeId, new Map());
-			attMap.get(r.employeeId)!.set(r.date.toISOString().split('T')[0], r);
+			attMap.get(r.employeeId)!.set(dayKey(r.date), r);
 		}
 
+		const monthKeys = eachDayKey(dayKey(from), dayKey(to));
 		const leaveMap = new Map<string, Map<string, any>>();
 		for (const l of leaves) {
 			if (!leaveMap.has(l.employeeId)) leaveMap.set(l.employeeId, new Map());
-			const cur = new Date(l.fromDate);
-			const end = new Date(l.toDate);
-			while (cur <= end) {
-				leaveMap.get(l.employeeId)!.set(cur.toISOString().split('T')[0], { id: l.id, leaveType: l.leaveType, status: l.status });
-				cur.setDate(cur.getDate() + 1);
+			const fromKey = dayKey(l.fromDate), toKey = dayKey(l.toDate);
+			for (const k of monthKeys) {
+				if (k >= fromKey && k <= toKey) {
+					leaveMap.get(l.employeeId)!.set(k, { id: l.id, leaveType: l.leaveType, status: l.status });
+				}
 			}
 		}
 
-		const days = await Promise.all(Array.from({ length: daysInMonth }, async (_, i) => {
-			const dt = new Date(Date.UTC(year, month - 1, i + 1));
-			const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`;
-			const dow = dt.getUTCDay();
-			const isWorkDay = await this.isWorkingDay(orgId, dt);
-			const isHoliday = holidayDates.has(dateStr) && !specialDates.has(dateStr);
+		const days = monthKeys.map((dateStr, i) => {
+			const dow = new Date(Date.UTC(year, month - 1, i + 1)).getUTCDay();
+			const isHoliday = holidayNames.has(dateStr) && !specialDates.has(dateStr);
 			return {
 				date: dateStr,
 				day: i + 1,
 				weekday: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dow],
-				isWeekend: !isWorkDay,
+				// Weekly off by the work policy (holidays are flagged separately, so they show as H, not W).
+				isWeekend: !isWorkDayKey(dateStr, policy, undefined, specialDates),
 				isHoliday,
-				holidayName: isHoliday
-					? holidays.find(h => h.date.toISOString().split('T')[0] === dateStr)?.name
-					: undefined,
+				holidayName: isHoliday ? holidayNames.get(dateStr) : undefined,
 			};
-		}));
+		});
 
 		const now = new Date();
 		const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));

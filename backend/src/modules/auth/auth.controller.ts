@@ -1,3 +1,4 @@
+import { assertPasswordPolicy } from '../../common/security/password-policy';
 import {
   Controller, Post, Get, Put, Body, UseGuards,
   SetMetadata, HttpCode, HttpStatus, Request, BadRequestException, ForbiddenException,
@@ -126,6 +127,7 @@ export class AuthController {
     if (typeof body.email !== 'string' || typeof body.password !== 'string' || body.password.length < 12) {
       throw new BadRequestException('email and a password of at least 12 characters are required');
     }
+    assertPasswordPolicy(body.password);
     return this.authService.createSuperAdmin(body.email.trim().toLowerCase(), body.password);
   }
 }

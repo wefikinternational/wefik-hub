@@ -1,3 +1,4 @@
+import { assertPasswordPolicy } from '../../common/security/password-policy';
 import {
   Injectable, UnauthorizedException, BadRequestException,
   ConflictException, ForbiddenException, NotFoundException, Inject, forwardRef,
@@ -224,11 +225,10 @@ export class AuthService {
     const valid = await bcrypt.compare(currentPassword, user.passwordHash);
     if (!valid) throw new UnauthorizedException('Current password is incorrect');
 
-    if (newPassword.length < 8) throw new BadRequestException('Password must be at least 8 characters');
-    if (!/[A-Z]/.test(newPassword)) throw new BadRequestException('Password must contain at least one uppercase letter');
-    if (!/[0-9]/.test(newPassword)) throw new BadRequestException('Password must contain at least one number');
+    assertPasswordPolicy(newPassword);
+    if (await bcrypt.compare(newPassword, user.passwordHash)) throw new BadRequestException('The new password must be different from the current one');
 
-    const hash = await bcrypt.hash(newPassword, 10);
+    const hash = await bcrypt.hash(newPassword, 12);
     await this.prisma.user.update({
       where: { id: userId },
       data: { passwordHash: hash, mustChangePass: false },
@@ -239,6 +239,7 @@ export class AuthService {
   async createOrgAdmin(orgId: string, email: string, password: string) {
     const exists = await this.prisma.user.findUnique({ where: { email } });
     if (exists) throw new ConflictException('User with this email already exists');
+    assertPasswordPolicy(password);
     const hash = await bcrypt.hash(password, 12);
     return this.prisma.user.create({
       data: { email, passwordHash: hash, role: Role.ORG_ADMIN, orgId },
@@ -249,6 +250,7 @@ export class AuthService {
   async createUser(orgId: string, email: string, password: string, role: Role = Role.EMPLOYEE, mustChangePass = true) {
     const exists = await this.prisma.user.findUnique({ where: { email } });
     if (exists) throw new ConflictException('User with this email already exists');
+    assertPasswordPolicy(password);
     const hash = await bcrypt.hash(password, 12);
     return this.prisma.user.create({
       data: { email, passwordHash: hash, role, orgId, mustChangePass },
@@ -346,15 +348,7 @@ export class AuthService {
       throw new BadRequestException('Password reset token is invalid or has expired.');
     }
 
-    if (newPassword.length < 8) {
-      throw new BadRequestException('Password must be at least 8 characters long.');
-    }
-    if (!/[A-Z]/.test(newPassword)) {
-      throw new BadRequestException('Password must contain at least one uppercase letter.');
-    }
-    if (!/[0-9]/.test(newPassword)) {
-      throw new BadRequestException('Password must contain at least one number.');
-    }
+    assertPasswordPolicy(newPassword);
 
     const user = await this.prisma.user.findUnique({
       where: { email: resetRecord.email },

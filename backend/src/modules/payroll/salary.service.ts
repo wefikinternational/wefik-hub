@@ -945,7 +945,17 @@ export class SalaryService {
       );
     }
 
-    const where: any = { orgId, status: "ACTIVE" };
+    // Everyone employed during the month gets paid: active, on notice and on
+    // leave, plus people who left during the month (paid up to their exit date).
+    // Nobody who joins after the month or left before it.
+    const where: any = {
+      orgId,
+      joiningDate: { lte: to },
+      OR: [
+        { status: { in: ["ACTIVE", "ON_NOTICE", "ON_LEAVE"] }, OR: [{ exitDate: null }, { exitDate: { gte: from } }] },
+        { status: { in: ["SEPARATED", "EXITED", "INACTIVE"] }, exitDate: { gte: from } },
+      ],
+    };
     if (dto.employeeIds?.length) where.id = { in: dto.employeeIds };
 
     const employees = await this.prisma.employee.findMany({

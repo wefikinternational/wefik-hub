@@ -24,13 +24,17 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
 
     const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
     
-    // Connect to the backend
+    // Connect to the backend. `auth` is a function so every (re)connect sends the
+    // current token: after a refresh or a new sign-in, not the one from page load.
+    let loggedOut = false;
+    let retries = 0;
     const socketInstance = io(backendUrl, {
-      auth: { token },
+      auth: (cb) => cb({ token: localStorage.getItem('accessToken') }),
       transports: ['websocket'],
     });
 
     socketInstance.on('connect', () => {
+      retries = 0;
       console.log('Connected to socket server');
     });
 
@@ -48,14 +52,23 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
       toast.error('Session Expired', {
         description: data?.reason || 'Your password was changed. Please sign in again.',
       });
+      loggedOut = true;
       if (typeof window !== 'undefined') {
         localStorage.clear();
         window.location.href = '/login';
       }
     });
 
-    socketInstance.on('disconnect', () => {
+    socketInstance.on('disconnect', (reason) => {
       console.log('Disconnected from socket server');
+      // The server closes the connection when the token expires; Socket.IO does not
+      // retry those on its own, so reconnect with the (refreshed) token.
+      if (reason === 'io server disconnect' && !loggedOut) {
+        const delay = Math.min(5000 * 2 ** retries++, 5 * 60_000); // back off up to 5 min
+        setTimeout(() => {
+          if (!loggedOut && localStorage.getItem('accessToken')) socketInstance.connect();
+        }, delay);
+      }
     });
 
     setSocket(socketInstance);

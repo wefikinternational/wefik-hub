@@ -255,7 +255,7 @@ export class PayrollService {
 
   async getBulkPfSettings(orgId: string) {
     const employees = await this.prisma.employee.findMany({
-      where: { orgId, status: 'ACTIVE' },
+      where: { orgId, status: { in: ['ACTIVE', 'ON_NOTICE', 'ON_LEAVE'] } },
       select: {
         id: true, firstName: true, lastName: true, employeeCode: true,
         profilePhoto: true,
@@ -1802,7 +1802,7 @@ export class PayrollService {
         _sum: { netPay: true },
       }),
       this.prisma.salaryStructure.count({ where: { orgId } }),
-      this.prisma.employee.count({ where: { orgId, status: 'ACTIVE' } }),
+      this.prisma.employee.count({ where: { orgId, status: { in: ['ACTIVE', 'ON_NOTICE', 'ON_LEAVE'] } } }),
     ]);
 
     return {

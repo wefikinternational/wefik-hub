@@ -44,10 +44,11 @@ export class AuditController {
   @RequirePermissions('settings:audit_log')
   @ApiOperation({ summary: 'Get change history for a specific entity' })
   getEntityHistory(
+    @CurrentUser() user: any,
     @Param('entity')   entity:   string,
     @Param('entityId') entityId: string,
   ) {
-    return this.service.getEntityHistory(entity, entityId);
+    return this.service.getEntityHistory(entity, entityId, user.role === 'SUPER_ADMIN' ? undefined : user.orgId ?? '__none__');
   }
 
   @Get('super-admin')

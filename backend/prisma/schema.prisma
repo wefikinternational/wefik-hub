@@ -455,6 +455,7 @@ model Attendance {
   date                  DateTime               @db.Date
   checkIn               DateTime?              @map("check_in")
   checkOut              DateTime?              @map("check_out")
+  sessionStart          DateTime?              @map("session_start")
   totalMinutes          Int?                   @map("total_minutes")
   status                AttendanceStatus       @default(PRESENT)
   lateMark              Boolean                @default(false) @map("late_mark")

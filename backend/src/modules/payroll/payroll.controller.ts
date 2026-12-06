@@ -236,6 +236,8 @@ export class PayrollController {
 
   @Patch("min-hours-policy")
   @RequirePermissions("payroll:settings")
+  @UseGuards(PlanFeatureGuard)
+  @RequiresFeature("advanced_payroll")
   @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
   upsertMinHoursPolicy(
     @OrgId() orgId: string,
@@ -258,6 +260,7 @@ export class PayrollController {
   @Patch("policies/strict-attendance")
   @RequirePermissions("payroll:settings")
   @Roles(Role.ORG_ADMIN, Role.SUPER_ADMIN, Role.HR_MANAGER)
+  @UseInterceptors(AuditInterceptor)
   @Audit({ action: "UPDATE", entity: "StrictAttendancePolicy" })
   upsertStrictAttendancePolicy(
     @OrgId() orgId: string,
@@ -276,6 +279,7 @@ export class PayrollController {
   @Patch("policies/unapproved-leave")
   @RequirePermissions("payroll:settings")
   @Roles(Role.ORG_ADMIN, Role.SUPER_ADMIN, Role.HR_MANAGER)
+  @UseInterceptors(AuditInterceptor)
   @Audit({ action: "UPDATE", entity: "UnapprovedLeavePolicy" })
   upsertUnapprovedLeavePolicy(
     @OrgId() orgId: string,

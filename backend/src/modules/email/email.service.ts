@@ -21,6 +21,7 @@ export class EmailService {
   }
 
   private async send(opts: { to: string; subject: string; html: string }) {
+    opts = { ...opts, subject: String(opts.subject).replace(/[\r\n]+/g, ' ') };
     // Global Email Toggle: Disabled by default. Set ENABLE_EMAILS=true in .env to enable.
     const isEmailEnabled = process.env.ENABLE_EMAILS === 'true';
     if (!isEmailEnabled) {
@@ -50,16 +51,17 @@ export class EmailService {
     loginUrl: string;
     logoUrl?: string;
   }) {
+    const h = escapeHtmlFields(opts); // user text is never trusted as HTML
     await this.send({
       to: opts.to,
       subject: `You're invited to manage ${opts.orgName} on WefikHR`,
       html: this.getBaseTemplate(
-        `<p style="font-size: 16px; margin-top: 0;">Welcome to WefikHR${opts.adminName ? `, ${opts.adminName}` : ''}!</p>
-        <p>You've been set up as the <strong>Organization Admin</strong> for <strong>${opts.orgName}</strong>. Your account is ready — log in to start setting up your organization.</p>
+        `<p style="font-size: 16px; margin-top: 0;">Welcome to WefikHR${h.adminName ? `, ${h.adminName}` : ''}!</p>
+        <p>You've been set up as the <strong>Organization Admin</strong> for <strong>${h.orgName}</strong>. Your account is ready — log in to start setting up your organization.</p>
         <p><strong>Your Login Credentials:</strong></p>
         <p style="background: #f8f9fa; padding: 15px; border-radius: 4px;">
-          Email: <strong>${opts.to}</strong><br>
-          Password: <strong>${opts.tempPassword}</strong>
+          Email: <strong>${h.to}</strong><br>
+          Password: <strong>${h.tempPassword}</strong>
         </p>
         <p><strong>Getting Started:</strong></p>
         <ol style="padding-left: 20px;">
@@ -69,9 +71,9 @@ export class EmailService {
           <li>Add employees & assign shifts</li>
           <li>Run your first payroll</li>
         </ol>`,
-        opts.loginUrl,
+        h.loginUrl,
         'Log In to WefikHR',
-        opts.logoUrl
+        h.logoUrl
       ),
     });
   }
@@ -85,26 +87,27 @@ export class EmailService {
     loginUrl: string;
     logoUrl?: string;
   }) {
-    const loginEmail = opts.workEmail || opts.to;
+    const h = escapeHtmlFields(opts); // user text is never trusted as HTML
+    const loginEmail = h.workEmail || h.to;
     await this.send({
       to: opts.to,
       subject: `Welcome to ${opts.orgName} on WefikHR`,
       html: this.getBaseTemplate(
-        `<p style="font-size: 16px; margin-top: 0;">Dear ${opts.employeeName},</p>
+        `<p style="font-size: 16px; margin-top: 0;">Dear ${h.employeeName},</p>
         <p>Welcome to the team!</p>
         <p>You have been registered on our official HR portal, WefikHR. Through this portal, you can log in to your employee account, apply for leave, view company notices and announcements, access important information and updates, raise any queries or clarify your doubts and etc.</p>
         <p>Please use the following credentials to log in:</p>
         <p style="background: #f8f9fa; padding: 15px; border-radius: 4px;">
-          Portal: <a href="${opts.loginUrl}">${opts.loginUrl}</a><br>
+          Portal: <a href="${h.loginUrl}">${h.loginUrl}</a><br>
           Email ID: <strong>${loginEmail}</strong><br>
-          Password: <strong>${opts.tempPassword || '*(Check with HR for password)*'}</strong>
+          Password: <strong>${h.tempPassword || '*(Check with HR for password)*'}</strong>
         </p>
         <p>If you face any issues while accessing the portal or have any questions, please feel free to contact the HR team.</p>
         <p>We wish you a successful and rewarding journey with us.</p>
-        <p style="margin-bottom: 0;">Best regards,<br>HR Team<br>${opts.orgName}</p>`,
-        opts.loginUrl,
+        <p style="margin-bottom: 0;">Best regards,<br>HR Team<br>${h.orgName}</p>`,
+        h.loginUrl,
         'Log In to WefikHR',
-        opts.logoUrl
+        h.logoUrl
       ),
     });
   }
@@ -116,16 +119,17 @@ export class EmailService {
     resetUrl: string;
     logoUrl?: string;
   }) {
+    const h = escapeHtmlFields(opts); // user text is never trusted as HTML
     await this.send({
       to: opts.to,
       subject: 'Reset your WefikHR password',
       html: this.getBaseTemplate(
         `<p style="font-size: 16px; margin-top: 0;"><strong>Reset your password</strong></p>
-        <p>Hi ${opts.name}, click the link below to reset your password. This link expires in 1 hour.</p>
+        <p>Hi ${h.name}, click the link below to reset your password. This link expires in 30 minutes.</p>
         <p>If you didn't request this, ignore this email.</p>`,
-        opts.resetUrl,
+        h.resetUrl,
         'Reset Password',
-        opts.logoUrl
+        h.logoUrl
       ),
     });
   }
@@ -138,20 +142,21 @@ export class EmailService {
     loginUrl: string;
     logoUrl?: string;
   }) {
+    const h = escapeHtmlFields(opts); // user text is never trusted as HTML
     await this.send({
       to: opts.to,
       subject: 'Your WefikHR password has been reset',
       html: this.getBaseTemplate(
         `<p style="font-size: 16px; margin-top: 0;"><strong>Password Reset Notice</strong></p>
-        <p>Hi ${opts.name},</p>
+        <p>Hi ${h.name},</p>
         <p>Your organization administrator has reset your password.</p>
         <p style="background: #f8f9fa; padding: 15px; border-radius: 4px;">
-          Your login email is: <strong>${opts.loginEmail}</strong><br/>
-          Your new password is: <strong>${opts.tempPassword}</strong>
+          Your login email is: <strong>${h.loginEmail}</strong><br/>
+          Your new password is: <strong>${h.tempPassword}</strong>
         </p>`,
-        opts.loginUrl,
+        h.loginUrl,
         'Log In to WefikHR',
-        opts.logoUrl
+        h.logoUrl
       ),
     });
   }
@@ -166,20 +171,21 @@ export class EmailService {
     logoUrl?: string;
     companyName?: string;
   }) {
+    const h = escapeHtmlFields(opts); // user text is never trusted as HTML
     await this.send({
       to: opts.to,
       subject: `Leave Application: ${opts.employeeName}`,
       html: this.getBaseTemplate(
         `<h3 style="font-size: 18px; margin-top: 0; color: #1f2937;">Hello!</h3>
-        <p style="color: #4b5563; font-size: 15px;"><strong>${opts.employeeName}</strong> has applied for leave.</p>
-        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Date: <strong>${opts.dateStr}</strong></p>
-        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Status: <span style="color: #d97706; font-weight: 500;">${opts.status}</span></p>
-        <p style="color: #4b5563; font-size: 15px; line-height: 1.5; margin-top: 15px;">Reason for absence: ${opts.reason}</p>`,
-        opts.actionUrl,
+        <p style="color: #4b5563; font-size: 15px;"><strong>${h.employeeName}</strong> has applied for leave.</p>
+        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Date: <strong>${h.dateStr}</strong></p>
+        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Status: <span style="color: #d97706; font-weight: 500;">${h.status}</span></p>
+        <p style="color: #4b5563; font-size: 15px; line-height: 1.5; margin-top: 15px;">Reason for absence: ${h.reason}</p>`,
+        h.actionUrl,
         'View Leave',
-        opts.logoUrl,
+        h.logoUrl,
         false,
-        opts.companyName
+        h.companyName
       ),
     });
   }
@@ -194,20 +200,21 @@ export class EmailService {
     logoUrl?: string;
     companyName?: string;
   }) {
+    const h = escapeHtmlFields(opts); // user text is never trusted as HTML
     await this.send({
       to: opts.to,
       subject: `Leave Application Submitted`,
       html: this.getBaseTemplate(
-        `<h3 style="font-size: 18px; margin-top: 0; color: #1f2937;">Hello ${opts.employeeName.toUpperCase()}!</h3>
+        `<h3 style="font-size: 18px; margin-top: 0; color: #1f2937;">Hello ${h.employeeName.toUpperCase()}!</h3>
         <p style="color: #4b5563; font-size: 15px;">Leave application applied.:-</p>
-        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Date: <strong>${opts.dateStr}</strong></p>
-        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Status: <span style="color: #d97706; font-weight: 500;">${opts.status}</span></p>
-        <p style="color: #4b5563; font-size: 15px; line-height: 1.5; margin-top: 15px;">Reason for absence: ${opts.reason}</p>`,
-        opts.actionUrl,
+        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Date: <strong>${h.dateStr}</strong></p>
+        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Status: <span style="color: #d97706; font-weight: 500;">${h.status}</span></p>
+        <p style="color: #4b5563; font-size: 15px; line-height: 1.5; margin-top: 15px;">Reason for absence: ${h.reason}</p>`,
+        h.actionUrl,
         'View Leave',
-        opts.logoUrl,
+        h.logoUrl,
         false,
-        opts.companyName
+        h.companyName
       ),
     });
   }
@@ -222,20 +229,21 @@ export class EmailService {
     logoUrl?: string;
     companyName?: string;
   }) {
+    const h = escapeHtmlFields(opts); // user text is never trusted as HTML
     await this.send({
       to: opts.to,
       subject: `Leave Application ${opts.status}`,
       html: this.getBaseTemplate(
-        `<h3 style="font-size: 18px; margin-top: 0; color: #1f2937;">Hello ${opts.employeeName.toUpperCase()}!</h3>
-        <p style="color: #4b5563; font-size: 15px;">Your leave application has been <strong>${opts.status}</strong>.</p>
-        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Date: <strong>${opts.dateStr}</strong></p>
-        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Status: <span style="color: ${opts.status === 'APPROVED' ? '#10b981' : '#ef4444'}; font-weight: 500;">${opts.status}</span></p>
-        <p style="color: #4b5563; font-size: 15px; line-height: 1.5; margin-top: 15px;">Reason for absence: ${opts.reason}</p>`,
-        opts.actionUrl,
+        `<h3 style="font-size: 18px; margin-top: 0; color: #1f2937;">Hello ${h.employeeName.toUpperCase()}!</h3>
+        <p style="color: #4b5563; font-size: 15px;">Your leave application has been <strong>${h.status}</strong>.</p>
+        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Date: <strong>${h.dateStr}</strong></p>
+        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Status: <span style="color: ${h.status === 'APPROVED' ? '#10b981' : '#ef4444'}; font-weight: 500;">${h.status}</span></p>
+        <p style="color: #4b5563; font-size: 15px; line-height: 1.5; margin-top: 15px;">Reason for absence: ${h.reason}</p>`,
+        h.actionUrl,
         'View Leave',
-        opts.logoUrl,
+        h.logoUrl,
         false,
-        opts.companyName
+        h.companyName
       ),
     });
   }
@@ -248,18 +256,19 @@ export class EmailService {
     logoUrl?: string;
     companyName?: string;
   }) {
+    const h = escapeHtmlFields(opts); // user text is never trusted as HTML
     await this.send({
       to: opts.to,
       subject: `Salary Slip - ${opts.month}`,
       html: this.getBaseTemplate(
-        `<h3 style="font-size: 18px; margin-top: 0; color: #1f2937;">Hello ${opts.employeeName.toUpperCase()}!</h3>
+        `<h3 style="font-size: 18px; margin-top: 0; color: #1f2937;">Hello ${h.employeeName.toUpperCase()}!</h3>
         <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Your salary slip is updated to status: Paid</p>
-        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Month - ${opts.month}</p>`,
-        opts.actionUrl,
+        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Month - ${h.month}</p>`,
+        h.actionUrl,
         'Go To Dashboard',
-        opts.logoUrl,
+        h.logoUrl,
         true, // Add payslip specific footer
-        opts.companyName
+        h.companyName
       ),
     });
   }
@@ -273,17 +282,18 @@ export class EmailService {
     logoUrl?: string;
     companyName?: string;
   }) {
+    const h = escapeHtmlFields(opts); // user text is never trusted as HTML
     await this.send({
       to: opts.to,
       subject: `Expense Claim ${opts.status}`,
       html: this.getBaseTemplate(
-        `<h3 style="font-size: 18px; margin-top: 0; color: #1f2937;">Hello ${opts.employeeName.toUpperCase()}!</h3>
-        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Your expense claim for ${opts.amount} has been updated to status: ${opts.status}</p>`,
-        opts.actionUrl,
+        `<h3 style="font-size: 18px; margin-top: 0; color: #1f2937;">Hello ${h.employeeName.toUpperCase()}!</h3>
+        <p style="color: #4b5563; font-size: 15px; margin: 5px 0;">Your expense claim for ${h.amount} has been updated to status: ${h.status}</p>`,
+        h.actionUrl,
         'Go To Dashboard',
-        opts.logoUrl,
+        h.logoUrl,
         false,
-        opts.companyName
+        h.companyName
       ),
     });
   }
@@ -295,7 +305,8 @@ export class EmailService {
     logoUrl?: string;
     companyName?: string;
   }) {
-    const listHtml = opts.birthdayNames.map((name, i) => `<li style="margin-bottom: 5px;">${name.toUpperCase()}</li>`).join('');
+    const h = escapeHtmlFields(opts); // user text is never trusted as HTML
+    const listHtml = h.birthdayNames.map((name, i) => `<li style="margin-bottom: 5px;">${name.toUpperCase()}</li>`).join('');
 
     await this.send({
       to: opts.to,
@@ -306,11 +317,11 @@ export class EmailService {
         <ol style="color: #4b5563; font-size: 15px; padding-left: 20px;">
           ${listHtml}
         </ol>`,
-        opts.actionUrl,
+        h.actionUrl,
         'Go to dashboard',
-        opts.logoUrl,
+        h.logoUrl,
         false,
-        opts.companyName
+        h.companyName
       ),
     });
   }
@@ -323,18 +334,19 @@ export class EmailService {
     logoUrl?: string;
     companyName?: string;
   }) {
+    const h = escapeHtmlFields(opts); // user text is never trusted as HTML
     await this.send({
       to: opts.to,
       subject: `Company Announcement: ${opts.title}`,
       html: this.getBaseTemplate(
         `<h3 style="font-size: 18px; margin-top: 0; color: #1f2937;">Hello!</h3>
-        <p style="color: #4b5563; font-size: 15px; font-weight: bold;">${opts.title}</p>
-        <p style="color: #4b5563; font-size: 15px; white-space: pre-line;">${opts.content}</p>`,
-        opts.actionUrl,
+        <p style="color: #4b5563; font-size: 15px; font-weight: bold;">${h.title}</p>
+        <p style="color: #4b5563; font-size: 15px; white-space: pre-line;">${h.content}</p>`,
+        h.actionUrl,
         'Go To Dashboard',
-        opts.logoUrl,
+        h.logoUrl,
         false,
-        opts.companyName
+        h.companyName
       ),
     });
   }
@@ -393,18 +405,32 @@ export class EmailService {
     resetUrl: string;
     employeeName?: string;
   }) {
+    const h = escapeHtmlFields(opts); // user text is never trusted as HTML
     await this.send({
       to: opts.to,
       subject: 'Reset Your WefikHR Password',
       html: this.getBaseTemplate(
-        `<p style="font-size: 16px; margin-top: 0;">Hello${opts.employeeName ? ` ${opts.employeeName}` : ''},</p>
+        `<p style="font-size: 16px; margin-top: 0;">Hello${h.employeeName ? ` ${h.employeeName}` : ''},</p>
         <p>We received a request to reset the password for your WefikHR account.</p>
         <p>Please click the button below to reset your password. This link will expire in 30 minutes.</p>
         <p style="color: #6b7280; font-size: 13px;">If you did not request a password reset, you can safely ignore this email.</p>`,
-        opts.resetUrl,
+        h.resetUrl,
         'Reset Password',
       ),
     });
   }
 }
 
+
+const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export function escapeHtml(v: string): string {
+  return String(v).replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]);
+}
+/** Copy of the options with every string (and string array item) HTML-escaped. */
+export function escapeHtmlFields<T extends Record<string, any>>(opts: T): T {
+  const out: any = {};
+  for (const [k, v] of Object.entries(opts)) {
+    out[k] = typeof v === 'string' ? escapeHtml(v) : Array.isArray(v) ? v.map((x) => (typeof x === 'string' ? escapeHtml(x) : x)) : v;
+  }
+  return out;
+}

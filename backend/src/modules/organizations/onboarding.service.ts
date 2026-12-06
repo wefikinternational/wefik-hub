@@ -115,18 +115,22 @@ export class OnboardingService {
     const existing = await this.prisma.holiday.count({ where: { orgId } });
     if (existing > 0) return;
 
-    const year = new Date().getFullYear();
+    // Only fixed-date national holidays. Festival dates (Holi, Good Friday, Diwali, Eid…)
+    // move every year and differ by state, so HR adds those on the Holidays page.
+    // Seeds the current year, plus next year once we are in December.
+    const now = new Date();
+    const years = now.getMonth() === 11 ? [now.getFullYear(), now.getFullYear() + 1] : [now.getFullYear()];
+    const fixed: [string, string][] = [
+      ["New Year's Day", '01-01'],
+      ['Republic Day', '01-26'],
+      ['Independence Day', '08-15'],
+      ['Gandhi Jayanti', '10-02'],
+      ['Christmas', '12-25'],
+    ];
     await this.prisma.holiday.createMany({
-      data: [
-        { orgId, name: "New Year's Day",       date: new Date(`${year}-01-01`), restricted: false },
-        { orgId, name: 'Republic Day',          date: new Date(`${year}-01-26`), restricted: false },
-        { orgId, name: 'Holi',                  date: new Date(`${year}-03-14`), restricted: true  },
-        { orgId, name: 'Good Friday',           date: new Date(`${year}-04-18`), restricted: true  },
-        { orgId, name: 'Independence Day',      date: new Date(`${year}-08-15`), restricted: false },
-        { orgId, name: 'Gandhi Jayanti',        date: new Date(`${year}-10-02`), restricted: false },
-        { orgId, name: 'Diwali',                date: new Date(`${year}-10-20`), restricted: false },
-        { orgId, name: 'Christmas',             date: new Date(`${year}-12-25`), restricted: false },
-      ],
+      data: years.flatMap((y) =>
+        fixed.map(([name, md]) => ({ orgId, name, date: new Date(`${y}-${md}`), restricted: false })),
+      ),
     });
   }
 

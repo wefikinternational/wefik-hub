@@ -15,6 +15,21 @@ export interface AuditMeta {
 }
 
 export const AUDIT_META_KEY = 'audit_meta';
+
+/** Field names whose values never go into the audit log (secrets and identity / bank numbers). */
+const SENSITIVE = /pass(word)?|secret|token|api[-_]?key|otp|pin$|cvv|aadhaar|aadhar|^pan(number)?$|account(number|no)|bankaccount|ifsc|uan|esinumber|pfaccount|setupkey|^code$/i;
+
+/** Deep copy with sensitive values replaced by '[redacted]' (depth-limited). */
+export function redact(value: any, depth = 0): any {
+  if (value === null || typeof value !== 'object') return value;
+  if (depth > 5) return '[truncated]';
+  if (Array.isArray(value)) return value.slice(0, 100).map((v) => redact(v, depth + 1));
+  const out: Record<string, any> = {};
+  for (const [k, v] of Object.entries(value)) {
+    out[k] = SENSITIVE.test(k) ? '[redacted]' : redact(v, depth + 1);
+  }
+  return out;
+}
 export const Audit = (meta: AuditMeta) => SetMetadata(AUDIT_META_KEY, meta);
 
 @Injectable()
@@ -29,7 +44,8 @@ export class AuditInterceptor implements NestInterceptor {
     if (!meta) return next.handle();
 
     const req        = ctx.switchToHttp().getRequest();
-    const ipAddress  = req.ip || req.headers['x-forwarded-for']?.split(',')[0]?.trim();
+    // req.ip already honours the trusted proxy count (main.ts); raw X-Forwarded-For can be forged.
+    const ipAddress  = req.ip;
     const userAgent  = req.headers['user-agent'];
 
     return next.handle().pipe(
@@ -52,9 +68,7 @@ export class AuditInterceptor implements NestInterceptor {
 
         // For writes, capture body as newValues (exclude sensitive fields)
         const rawBody = ['POST','PUT','PATCH'].includes(req.method) ? req.body : null;
-        const newValues = rawBody
-          ? Object.fromEntries(Object.entries(rawBody).filter(([k]) => !['password','passwordHash','token'].includes(k)))
-          : null;
+        const newValues = rawBody ? redact(rawBody) : null;
 
         this.auditService.log({
           orgId:       user.orgId ?? null,

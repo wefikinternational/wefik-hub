@@ -60,7 +60,7 @@ export class ReportsService {
 
     async employeeList(orgId: string, filters: {
         departmentId?: string; designationId?: string; status?: string; search?: string;
-    }) {
+    }, includePay = false) {
         const where: any = { orgId };
         if (filters.status) where.status = filters.status;
         if (filters.departmentId) where.departmentId = filters.departmentId;
@@ -84,13 +84,15 @@ export class ReportsService {
                 department: { select: { name: true } },
                 designation: { select: { name: true } },
                 reportsTo: { select: { firstName: true, lastName: true } },
-                salaryStructure: { select: { grossSalary: true, basic: true, ctcAnnual: true } },
-                pfSettings: {
-                    select: {
-                        pfOptIn: true, pfAccountNumber: true,
-                        uanNumber: true, esiNumber: true, vpfAmount: true,
+                ...(includePay ? {
+                    salaryStructure: { select: { grossSalary: true, basic: true, ctcAnnual: true } },
+                    pfSettings: {
+                        select: {
+                            pfOptIn: true, pfAccountNumber: true,
+                            uanNumber: true, esiNumber: true, vpfAmount: true,
+                        },
                     },
-                },
+                } : {}),
             },
             orderBy: { firstName: 'asc' },
         });

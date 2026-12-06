@@ -1,4 +1,5 @@
 'use client';
+import { passwordProblem, PASSWORD_HINT } from '@/lib/password';
 import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Users, Eye, EyeOff, CheckCircle2, ArrowRight } from 'lucide-react';
@@ -27,18 +28,9 @@ function ResetPasswordForm() {
       return;
     }
 
-    if (password.length < 8) {
-      toast.error('Password must be at least 8 characters long.');
-      return;
-    }
-
-    if (!/[A-Z]/.test(password)) {
-      toast.error('Password must contain at least one uppercase letter.');
-      return;
-    }
-
-    if (!/[0-9]/.test(password)) {
-      toast.error('Password must contain at least one number.');
+    const problem = passwordProblem(password);
+    if (problem) {
+      toast.error(problem);
       return;
     }
 
@@ -65,7 +57,7 @@ function ResetPasswordForm() {
         <>
           <h2 className="text-xl font-bold text-gray-700 mb-1 text-center">Set new password</h2>
           <p className="text-xs text-gray-500 text-center mb-6">
-            Your new password must be at least 8 characters and include uppercase letters & numbers.
+            {PASSWORD_HINT}
           </p>
 
           {!token && (

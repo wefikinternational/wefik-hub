@@ -1,3 +1,4 @@
+import { workedMinutes } from './attendance-time';
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -97,7 +98,7 @@ export class AttendanceCronService {
 
         // Trigger auto clock out if current time is past limit
         if (now > autoClockOutTime) {
-          const totalMinutes = Math.round((checkoutTime.getTime() - record.checkIn.getTime()) / 60000);
+          const totalMinutes = workedMinutes(record, checkoutTime);
           const workMinutes = Math.max(0, totalMinutes);
           const overtimeMinutes = Math.max(0, workMinutes - minHours * 60);
 

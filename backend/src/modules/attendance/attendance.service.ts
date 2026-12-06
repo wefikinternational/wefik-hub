@@ -1,3 +1,4 @@
+import { workedMinutes } from './attendance-time';
 import { assertShiftsInOrg } from '../../common/tenant/tenant.util';
 import {
 	Injectable, BadRequestException, NotFoundException, ForbiddenException,
@@ -170,20 +171,21 @@ export class AttendanceService {
 		}
 
 		if (existing) {
-			// Re-check-in after previous checkout
+			// Re-check-in after a checkout: keep the first check-in time, late mark and
+			// the minutes already worked; a new session starts now and is added at checkout.
+			// After a checkout totalMinutes already holds the whole day so far.
+			const workedSoFar = existing.totalMinutes ?? (existing.checkIn && existing.checkOut ? workedMinutes({ checkIn: existing.checkIn }, existing.checkOut) : 0);
 			return this.prisma.attendance.update({
 				where: { id: existing.id },
 				data: {
-					checkIn: now,
-					lateMark,
+					...(existing.checkIn ? {} : { checkIn: now, lateMark }),
+					sessionStart: now,
+					totalMinutes: workedSoFar,
+					checkOut: null,
 					source: dto.source || 'web',
-					note: dto.note,
+					...(dto.note ? { note: dto.note } : {}),
 					status: AttendanceStatus.PRESENT,
 					checkInIp: dto.ipAddress,
-					// Reset checkout and durations for the new session
-					checkOut: null,
-					totalMinutes: 0,
-					overtimeMinutes: 0,
 					workingFrom: dto.workingFrom || 'Office',
 					location: dto.location,
 					shiftId: assignment?.shiftId || null,
@@ -260,7 +262,7 @@ export class AttendanceService {
 		// Evaluate work day based on session start date (supports night shifts spanning into next day)
 		const isWorkDay = await this.isWorkingDay(orgId, record.checkIn || record.date);
 
-		const totalMinutes = Math.round((now.getTime() - record.checkIn.getTime()) / 60000);
+		const totalMinutes = workedMinutes(record, now);
 
 		const breakMinutes = assignment?.shift?.breakMinutes ?? 30;
 		const minHours = assignment?.shift?.minHours ?? 8;
@@ -532,7 +534,7 @@ export class AttendanceService {
 
 		return this.prisma.attendance.upsert({
 			where: { employeeId_date: { employeeId, date: d } },
-			update: { status, note, checkIn: cIn, checkOut: cOut, totalMinutes, lateMark, ...(shiftId !== undefined && { shiftId }) },
+			update: { status, note, checkIn: cIn, checkOut: cOut, sessionStart: null, totalMinutes, lateMark, ...(shiftId !== undefined && { shiftId }) },
 			create: { employeeId, orgId, date: d, status, note, checkIn: cIn, checkOut: cOut, totalMinutes, lateMark, shiftId: shiftId || null },
 		});
 	}
@@ -665,10 +667,10 @@ export class AttendanceService {
 			if (req.requestedOut) {
 				updates.checkOut = req.requestedOut;
 				if (req.requestedIn) {
-					updates.totalMinutes = Math.max(
-						0,
-						Math.round((req.requestedOut.getTime() - req.requestedIn.getTime()) / 60000) - 30,
-					);
+					// Same rule as a normal checkout: time between check-in and check-out
+					// (no fixed break deduction), as one session.
+					updates.sessionStart = null;
+					updates.totalMinutes = workedMinutes({ checkIn: req.requestedIn }, req.requestedOut);
 				}
 			}
 			if (Object.keys(updates).length) {

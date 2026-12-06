@@ -1,4 +1,5 @@
 'use client';
+import { passwordProblem } from '@/lib/password';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth';
@@ -27,7 +28,8 @@ export default function ChangePasswordModal() {
 
   const handleSubmit = () => {
     setError('');
-    if (form.next.length < 8) { setError('Password must be at least 8 characters'); return; }
+    const problem = passwordProblem(form.next);
+    if (problem) { setError(problem); return; }
     if (form.next !== form.confirm) { setError('Passwords do not match'); return; }
     mutation.mutate();
   };
@@ -80,7 +82,7 @@ export default function ChangePasswordModal() {
                 </div>
                 {form.next && (
                   <div className="flex gap-1 mt-1.5">
-                    {[form.next.length >= 8, /[A-Z]/.test(form.next), /[0-9]/.test(form.next), /[^a-zA-Z0-9]/.test(form.next)].map((ok, i) => (
+                    {[form.next.length >= 8, /[a-z]/.test(form.next) && /[A-Z]/.test(form.next), /[0-9]/.test(form.next), /[^a-zA-Z0-9]/.test(form.next)].map((ok, i) => (
                       <div key={i} className={`flex-1 h-1 rounded-full ${ok ? 'bg-emerald-400' : 'bg-gray-200'}`} />
                     ))}
                   </div>

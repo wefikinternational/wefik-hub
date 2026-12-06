@@ -165,9 +165,10 @@ export class AuditService implements OnModuleInit {
   }
 
   /** Get log for a specific entity (e.g. all changes to employee X) */
-  async getEntityHistory(entity: string, entityId: string) {
+  /** orgId undefined only for Super Admin; everyone else sees their own org's history. */
+  async getEntityHistory(entity: string, entityId: string, orgId?: string) {
     return this.prisma.auditLog.findMany({
-      where: { entity, entityId },
+      where: { entity, entityId, ...(orgId !== undefined ? { orgId } : {}) },
       orderBy: { createdAt: 'desc' },
       take: 50,
     });

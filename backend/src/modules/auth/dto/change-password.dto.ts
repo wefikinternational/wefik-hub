@@ -1,4 +1,4 @@
-import { IsString, MinLength, Matches } from 'class-validator';
+import { IsString, MaxLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ChangePasswordDto {
@@ -8,9 +8,6 @@ export class ChangePasswordDto {
 
   @ApiProperty({ example: 'NewSecurePass@123' })
   @IsString()
-  @MinLength(8)
-  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])/, {
-    message: 'Password must contain uppercase, lowercase, number and special character',
-  })
+  @MaxLength(128) // the full rule is checked by assertPasswordPolicy
   newPassword: string;
 }

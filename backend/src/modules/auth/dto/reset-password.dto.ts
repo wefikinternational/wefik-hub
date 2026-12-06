@@ -1,4 +1,4 @@
-import { IsString, MinLength } from 'class-validator';
+import { IsString, MaxLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ResetPasswordDto {
@@ -6,8 +6,8 @@ export class ResetPasswordDto {
   @IsString()
   token: string;
 
-  @ApiProperty({ example: 'NewPass@123', description: 'New password (min 8 chars)' })
+  @ApiProperty({ example: 'NewPass@123', description: 'New password: 8+ chars, upper, lower, number, special' })
   @IsString()
-  @MinLength(8)
+  @MaxLength(128) // the full rule is checked by assertPasswordPolicy
   password: string;
 }

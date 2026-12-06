@@ -26,6 +26,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         role: true, 
         orgId: true, 
         active: true, 
+        mustChangePass: true,
         emailPreferences: true,
         employee: { 
           select: { 
@@ -78,6 +79,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       employeeCode: user.employee?.employeeCode,
       department: user.employee?.department,
       emailPreferences: user.emailPreferences,
+      mustChangePass: user.mustChangePass ?? false,
     };
   }
 }

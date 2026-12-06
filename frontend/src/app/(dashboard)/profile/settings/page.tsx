@@ -3,7 +3,8 @@ import { useAuth } from '@/lib/auth';
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Mail, Loader2 } from 'lucide-react';
+import { Mail, Loader2, KeyRound } from 'lucide-react';
+import ChangePasswordForm from '@/components/auth/ChangePasswordForm';
 import { toast } from 'sonner';
 import Topbar from '@/components/layout/Topbar';
 import Select from '@/components/ui/Select';
@@ -63,9 +64,23 @@ export default function AccountSettingsPage() {
         <div className="min-h-screen bg-gray-50/50">
             <Topbar title="Account Settings" />
             <div className="p-6 max-w-5xl mx-auto animate-fade-in">
-                <h1 className="text-2xl font-bold text-gray-900 mb-2">Account Setting</h1>
-                <p className="text-gray-500 mb-8">Manage your notification preferences and account settings.</p>
+                <h1 className="text-2xl font-bold text-gray-900 mb-2">Account Settings</h1>
+                <p className="text-gray-500 mb-8">Manage your password and notification preferences.</p>
 
+                <div className="bg-white rounded-md overflow-hidden mb-6">
+                    <div className="px-6 py-5 border-b border-gray-100 bg-gray-50 flex items-center gap-3">
+                        <KeyRound className="w-5 h-5 text-gray-500" />
+                        <div>
+                            <h2 className="text-base font-semibold text-gray-900">Password</h2>
+                            <p className="text-xs text-gray-500">Signed in as {user?.email}</p>
+                        </div>
+                    </div>
+                    <div className="px-6 py-5 max-w-md">
+                        <ChangePasswordForm onDone={() => toast.success('Password changed. Use your new password next time you sign in.')} />
+                    </div>
+                </div>
+
+                {user?.orgId && (
                 <div className="bg-white rounded-md overflow-hidden ">
                     <div className="px-6 py-5 border-b border-gray-100 bg-gray-50 flex items-center gap-3">
                         <Mail className="w-5 h-5 text-gray-500" />
@@ -122,6 +137,7 @@ export default function AccountSettingsPage() {
                         />
                     </div>
                 </div>
+                )}
             </div>
         </div>
     );

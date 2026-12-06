@@ -58,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const res = await api.get('/auth/me');
       const u = res.data.data || res.data;
-      setUser(prev => prev ? { ...prev, ...u, mustChangePass: false } : null);
+      setUser(prev => prev ? { ...prev, ...u } : null);
       localStorage.setItem('user', JSON.stringify(u));
     } catch {}
   };

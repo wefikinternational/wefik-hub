@@ -11,6 +11,7 @@ import { LayoutProvider } from '@/lib/LayoutContext';
 
 import { SocketProvider } from '@/providers/SocketProvider';
 import CredentialsHost from '@/components/employees/CredentialsDialog';
+import ChangePasswordModal from '@/components/auth/ChangePasswordModal';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
 	const { isAuthenticated, loading, user } = useAuth();
@@ -54,6 +55,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 				<div className="flex min-h-screen bg-gray-100">
 					<ModalScrollLock />
 					<CredentialsHost />
+					<ChangePasswordModal />
 					<Sidebar />
 					<main className="flex-1 lg:ml-[240px] min-h-screen min-w-0 transition-all">
 						<PlanBanner />

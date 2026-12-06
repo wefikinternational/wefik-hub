@@ -76,6 +76,14 @@ export default function Topbar({ title, subtitle, breadcrumb }: TopbarProps) {
 								<p className="text-sm font-bold text-gray-900 truncate">{user?.name}</p>
 								<p className="text-xs text-gray-500 truncate">{user?.email}</p>
 							</div>
+							<Link
+								href="/profile/settings"
+								onClick={() => setShowProfileMenu(false)}
+								className="w-full text-left px-4 py-3 text-sm text-gray-700 font-medium hover:bg-gray-50 transition-colors flex items-center gap-2"
+							>
+								<Settings className="w-4 h-4" />
+								Account Settings
+							</Link>
 							<button
 								onClick={() => { setShowProfileMenu(false); logout(); }}
 								className="w-full text-left px-4 py-3 text-sm text-red-600 font-semibold hover:bg-red-50 hover:text-red-700 cursor-pointer transition-colors flex items-center gap-2"

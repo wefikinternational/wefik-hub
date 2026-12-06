@@ -109,7 +109,7 @@ const NAV_GROUPS: NavGroup[] = [
 		label: 'Settings',
 		roles: ['ORG_ADMIN', 'HR_MANAGER', 'REPORTING_MANAGER', 'EMPLOYEE'],
 		items: [
-			{ href: '/profile/settings', label: 'Account Settings', icon: Settings, roles: ['HR_MANAGER', 'REPORTING_MANAGER', 'EMPLOYEE'] },
+			{ href: '/profile/settings', label: 'Account Settings', icon: Settings, roles: ['ORG_ADMIN', 'HR_MANAGER', 'REPORTING_MANAGER', 'EMPLOYEE'] },
 			{ href: '/settings/company', label: 'Company Profile', icon: Building, roles: ['ORG_ADMIN'] },
 			{ href: '/settings/work-policy', label: 'Work Policy', icon: Calendar, roles: ['ORG_ADMIN', 'HR_MANAGER'] },
 			{ href: '/settings/audit', label: 'Audit Log', icon: FileText, roles: ['ORG_ADMIN'] },

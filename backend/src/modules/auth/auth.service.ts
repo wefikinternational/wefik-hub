@@ -236,13 +236,18 @@ export class AuthService {
     return { message: 'Password changed successfully' };
   }
 
-  async createOrgAdmin(orgId: string, email: string, password: string) {
-    const exists = await this.prisma.user.findUnique({ where: { email } });
+  /**
+   * `db` lets a caller run this inside its own transaction; `mustChangePass` is set when
+   * someone else chose the password (e.g. Super Admin creating an org).
+   */
+  async createOrgAdmin(orgId: string, email: string, password: string, opts: { db?: any; mustChangePass?: boolean } = {}) {
+    const db = opts.db ?? this.prisma;
+    const exists = await db.user.findUnique({ where: { email } });
     if (exists) throw new ConflictException('User with this email already exists');
     assertPasswordPolicy(password);
     const hash = await bcrypt.hash(password, 12);
-    return this.prisma.user.create({
-      data: { email, passwordHash: hash, role: Role.ORG_ADMIN, orgId },
+    return db.user.create({
+      data: { email, passwordHash: hash, role: Role.ORG_ADMIN, orgId, mustChangePass: !!opts.mustChangePass },
     });
   }
 

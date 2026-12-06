@@ -11,7 +11,9 @@
         "db:migrate:deploy": "prisma migrate deploy --config prisma.config.ts",
         "seed:superadmin": "ts-node --transpile-only -r tsconfig-paths/register prisma/seed-superadmin.ts",
         "cache:clear": "redis-cli -h ${REDIS_HOST:-localhost} -p ${REDIS_PORT:-6380} FLUSHALL",
-        "redis:clear": "redis-cli -h ${REDIS_HOST:-localhost} -p ${REDIS_PORT:-6380} FLUSHALL"
+        "redis:clear": "redis-cli -h ${REDIS_HOST:-localhost} -p ${REDIS_PORT:-6380} FLUSHALL",
+        "test": "jest",
+        "test:watch": "jest --watch"
     },
     "keywords": [],
     "author": "",

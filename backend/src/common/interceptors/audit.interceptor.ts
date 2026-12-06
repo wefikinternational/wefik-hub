@@ -12,6 +12,8 @@ export interface AuditMeta {
   entity: AuditEntity;
   getLabel?: (result: any, req: any) => string;
   getEntityId?: (result: any, req: any) => string;
+  /** Return true to skip logging this call (e.g. a dry run). */
+  skip?: (result: any, req: any) => boolean;
 }
 
 export const AUDIT_META_KEY = 'audit_meta';
@@ -62,6 +64,7 @@ export class AuditInterceptor implements NestInterceptor {
         };
 
         if (!user?.email || user.email === 'unknown') return; // skip if no user context
+        if (meta.skip?.(data, req)) return;
 
         const entityId    = meta.getEntityId ? meta.getEntityId(data, req) : data?.id ?? req.params?.id;
         const entityLabel = meta.getLabel    ? meta.getLabel(data, req)    : data?.name ?? data?.firstName ?? data?.email;

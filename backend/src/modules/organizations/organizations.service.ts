@@ -2,7 +2,7 @@ import { getPlan, getPlanStatus, PLANS, isWithinLimit } from '../../common/plans
 import { EmailService } from '../email/email.service';
 import { RbacService } from '../rbac/rbac.service';
 import { OnboardingService } from './onboarding.service';
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthService } from '../auth/auth.service';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
@@ -10,6 +10,7 @@ import { UpdateOrganizationDto } from './dto/update-organization.dto';
 
 @Injectable()
 export class OrganizationsService {
+  private readonly logger = new Logger(OrganizationsService.name);
   constructor(
     private prisma: PrismaService,
     private authService: AuthService,
@@ -28,26 +29,33 @@ export class OrganizationsService {
     const existing = await this.prisma.organization.findUnique({ where: { slug: dto.slug } });
     if (existing) throw new ConflictException('Organization slug already taken');
 
-    const org = await this.prisma.organization.create({
-      data: {
-        name: dto.name, slug: dto.slug, industry: dto.industry,
-        size: dto.size, domain: dto.domain,
-        plan: dto.plan ?? 'STARTER',
-        employeeLimit: dto.plan === 'GROWTH' ? 100 : dto.plan === 'ENTERPRISE' ? 0 : 25,
-      },
+    // Check the admin account before creating anything, so a clash cannot leave an org without an admin.
+    const emailTaken = await this.prisma.user.findUnique({ where: { email: dto.adminEmail } });
+    if (emailTaken) throw new ConflictException('User with this email already exists');
+
+    // Organization + admin together: both are created or neither is.
+    const { org, admin } = await this.prisma.$transaction(async (tx) => {
+      const org = await tx.organization.create({
+        data: {
+          name: dto.name, slug: dto.slug, industry: dto.industry,
+          size: dto.size, domain: dto.domain,
+          plan: dto.plan ?? 'STARTER',
+          employeeLimit: dto.plan === 'GROWTH' ? 100 : dto.plan === 'ENTERPRISE' ? 0 : 25,
+        },
+      });
+      // The Super Admin chose this password, so the admin must change it at first sign-in.
+      const admin = await this.authService.createOrgAdmin(org.id, dto.adminEmail, dto.adminPassword, { db: tx, mustChangePass: true });
+      return { org, admin };
     });
 
-    const admin = await this.authService.createOrgAdmin(org.id, dto.adminEmail, dto.adminPassword);
-
-    // Mark admin as must-change-password on first login
-    await this.prisma.user.update({
-      where: { id: admin.id },
-      data: { mustChangePass: true },
-    });
-
-    // Seed default departments, shifts, leave policies + default RBAC roles
+    // Seed default departments, shifts, leave policies + default RBAC roles.
+    // Seeding failures are logged, not fatal: the org is usable and HR can add these by hand.
     await this.onboardingService.seedDefaults(org.id);
-    await this.rbacService.seedDefaultRoles(org.id);
+    try {
+      await this.rbacService.seedDefaultRoles(org.id);
+    } catch (e) {
+      this.logger.error(`Default roles not seeded for org ${org.id}: ${(e as Error).message}`);
+    }
 
     // Send invite email (fire-and-forget)
     const loginUrl = `${process.env.FRONTEND_URL ?? 'http://localhost:3001'}/login`;

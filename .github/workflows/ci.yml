@@ -1,6 +1,6 @@
 name: CI
 
-# Type-checks and builds all three apps on every push / pull request to the
+# Type-checks and builds all three apps (and runs the API unit tests) on every push / pull request to the
 # working branches. Hosting (Render / Vercel) does its own build on deploy;
 # this catches breakage before that.
 on:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   backend:
-    name: API — type check + build
+    name: API — type check + unit tests + build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -31,6 +31,7 @@ jobs:
         env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       - run: npx tsc --noEmit -p tsconfig.json
+      - run: npm test -- --ci
       - run: npm run build
 
   frontend:

@@ -8,6 +8,7 @@ import {
   Param,
   Query,
   UseGuards,
+  UseInterceptors,
   ForbiddenException,
   BadRequestException,
   Req,
@@ -40,6 +41,20 @@ import {
   RequireAnyPermission,
 } from "../../common/decorators/permissions.decorator";
 import { Role } from "@prisma/client";
+import {
+  AuditInterceptor,
+  Audit,
+  AuditMeta,
+} from "../../common/interceptors/audit.interceptor";
+
+/** Real payroll runs are audited; estimates (Calculate button) are not. */
+const RUN_AUDIT: AuditMeta = {
+  action: "RUN_PAYROLL",
+  entity: "PayrollRun",
+  getEntityId: (r, req) => r?.payrollRunId ?? r?.runId ?? r?.id ?? `${req.body?.month}-${req.body?.year}`,
+  getLabel: (_r, req) => `Payroll ${req.body?.month}/${req.body?.year}`,
+  skip: (_r, req) => !!req.body?.estimateOnly,
+};
 
 @ApiTags("Salary & Compensation Engine")
 @ApiBearerAuth()
@@ -66,6 +81,8 @@ export class SalaryController {
   @Post("components")
   @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
   @RequirePermissions("payroll:settings")
+  @UseInterceptors(AuditInterceptor)
+  @Audit({ action: "CREATE", entity: "SalaryComponent" })
   @ApiOperation({ summary: "Create custom master salary component" })
   createComponent(
     @OrgId() orgId: string,
@@ -78,6 +95,8 @@ export class SalaryController {
   @Put("components/:id")
   @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
   @RequirePermissions("payroll:settings")
+  @UseInterceptors(AuditInterceptor)
+  @Audit({ action: "UPDATE", entity: "SalaryComponent" })
   @ApiOperation({ summary: "Update master salary component" })
   updateComponent(
     @OrgId() orgId: string,
@@ -91,6 +110,8 @@ export class SalaryController {
   @Delete("components/clear-all/items")
   @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
   @RequirePermissions("payroll:settings")
+  @UseInterceptors(AuditInterceptor)
+  @Audit({ action: "DELETE", entity: "SalaryComponent", getEntityId: () => "all", getLabel: () => "All salary components cleared" })
   @ApiOperation({ summary: "Clear all master salary components" })
   clearAllComponents(@OrgId() orgId: string) {
     this.requireOrg(orgId);
@@ -100,6 +121,8 @@ export class SalaryController {
   @Post("components/reset-defaults/items")
   @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
   @RequirePermissions("payroll:settings")
+  @UseInterceptors(AuditInterceptor)
+  @Audit({ action: "UPDATE", entity: "SalaryComponent", getEntityId: () => "all", getLabel: () => "Component library reset to defaults" })
   @ApiOperation({ summary: "Reset library to standard default components" })
   resetDefaultComponents(@OrgId() orgId: string) {
     this.requireOrg(orgId);
@@ -109,6 +132,8 @@ export class SalaryController {
   @Delete("components/:id")
   @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
   @RequirePermissions("payroll:settings")
+  @UseInterceptors(AuditInterceptor)
+  @Audit({ action: "DELETE", entity: "SalaryComponent" })
   @ApiOperation({ summary: "Delete master salary component" })
   deleteComponent(@OrgId() orgId: string, @Param("id") id: string) {
     this.requireOrg(orgId);
@@ -138,6 +163,8 @@ export class SalaryController {
   @Post("templates")
   @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
   @RequirePermissions("payroll:settings")
+  @UseInterceptors(AuditInterceptor)
+  @Audit({ action: "CREATE", entity: "SalaryTemplate" })
   @ApiOperation({
     summary: "Create salary template with initial version items",
   })
@@ -152,6 +179,8 @@ export class SalaryController {
   @Post("templates/seed-defaults")
   @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
   @RequirePermissions("payroll:settings")
+  @UseInterceptors(AuditInterceptor)
+  @Audit({ action: "CREATE", entity: "SalaryTemplate", getEntityId: () => "defaults", getLabel: () => "Standard templates created" })
   @ApiOperation({
     summary:
       "Create the standard Full Time (No PF / With PF), Contractual and Internship templates",
@@ -164,6 +193,8 @@ export class SalaryController {
   @Post("templates/:id/versions")
   @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
   @RequirePermissions("payroll:settings")
+  @UseInterceptors(AuditInterceptor)
+  @Audit({ action: "UPDATE", entity: "SalaryTemplate", getEntityId: (_r, req) => req.params.id, getLabel: () => "New template version" })
   @ApiOperation({ summary: "Publish new version for salary template" })
   createTemplateVersion(
     @OrgId() orgId: string,
@@ -198,6 +229,8 @@ export class SalaryController {
   @Post("employees/:employeeId/assign-template")
   @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
   @RequirePermissions("payroll:run")
+  @UseInterceptors(AuditInterceptor)
+  @Audit({ action: "UPDATE", entity: "SalaryStructure", getEntityId: (_r, req) => req.params.employeeId, getLabel: () => "Salary template assigned" })
   @ApiOperation({
     summary: "Assign salary template to employee and generate revision",
   })
@@ -213,6 +246,8 @@ export class SalaryController {
   @Post("employees/:employeeId/revisions")
   @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
   @RequirePermissions("payroll:run")
+  @UseInterceptors(AuditInterceptor)
+  @Audit({ action: "UPDATE", entity: "SalaryStructure", getEntityId: (_r, req) => req.params.employeeId, getLabel: () => "Salary revision" })
   @ApiOperation({
     summary: "Create versioned salary revision with component snapshot",
   })
@@ -244,6 +279,8 @@ export class SalaryController {
   @Post("run")
   @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
   @RequirePermissions("payroll:run")
+  @UseInterceptors(AuditInterceptor)
+  @Audit(RUN_AUDIT)
   @ApiOperation({
     summary: "Run payroll calculation V2 using versioned salary revisions",
   })
@@ -259,6 +296,8 @@ export class SalaryController {
   @Post("v2/run")
   @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
   @RequirePermissions("payroll:run")
+  @UseInterceptors(AuditInterceptor)
+  @Audit(RUN_AUDIT)
   @ApiOperation({
     summary:
       "Run payroll calculation V2 using versioned salary revisions (Alias)",
@@ -293,6 +332,8 @@ export class SalaryController {
   @Post("runs/:id/mark-paid")
   @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
   @RequirePermissions("payroll:mark_paid")
+  @UseInterceptors(AuditInterceptor)
+  @Audit({ action: "MARK_PAID", entity: "PayrollRun", getEntityId: (_r, req) => req.params.id, getLabel: () => "Payroll run marked paid" })
   @ApiOperation({ summary: "Mark payroll run as paid" })
   markPaidPayrollRun(
     @OrgId() orgId: string,

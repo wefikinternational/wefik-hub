@@ -140,12 +140,39 @@ export class ReportsService {
             },
         });
 
-        // Working days (Mon-Fri)
-        let workingDays = 0;
+        // Working days: Mon-Fri minus (non-restricted) holidays, counted only up to today
+        // so a month in progress does not show future days as absent.
+        // @db.Date columns come back as UTC midnight, so compare by y-m-d keys.
+        const localKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+        const utcKey = (d: Date) => `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
+        const holidays = await this.prisma.holiday.findMany({
+            where: { orgId, restricted: false, date: { gte: new Date(Date.UTC(year, month - 1, 1)), lte: new Date(Date.UTC(year, month, 0)) } },
+            select: { date: true },
+        });
+        const holidayKeys = new Set(holidays.map((h) => utcKey(h.date)));
+        const today = new Date();
+        const countUntil = to < today ? to : today;
+        const workingDayKeys: string[] = [];
         const cur = new Date(from);
-        while (cur <= to) {
-            if (cur.getDay() !== 0 && cur.getDay() !== 6) workingDays++;
+        while (cur <= countUntil) {
+            if (cur.getDay() !== 0 && cur.getDay() !== 6 && !holidayKeys.has(localKey(cur))) workingDayKeys.push(localKey(cur));
             cur.setDate(cur.getDate() + 1);
+        }
+        const workingDays = workingDayKeys.length;
+        const workingDaySet = new Set(workingDayKeys);
+
+        // Approved leave days that fall on those working days (half-day leave = 0.5).
+        const leaves = await this.prisma.leaveRequest.findMany({
+            where: { orgId, status: 'APPROVED', fromDate: { lte: new Date(Date.UTC(year, month, 0)) }, toDate: { gte: new Date(Date.UTC(year, month - 1, 1)) } },
+            select: { employeeId: true, fromDate: true, toDate: true, isHalfDay: true },
+        });
+        const leaveDays: Record<string, number> = {};
+        for (const l of leaves) {
+            const d = new Date(Date.UTC(l.fromDate.getUTCFullYear(), l.fromDate.getUTCMonth(), l.fromDate.getUTCDate()));
+            while (d <= l.toDate) {
+                if (workingDaySet.has(utcKey(d))) leaveDays[l.employeeId] = (leaveDays[l.employeeId] || 0) + (l.isHalfDay ? 0.5 : 1);
+                d.setUTCDate(d.getUTCDate() + 1);
+            }
         }
 
         // Group by employee
@@ -171,7 +198,8 @@ export class ReportsService {
         const rows = Object.values(empMap).map((e: any) => ({
             ...e,
             workingDays,
-            absent: workingDays - e.present,
+            leave: leaveDays[e.employee.id] || 0,
+            absent: Math.max(0, workingDays - e.present - (leaveDays[e.employee.id] || 0)),
             attendancePct: workingDays > 0 ? this.r2(e.present / workingDays * 100) : 0,
             avgHours: e.present > 0 ? this.r2(e.totalMinutes / e.present / 60) : 0,
             overtimeHours: this.r2(e.overtimeMinutes / 60),

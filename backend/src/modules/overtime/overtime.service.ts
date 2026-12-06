@@ -100,7 +100,7 @@ export class OvertimeService {
         recipientId: updated.employee.userId,
         title: `Overtime Request ${dto.status}`,
         message: `Your overtime request for ${updated.date.toLocaleDateString()} was ${dto.status.toLowerCase()}`,
-        type: 'LEAVE',
+        type: 'OVERTIME',
       });
     }
 

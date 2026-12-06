@@ -95,7 +95,7 @@ export class OrganizationsController {
   @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
   @ApiOperation({ summary: 'Create or update a special working day' })
   createSpecialWorkingDay(@CurrentUser() user: any, @Body() dto: CreateSpecialWorkingDayDto) {
-    return this.service.createSpecialWorkingDay(user.orgId, dto, user.userId);
+    return this.service.createSpecialWorkingDay(user.orgId, dto, user.id);
   }
 
   @Delete('current/special-working-days/:id')

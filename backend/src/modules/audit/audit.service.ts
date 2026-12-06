@@ -29,7 +29,7 @@ export type AuditEntity =
   | 'Employee' | 'Department' | 'Designation'
   | 'Attendance' | 'AttendanceRegularization'
   | 'LeaveRequest' | 'LeavePolicy' | 'LeaveBalance'
-  | 'SalaryStructure' | 'SalaryTemplate' | 'PayrollRecord'
+  | 'SalaryStructure' | 'SalaryTemplate' | 'SalaryComponent' | 'PayrollRecord' | 'PayrollRun'
   | 'LateDeductionPolicy' | 'MinHoursPolicy' | 'StrictAttendancePolicy' | 'UnapprovedLeavePolicy'
   | 'Organization' | 'User' | 'Shift'
   | 'PfSettings' | 'CompanyProfile'

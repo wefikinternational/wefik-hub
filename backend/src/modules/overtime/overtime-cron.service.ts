@@ -99,7 +99,7 @@ export class OvertimeCronService {
                   recipientId: manager.user.id,
                   title: 'New Overtime Request',
                   message: `${att.employee.firstName} ${att.employee.lastName} worked ${overtimeHours} overtime hours on ${yesterday.toLocaleDateString()}.`,
-                  type: 'LEAVE', // Reuse LEAVE icon/type or add OVERTIME
+                  type: 'OVERTIME',
                 });
               }
             }

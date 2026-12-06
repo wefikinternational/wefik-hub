@@ -1757,7 +1757,7 @@ export class PayrollService {
               to: email,
               employeeName: emp.firstName,
               month: monthStr,
-              actionUrl: `${process.env.CORS_ORIGINS?.split(',')[0] || 'http://localhost:3001'}/payroll/payslips`,
+              actionUrl: `${process.env.CORS_ORIGINS?.split(',')[0] || 'http://localhost:3001'}/payroll/my`,
               logoUrl: org?.logoUrl ?? undefined,
               companyName: org?.name ?? undefined
             }).catch(e => console.error('Failed to send payslip email:', e));

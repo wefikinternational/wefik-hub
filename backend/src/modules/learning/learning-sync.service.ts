@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { AssignmentRule, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { NO_LMS_STATUSES, addDays } from './learning.utils';
 
 type EmpForRules = {
@@ -13,6 +14,8 @@ type EmpForRules = {
 };
 
 type Grant = { ruleId: string; mandatory: boolean; dueInDays: number | null };
+/** Enrollments a sync created or reinstated; the employee is told after the transaction commits. */
+type Granted = { employeeId: string; courseId: string }[];
 
 /**
  * Rule engine: turns AssignmentRules into Enrollments.
@@ -28,11 +31,14 @@ type Grant = { ruleId: string; mandatory: boolean; dueInDays: number | null };
 export class LearningSyncService {
   private readonly logger = new Logger(LearningSyncService.name);
 
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notifications: NotificationsService,
+  ) {}
 
   /** Re-evaluate every employee of an org (rule/course/path changes). */
   async syncOrg(orgId: string) {
-    return this.withOrgLock(orgId, async (tx) => {
+    return this.withOrgLock(orgId, async (tx, granted) => {
       const ctx = await this.loadRuleContext(tx, orgId);
       const employees = await tx.employee.findMany({
         where: { orgId },
@@ -43,7 +49,7 @@ export class LearningSyncService {
       });
       let created = 0, revoked = 0, reinstated = 0;
       for (const emp of employees) {
-        const r = await this.applyToEmployee(tx, emp as EmpForRules, ctx);
+        const r = await this.applyToEmployee(tx, emp as EmpForRules, ctx, granted);
         created += r.created; revoked += r.revoked; reinstated += r.reinstated;
       }
       return { employees: employees.length, created, revoked, reinstated };
@@ -53,7 +59,7 @@ export class LearningSyncService {
   /** Re-evaluate one employee (create, job change, exit). Never throws. */
   async syncEmployee(orgId: string, employeeId: string) {
     try {
-      return await this.withOrgLock(orgId, async (tx) => {
+      return await this.withOrgLock(orgId, async (tx, granted) => {
         const emp = await tx.employee.findFirst({
           where: { id: employeeId, orgId },
           select: {
@@ -63,7 +69,7 @@ export class LearningSyncService {
         });
         if (!emp) return null;
         const ctx = await this.loadRuleContext(tx, orgId);
-        return this.applyToEmployee(tx, emp as EmpForRules, ctx);
+        return this.applyToEmployee(tx, emp as EmpForRules, ctx, granted);
       });
     } catch (e) {
       this.logger.error(`Learning sync failed for employee ${employeeId}: ${(e as Error).message}`);
@@ -78,15 +84,53 @@ export class LearningSyncService {
 
   // ───────────────────────────────────────────────────────────────────────
 
-  private async withOrgLock<T>(orgId: string, fn: (tx: Prisma.TransactionClient) => Promise<T>) {
-    return this.prisma.$transaction(
+  private async withOrgLock<T>(orgId: string, fn: (tx: Prisma.TransactionClient, granted: Granted) => Promise<T>) {
+    const granted: Granted = [];
+    const result = await this.prisma.$transaction(
       async (tx) => {
         // One sync per org at a time (2 PM2 instances, concurrent HR edits).
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'learning-sync:' + orgId}))`;
-        return fn(tx);
+        return fn(tx, granted);
       },
       { timeout: 120_000, maxWait: 30_000 },
     );
+    // Only after commit: a rolled-back sync must not notify anyone.
+    if (granted.length) void this.notifyGranted(orgId, granted);
+    return result;
+  }
+
+  /** Tell employees about courses a rule gave them (manual enrollments notify in learning-admin). Never throws. */
+  private async notifyGranted(orgId: string, granted: Granted) {
+    try {
+      const [emps, courses] = await Promise.all([
+        this.prisma.employee.findMany({
+          where: { orgId, id: { in: [...new Set(granted.map((g) => g.employeeId))] }, userId: { not: null } },
+          select: { id: true, userId: true },
+        }),
+        this.prisma.course.findMany({
+          where: { orgId, id: { in: [...new Set(granted.map((g) => g.courseId))] } },
+          select: { id: true, title: true },
+        }),
+      ]);
+      const userOf = new Map(emps.map((e) => [e.id, e.userId]));
+      const titleOf = new Map(courses.map((c) => [c.id, c.title]));
+      for (const g of granted) {
+        const recipientId = userOf.get(g.employeeId);
+        const title = titleOf.get(g.courseId);
+        if (!recipientId || !title) continue;
+        await this.notifications
+          .createNotification({
+            orgId,
+            recipientId,
+            title: 'New course assigned',
+            message: `You have been enrolled in "${title}". Open WEFIK Learning to start.`,
+            type: 'LEARNING',
+          })
+          .catch(() => {});
+      }
+    } catch (e) {
+      this.logger.warn(`Learning notifications failed for org ${orgId}: ${(e as Error).message}`);
+    }
   }
 
   private async loadRuleContext(tx: Prisma.TransactionClient, orgId: string) {
@@ -125,6 +169,7 @@ export class LearningSyncService {
     tx: Prisma.TransactionClient,
     emp: EmpForRules,
     ctx: Awaited<ReturnType<LearningSyncService['loadRuleContext']>>,
+    granted: Granted,
   ) {
     const now = new Date();
     let created = 0, revoked = 0, reinstated = 0;
@@ -170,6 +215,7 @@ export class LearningSyncService {
           },
         });
         created++;
+        granted.push({ employeeId: emp.id, courseId });
       } else if (e.source === 'RULE') {
         const data: Prisma.EnrollmentUpdateInput = {};
         if (e.status === 'REVOKED') {
@@ -177,6 +223,7 @@ export class LearningSyncService {
           data.revokedAt = null;
           if (g.dueInDays && !e.completedAt) data.dueAt = addDays(now, g.dueInDays);
           reinstated++;
+          granted.push({ employeeId: emp.id, courseId });
         }
         if (e.ruleId !== g.ruleId) data.rule = { connect: { id: g.ruleId } };
         if (e.mandatory !== g.mandatory) data.mandatory = g.mandatory;

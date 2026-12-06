@@ -17,10 +17,10 @@ async function bootstrap() {
   app.getHttpAdapter().getInstance().set('trust proxy', Number(process.env.TRUST_PROXY_HOPS ?? 1));
 
   // In-memory rate limits for the public auth endpoints (per IP, per process).
-  const limit = (path: string, max: number, windowMs: number, message: string) => {
+  const limit = (path: string, max: number, windowMs: number, message: string, method = 'POST') => {
     const hits = new Map<string, { count: number; resetAt: number }>();
     app.use(path, (req: any, res: any, next: any) => {
-      if (req.method !== 'POST') return next();
+      if (req.method !== method) return next();
       const ip = req.ip || req.socket?.remoteAddress || 'unknown';
       const now = Date.now();
       if (hits.size > 50_000) for (const [k, v] of hits) if (v.resetAt <= now) hits.delete(k);
@@ -39,6 +39,8 @@ async function bootstrap() {
   limit('/api/v1/auth/reset-password', 10, 15 * 60_000, 'Too many requests. Please try again later.');
   limit('/api/v1/auth/lms-exchange', 30, 15 * 60_000, 'Too many requests. Please try again later.');
   limit('/api/v1/auth/setup/super-admin', 5, 60 * 60_000, 'Too many requests. Please try again later.');
+  // Public certificate check: codes are random, this only slows down guessing.
+  limit('/api/v1/learning/verify', 60, 15 * 60_000, 'Too many requests. Please try again later.', 'GET');
 
   app.enableCors({
     origin: config.get<string[]>('cors.origins'),

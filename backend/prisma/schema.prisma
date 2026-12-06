@@ -62,15 +62,16 @@ model Organization {
   minHoursPolicy         MinHoursPolicy?
   expenseCategories      ExpenseCategory[]
   expenseRequests        ExpenseRequest[]
-  employeeAssets        EmployeeAsset[]
-  conferenceBookings    ConferenceBooking[]
-  assetCategories       AssetCategory[]
-  inventoryAssets       InventoryAsset[]
-  inventoryAssetEvents  InventoryAssetEvent[]
-  courses               Course[]
-  learningPaths         LearningPath[]
-  assignmentRules       AssignmentRule[]
-  enrollments           Enrollment[]
+  employeeAssets         EmployeeAsset[]
+  conferenceBookings     ConferenceBooking[]
+  assetCategories        AssetCategory[]
+  inventoryAssets        InventoryAsset[]
+  inventoryAssetEvents   InventoryAssetEvent[]
+  courses                Course[]
+  learningPaths          LearningPath[]
+  assignmentRules        AssignmentRule[]
+  enrollments            Enrollment[]
+  certificates           Certificate[]
   overtimePolicy         OvertimePolicy?
   overtimeRequests       OvertimeRequest[]
   salaryTemplates        SalaryTemplate[]
@@ -210,85 +211,85 @@ model RefreshToken {
 }
 
 model Employee {
-  id                      String                  @id @default(uuid())
-  orgId                   String                  @map("org_id")
-  userId                  String?                 @unique @map("user_id")
-  employeeCode            String                  @map("employee_code")
-  firstName               String                  @map("first_name")
-  lastName                String                  @map("last_name")
-  email                   String                  @map("email")
+  id                      String                    @id @default(uuid())
+  orgId                   String                    @map("org_id")
+  userId                  String?                   @unique @map("user_id")
+  employeeCode            String                    @map("employee_code")
+  firstName               String                    @map("first_name")
+  lastName                String                    @map("last_name")
+  email                   String                    @map("email")
   mobile                  String?
-  dob                     DateTime?               @db.Date
+  dob                     DateTime?                 @db.Date
   gender                  Gender?
-  bloodGroup              String?                 @map("blood_group")
+  bloodGroup              String?                   @map("blood_group")
   address                 String?
   city                    String?
   state                   String?
   pincode                 String?
-  departmentId            String?                 @map("dept_id")
-  designationId           String?                 @map("designation_id")
-  employmentType          EmploymentType          @default(FULL_TIME) @map("employment_type")
-  workLocation            String?                 @map("work_location")
-  status                  EmployeeStatus          @default(ACTIVE)
-  joiningDate             DateTime                @map("joining_date") @db.Date
-  probationEnd            DateTime?               @map("probation_end") @db.Date
-  confirmationDate        DateTime?               @map("confirmation_date") @db.Date
-  profilePhoto            String?                 @map("profile_photo")
-  emergencyName           String?                 @map("emergency_name")
-  emergencyPhone          String?                 @map("emergency_phone")
-  emergencyRelation       String?                 @map("emergency_relation")
-  metadata                Json                    @default("{}")
-  createdAt               DateTime                @default(now()) @map("created_at")
-  updatedAt               DateTime                @updatedAt @map("updated_at")
-  aadharNo                String?                 @map("aadhar_no")
-  bankAccountBranch       String?                 @map("bank_account_branch")
-  bankAccountName         String?                 @map("bank_account_name")
-  bankAccountNumber       String?                 @map("bank_account_number")
-  bankIfsc                String?                 @map("bank_ifsc")
-  bankName                String?                 @map("bank_name")
-  emergencyContacts       Json                    @default("[]") @map("emergency_contacts")
-  exitDate                DateTime?               @map("exit_date") @db.Date
-  fathersName             String?                 @map("fathers_name")
-  highestEducation        String?                 @map("highest_education")
-  hourlyRate              Float?                  @map("hourly_rate")
-  language                String?                 @map("language")
-  maritalStatus           MaritalStatus?          @map("marital_status")
-  noticePeriodEndDate     DateTime?               @map("notice_period_end_date") @db.Date
-  noticePeriodStartDate   DateTime?               @map("notice_period_start_date") @db.Date
-  panNo                   String?                 @map("pan_no")
-  permanentAddress        String?                 @map("permanent_address")
-  permanentCity           String?                 @map("permanent_city")
-  permanentPincode        String?                 @map("permanent_pincode")
-  permanentState          String?                 @map("permanent_state")
-  personalEmail           String?                 @map("personal_email")
-  previousCollege         String?                 @map("previous_college")
-  previousCompanyName     String?                 @map("previous_company_name")
-  skills                  String?                 @map("skills")
-  uanNo                   String?                 @map("uan_no")
-  yearsOfExperience       Float?                  @map("years_of_experience")
-  mothersName             String?                 @map("mothers_name")
-  dottedLineToId          String?                 @map("dotted_line_to_id")
-  reportsToId             String?                 @map("reports_to_id")
+  departmentId            String?                   @map("dept_id")
+  designationId           String?                   @map("designation_id")
+  employmentType          EmploymentType            @default(FULL_TIME) @map("employment_type")
+  workLocation            String?                   @map("work_location")
+  status                  EmployeeStatus            @default(ACTIVE)
+  joiningDate             DateTime                  @map("joining_date") @db.Date
+  probationEnd            DateTime?                 @map("probation_end") @db.Date
+  confirmationDate        DateTime?                 @map("confirmation_date") @db.Date
+  profilePhoto            String?                   @map("profile_photo")
+  emergencyName           String?                   @map("emergency_name")
+  emergencyPhone          String?                   @map("emergency_phone")
+  emergencyRelation       String?                   @map("emergency_relation")
+  metadata                Json                      @default("{}")
+  createdAt               DateTime                  @default(now()) @map("created_at")
+  updatedAt               DateTime                  @updatedAt @map("updated_at")
+  aadharNo                String?                   @map("aadhar_no")
+  bankAccountBranch       String?                   @map("bank_account_branch")
+  bankAccountName         String?                   @map("bank_account_name")
+  bankAccountNumber       String?                   @map("bank_account_number")
+  bankIfsc                String?                   @map("bank_ifsc")
+  bankName                String?                   @map("bank_name")
+  emergencyContacts       Json                      @default("[]") @map("emergency_contacts")
+  exitDate                DateTime?                 @map("exit_date") @db.Date
+  fathersName             String?                   @map("fathers_name")
+  highestEducation        String?                   @map("highest_education")
+  hourlyRate              Float?                    @map("hourly_rate")
+  language                String?                   @map("language")
+  maritalStatus           MaritalStatus?            @map("marital_status")
+  noticePeriodEndDate     DateTime?                 @map("notice_period_end_date") @db.Date
+  noticePeriodStartDate   DateTime?                 @map("notice_period_start_date") @db.Date
+  panNo                   String?                   @map("pan_no")
+  permanentAddress        String?                   @map("permanent_address")
+  permanentCity           String?                   @map("permanent_city")
+  permanentPincode        String?                   @map("permanent_pincode")
+  permanentState          String?                   @map("permanent_state")
+  personalEmail           String?                   @map("personal_email")
+  previousCollege         String?                   @map("previous_college")
+  previousCompanyName     String?                   @map("previous_company_name")
+  skills                  String?                   @map("skills")
+  uanNo                   String?                   @map("uan_no")
+  yearsOfExperience       Float?                    @map("years_of_experience")
+  mothersName             String?                   @map("mothers_name")
+  dottedLineToId          String?                   @map("dotted_line_to_id")
+  reportsToId             String?                   @map("reports_to_id")
   appreciations           Appreciation[]
   attendance              Attendance[]
   headedDepartments       DepartmentHead[]
   assignments             EmployeeAssignment[]
-  historicalAssignments   EmployeeAssignment[]    @relation("HistoricalManager")
+  historicalAssignments   EmployeeAssignment[]      @relation("HistoricalManager")
   capabilities            EmployeeCapability[]
   documents               EmployeeDocument[]
   pfSettings              EmployeePfSettings?
-  department              Department?             @relation("EmployeePrimaryDepartment", fields: [departmentId], references: [id])
-  designation             Designation?            @relation(fields: [designationId], references: [id])
-  dottedLineTo            Employee?               @relation("DottedLine", fields: [dottedLineToId], references: [id])
-  dottedReports           Employee[]              @relation("DottedLine")
-  org                     Organization            @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  reportsTo               Employee?               @relation("ReportingLine", fields: [reportsToId], references: [id])
-  directReports           Employee[]              @relation("ReportingLine")
-  user                    User?                   @relation(fields: [userId], references: [id])
+  department              Department?               @relation("EmployeePrimaryDepartment", fields: [departmentId], references: [id])
+  designation             Designation?              @relation(fields: [designationId], references: [id])
+  dottedLineTo            Employee?                 @relation("DottedLine", fields: [dottedLineToId], references: [id])
+  dottedReports           Employee[]                @relation("DottedLine")
+  org                     Organization              @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  reportsTo               Employee?                 @relation("ReportingLine", fields: [reportsToId], references: [id])
+  directReports           Employee[]                @relation("ReportingLine")
+  user                    User?                     @relation(fields: [userId], references: [id])
   leaveBalances           LeaveBalance[]
   leaveRequests           LeaveRequest[]
-  overtimeRequests        OvertimeRequest[]       @relation("OvertimeEmployee")
-  managedOvertimeRequests OvertimeRequest[]       @relation("OvertimeManager")
+  overtimeRequests        OvertimeRequest[]         @relation("OvertimeEmployee")
+  managedOvertimeRequests OvertimeRequest[]         @relation("OvertimeManager")
   payrollRecords          PayrollRecord[]
   regularizationRequests  RegularizationRequest[]
   salaryStructure         SalaryStructure?
@@ -301,6 +302,7 @@ model Employee {
   inventoryAssets         InventoryAsset[]
   inventoryAssetEvents    InventoryAssetEvent[]
   enrollments             Enrollment[]
+  certificates            Certificate[]
 
   @@unique([orgId, employeeCode])
   @@unique([orgId, email])
@@ -667,7 +669,7 @@ model PayrollRun {
   createdAt         DateTime      @default(now()) @map("created_at")
   updatedAt         DateTime      @updatedAt @map("updated_at")
 
-  records           PayrollRecord[]
+  records PayrollRecord[]
 
   @@unique([orgId, year, month])
   @@index([orgId, year, month])
@@ -714,10 +716,10 @@ model PayrollRecord {
   calculationSnapshot      Json?               @map("calculation_snapshot")
   unapprovedLeaveDeduction Float               @default(0) @map("unapproved_leave_deduction")
 
-  payrollRun               PayrollRun?         @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
-  salaryRevision           SalaryRevisionV2?   @relation(fields: [salaryRevisionId], references: [id])
-  employee                 Employee            @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  items                    PayrollRecordItem[]
+  payrollRun     PayrollRun?         @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  salaryRevision SalaryRevisionV2?   @relation(fields: [salaryRevisionId], references: [id])
+  employee       Employee            @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  items          PayrollRecordItem[]
 
   @@unique([employeeId, year, month])
   @@index([orgId, year, month])
@@ -879,31 +881,31 @@ enum PayrollSource {
 }
 
 model SalaryComponentMaster {
-  id               String               @id @default(uuid())
-  orgId            String               @map("org_id")
-  name             String
-  code             String
-  description      String?
-  type             SalaryComponentType  @default(EARNING)
-  calcType         ComponentCalcType    @default(FIXED) @map("calc_type")
-  defaultFormulaValue Decimal           @default(0) @map("default_formula_value") @db.Decimal(12, 4)
-  formula          String?
-  frequency        ComponentFrequency   @default(MONTHLY)
-  taxable          Boolean              @default(true)
-  includeInPFWage  Boolean              @default(false) @map("include_in_pf_wage")
-  includeInESIWage Boolean              @default(false) @map("include_in_esi_wage")
-  mandatory        Boolean              @default(false)
-  showInPayslip    Boolean              @default(true) @map("show_in_payslip")
-  isActive         Boolean              @default(true) @map("is_active")
-  statutoryType    StatutoryType?       @map("statutory_type")
-  roundTo          Int?                 @map("round_to")
-  sortOrder        Int                  @default(0) @map("sort_order")
-  createdAt        DateTime             @default(now()) @map("created_at")
-  updatedAt        DateTime             @updatedAt @map("updated_at")
+  id                  String              @id @default(uuid())
+  orgId               String              @map("org_id")
+  name                String
+  code                String
+  description         String?
+  type                SalaryComponentType @default(EARNING)
+  calcType            ComponentCalcType   @default(FIXED) @map("calc_type")
+  defaultFormulaValue Decimal             @default(0) @map("default_formula_value") @db.Decimal(12, 4)
+  formula             String?
+  frequency           ComponentFrequency  @default(MONTHLY)
+  taxable             Boolean             @default(true)
+  includeInPFWage     Boolean             @default(false) @map("include_in_pf_wage")
+  includeInESIWage    Boolean             @default(false) @map("include_in_esi_wage")
+  mandatory           Boolean             @default(false)
+  showInPayslip       Boolean             @default(true) @map("show_in_payslip")
+  isActive            Boolean             @default(true) @map("is_active")
+  statutoryType       StatutoryType?      @map("statutory_type")
+  roundTo             Int?                @map("round_to")
+  sortOrder           Int                 @default(0) @map("sort_order")
+  createdAt           DateTime            @default(now()) @map("created_at")
+  updatedAt           DateTime            @updatedAt @map("updated_at")
 
-  templateItems    SalaryTemplateItem[]
-  revisionItems    SalaryRevisionItem[]
-  org              Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  templateItems SalaryTemplateItem[]
+  revisionItems SalaryRevisionItem[]
+  org           Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   @@unique([orgId, code])
   @@index([orgId])
@@ -911,51 +913,51 @@ model SalaryComponentMaster {
 }
 
 model SalaryTemplate {
-  id             String                      @id @default(uuid())
-  orgId          String                      @map("org_id")
-  name           String
-  code           String?
-  description    String?
-  templateType   String                      @default("FULL_TIME") @map("template_type")
-  status         TemplateStatus              @default(ACTIVE)
-  activeVersionId String?                    @unique @map("active_version_id")
-  currency       String                      @default("INR")
-  payFrequency   String                      @default("MONTHLY") @map("pay_frequency")
-  isDefault      Boolean                     @default(false) @map("is_default")
-  pfEnabled      Boolean                     @default(false) @map("pf_enabled")
-  esiEnabled     Boolean                     @default(false) @map("esi_enabled")
-  profTaxEnabled Boolean                     @default(true) @map("prof_tax_enabled")
-  createdBy      String?                     @map("created_by")
-  updatedBy      String?                     @map("updated_by")
-  createdAt      DateTime                    @default(now()) @map("created_at")
-  updatedAt      DateTime                    @updatedAt @map("updated_at")
+  id              String         @id @default(uuid())
+  orgId           String         @map("org_id")
+  name            String
+  code            String?
+  description     String?
+  templateType    String         @default("FULL_TIME") @map("template_type")
+  status          TemplateStatus @default(ACTIVE)
+  activeVersionId String?        @unique @map("active_version_id")
+  currency        String         @default("INR")
+  payFrequency    String         @default("MONTHLY") @map("pay_frequency")
+  isDefault       Boolean        @default(false) @map("is_default")
+  pfEnabled       Boolean        @default(false) @map("pf_enabled")
+  esiEnabled      Boolean        @default(false) @map("esi_enabled")
+  profTaxEnabled  Boolean        @default(true) @map("prof_tax_enabled")
+  createdBy       String?        @map("created_by")
+  updatedBy       String?        @map("updated_by")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
 
-  activeVersion  SalaryTemplateVersion?      @relation("ActiveVersion", fields: [activeVersionId], references: [id])
-  versions       SalaryTemplateVersion[]     @relation("AllVersions")
-  assignments    EmployeeSalaryAssignment[]
-  components     SalaryComponent[]
-  structures     SalaryStructure[]
-  org            Organization                @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  activeVersion SalaryTemplateVersion?     @relation("ActiveVersion", fields: [activeVersionId], references: [id])
+  versions      SalaryTemplateVersion[]    @relation("AllVersions")
+  assignments   EmployeeSalaryAssignment[]
+  components    SalaryComponent[]
+  structures    SalaryStructure[]
+  org           Organization               @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   @@unique([orgId, name])
   @@map("salary_templates")
 }
 
 model SalaryTemplateVersion {
-  id            String               @id @default(uuid())
-  templateId    String               @map("template_id")
-  versionNumber Int                  @default(1) @map("version_number")
-  changeNotes   String?              @map("change_notes")
-  effectiveFrom DateTime             @default(now()) @map("effective_from") @db.Date
-  effectiveTo   DateTime?            @map("effective_to") @db.Date
-  status        TemplateStatus       @default(ACTIVE)
-  createdBy     String?              @map("created_by")
-  createdAt     DateTime             @default(now()) @map("created_at")
-  updatedAt     DateTime             @updatedAt @map("updated_at")
+  id            String         @id @default(uuid())
+  templateId    String         @map("template_id")
+  versionNumber Int            @default(1) @map("version_number")
+  changeNotes   String?        @map("change_notes")
+  effectiveFrom DateTime       @default(now()) @map("effective_from") @db.Date
+  effectiveTo   DateTime?      @map("effective_to") @db.Date
+  status        TemplateStatus @default(ACTIVE)
+  createdBy     String?        @map("created_by")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
 
-  activeTemplate SalaryTemplate?     @relation("ActiveVersion")
-  template      SalaryTemplate       @relation("AllVersions", fields: [templateId], references: [id], onDelete: Cascade)
-  items         SalaryTemplateItem[]
+  activeTemplate SalaryTemplate?      @relation("ActiveVersion")
+  template       SalaryTemplate       @relation("AllVersions", fields: [templateId], references: [id], onDelete: Cascade)
+  items          SalaryTemplateItem[]
 
   @@unique([templateId, versionNumber])
   @@index([templateId, status])
@@ -963,89 +965,89 @@ model SalaryTemplateVersion {
 }
 
 model SalaryTemplateItem {
-  id                String                @id @default(uuid())
-  templateVersionId String                @map("template_version_id")
-  componentMasterId String?               @map("component_master_id")
+  id                String              @id @default(uuid())
+  templateVersionId String              @map("template_version_id")
+  componentMasterId String?             @map("component_master_id")
   code              String
   name              String
-  type              SalaryComponentType   @default(EARNING)
-  calcType          ComponentCalcType     @default(FIXED) @map("calc_type")
-  value             Decimal               @default(0) @db.Decimal(12, 4)
-  basisComponentId  String?               @map("basis_component_id")
+  type              SalaryComponentType @default(EARNING)
+  calcType          ComponentCalcType   @default(FIXED) @map("calc_type")
+  value             Decimal             @default(0) @db.Decimal(12, 4)
+  basisComponentId  String?             @map("basis_component_id")
   formula           String?
-  minValue          Decimal?              @map("min_value") @db.Decimal(15, 2)
-  maxValue          Decimal?              @map("max_value") @db.Decimal(15, 2)
-  taxable           Boolean               @default(true)
-  includeInPFWage   Boolean               @default(false) @map("include_in_pf_wage")
-  includeInESIWage  Boolean               @default(false) @map("include_in_esi_wage")
-  mandatory         Boolean               @default(false)
-  showInPayslip     Boolean               @default(true) @map("show_in_payslip")
-  statutoryType     StatutoryType?        @map("statutory_type")
-  roundTo           Int?                  @map("round_to")
-  sortOrder         Int                   @default(0) @map("sort_order")
-  createdAt         DateTime              @default(now()) @map("created_at")
-  updatedAt         DateTime              @updatedAt @map("updated_at")
+  minValue          Decimal?            @map("min_value") @db.Decimal(15, 2)
+  maxValue          Decimal?            @map("max_value") @db.Decimal(15, 2)
+  taxable           Boolean             @default(true)
+  includeInPFWage   Boolean             @default(false) @map("include_in_pf_wage")
+  includeInESIWage  Boolean             @default(false) @map("include_in_esi_wage")
+  mandatory         Boolean             @default(false)
+  showInPayslip     Boolean             @default(true) @map("show_in_payslip")
+  statutoryType     StatutoryType?      @map("statutory_type")
+  roundTo           Int?                @map("round_to")
+  sortOrder         Int                 @default(0) @map("sort_order")
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
 
-  version           SalaryTemplateVersion @relation(fields: [templateVersionId], references: [id], onDelete: Cascade)
-  componentMaster   SalaryComponentMaster? @relation(fields: [componentMasterId], references: [id], onDelete: SetNull)
+  version         SalaryTemplateVersion  @relation(fields: [templateVersionId], references: [id], onDelete: Cascade)
+  componentMaster SalaryComponentMaster? @relation(fields: [componentMasterId], references: [id], onDelete: SetNull)
 
   @@index([templateVersionId])
   @@map("salary_template_items")
 }
 
 model EmployeeSalaryAssignment {
-  id                String            @id @default(uuid())
-  employeeId        String            @unique @map("employee_id")
-  templateId        String?           @map("template_id")
-  currentRevisionId String?           @unique @map("current_revision_id")
-  paymentMode       String            @default("BANK_TRANSFER") @map("payment_mode")
-  bankName          String?           @map("bank_name")
-  accountNo         String?           @map("account_no")
-  ifscCode          String?           @map("ifsc_code")
-  panNumber         String?           @map("pan_number")
-  pfNumber          String?           @map("pf_number")
-  uanNumber         String?           @map("uan_number")
-  esiNumber         String?           @map("esi_number")
-  status            TemplateStatus    @default(ACTIVE)
-  effectiveFrom     DateTime          @default(now()) @map("effective_from") @db.Date
-  effectiveTo       DateTime?         @map("effective_to") @db.Date
-  createdBy         String?           @map("created_by")
-  createdAt         DateTime          @default(now()) @map("created_at")
-  updatedAt         DateTime          @updatedAt @map("updated_at")
+  id                String         @id @default(uuid())
+  employeeId        String         @unique @map("employee_id")
+  templateId        String?        @map("template_id")
+  currentRevisionId String?        @unique @map("current_revision_id")
+  paymentMode       String         @default("BANK_TRANSFER") @map("payment_mode")
+  bankName          String?        @map("bank_name")
+  accountNo         String?        @map("account_no")
+  ifscCode          String?        @map("ifsc_code")
+  panNumber         String?        @map("pan_number")
+  pfNumber          String?        @map("pf_number")
+  uanNumber         String?        @map("uan_number")
+  esiNumber         String?        @map("esi_number")
+  status            TemplateStatus @default(ACTIVE)
+  effectiveFrom     DateTime       @default(now()) @map("effective_from") @db.Date
+  effectiveTo       DateTime?      @map("effective_to") @db.Date
+  createdBy         String?        @map("created_by")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
 
-  employee          Employee          @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  template          SalaryTemplate?   @relation(fields: [templateId], references: [id])
-  currentRevision   SalaryRevisionV2? @relation("CurrentRevision", fields: [currentRevisionId], references: [id])
-  revisions         SalaryRevisionV2[] @relation("AllRevisions")
+  employee        Employee           @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  template        SalaryTemplate?    @relation(fields: [templateId], references: [id])
+  currentRevision SalaryRevisionV2?  @relation("CurrentRevision", fields: [currentRevisionId], references: [id])
+  revisions       SalaryRevisionV2[] @relation("AllRevisions")
 
   @@index([employeeId])
   @@map("employee_salary_assignments")
 }
 
 model SalaryRevisionV2 {
-  id                String               @id @default(uuid())
-  assignmentId      String?              @map("assignment_id")
-  employeeId        String               @map("employee_id")
-  templateId        String?              @map("template_id")
-  templateVersionId String?              @map("template_version_id")
-  versionNumber     Int                  @default(1) @map("version_number")
-  annualCtc         Decimal              @default(0) @map("annual_ctc") @db.Decimal(15, 2)
-  monthlyCtc        Decimal              @default(0) @map("monthly_ctc") @db.Decimal(15, 2)
-  pfOptIn           Boolean              @default(true) @map("pf_opt_in")
-  vpfAmount         Decimal              @default(0) @map("vpf_amount") @db.Decimal(15, 2)
-  effectiveFrom     DateTime             @default(now()) @map("effective_from") @db.Date
-  effectiveTo       DateTime?            @map("effective_to") @db.Date
+  id                String         @id @default(uuid())
+  assignmentId      String?        @map("assignment_id")
+  employeeId        String         @map("employee_id")
+  templateId        String?        @map("template_id")
+  templateVersionId String?        @map("template_version_id")
+  versionNumber     Int            @default(1) @map("version_number")
+  annualCtc         Decimal        @default(0) @map("annual_ctc") @db.Decimal(15, 2)
+  monthlyCtc        Decimal        @default(0) @map("monthly_ctc") @db.Decimal(15, 2)
+  pfOptIn           Boolean        @default(true) @map("pf_opt_in")
+  vpfAmount         Decimal        @default(0) @map("vpf_amount") @db.Decimal(15, 2)
+  effectiveFrom     DateTime       @default(now()) @map("effective_from") @db.Date
+  effectiveTo       DateTime?      @map("effective_to") @db.Date
   reason            String?
-  documentUrl       String?              @map("document_url")
-  approvedAt        DateTime?            @map("approved_at")
-  status            RevisionStatus       @default(APPROVED)
-  createdBy         String?              @map("created_by")
-  createdAt         DateTime             @default(now()) @map("created_at")
-  updatedAt         DateTime             @updatedAt @map("updated_at")
+  documentUrl       String?        @map("document_url")
+  approvedAt        DateTime?      @map("approved_at")
+  status            RevisionStatus @default(APPROVED)
+  createdBy         String?        @map("created_by")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
 
   currentAssignment EmployeeSalaryAssignment? @relation("CurrentRevision")
   assignment        EmployeeSalaryAssignment? @relation("AllRevisions", fields: [assignmentId], references: [id], onDelete: Cascade)
-  employee          Employee             @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee          Employee                  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   items             SalaryRevisionItem[]
   payrollRecords    PayrollRecord[]
 
@@ -1055,60 +1057,60 @@ model SalaryRevisionV2 {
 }
 
 model SalaryRevisionItem {
-  id               String               @id @default(uuid())
-  revisionId       String               @map("revision_id")
+  id                String              @id @default(uuid())
+  revisionId        String              @map("revision_id")
   componentMasterId String?             @map("component_master_id")
-  code             String
-  name             String
-  type             SalaryComponentType  @default(EARNING)
-  calcType         ComponentCalcType    @default(FIXED) @map("calc_type")
-  monthlyAmount    Decimal              @default(0) @map("monthly_amount") @db.Decimal(15, 2)
-  annualAmount     Decimal              @default(0) @map("annual_amount") @db.Decimal(15, 2)
-  taxable          Boolean              @default(true)
-  includeInPFWage  Boolean              @default(false) @map("include_in_pf_wage")
-  includeInESIWage Boolean              @default(false) @map("include_in_esi_wage")
-  showInPayslip    Boolean              @default(true) @map("show_in_payslip")
-  statutoryType    StatutoryType?       @map("statutory_type")
-  sortOrder        Int                  @default(0) @map("sort_order")
+  code              String
+  name              String
+  type              SalaryComponentType @default(EARNING)
+  calcType          ComponentCalcType   @default(FIXED) @map("calc_type")
+  monthlyAmount     Decimal             @default(0) @map("monthly_amount") @db.Decimal(15, 2)
+  annualAmount      Decimal             @default(0) @map("annual_amount") @db.Decimal(15, 2)
+  taxable           Boolean             @default(true)
+  includeInPFWage   Boolean             @default(false) @map("include_in_pf_wage")
+  includeInESIWage  Boolean             @default(false) @map("include_in_esi_wage")
+  showInPayslip     Boolean             @default(true) @map("show_in_payslip")
+  statutoryType     StatutoryType?      @map("statutory_type")
+  sortOrder         Int                 @default(0) @map("sort_order")
 
-  revision         SalaryRevisionV2     @relation(fields: [revisionId], references: [id], onDelete: Cascade)
-  componentMaster  SalaryComponentMaster? @relation(fields: [componentMasterId], references: [id], onDelete: SetNull)
+  revision        SalaryRevisionV2       @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  componentMaster SalaryComponentMaster? @relation(fields: [componentMasterId], references: [id], onDelete: SetNull)
 
   @@index([revisionId])
   @@map("salary_revision_items")
 }
 
 model PayrollRecordItem {
-  id                String               @id @default(uuid())
-  payrollRecordId   String               @map("payroll_record_id")
-  componentId       String?              @map("component_id")
-  componentName     String               @map("component_name")
-  componentCode     String               @map("component_code")
-  componentType     SalaryComponentType  @default(EARNING) @map("component_type")
-  calculationType   ComponentCalcType    @default(FIXED) @map("calculation_type")
-  source            PayrollSource        @default(SALARY)
-  statutoryType     String?              @map("statutory_type")
-  amount            Decimal              @default(0) @db.Decimal(15, 2)
-  taxableAmount     Decimal              @default(0) @db.Decimal(15, 2) @map("taxable_amount")
+  id                String              @id @default(uuid())
+  payrollRecordId   String              @map("payroll_record_id")
+  componentId       String?             @map("component_id")
+  componentName     String              @map("component_name")
+  componentCode     String              @map("component_code")
+  componentType     SalaryComponentType @default(EARNING) @map("component_type")
+  calculationType   ComponentCalcType   @default(FIXED) @map("calculation_type")
+  source            PayrollSource       @default(SALARY)
+  statutoryType     String?             @map("statutory_type")
+  amount            Decimal             @default(0) @db.Decimal(15, 2)
+  taxableAmount     Decimal             @default(0) @map("taxable_amount") @db.Decimal(15, 2)
   remarks           String?
-  sortOrder         Int                  @default(0) @map("sort_order")
-  isSystemGenerated Boolean              @default(true) @map("is_system_generated")
+  sortOrder         Int                 @default(0) @map("sort_order")
+  isSystemGenerated Boolean             @default(true) @map("is_system_generated")
 
-  payrollRecord     PayrollRecord        @relation(fields: [payrollRecordId], references: [id], onDelete: Cascade)
+  payrollRecord PayrollRecord @relation(fields: [payrollRecordId], references: [id], onDelete: Cascade)
 
   @@index([payrollRecordId])
   @@map("payroll_record_items")
 }
 
 model SalaryComponent {
-  id            String         @id @default(uuid())
-  templateId    String         @map("template_id")
-  name          String
-  code          String
-  componentType String         @map("component_type")
-  calcType      String         @map("calc_type")
-  calcValue     Float          @default(0) @map("calc_value")
-  sortOrder     Int            @default(0) @map("sort_order")
+  id               String         @id @default(uuid())
+  templateId       String         @map("template_id")
+  name             String
+  code             String
+  componentType    String         @map("component_type")
+  calcType         String         @map("calc_type")
+  calcValue        Float          @default(0) @map("calc_value")
+  sortOrder        Int            @default(0) @map("sort_order")
   isActive         Boolean        @default(true) @map("is_active")
   isMandatory      Boolean        @default(false) @map("is_mandatory")
   showInPayslip    Boolean        @default(true) @map("show_in_payslip")
@@ -1347,10 +1349,10 @@ model ExpenseRequest {
   createdAt       DateTime       @default(now()) @map("created_at")
   updatedAt       DateTime       @updatedAt @map("updated_at")
 
-  org             Organization    @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  employee        Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  category        ExpenseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  department      Department?     @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  org        Organization    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  employee   Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  category   ExpenseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  department Department?     @relation(fields: [departmentId], references: [id], onDelete: Restrict)
 
   @@index([orgId])
   @@index([employeeId])
@@ -1477,8 +1479,8 @@ model EmployeeAsset {
   createdAt  DateTime  @default(now()) @map("created_at")
   updatedAt  DateTime  @updatedAt @map("updated_at")
 
-  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  employee   Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  org      Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  employee Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
   @@index([orgId])
   @@index([employeeId])
@@ -1500,7 +1502,7 @@ model ConferenceBooking {
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
-  org           Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   @@index([orgId, bookingDate])
   @@index([seriesId])
@@ -1561,20 +1563,20 @@ model InventoryAsset {
 }
 
 model InventoryAssetEvent {
-  id           String    @id @default(uuid())
-  orgId        String    @map("org_id")
-  assetId      String    @map("asset_id")
+  id           String   @id @default(uuid())
+  orgId        String   @map("org_id")
+  assetId      String   @map("asset_id")
   type         String
-  employeeId   String?   @map("employee_id")
-  employeeName String?   @map("employee_name")
-  eventDate    DateTime  @map("event_date") @db.Date
+  employeeId   String?  @map("employee_id")
+  employeeName String?  @map("employee_name")
+  eventDate    DateTime @map("event_date") @db.Date
   condition    String?
   remarks      String?
-  fromStatus   String?   @map("from_status")
-  toStatus     String?   @map("to_status")
+  fromStatus   String?  @map("from_status")
+  toStatus     String?  @map("to_status")
   meta         Json?
-  byName       String?   @map("by_name")
-  createdAt    DateTime  @default(now()) @map("created_at")
+  byName       String?  @map("by_name")
+  createdAt    DateTime @default(now()) @map("created_at")
 
   org      Organization   @relation(fields: [orgId], references: [id], onDelete: Cascade)
   asset    InventoryAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
@@ -1585,6 +1587,7 @@ model InventoryAssetEvent {
   @@index([orgId])
   @@map("inventory_asset_events")
 }
+
 // ── Learning (LMS, WEFIK Hub phase 1 — see docs/LMS-PLAN.md) ────────────────
 enum CourseStatus {
   DRAFT
@@ -1656,26 +1659,29 @@ enum QuizAttemptStatus {
 }
 
 model Course {
-  id               String       @id @default(uuid())
-  orgId            String       @map("org_id")
-  title            String
-  description      String?
-  thumbnailUrl     String?      @map("thumbnail_url")
-  category         String?
-  status           CourseStatus @default(DRAFT)
-  estimatedMinutes Int?         @map("estimated_minutes")
-  sequential       Boolean      @default(false)
-  createdById      String?      @map("created_by_id")
-  createdAt        DateTime     @default(now()) @map("created_at")
-  updatedAt        DateTime     @updatedAt @map("updated_at")
+  id                 String       @id @default(uuid())
+  orgId              String       @map("org_id")
+  title              String
+  description        String?
+  thumbnailUrl       String?      @map("thumbnail_url")
+  category           String?
+  status             CourseStatus @default(DRAFT)
+  estimatedMinutes   Int?         @map("estimated_minutes")
+  sequential         Boolean      @default(false)
+  /// Issue a PDF certificate when an employee completes the course.
+  certificateEnabled Boolean      @default(true) @map("certificate_enabled")
+  createdById        String?      @map("created_by_id")
+  createdAt          DateTime     @default(now()) @map("created_at")
+  updatedAt          DateTime     @updatedAt @map("updated_at")
 
-  org         Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  modules     CourseModule[]
-  lessons     Lesson[]
-  quizzes     Quiz[]
-  enrollments Enrollment[]
-  rules       AssignmentRule[]
-  paths       LearningPathCourse[]
+  org          Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  modules      CourseModule[]
+  lessons      Lesson[]
+  quizzes      Quiz[]
+  enrollments  Enrollment[]
+  rules        AssignmentRule[]
+  paths        LearningPathCourse[]
+  certificates Certificate[]
 
   @@index([orgId, status])
   @@map("lms_courses")
@@ -1808,6 +1814,7 @@ model Enrollment {
   lessonProgress LessonProgress[]
   quizAttempts   QuizAttempt[]
   quizUnlocks    QuizUnlock[]
+  certificate    Certificate?
 
   @@unique([employeeId, courseId])
   @@index([orgId, status])
@@ -1952,4 +1959,31 @@ model LmsHandoffCode {
 
   @@index([userId])
   @@map("lms_handoff_codes")
+}
+
+/// One certificate per completed enrollment. Names are copied in at issue time so a later
+/// rename of the employee, course or company does not change an issued certificate.
+model Certificate {
+  id           String   @id @default(uuid())
+  orgId        String   @map("org_id")
+  enrollmentId String   @unique @map("enrollment_id")
+  employeeId   String   @map("employee_id")
+  courseId     String   @map("course_id")
+  /// Random public code printed on the PDF, e.g. WFK-7K3M-Q9TD; used by the verify page.
+  code         String   @unique
+  employeeName String   @map("employee_name")
+  courseTitle  String   @map("course_title")
+  orgName      String   @map("org_name")
+  completedAt  DateTime @map("completed_at")
+  issuedAt     DateTime @default(now()) @map("issued_at")
+
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  enrollment Enrollment   @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  employee   Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  course     Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, issuedAt])
+  @@index([employeeId])
+  @@index([courseId])
+  @@map("lms_certificates")
 }

@@ -21,8 +21,11 @@ import { RequireAnyPermission, RequirePermissions } from '../../common/decorator
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Audit, AuditInterceptor } from '../../common/interceptors/audit.interceptor';
 import { LearningAdminService } from './learning-admin.service';
+import { LearningCertificatesService } from './learning-certificates.service';
+import { sendPdf } from './learner.controller';
 import { NoApiKeyGuard } from './no-api-key.guard';
 import {
+  CertificateFilterDto,
   CreateCourseDto,
   EnrollmentFilterDto,
   LessonDto,
@@ -55,7 +58,24 @@ const Id = () => new ParseUUIDPipe({ version: undefined });
 @UseInterceptors(AuditInterceptor)
 @Controller('learning/admin')
 export class LearningAdminController {
-  constructor(private readonly svc: LearningAdminService) {}
+  constructor(
+    private readonly svc: LearningAdminService,
+    private readonly certificates: LearningCertificatesService,
+  ) {}
+
+  // ── Certificates ──
+  @Get('certificates')
+  @RequireAnyPermission(REPORTS, MANAGE, GRADE)
+  listCertificates(@CurrentUser() u: any, @Query() q: CertificateFilterDto) {
+    return this.certificates.listForOrg(u.orgId, q);
+  }
+
+  @Get('certificates/:id/pdf')
+  @RequireAnyPermission(REPORTS, MANAGE, GRADE)
+  async certificatePdf(@CurrentUser() u: any, @Param('id', Id()) id: string, @Res() res: Response) {
+    const c = await this.certificates.mustGet(u.orgId, id);
+    sendPdf(res, await this.certificates.renderPdf(c), this.certificates.fileName(c));
+  }
 
   // ── Courses ──
   @Get('courses')

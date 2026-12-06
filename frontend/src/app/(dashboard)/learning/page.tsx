@@ -25,7 +25,7 @@ export default function LearningCoursesPage() {
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
   const [creating, setCreating] = useState(false);
-  const [form, setForm] = useState({ title: '', description: '', category: '', estimatedMinutes: '', sequential: false });
+  const [form, setForm] = useState({ title: '', description: '', category: '', estimatedMinutes: '', sequential: false, certificateEnabled: true });
 
   const courses = useQuery({
     queryKey: ['learning', 'courses', status, search],
@@ -42,6 +42,7 @@ export default function LearningCoursesPage() {
           category: form.category || undefined,
           estimatedMinutes: form.estimatedMinutes ? Number(form.estimatedMinutes) : undefined,
           sequential: form.sequential,
+          certificateEnabled: form.certificateEnabled,
         }),
       ),
     onSuccess: (c: any) => {
@@ -155,6 +156,10 @@ export default function LearningCoursesPage() {
               <span>
                 <strong>Sequential</strong> — learners must finish each lesson (and its required quiz) before the next one unlocks.
               </span>
+            </label>
+            <label className="flex items-start gap-2 text-sm text-gray-700">
+              <input type="checkbox" className="mt-0.5" checked={form.certificateEnabled} onChange={(e) => setForm({ ...form, certificateEnabled: e.target.checked })} />
+              <span><strong>Certificate</strong> — give a PDF certificate when someone completes the course.</span>
             </label>
           </div>
         </Modal>

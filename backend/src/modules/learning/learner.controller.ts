@@ -6,11 +6,13 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Res,
   UploadedFile,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Response } from 'express';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { memoryStorage } from 'multer';
 import * as path from 'path';
@@ -18,11 +20,20 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Audit, AuditInterceptor } from '../../common/interceptors/audit.interceptor';
 import { LearnerService } from './learner.service';
+import { LearningCertificatesService } from './learning-certificates.service';
 import { NoApiKeyGuard } from './no-api-key.guard';
 import { ProofLinkDto, SaveAnswersDto, VideoProgressDto } from './dto/learning.dto';
 
 const Id = () => new ParseUUIDPipe({ version: undefined });
 const PROOF_TYPES = ['.pdf', '.png', '.jpg', '.jpeg', '.webp'];
+
+export function sendPdf(res: Response, buffer: Buffer, fileName: string) {
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${fileName.replace(/[^a-zA-Z0-9._-]/g, '')}"`);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Length', buffer.length);
+  res.send(buffer);
+}
 
 /**
  * Learner side (lms.wefik.in). Any signed-in employee; access is checked per call
@@ -34,7 +45,24 @@ const PROOF_TYPES = ['.pdf', '.png', '.jpg', '.jpeg', '.webp'];
 @UseInterceptors(AuditInterceptor)
 @Controller('learning/me')
 export class LearnerController {
-  constructor(private readonly svc: LearnerService) {}
+  constructor(
+    private readonly svc: LearnerService,
+    private readonly certificates: LearningCertificatesService,
+  ) {}
+
+  // ── Certificates (own only) ──
+  @Get('certificates')
+  async myCertificates(@CurrentUser() u: any) {
+    const l = await this.svc.learner(u);
+    return this.certificates.listForEmployee(l.orgId, l.employeeId);
+  }
+
+  @Get('certificates/:id/pdf')
+  async myCertificatePdf(@CurrentUser() u: any, @Param('id', Id()) id: string, @Res() res: Response) {
+    const l = await this.svc.learner(u);
+    const c = await this.certificates.mustGet(l.orgId, id, l.employeeId);
+    sendPdf(res, await this.certificates.renderPdf(c), this.certificates.fileName(c));
+  }
 
   @Get()
   me(@CurrentUser() u: any) {

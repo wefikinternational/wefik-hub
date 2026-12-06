@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Check, ExternalLink, Eye, Loader2, Search, X } from 'lucide-react';
+import { Award, Check, ExternalLink, Eye, Loader2, Search, X } from 'lucide-react';
+import { openApiFile } from '@/lib/open-file';
 import Topbar from '@/components/layout/Topbar';
 import NoPermission from '@/components/ui/NoPermission';
 import Pagination from '@/components/ui/Pagination';
@@ -13,7 +14,7 @@ import {
   labelCls, unwrap, useLearningAccess,
 } from '@/components/learning/shared';
 
-type View = 'overview' | 'employees' | 'enrollments' | 'proofs';
+type View = 'overview' | 'employees' | 'enrollments' | 'proofs' | 'certificates';
 
 export default function LearningProgressPage() {
   const access = useLearningAccess();
@@ -29,6 +30,7 @@ export default function LearningProgressPage() {
     { key: 'employees', label: 'By employee', show: access.reports },
     { key: 'enrollments', label: 'Enrollments', show: access.reports || access.grade },
     { key: 'proofs', label: 'Proofs to review', show: access.grade },
+    { key: 'certificates', label: 'Certificates', show: access.reports || access.grade || access.manage },
   ];
   const current = views.find((v) => v.key === view && v.show) ? view : views.find((v) => v.show)!.key;
 
@@ -52,6 +54,7 @@ export default function LearningProgressPage() {
         {current === 'employees' && <ByEmployee />}
         {current === 'enrollments' && <Enrollments canManage={access.manage} canGrade={access.grade} />}
         {current === 'proofs' && <Proofs />}
+        {current === 'certificates' && <Certificates />}
       </div>
     </div>
   );
@@ -399,6 +402,57 @@ function Proofs() {
           <textarea rows={3} className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} autoFocus />
         </Modal>
       )}
+    </>
+  );
+}
+
+type CertRow = {
+  id: string; code: string; employeeName: string; courseTitle: string; completedAt: string; issuedAt: string;
+  employee: { id: string; employeeCode: string | null; department: { name: string } | null } | null;
+};
+
+function Certificates() {
+  const [search, setSearch] = useState('');
+  const q = useQuery({
+    queryKey: ['learning', 'certificates', search],
+    queryFn: async () => (unwrap(await api.get('/learning/admin/certificates', { params: { search: search.trim() || undefined } })) ?? []) as CertRow[],
+  });
+  const open = async (c: CertRow) => {
+    try { await openApiFile(`/api/v1/learning/admin/certificates/${c.id}/pdf`); }
+    catch (e) { toast.error(errMsg(e)); }
+  };
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        <div className="relative w-72"><Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" /><input className={`${inputCls} pl-9`} placeholder="Search name, course or certificate ID" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        <p className="text-xs text-gray-500">Issued automatically when someone completes a course that gives certificates. Anyone can check an ID on the learning site at /verify.</p>
+      </div>
+      <div className={`${cardCls} overflow-x-auto`}>
+        <table className="w-full text-sm">
+          <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+            <tr>
+              <th className="text-left px-4 py-2">Employee</th><th className="text-left px-4 py-2">Course</th>
+              <th className="text-left px-4 py-2">Completed</th><th className="text-left px-4 py-2">Certificate ID</th><th className="px-4 py-2" />
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {q.isLoading && <tr><td colSpan={5} className="py-10 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-gray-400" /></td></tr>}
+            {!q.isLoading && !(q.data ?? []).length && <tr><td colSpan={5} className="py-10 text-center text-gray-400">No certificates yet</td></tr>}
+            {(q.data ?? []).map((c) => (
+              <tr key={c.id}>
+                <td className="px-4 py-2">
+                  <p className="font-medium text-gray-900">{c.employeeName}</p>
+                  <p className="text-xs text-gray-400">{[c.employee?.employeeCode, c.employee?.department?.name].filter(Boolean).join(' · ')}</p>
+                </td>
+                <td className="px-4 py-2 text-gray-700">{c.courseTitle}</td>
+                <td className="px-4 py-2 text-gray-700">{fmtDate(c.completedAt)}</td>
+                <td className="px-4 py-2 font-mono text-gray-700">{c.code}</td>
+                <td className="px-4 py-2 text-right"><button className={btnGhost} onClick={() => open(c)}><Award className="w-4 h-4" /> View PDF</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

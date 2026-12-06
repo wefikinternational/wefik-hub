@@ -69,3 +69,16 @@ export function clearSession() {
 export const hasSession = () => typeof window !== 'undefined' && !!localStorage.getItem('lms.accessToken');
 
 export default api;
+
+/** Fetch a file from our API with the token and save it (a bare link would not carry the token). */
+export async function downloadFile(path: string, fileName: string) {
+  const res = await api.get(path, { responseType: 'blob' });
+  const url = URL.createObjectURL(res.data as Blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}

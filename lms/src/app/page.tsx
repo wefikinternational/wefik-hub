@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Award, BookOpen, CheckCircle2, Clock, Loader2, PlayCircle, Target } from 'lucide-react';
 import Shell from '@/components/Shell';
+import { MyCertificates } from '@/components/Certificates';
 import { Progress, StatusPill, card } from '@/components/ui';
 import api, { unwrap } from '@/lib/api';
 import { cn, fmtDate } from '@/lib/format';
@@ -103,6 +104,8 @@ function DashboardBody() {
           ))}
         </div>
       )}
+
+      <MyCertificates />
     </>
   );
 }

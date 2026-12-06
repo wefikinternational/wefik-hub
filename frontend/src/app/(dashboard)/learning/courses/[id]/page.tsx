@@ -29,7 +29,7 @@ type Quiz = {
 };
 type Course = {
   id: string; title: string; description: string | null; category: string | null; thumbnailUrl: string | null; status: string;
-  estimatedMinutes: number | null; sequential: boolean; modules: Mod[]; quizzes: Quiz[];
+  estimatedMinutes: number | null; sequential: boolean; certificateEnabled: boolean; modules: Mod[]; quizzes: Quiz[];
 };
 
 const typeIcon = (t: string) =>
@@ -124,6 +124,7 @@ export default function CourseBuilderPage() {
                     {c.category && <span>Category: {c.category}</span>}
                     {c.estimatedMinutes ? <span>~{c.estimatedMinutes} min</span> : null}
                     <span>{c.sequential ? 'Sequential (lessons unlock in order)' : 'Free order'}</span>
+                    <span>{c.certificateEnabled === false ? 'No certificate' : 'Certificate on completion'}</span>
                   </div>
                 </div>
                 {!ro && (
@@ -279,12 +280,14 @@ function CourseDetailsModal({ course, onClose, onSaved }: { course: Course; onCl
   const [f, setF] = useState({
     title: course.title, description: course.description ?? '', category: course.category ?? '',
     thumbnailUrl: course.thumbnailUrl ?? '', estimatedMinutes: course.estimatedMinutes?.toString() ?? '', sequential: course.sequential,
+    certificateEnabled: course.certificateEnabled !== false,
   });
   const save = useMutation({
     mutationFn: () =>
       api.patch(`/learning/admin/courses/${course.id}`, {
         title: f.title, description: f.description, category: f.category, thumbnailUrl: f.thumbnailUrl,
         estimatedMinutes: f.estimatedMinutes ? Number(f.estimatedMinutes) : undefined, sequential: f.sequential,
+        certificateEnabled: f.certificateEnabled,
       }),
     onSuccess: () => { toast.success('Saved'); onSaved(); onClose(); },
     onError: (e) => toast.error(errMsg(e)),
@@ -304,6 +307,9 @@ function CourseDetailsModal({ course, onClose, onSaved }: { course: Course; onCl
         <div><label className={labelCls}>Thumbnail image URL</label><input className={inputCls} placeholder="https://…" value={f.thumbnailUrl} onChange={(e) => setF({ ...f, thumbnailUrl: e.target.value })} /></div>
         <label className="flex items-center gap-2 text-sm text-gray-700">
           <input type="checkbox" checked={f.sequential} onChange={(e) => setF({ ...f, sequential: e.target.checked })} /> Sequential (lessons unlock in order)
+        </label>
+        <label className="flex items-center gap-2 text-sm text-gray-700">
+          <input type="checkbox" checked={f.certificateEnabled} onChange={(e) => setF({ ...f, certificateEnabled: e.target.checked })} /> Issue a certificate when someone completes the course
         </label>
       </div>
     </Modal>

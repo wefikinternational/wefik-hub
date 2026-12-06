@@ -103,6 +103,7 @@ export class LearningAdminService {
         category: dto.category,
         estimatedMinutes: dto.estimatedMinutes,
         sequential: dto.sequential ?? false,
+        certificateEnabled: dto.certificateEnabled ?? true,
         createdById: user.id,
       },
     });
@@ -126,6 +127,7 @@ export class LearningAdminService {
         category: dto.category,
         estimatedMinutes: dto.estimatedMinutes,
         sequential: dto.sequential,
+        certificateEnabled: dto.certificateEnabled,
         status: dto.status,
       },
     });

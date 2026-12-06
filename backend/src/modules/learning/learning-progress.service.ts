@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { effectiveStatus } from './learning.utils';
+import { LearningCertificatesService } from './learning-certificates.service';
 
 type Db = PrismaService | Prisma.TransactionClient;
 
@@ -50,7 +51,10 @@ export interface QuizState {
  */
 @Injectable()
 export class LearningProgressService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private certificates: LearningCertificatesService,
+  ) {}
 
   async loadCourseTree(db: Db, orgId: string, courseId: string) {
     const course = await db.course.findFirst({
@@ -219,6 +223,8 @@ export class LearningProgressService {
     if (anyActivity && !e.startedAt) data.startedAt = new Date();
 
     await db.enrollment.update({ where: { id: enrollmentId }, data });
+    // Certificate as soon as the course is complete (same transaction as the completion).
+    if (complete) await this.certificates.issueIfDue(db, enrollmentId);
     return state;
   }
 

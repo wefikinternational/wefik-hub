@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, CheckCircle2, Circle, Clock, FileText, HelpCircle, Hourglass, Link2, Loader2, Lock, PlayCircle } from 'lucide-react';
 import Shell from '@/components/Shell';
+import { DownloadCertificateButton, useMyCertificates } from '@/components/Certificates';
 import { Progress, StatusPill, card } from '@/components/ui';
 import api, { errMsg, unwrap } from '@/lib/api';
 import { cn, fmtDate, fmtDuration } from '@/lib/format';
@@ -22,10 +23,12 @@ const lessonIcon = (type: string) =>
 function CourseBody() {
   const { id } = useParams<{ id: string }>();
   const q = useQuery({ queryKey: ['course', id], queryFn: async () => unwrap(await api.get(`/learning/me/courses/${id}`)) });
+  const certs = useMyCertificates(q.data?.enrollment?.status === 'COMPLETED');
 
   if (q.isLoading) return <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>;
   if (q.isError) return <p className="text-center py-20 text-slate-600">{errMsg(q.error)}</p>;
   const d = q.data;
+  const cert = certs.data?.find((c) => c.courseId === d.course.id);
   const quizzesFor = (lessonId: string | null) => d.quizzes.filter((x: any) => x.lessonId === lessonId);
 
   return (
@@ -39,7 +42,10 @@ function CourseBody() {
             <h1 className="text-2xl font-bold text-slate-900">{d.course.title}</h1>
             {d.course.description && <p className="text-sm text-slate-600 mt-2 whitespace-pre-line">{d.course.description}</p>}
           </div>
-          <StatusPill status={d.enrollment.status} />
+          <div className="flex items-center gap-2">
+            {cert && <DownloadCertificateButton cert={cert} primary />}
+            <StatusPill status={d.enrollment.status} />
+          </div>
         </div>
         <div className="flex items-center gap-3 mt-5"><Progress pct={d.totals.pct} /><span className="text-sm font-semibold text-slate-700 w-12 text-right">{d.totals.pct}%</span></div>
         <p className="text-xs text-slate-500 mt-2 flex flex-wrap gap-x-4">

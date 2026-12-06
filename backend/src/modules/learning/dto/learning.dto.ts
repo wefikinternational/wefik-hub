@@ -35,6 +35,7 @@ export class CreateCourseDto {
   @IsOptional() @IsString() @MaxLength(100) category?: string;
   @IsOptional() @IsInt() @Min(0) @Max(100000) estimatedMinutes?: number;
   @IsOptional() @IsBoolean() sequential?: boolean;
+  @IsOptional() @IsBoolean() certificateEnabled?: boolean;
 }
 
 export class UpdateCourseDto {
@@ -44,6 +45,7 @@ export class UpdateCourseDto {
   @IsOptional() @IsString() @MaxLength(100) category?: string;
   @IsOptional() @IsInt() @Min(0) @Max(100000) estimatedMinutes?: number;
   @IsOptional() @IsBoolean() sequential?: boolean;
+  @IsOptional() @IsBoolean() certificateEnabled?: boolean;
   @IsOptional() @IsEnum(CourseStatus) status?: CourseStatus;
 }
 
@@ -221,4 +223,10 @@ export class ProofLinkDto {
 export class SaveAnswersDto {
   /** { [questionId]: string[] } — option ids, or [text] for SHORT */
   @IsObject() answers: Record<string, string[]>;
+}
+
+export class CertificateFilterDto {
+  @IsOptional() @IsUUID() courseId?: string;
+  @IsOptional() @IsUUID() employeeId?: string;
+  @IsOptional() @IsString() @MaxLength(100) search?: string;
 }

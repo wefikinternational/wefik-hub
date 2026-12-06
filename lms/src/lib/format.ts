@@ -3,6 +3,7 @@ export const fmtDate = (d?: string | null) =>
 
 export const fmtDuration = (sec?: number | null) => {
   if (!sec) return '';
+  if (sec < 60) return `${Math.round(sec)} sec`;
   const m = Math.round(sec / 60);
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ''}`.trim();
 };

@@ -34,7 +34,7 @@ export default function OpenLmsPage() {
 
   return (
     <div>
-      <Topbar title="My Learning" breadcrumb={['Learning', 'My Learning']} />
+      <Topbar title="My Learning" breadcrumb={['Learning']} />
       <div className="flex flex-col items-center justify-center py-24 text-center px-6">
         <div className="w-14 h-14 rounded-2xl bg-brand-50 flex items-center justify-center mb-4">
           <GraduationCap className="w-7 h-7 text-brand-600" />

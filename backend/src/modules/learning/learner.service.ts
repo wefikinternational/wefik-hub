@@ -15,6 +15,7 @@ import {
   mergeSegments,
   safeHttpUrl,
   shuffled,
+  bestScoreAverages,
 } from './learning.utils';
 
 /** Seconds of slack after a timed quiz expires (network latency). */
@@ -86,10 +87,12 @@ export class LearnerService {
         completedAt: r.completedAt,
         course: r.course,
       }));
-    const scores = await this.prisma.quizAttempt.aggregate({
+    const scoresRows = await this.prisma.quizAttempt.groupBy({
+      by: ['employeeId', 'quizId'],
       where: { employeeId: l.employeeId, orgId: l.orgId, status: 'SUBMITTED' },
-      _avg: { scorePct: true },
+      _max: { scorePct: true },
     });
+    const scores = bestScoreAverages(scoresRows);
     const n = (s: string) => courses.filter((c) => c.status === s).length;
     return {
       stats: {
@@ -99,7 +102,7 @@ export class LearnerService {
         completed: n('COMPLETED'),
         overdue: n('OVERDUE'),
         overallPct: courses.length ? Math.round(courses.reduce((s, c) => s + c.progressPct, 0) / courses.length) : 0,
-        avgScore: scores._avg.scorePct != null ? Math.round(scores._avg.scorePct) : null,
+        avgScore: scores.overall,
       },
       courses,
     };

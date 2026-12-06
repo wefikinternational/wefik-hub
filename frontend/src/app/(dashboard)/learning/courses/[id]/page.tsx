@@ -100,7 +100,7 @@ export default function CourseBuilderPage() {
 
   return (
     <div>
-      <Topbar title={c?.title ?? 'Course'} breadcrumb={['Learning', 'Courses', c?.title ?? '']} />
+      <Topbar title={c?.title ?? 'Course'} breadcrumb={['Learning', 'Courses']} />
       <div className="p-4 md:p-6">
         <LearningTabs />
         <Link href="/learning" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 mb-3">

@@ -31,7 +31,7 @@ import {
   UpdateQuizDto,
   UpdateRuleDto,
 } from './dto/learning.dto';
-import { NO_LMS_STATUSES, effectiveStatus, normalizeLesson } from './learning.utils';
+import { NO_LMS_STATUSES, bestScoreAverages, effectiveStatus, normalizeLesson } from './learning.utils';
 
 @Injectable()
 export class LearningAdminService {
@@ -829,14 +829,16 @@ export class LearningAdminService {
     }
     totals.avgProgress = rows.length ? Math.round(totals.avgProgress / rows.length) : 0;
 
-    const scores = await this.prisma.quizAttempt.aggregate({
+    const scoresRows = await this.prisma.quizAttempt.groupBy({
+      by: ['employeeId', 'quizId'],
       where: { orgId, status: 'SUBMITTED' },
-      _avg: { scorePct: true },
+      _max: { scorePct: true },
     });
+    const scores = bestScoreAverages(scoresRows);
     const pendingProofs = await this.prisma.lessonProgress.count({ where: { orgId, status: 'PENDING_APPROVAL' } });
 
     return {
-      totals: { ...totals, avgScore: scores._avg.scorePct != null ? Math.round(scores._avg.scorePct) : null, pendingProofs },
+      totals: { ...totals, avgScore: scores.overall, pendingProofs },
       byDepartment: [...byDept.values()]
         .map((d) => ({
           id: d.id, name: d.name, employees: d.employees.size, enrollments: d.enrollments, completed: d.completed,
@@ -873,12 +875,12 @@ export class LearningAdminService {
         },
       },
     });
-    const scoreRows = await this.prisma.quizAttempt.groupBy({
-      by: ['employeeId'],
+    const scoreByRows = await this.prisma.quizAttempt.groupBy({
+      by: ['employeeId', 'quizId'],
       where: { orgId, status: 'SUBMITTED', employeeId: { in: emps.map((e) => e.id) } },
-      _avg: { scorePct: true },
+      _max: { scorePct: true },
     });
-    const scoreBy = new Map(scoreRows.map((s) => [s.employeeId, s._avg.scorePct]));
+    const scoreBy = bestScoreAverages(scoreByRows).byEmployee;
     return emps.map((e) => {
       const st = e.enrollments.map((x) => effectiveStatus(x, now));
       const n = (s: string) => st.filter((x) => x === s).length;
@@ -894,7 +896,7 @@ export class LearningAdminService {
         notStarted: n('NOT_STARTED'),
         overdue: n('OVERDUE'),
         avgProgress: e.enrollments.length ? Math.round(e.enrollments.reduce((s, x) => s + x.progressPct, 0) / e.enrollments.length) : 0,
-        avgScore: scoreBy.get(e.id) != null ? Math.round(scoreBy.get(e.id)!) : null,
+        avgScore: scoreBy.get(e.id) ?? null,
       };
     });
   }

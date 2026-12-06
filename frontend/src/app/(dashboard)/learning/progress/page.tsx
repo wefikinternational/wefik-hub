@@ -19,9 +19,9 @@ export default function LearningProgressPage() {
   const access = useLearningAccess();
   const [view, setView] = useState<View>('overview');
 
-  if (access.loading) return <Topbar title="Learning" breadcrumb={['Learning', 'Progress']} />;
+  if (access.loading) return <Topbar title="Progress & Grading" breadcrumb={['Learning']} />;
   if (!access.reports && !access.grade) {
-    return (<div><Topbar title="Learning" breadcrumb={['Learning', 'Progress']} /><NoPermission action="view learning progress" /></div>);
+    return (<div><Topbar title="Progress & Grading" breadcrumb={['Learning']} /><NoPermission action="view learning progress" /></div>);
   }
 
   const views: { key: View; label: string; show: boolean }[] = [
@@ -34,7 +34,7 @@ export default function LearningProgressPage() {
 
   return (
     <div>
-      <Topbar title="Learning" breadcrumb={['Learning', 'Progress & grading']} />
+      <Topbar title="Progress & Grading" breadcrumb={['Learning']} />
       <div className="p-4 md:p-6">
         <LearningTabs />
         <div className="inline-flex bg-gray-100 rounded-lg p-1 mb-5">

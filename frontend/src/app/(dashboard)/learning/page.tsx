@@ -51,11 +51,11 @@ export default function LearningCoursesPage() {
     onError: (e) => toast.error(errMsg(e)),
   });
 
-  if (access.loading) return <Topbar title="Learning" breadcrumb={['Learning', 'Courses']} />;
+  if (access.loading) return <Topbar title="Courses" breadcrumb={['Learning']} />;
   if (!access.view) {
     return (
       <div>
-        <Topbar title="Learning" breadcrumb={['Learning', 'Courses']} />
+        <Topbar title="Courses" breadcrumb={['Learning']} />
         <NoPermission action="manage learning" />
       </div>
     );
@@ -63,7 +63,7 @@ export default function LearningCoursesPage() {
 
   return (
     <div>
-      <Topbar title="Learning" breadcrumb={['Learning', 'Courses']} />
+      <Topbar title="Courses" breadcrumb={['Learning']} />
       <div className="p-4 md:p-6">
         <LearningTabs />
         <div className="flex flex-wrap items-center gap-2 mb-4">

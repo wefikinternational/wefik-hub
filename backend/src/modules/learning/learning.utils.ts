@@ -154,3 +154,24 @@ export function shuffled<T>(arr: T[]): T[] {
   }
   return a;
 }
+
+/**
+ * Quiz score averages that count each person's BEST submitted attempt per quiz once,
+ * so a failed first try does not drag down a later pass (or a retaken quiz count twice).
+ * `rows` = groupBy(['employeeId','quizId'], _max.scorePct). Returns the average per employee
+ * and over all (employee, quiz) pairs; null when there is nothing to average.
+ */
+export function bestScoreAverages(rows: { employeeId: string; _max: { scorePct: number | null } }[]) {
+  const per = new Map<string, { sum: number; n: number }>();
+  let sum = 0, n = 0;
+  for (const r of rows) {
+    const v = r._max.scorePct;
+    if (v == null) continue;
+    const p = per.get(r.employeeId) ?? { sum: 0, n: 0 };
+    p.sum += v; p.n++;
+    per.set(r.employeeId, p);
+    sum += v; n++;
+  }
+  const byEmployee = new Map([...per].map(([id, p]) => [id, Math.round(p.sum / p.n)]));
+  return { byEmployee, overall: n ? Math.round(sum / n) : null };
+}

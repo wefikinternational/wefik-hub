@@ -55,11 +55,11 @@ function DashboardBody() {
       {next && (
         <Link href={`/courses/${next.course.id}`} className={`${card} mt-5 p-5 flex items-center gap-4 hover:shadow-md transition-shadow`}>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-brand-600 uppercase">Continue learning</p>
+            <p className="text-xs font-semibold text-brand-600 uppercase">{next.progressPct > 0 ? 'Continue learning' : 'Up next'}</p>
             <p className="font-semibold text-slate-900 truncate mt-0.5">{next.course.title}</p>
             <div className="flex items-center gap-3 mt-2"><Progress pct={next.progressPct} className="max-w-xs" /><span className="text-xs text-slate-500">{next.progressPct}%</span></div>
           </div>
-          <span className="px-4 py-2 rounded-lg bg-brand-600 text-white text-sm font-semibold">Resume</span>
+          <span className="px-4 py-2 rounded-lg bg-brand-600 text-white text-sm font-semibold">{next.progressPct > 0 ? 'Resume' : 'Start'}</span>
         </Link>
       )}
 
@@ -89,7 +89,7 @@ function DashboardBody() {
                 {i.course.category && <p className="text-xs text-brand-600 font-semibold">{i.course.category}</p>}
                 <h3 className="font-semibold text-slate-900 mt-0.5 line-clamp-2">{i.course.title}</h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  {i.course._count.lessons} lessons{i.course._count.quizzes ? ` · ${i.course._count.quizzes} quizzes` : ''}
+                  {i.course._count.lessons} {i.course._count.lessons === 1 ? 'lesson' : 'lessons'}{i.course._count.quizzes ? ` · ${i.course._count.quizzes} ${i.course._count.quizzes === 1 ? 'quiz' : 'quizzes'}` : ''}
                   {i.course.estimatedMinutes ? ` · ~${i.course.estimatedMinutes} min` : ''}
                   {!i.mandatory && ' · optional'}
                 </p>

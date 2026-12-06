@@ -38,12 +38,12 @@ export default function LearningRulesPage() {
     onError: (e) => toast.error(errMsg(e)),
   });
 
-  if (access.loading) return <Topbar title="Learning" breadcrumb={['Learning', 'Rules']} />;
-  if (!access.view) return (<div><Topbar title="Learning" breadcrumb={['Learning', 'Rules']} /><NoPermission action="view assignment rules" /></div>);
+  if (access.loading) return <Topbar title="Assignment Rules" breadcrumb={['Learning']} />;
+  if (!access.view) return (<div><Topbar title="Assignment Rules" breadcrumb={['Learning']} /><NoPermission action="view assignment rules" /></div>);
 
   return (
     <div>
-      <Topbar title="Learning" breadcrumb={['Learning', 'Assignment rules']} />
+      <Topbar title="Assignment Rules" breadcrumb={['Learning']} />
       <div className="p-4 md:p-6">
         <LearningTabs />
         <div className="flex flex-wrap items-center gap-2 mb-4">

@@ -32,12 +32,12 @@ export default function LearningPathsPage() {
     onError: (e) => toast.error(errMsg(e)),
   });
 
-  if (access.loading) return <Topbar title="Learning" breadcrumb={['Learning', 'Paths']} />;
-  if (!access.view) return (<div><Topbar title="Learning" breadcrumb={['Learning', 'Paths']} /><NoPermission action="view learning paths" /></div>);
+  if (access.loading) return <Topbar title="Learning Paths" breadcrumb={['Learning']} />;
+  if (!access.view) return (<div><Topbar title="Learning Paths" breadcrumb={['Learning']} /><NoPermission action="view learning paths" /></div>);
 
   return (
     <div>
-      <Topbar title="Learning" breadcrumb={['Learning', 'Paths']} />
+      <Topbar title="Learning Paths" breadcrumb={['Learning']} />
       <div className="p-4 md:p-6">
         <LearningTabs />
         <div className="flex items-center justify-between mb-4">

@@ -1,3 +1,4 @@
+import { dayKey, isWorkDate } from '../../common/work-calendar';
 import { assertEmployeesInOrg } from '../../common/tenant/tenant.util';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -937,7 +938,7 @@ export class PayrollService {
       where: { orgId, date: { gte: from, lte: to }, restricted: false },
       select: { date: true },
     });
-    const holidaySet = new Set(holidays.map(h => h.date.toISOString().split('T')[0]));
+    const holidaySet = new Set(holidays.map(h => dayKey(h.date)));
 
     // Fetch policies once for the org (safe — returns null if table not yet migrated)
     const [latePolicy, minHoursPolicy, leavePolicies, unapprovedLeavePolicy, workPolicy, specialDays] = await Promise.all([
@@ -948,7 +949,7 @@ export class PayrollService {
       this.prisma.workPolicy.findUnique({ where: { orgId } }).catch(() => null),
       this.prisma.specialWorkingDay.findMany({ where: { orgId, date: { gte: from, lte: to } }, select: { date: true } }).catch(() => []),
     ]);
-    const specialSet = new Set(specialDays.map(s => s.date.toISOString().split('T')[0]));
+    const specialSet = new Set(specialDays.map(s => dayKey(s.date)));
     const paidLeaveTypes = new Set(leavePolicies.filter(p => p.isPaid).map(p => p.leaveType));
     paidLeaveTypes.add('COMP_OFF');
     paidLeaveTypes.add('Compensatory Leave');
@@ -1101,7 +1102,7 @@ export class PayrollService {
             if (lStart <= lEnd) {
               const d = new Date(lStart);
               while (d <= lEnd) {
-                const ds = d.toISOString().split('T')[0];
+                const ds = dayKey(d);
                 if (isPaid) {
                   fullLeaveDates.add(ds);
                 }
@@ -1132,7 +1133,7 @@ export class PayrollService {
               select: { halfDay: true, date: true },
             });
             actualPresent = attRecords.reduce((s, a) => {
-              const dateStr = a.date.toISOString().split('T')[0];
+              const dateStr = dayKey(a.date);
               const isWorkingDay = this.checkIsWorkDay(a.date, workPolicy, holidaySet, specialSet);
               
               // Ignore attendance on non-working days so they don't offset weekday LOP
@@ -1821,27 +1822,6 @@ export class PayrollService {
   }
 
   private checkIsWorkDay(date: Date, policy: any, holidaySet: Set<string>, specialSet?: Set<string>): boolean {
-    const dateStr = date.toISOString().split('T')[0];
-    if (specialSet?.has(dateStr)) return true;
-    if (holidaySet.has(dateStr)) return false;
-
-    if (!policy) {
-      const dow = date.getDay();
-      return dow !== 0 && dow !== 6;
-    }
-
-    const daysMap: Record<number, string> = {
-      0: 'SUNDAY', 1: 'MONDAY', 2: 'TUESDAY', 3: 'WEDNESDAY', 4: 'THURSDAY', 5: 'FRIDAY', 6: 'SATURDAY',
-    };
-    const dayName = daysMap[date.getDay()];
-
-    if (!policy.workingDays.includes(dayName)) return false;
-
-    if (dayName === 'SATURDAY' && policy.weekendType === 'ALTERNATE_SATURDAY') {
-      const satIndex = Math.ceil(date.getDate() / 7);
-      if (policy.offSaturdays.includes(satIndex)) return false;
-    }
-
-    return true;
+    return isWorkDate(date, policy, holidaySet, specialSet);
   }
 }

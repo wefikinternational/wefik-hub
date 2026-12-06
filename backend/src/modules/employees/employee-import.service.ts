@@ -206,6 +206,12 @@ export class EmployeeImportService {
     const codeSet = new Set(employees.map(e => e.employeeCode));
     const mobileSet = new Set(employees.filter(e => e.mobile).map(e => e.mobile!.trim()));
     const personalEmailSet = new Set(employees.filter(e => e.personalEmail).map(e => e.personalEmail!.toLowerCase().trim()));
+    // Values taken by an earlier row of this same file (value -> row number), for clearer messages.
+    const seenInFile = new Map<string, number>();
+    const dupReason = (kind: string, value: string, fallback: string) => {
+      const row = seenInFile.get(`${kind}:${value}`);
+      return row ? `${kind} "${value}" is already used in row ${row} of this file — skipped` : fallback;
+    };
     const deptDesigSet = new Set(deptDesigs.map(dd => `${dd.departmentId}_${dd.designationId}`));
 
     // Build counts per year for sequence generation
@@ -321,7 +327,7 @@ export class EmployeeImportService {
         // Check duplicate email
         if (emailSet.has(email)) {
           result.skipped++;
-          result.errors.push({ row: rowNum, email, reason: 'Email already exists — skipped' });
+          result.errors.push({ row: rowNum, email, reason: dupReason('Work Email', email, 'Email already exists — skipped') });
           continue;
         }
 
@@ -329,7 +335,7 @@ export class EmployeeImportService {
         const mobile = row['Mobile']?.trim() || null;
         if (mobile && mobileSet.has(mobile)) {
           result.skipped++;
-          result.errors.push({ row: rowNum, email, reason: `Mobile number "${mobile}" already exists — skipped` });
+          result.errors.push({ row: rowNum, email, reason: dupReason('Mobile', mobile, `Mobile number "${mobile}" already exists — skipped`) });
           continue;
         }
 
@@ -337,7 +343,7 @@ export class EmployeeImportService {
         const personalEmail = row['Personal Email']?.toLowerCase().trim() || null;
         if (personalEmail && personalEmailSet.has(personalEmail)) {
           result.skipped++;
-          result.errors.push({ row: rowNum, email, reason: `Personal Email "${personalEmail}" already exists — skipped` });
+          result.errors.push({ row: rowNum, email, reason: dupReason('Personal Email', personalEmail, `Personal Email "${personalEmail}" already exists — skipped`) });
           continue;
         }
 
@@ -482,6 +488,8 @@ export class EmployeeImportService {
           let userId: string | undefined = undefined;
           const existingUser = await this.prisma.user.findUnique({ where: { email } });
           if (existingUser) {
+            // Never attach another organization's login to this org's employee.
+            if (existingUser.orgId !== orgId) throw new Error('This work email is already used by a login in another organization');
             userId = existingUser.id;
           } else {
             const tempPassword = generateTempPassword();
@@ -503,9 +511,10 @@ export class EmployeeImportService {
           result.created.push(emp.id);
         }
         emailSet.add(email);
-        if (mobile) mobileSet.add(mobile);
+        seenInFile.set(`Work Email:${email}`, rowNum);
+        if (mobile) { mobileSet.add(mobile); seenInFile.set(`Mobile:${mobile}`, rowNum); }
         const personalEmailVal = row['Personal Email']?.toLowerCase().trim() || null;
-        if (personalEmailVal) personalEmailSet.add(personalEmailVal);
+        if (personalEmailVal) { personalEmailSet.add(personalEmailVal); seenInFile.set(`Personal Email:${personalEmailVal}`, rowNum); }
 
         result.success++;
       } catch (err: any) {

@@ -1,3 +1,4 @@
+import { dayKey, eachDayKey, isWorkDayKey } from '../../common/work-calendar';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -140,24 +141,23 @@ export class ReportsService {
             },
         });
 
-        // Working days: Mon-Fri minus (non-restricted) holidays, counted only up to today
-        // so a month in progress does not show future days as absent.
-        // @db.Date columns come back as UTC midnight, so compare by y-m-d keys.
-        const localKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-        const utcKey = (d: Date) => `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
-        const holidays = await this.prisma.holiday.findMany({
-            where: { orgId, restricted: false, date: { gte: new Date(Date.UTC(year, month - 1, 1)), lte: new Date(Date.UTC(year, month, 0)) } },
-            select: { date: true },
-        });
-        const holidayKeys = new Set(holidays.map((h) => utcKey(h.date)));
-        const today = new Date();
-        const countUntil = to < today ? to : today;
-        const workingDayKeys: string[] = [];
-        const cur = new Date(from);
-        while (cur <= countUntil) {
-            if (cur.getDay() !== 0 && cur.getDay() !== 6 && !holidayKeys.has(localKey(cur))) workingDayKeys.push(localKey(cur));
-            cur.setDate(cur.getDate() + 1);
-        }
+        // Working days per the org WorkPolicy (weekly offs, alternate Saturdays), minus non-restricted
+        // holidays, plus special working days; counted only up to today so a month in progress
+        // does not show future days as absent. Same rules as payroll (common/work-calendar.ts).
+        const utcKey = (d: Date) => dayKey(d);
+        const monthFrom = new Date(Date.UTC(year, month - 1, 1));
+        const monthTo = new Date(Date.UTC(year, month, 0));
+        const [holidays, specials, policy] = await Promise.all([
+            this.prisma.holiday.findMany({ where: { orgId, restricted: false, date: { gte: monthFrom, lte: monthTo } }, select: { date: true } }),
+            this.prisma.specialWorkingDay.findMany({ where: { orgId, date: { gte: monthFrom, lte: monthTo } }, select: { date: true } }).catch(() => []),
+            this.prisma.workPolicy.findUnique({ where: { orgId } }).catch(() => null),
+        ]);
+        const holidayKeys = new Set(holidays.map((h) => dayKey(h.date)));
+        const specialKeys = new Set(specials.map((s) => dayKey(s.date)));
+        const todayKey = dayKey(new Date());
+        const lastKey = dayKey(monthTo) < todayKey ? dayKey(monthTo) : todayKey;
+        const workingDayKeys = eachDayKey(dayKey(monthFrom), lastKey)
+            .filter((k) => isWorkDayKey(k, policy, holidayKeys, specialKeys));
         const workingDays = workingDayKeys.length;
         const workingDaySet = new Set(workingDayKeys);
 

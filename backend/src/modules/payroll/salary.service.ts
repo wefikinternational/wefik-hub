@@ -1,3 +1,4 @@
+import { dayKey, isWorkDate } from "../../common/work-calendar";
 import {
   Injectable,
   NotFoundException,
@@ -827,28 +828,14 @@ export class SalaryService {
     return Math.round(n * 100) / 100;
   }
 
+  /** Working day per the org WorkPolicy, holidays and special working days (see common/work-calendar.ts). */
   private checkIsWorkDay(
     date: Date,
     workPolicy: any,
     holidaySet: Set<string>,
     specialSet: Set<string>,
   ): boolean {
-    const ds = date.toISOString().split("T")[0];
-    if (specialSet.has(ds)) return true;
-    if (holidaySet.has(ds)) return false;
-
-    const dayName = date
-      .toLocaleDateString("en-US", { weekday: "short" })
-      .toUpperCase();
-    const workDaysConfig = workPolicy?.workDays as Record<
-      string,
-      boolean
-    > | null;
-    if (workDaysConfig && workDaysConfig[dayName] !== undefined) {
-      return workDaysConfig[dayName];
-    }
-    const dayNum = date.getDay();
-    return dayNum !== 0 && dayNum !== 6;
+    return isWorkDate(date, workPolicy, holidaySet, specialSet);
   }
 
   private calcLateDeduction(
@@ -985,7 +972,7 @@ export class SalaryService {
       select: { date: true },
     });
     const holidaySet = new Set(
-      holidays.map((h) => h.date.toISOString().split("T")[0]),
+      holidays.map((h) => dayKey(h.date)),
     );
 
     const [
@@ -1016,7 +1003,7 @@ export class SalaryService {
     ]);
 
     const specialSet = new Set(
-      specialDays.map((s) => s.date.toISOString().split("T")[0]),
+      specialDays.map((s) => dayKey(s.date)),
     );
     const paidLeaveTypes = new Set(
       leavePolicies.filter((p) => p.isPaid).map((p) => p.leaveType),
@@ -1213,7 +1200,7 @@ export class SalaryService {
             if (lStart <= lEnd) {
               const d = new Date(lStart);
               while (d <= lEnd) {
-                const ds = d.toISOString().split("T")[0];
+                const ds = dayKey(d);
                 if (isPaid) fullLeaveDates.add(ds);
                 if (
                   this.checkIsWorkDay(d, workPolicy, holidaySet, specialSet)
@@ -1244,7 +1231,7 @@ export class SalaryService {
               select: { halfDay: true, date: true },
             });
             actualPresent = attRecords.reduce((sum, a) => {
-              const dateStr = a.date.toISOString().split("T")[0];
+              const dateStr = dayKey(a.date);
               const isWorkingDay = this.checkIsWorkDay(
                 a.date,
                 workPolicy,
@@ -1281,7 +1268,7 @@ export class SalaryService {
               });
         totalMinutesWorked = minuteRows.reduce((sum, r) => {
           const d = new Date(r.date);
-          const ds = d.toISOString().split("T")[0];
+          const ds = dayKey(d);
           if (
             !this.checkIsWorkDay(d, workPolicy, holidaySet, specialSet) ||
             fullLeaveDates.has(ds)

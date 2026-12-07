@@ -116,4 +116,4 @@ This project uses **Tailwind CSS v4**, which changed the setup:
 | 1 | Auth · Employees · Departments · Designations · Dashboard | ✅ Done |
 | 2 | Attendance · Leave · Shifts · Socket.IO real-time | ✅ Done |
 | 3 | Payroll · Reports · PDF Payslips · BullMQ queues | ✅ Done |
-| 4 | Bulk Import · Geo Fencing · Announcements · Audit Logs | ✅ Done |
+| 4 | Bulk Import · Announcements · Audit Logs | ✅ Done (geo fencing for check-in is not built) |

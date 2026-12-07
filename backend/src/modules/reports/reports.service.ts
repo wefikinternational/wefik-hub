@@ -2,6 +2,9 @@ import { dayKey, eachDayKey, isWorkDayKey } from '../../common/work-calendar';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 
+/** Ceiling for one report (per year for payroll: ×12). Far above any real org; stops a runaway export. */
+export const REPORT_MAX_ROWS = 20_000;
+
 @Injectable()
 export class ReportsService {
     constructor(private prisma: PrismaService) { }
@@ -96,6 +99,7 @@ export class ReportsService {
                 } : {}),
             },
             orderBy: { firstName: 'asc' },
+            take: REPORT_MAX_ROWS,
         });
     }
 
@@ -118,6 +122,7 @@ export class ReportsService {
                 },
             },
             orderBy: { firstName: 'asc' },
+            take: REPORT_MAX_ROWS,
         });
         return employees;
     }
@@ -139,6 +144,7 @@ export class ReportsService {
                     },
                 },
             },
+            take: REPORT_MAX_ROWS * 31,
         });
 
         // Working days per the org WorkPolicy (weekly offs, alternate Saturdays), minus non-restricted
@@ -267,6 +273,7 @@ export class ReportsService {
                 },
             },
             orderBy: { createdAt: 'desc' },
+            take: REPORT_MAX_ROWS,
         });
 
         // By type
@@ -338,6 +345,7 @@ export class ReportsService {
                 },
             },
             orderBy: [{ month: 'asc' }, { employee: { firstName: 'asc' } }],
+            take: REPORT_MAX_ROWS * 12,
         });
 
         // Monthly totals

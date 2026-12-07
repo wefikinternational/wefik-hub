@@ -3,8 +3,8 @@ export default () => ({
   database: { url: process.env.DATABASE_URL },
   jwt: {
     secret: process.env.JWT_SECRET || 'change-me-in-production',
-    accessExpiry: process.env.JWT_ACCESS_EXPIRY || '365d',
-    refreshExpiry: process.env.JWT_REFRESH_EXPIRY || '365d',
+    accessExpiry: process.env.JWT_ACCESS_EXPIRY || '1d',
+    refreshExpiry: process.env.JWT_REFRESH_EXPIRY || '30d',
   },
   redis: {
     host: process.env.REDIS_HOST,

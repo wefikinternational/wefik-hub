@@ -23,7 +23,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   });
 
   const logout = async () => {
-    await api.post('/auth/logout', { refreshToken: localStorage.getItem('lms.refreshToken') }).catch(() => {});
+    await api.post('/auth/logout', { refreshToken: localStorage.getItem('lms.refreshToken') ?? undefined }).catch(() => {});
     clearSession();
     window.location.href = '/login';
   };

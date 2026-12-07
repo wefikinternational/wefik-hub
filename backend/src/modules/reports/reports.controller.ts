@@ -1,4 +1,4 @@
-import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { PlanFeatureGuard, RequiresFeature } from '../../common/guards/plan.guard';
 import { ReportsService } from './reports.service';
@@ -16,6 +16,18 @@ const canSeePay = (req: any) => {
 };
 import { OrgId } from '../../common/decorators/org-context.decorator';
 import { Role } from '@prisma/client';
+
+/** Month/year query values, checked so a bad value is a 400 instead of a database error. */
+function yearOf(v?: string) {
+  const y = v == null || v === '' ? new Date().getFullYear() : Number(v);
+  if (!Number.isInteger(y) || y < 2000 || y > 2100) throw new BadRequestException('year must be between 2000 and 2100');
+  return y;
+}
+function monthOf(v?: string) {
+  const m = v == null || v === '' ? new Date().getMonth() + 1 : Number(v);
+  if (!Number.isInteger(m) || m < 1 || m > 12) throw new BadRequestException('month must be 1 to 12');
+  return m;
+}
 
 @ApiTags('Reports')
 @ApiBearerAuth()
@@ -63,22 +75,21 @@ export class ReportsController {
     @Query('month') month?: string,
     @Query('year')  year?:  string,
   ) {
-    const now = new Date();
-    return this.service.attendanceSummary(orgId, +(month ?? now.getMonth()+1), +(year ?? now.getFullYear()));
+    return this.service.attendanceSummary(orgId, monthOf(month), yearOf(year));
   }
 
   @Get('attendance/trend')
   @RequiresScope('reports:read')
   @RequirePermissions('reports:view')
   attendanceTrend(@OrgId() orgId: string, @Query('year') year?: string) {
-    return this.service.attendanceTrend(orgId, +(year ?? new Date().getFullYear()));
+    return this.service.attendanceTrend(orgId, yearOf(year));
   }
 
   @Get('leaves/summary')
   @RequiresScope('reports:read')
   @RequirePermissions('reports:view')
   leaveSummary(@OrgId() orgId: string, @Query('year') year?: string) {
-    return this.service.leaveSummary(orgId, +(year ?? new Date().getFullYear()));
+    return this.service.leaveSummary(orgId, yearOf(year));
   }
 
   @Get('payroll/summary')
@@ -86,6 +97,6 @@ export class ReportsController {
   @RequirePermissions('reports:view')
   @RequireAnyPermission('payroll:view', 'payroll:reports')
   payrollSummary(@OrgId() orgId: string, @Query('year') year?: string) {
-    return this.service.payrollSummary(orgId, +(year ?? new Date().getFullYear()));
+    return this.service.payrollSummary(orgId, yearOf(year));
   }
 }

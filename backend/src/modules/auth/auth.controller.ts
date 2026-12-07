@@ -1,8 +1,10 @@
 import { assertPasswordPolicy } from '../../common/security/password-policy';
 import {
   Controller, Post, Get, Put, Body, UseGuards,
-  SetMetadata, HttpCode, HttpStatus, Request, BadRequestException, ForbiddenException,
+  SetMetadata, HttpCode, HttpStatus, Request, BadRequestException, ForbiddenException, Res, UseInterceptors,
 } from '@nestjs/common';
+import type { Response } from 'express';
+import { RefreshCookieInterceptor, clearRefreshCookie, refreshTokenFrom } from './refresh-cookie';
 import { createHash, timingSafeEqual } from 'crypto';
 import { IsString, MaxLength } from 'class-validator';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
@@ -25,6 +27,7 @@ class LmsExchangeDto {
 
 @ApiTags('Auth')
 @Controller('auth')
+@UseInterceptors(RefreshCookieInterceptor)
 export class AuthController {
   constructor(private authService: AuthService) { }
 
@@ -55,20 +58,21 @@ export class AuthController {
   @Post('refresh')
   @Public()
   @HttpCode(HttpStatus.OK)
-  refresh(@Body() dto: RefreshTokenDto) {
-    return this.authService.refreshToken(dto.refreshToken);
+  refresh(@Request() req: any, @Body() dto: RefreshTokenDto) {
+    return this.authService.refreshToken(refreshTokenFrom(req, dto?.refreshToken));
   }
 
   @Post('logout')
   @Public()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Logout — clears refresh tokens server-side' })
-  async logout(@Request() req: any, @Body() body: { refreshToken?: string }) {
+  async logout(@Request() req: any, @Body() body: { refreshToken?: string }, @Res({ passthrough: true }) res: Response) {
     // Public so an expired access token can still log out, but the token's
     // signature is verified before anything is deleted (expiry is ignored).
     const authHeader: string = req.headers?.authorization ?? '';
     const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
-    await this.authService.logoutWithToken(token, typeof body?.refreshToken === 'string' ? body.refreshToken : undefined);
+    await this.authService.logoutWithToken(token, refreshTokenFrom(req, body?.refreshToken));
+    clearRefreshCookie(req, res);
     return { message: 'Logged out successfully' };
   }
 

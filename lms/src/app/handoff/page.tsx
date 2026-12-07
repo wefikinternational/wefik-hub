@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import { Loader2 } from 'lucide-react';
-import { clearSession, errMsg, saveSession, unwrap } from '@/lib/api';
+import { APP_HEADERS, clearSession, errMsg, saveSession, unwrap } from '@/lib/api';
 
 /**
  * Landing page for "My Learning" in the HR portal. The single-use code arrives
@@ -26,7 +26,7 @@ export default function HandoffPage() {
     }
     clearSession();
     axios
-      .post('/api/v1/auth/lms-exchange', { code })
+      .post('/api/v1/auth/lms-exchange', { code }, { headers: APP_HEADERS })
       .then((res) => {
         saveSession(unwrap(res));
         router.replace('/');

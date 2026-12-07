@@ -188,6 +188,9 @@ model User {
   inviteExpiresAt       DateTime?        @map("invite_expires_at")
   inviteToken           String?          @map("invite_token")
   mustChangePass        Boolean          @default(false) @map("must_change_pass")
+  /// Wrong passwords in a row; reset on success. At the limit the account is locked until lockedUntil.
+  failedLogins          Int              @default(0) @map("failed_logins")
+  lockedUntil           DateTime?        @map("locked_until")
   emailPreferences      Json             @default("{\"leaves\": true, \"payslips\": true, \"expenses\": true, \"announcements\": true}") @map("email_preferences")
   employee              Employee?
   receivedNotifications Notification[]   @relation("ReceivedNotifications")

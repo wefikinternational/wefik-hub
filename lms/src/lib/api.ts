@@ -8,7 +8,10 @@ export const errMsg = (e: any, fallback = 'Something went wrong') => {
   return Array.isArray(m) ? m.join(', ') : m || fallback;
 };
 
-const api = axios.create({ baseURL: '/api/v1' });
+/** Tells the API to keep the LMS refresh token in its own httpOnly cookie (never readable by scripts). */
+export const APP_HEADERS = { 'x-wefik-app': 'lms' };
+
+const api = axios.create({ baseURL: '/api/v1', headers: APP_HEADERS });
 
 api.interceptors.request.use((config) => {
   // Only ever attach the token to our own relative API paths.
@@ -22,16 +25,19 @@ api.interceptors.request.use((config) => {
 let refreshing: Promise<string | null> | null = null;
 
 async function refresh(): Promise<string | null> {
-  const rt = localStorage.getItem('lms.refreshToken');
-  if (!rt) return null;
+  // An older version kept the refresh token in localStorage: send it once, the API moves it into the cookie.
+  const legacy = localStorage.getItem('lms.refreshToken');
+  const before = localStorage.getItem('lms.accessToken');
   try {
-    const res = await axios.post('/api/v1/auth/refresh', { refreshToken: rt });
-    const { accessToken, refreshToken } = unwrap(res);
+    const res = await axios.post('/api/v1/auth/refresh', legacy ? { refreshToken: legacy } : {}, { headers: APP_HEADERS });
+    const { accessToken } = unwrap(res);
     localStorage.setItem('lms.accessToken', accessToken);
-    if (refreshToken) localStorage.setItem('lms.refreshToken', refreshToken);
+    localStorage.removeItem('lms.refreshToken');
     return accessToken;
   } catch {
-    return null;
+    // Another tab may have just used the single-use refresh token: take its new access token.
+    const now = localStorage.getItem('lms.accessToken');
+    return now && now !== before ? now : null;
   }
 }
 
@@ -60,9 +66,9 @@ api.interceptors.response.use(
   },
 );
 
-export function saveSession(data: { accessToken: string; refreshToken: string; user?: any }) {
+export function saveSession(data: { accessToken: string; refreshToken?: string; user?: any }) {
   localStorage.setItem('lms.accessToken', data.accessToken);
-  localStorage.setItem('lms.refreshToken', data.refreshToken);
+  localStorage.removeItem('lms.refreshToken'); // kept in an httpOnly cookie by the API
   if (data.user) localStorage.setItem('lms.user', JSON.stringify(data.user));
 }
 

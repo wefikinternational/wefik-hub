@@ -685,7 +685,7 @@ export class EmployeesService {
         // The employee must pick a new password at next sign-in; old sessions end.
         await this.prisma.user.update({
             where: { id: emp.userId },
-            data: { passwordHash, mustChangePass: true },
+            data: { passwordHash, mustChangePass: true, failedLogins: 0, lockedUntil: null },
         });
         await this.prisma.refreshToken.deleteMany({ where: { userId: emp.userId } });
 

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, GraduationCap, Loader2 } from 'lucide-react';
 import axios from 'axios';
-import { errMsg, hasSession, saveSession, unwrap } from '@/lib/api';
+import { APP_HEADERS, errMsg, hasSession, saveSession, unwrap } from '@/lib/api';
 import { btnPrimary, card, input } from '@/components/ui';
 
 const TEMP_PASSWORD_MSG = 'You signed in with a temporary password. Set your own password in the HR portal first, then sign in here.';
@@ -27,11 +27,11 @@ export default function LoginPage() {
     setError('');
     try {
       // Same account as the HR portal (shared API).
-      const res = await axios.post('/api/v1/auth/login', { email: email.trim(), password });
+      const res = await axios.post('/api/v1/auth/login', { email: email.trim(), password }, { headers: APP_HEADERS });
       const data: any = unwrap(res);
       if (data?.user?.mustChangePass) {
         // A temporary password is replaced in the HR portal; the API refuses everything else until then.
-        axios.post('/api/v1/auth/logout', { refreshToken: data.refreshToken }, { headers: { Authorization: `Bearer ${data.accessToken}` } }).catch(() => {});
+        axios.post('/api/v1/auth/logout', {}, { headers: { ...APP_HEADERS, Authorization: `Bearer ${data.accessToken}` } }).catch(() => {});
         setError(TEMP_PASSWORD_MSG);
         return;
       }

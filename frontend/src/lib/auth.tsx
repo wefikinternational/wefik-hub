@@ -47,9 +47,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string) => {
     queryClient.clear();
     const res = await api.post<{ data: AuthTokens }>('/auth/login', { email, password });
-    const { accessToken, refreshToken, user: userData } = res.data.data;
+    const { accessToken, user: userData } = res.data.data;
     localStorage.setItem('accessToken', accessToken);
-    localStorage.setItem('refreshToken', refreshToken);
+    localStorage.removeItem('refreshToken'); // the refresh token is in an httpOnly cookie now
     localStorage.setItem('user', JSON.stringify(userData));
     setUser(userData);
   };
@@ -65,8 +65,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     // Read the tokens before clearing storage: the request is sent asynchronously.
+    // The API also clears the refresh cookie; an old localStorage refresh token is sent if still there.
     const accessToken = localStorage.getItem('accessToken');
-    const refreshToken = localStorage.getItem('refreshToken');
+    const refreshToken = localStorage.getItem('refreshToken') ?? undefined;
     api.post('/auth/logout', { refreshToken }, accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : undefined).catch(() => {});
     localStorage.clear();
     setUser(null);

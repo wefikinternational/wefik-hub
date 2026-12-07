@@ -1,6 +1,9 @@
-import { IsString } from 'class-validator';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class RefreshTokenDto {
+  /** Older clients and API tools send it here; the web apps use the httpOnly cookie instead. */
+  @IsOptional()
   @IsString()
-  refreshToken: string;
+  @MaxLength(200)
+  refreshToken?: string;
 }

@@ -184,7 +184,6 @@ function ChangeEmailForm({ currentEmail, onDone }: { currentEmail?: string; onDo
         onSuccess: async (r: any) => {
             // Other sessions were signed out; this one continues with the new tokens.
             if (r?.accessToken) localStorage.setItem('accessToken', r.accessToken);
-            if (r?.refreshToken) localStorage.setItem('refreshToken', r.refreshToken);
             setNewEmail(''); setCurrentPassword('');
             toast.success(`Sign-in email changed to ${r?.email}. Other devices have been signed out.`);
             await onDone();

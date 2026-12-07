@@ -1,9 +1,26 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { toast } from 'sonner';
 
+/** Tells the API to keep this app's refresh token in an httpOnly cookie (never readable by scripts). */
+export const APP_HEADERS = { 'x-wefik-app': 'hr' };
+
 const api = axios.create({
   baseURL: '/api/v1',
+  headers: APP_HEADERS,
 });
+
+/**
+ * Gets a new access token with the refresh cookie. A refresh token kept in localStorage by an older
+ * version is sent once, moved into the cookie by the API, and removed here.
+ */
+export async function refreshAccessToken(): Promise<string> {
+  const legacy = localStorage.getItem('refreshToken');
+  const res = await axios.post('/api/v1/auth/refresh', legacy ? { refreshToken: legacy } : {}, { headers: APP_HEADERS });
+  const { accessToken } = res.data.data;
+  localStorage.setItem('accessToken', accessToken);
+  localStorage.removeItem('refreshToken');
+  return accessToken;
+}
 
 api.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
   const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
@@ -52,13 +69,19 @@ api.interceptors.response.use(
       originalRequest._retry = true;
       isRefreshing = true;
 
-      const refreshToken = typeof window !== 'undefined' ? localStorage.getItem('refreshToken') : null;
-      if (refreshToken) {
+      // The token this request was sent with: if another tab refreshes first, its new token is used.
+      const sentWith = String(originalRequest.headers?.Authorization ?? '').replace(/^Bearer /, '');
+      if (typeof window !== 'undefined' && localStorage.getItem('accessToken')) {
         try {
-          const res = await axios.post('/api/v1/auth/refresh', { refreshToken });
-          const { accessToken, refreshToken: newRefreshToken } = res.data.data;
-          localStorage.setItem('accessToken', accessToken);
-          if (newRefreshToken) localStorage.setItem('refreshToken', newRefreshToken);
+          let accessToken: string;
+          try {
+            accessToken = await refreshAccessToken();
+          } catch (e) {
+            // Another tab may have used the (single-use) refresh token a moment ago.
+            const now = localStorage.getItem('accessToken');
+            if (now && now !== sentWith) accessToken = now;
+            else throw e;
+          }
 
           api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
           originalRequest.headers.Authorization = `Bearer ${accessToken}`;

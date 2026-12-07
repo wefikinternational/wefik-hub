@@ -1,8 +1,9 @@
+import { LOCKOUT, hashRefreshToken, lockedError } from './session-security';
 import { assertPasswordPolicy } from '../../common/security/password-policy';
 import { findUserByEmail, isEmailTaken, normalizeEmail } from '../../common/security/user-email';
 import {
   Injectable, UnauthorizedException, BadRequestException,
-  ConflictException, ForbiddenException, NotFoundException, Inject, forwardRef,
+  ConflictException, ForbiddenException, NotFoundException, Inject, forwardRef, HttpException, HttpStatus,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -17,6 +18,7 @@ import { EmailService } from '../email/email.service';
 import { NotificationsGateway } from '../notifications/notifications.gateway';
 
 export const ACCESS_DEFAULT = '1d';
+
 export const REFRESH_DEFAULT = '30d';
 const BLOCKED_EMPLOYEE_STATUSES = ['INACTIVE', 'SEPARATED', 'EXITED'];
 /** Compared against when the email is unknown, so both paths take the same time. */
@@ -67,8 +69,12 @@ export class AuthService {
       include: { employee: { select: { id: true, firstName: true, lastName: true, employeeCode: true, profilePhoto: true, department: { select: { id: true, name: true } } } } },
     });
 
+    // A locked account is refused before the password is checked (guessing on stops counting).
+    if (user?.lockedUntil && user.lockedUntil > new Date()) throw lockedError(user.lockedUntil);
+
     // Same message for every failure, so the login form does not reveal which emails exist.
     const isValid = user ? await bcrypt.compare(dto.password, user.passwordHash) : await bcrypt.compare(dto.password, DUMMY_HASH);
+    if (user && !isValid) await this.recordFailedLogin(user.id);
     if (!user || !isValid) throw new UnauthorizedException('Invalid email or password');
     if (!user.active || !(await this.employeeMaySignIn(user.id))) {
       throw new UnauthorizedException('This account is disabled. Contact your HR team.');
@@ -76,7 +82,7 @@ export class AuthService {
 
     await this.prisma.user.update({
       where: { id: user.id },
-      data: { lastLoginAt: new Date() },
+      data: { lastLoginAt: new Date(), failedLogins: 0, lockedUntil: null },
     });
 
     const effectiveRole = await this.getEffectiveRole(user);
@@ -101,10 +107,11 @@ export class AuthService {
   }
 
   async refreshToken(token: string) {
-    const stored = await this.prisma.refreshToken.findUnique({
-      where: { token },
-      include: { user: true },
-    });
+    if (!token) throw new UnauthorizedException('Refresh token invalid or expired');
+    // Stored hashed; rows created before hashing hold the raw value and still work once (then rotate).
+    const stored =
+      (await this.prisma.refreshToken.findUnique({ where: { token: hashRefreshToken(token) }, include: { user: true } })) ??
+      (await this.prisma.refreshToken.findUnique({ where: { token }, include: { user: true } }));
 
     if (!stored || stored.expiresAt < new Date() || !stored.user?.active || !(await this.employeeMaySignIn(stored.userId))) {
       if (stored) {
@@ -195,7 +202,7 @@ export class AuthService {
         }
       } catch { /* bad signature: fall through */ }
     }
-    if (refreshToken) await this.prisma.refreshToken.deleteMany({ where: { token: refreshToken } });
+    if (refreshToken) await this.prisma.refreshToken.deleteMany({ where: { token: { in: [hashRefreshToken(refreshToken), refreshToken] } } });
   }
 
   async logout(userId: string) {
@@ -285,6 +292,19 @@ export class AuthService {
     });
   }
 
+  /**
+   * Counts a wrong password; at LOCKOUT.maxFailures in a row the account is locked for LOCKOUT.minutes
+   * (works across IPs, unlike the per-IP rate limit). The increment is atomic, so parallel guesses count.
+   */
+  private async recordFailedLogin(userId: string) {
+    const u = await this.prisma.user.update({ where: { id: userId }, data: { failedLogins: { increment: 1 } }, select: { failedLogins: true } });
+    if (u.failedLogins >= LOCKOUT.maxFailures) {
+      const until = new Date(Date.now() + LOCKOUT.minutes * 60_000);
+      await this.prisma.user.update({ where: { id: userId }, data: { lockedUntil: until, failedLogins: 0 } });
+      throw lockedError(until);
+    }
+  }
+
   /** Employees who have left (or are marked inactive) cannot sign in or refresh. */
   private async employeeMaySignIn(userId: string): Promise<boolean> {
     const emp = await this.prisma.employee.findFirst({ where: { userId }, select: { status: true } });
@@ -304,10 +324,10 @@ export class AuthService {
     const expiresAt = new Date(Date.now() + refreshSeconds * 1000);
 
     await this.prisma.refreshToken.create({
-      data: { userId, token: refreshToken, expiresAt },
+      data: { userId, token: hashRefreshToken(refreshToken), expiresAt },
     });
 
-    return { accessToken, refreshToken, expiresIn: durationToSeconds(accessExpiry) ?? 86400 };
+    return { accessToken, refreshToken, expiresIn: durationToSeconds(accessExpiry) ?? 86400, refreshExpiresIn: refreshSeconds };
   }
 
   async updatePreferences(userId: string, preferences: any) {
@@ -392,7 +412,7 @@ export class AuthService {
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: user.id },
-        data: { passwordHash: hash, mustChangePass: false },
+        data: { passwordHash: hash, mustChangePass: false, failedLogins: 0, lockedUntil: null },
       }),
       this.prisma.passwordResetToken.update({
         where: { id: resetRecord.id },

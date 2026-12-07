@@ -23,13 +23,21 @@ import {
 import {
   CreateSalaryRevisionV2Dto,
   AssignSalaryTemplateDto,
+  BulkAssignSalaryTemplateDto,
   CalculateSalaryPreviewDto,
 } from "./dto/salary-revision-v2.dto";
 import { RunPayrollV2Dto } from "./dto/run-payroll-v2.dto";
 import {
+  DEFAULT_STATUTORY_CONFIG,
+  mergeStatutoryConfig,
+  statutoryModelOf,
+  validateStatutoryConfig,
+} from "./statutory.config";
+import {
   RevisionStatus,
   SalaryComponentType,
   ComponentCalcType,
+  Prisma,
 } from "@prisma/client";
 
 @Injectable()
@@ -526,18 +534,103 @@ export class SalaryService {
   ) {
     await this.assertEmployeeInOrg(orgId, employeeId);
     const template = await this.getTemplateById(orgId, dto.templateId);
-    const activeVersion =
-      template.versions.find((v) => v.id === template.activeVersionId) ||
-      template.versions[0];
-
-    if (!activeVersion) {
-      throw new BadRequestException("Selected template has no active version");
-    }
-
     const employee = await this.prisma.employee.findUnique({
       where: { id: employeeId },
       include: { pfSettings: true },
     });
+    const statutory = await this.getOrgStatutoryConfig(orgId);
+    const prep = this.prepareAssignment(template, employee, dto.annualCtc, dto.effectiveFrom, statutory, dto.vpfAmount);
+    return this.prisma.$transaction((tx) =>
+      this.writeAssignment(tx, employeeId, template, prep, dto.annualCtc, dto.effectiveFrom, dto.reason, dto.vpfAmount),
+    );
+  }
+
+  /**
+   * Bulk assignment: one template for many employees, each with their own annual CTC.
+   * dryRun returns the per-employee breakdown (or the reason it cannot be assigned) without saving.
+   * A real run saves all rows in one transaction, and saves nothing if any row has a problem.
+   */
+  async bulkAssignTemplate(orgId: string, dto: BulkAssignSalaryTemplateDto) {
+    const ids = dto.items.map((i) => i.employeeId);
+    if (new Set(ids).size !== ids.length) {
+      throw new BadRequestException("Each employee can appear only once.");
+    }
+    const template = await this.getTemplateById(orgId, dto.templateId);
+    const employees = await this.prisma.employee.findMany({
+      where: { id: { in: ids }, orgId },
+      include: { pfSettings: true },
+    });
+    const byId = new Map(employees.map((e) => [e.id, e]));
+    const statutory = await this.getOrgStatutoryConfig(orgId);
+
+    const rows = dto.items.map((item) => {
+      const e: any = byId.get(item.employeeId);
+      const base = {
+        employeeId: item.employeeId,
+        name: e ? `${e.firstName} ${e.lastName ?? ""}`.trim() : null,
+        employeeCode: e?.employeeCode ?? null,
+        annualCtc: item.annualCtc,
+      };
+      if (!e) return { ...base, ok: false, error: "Employee not found" };
+      try {
+        const prep = this.prepareAssignment(template, e, item.annualCtc, dto.effectiveFrom, statutory);
+        const b: any = prep.breakdown;
+        return {
+          ...base,
+          ok: true,
+          prep,
+          monthlyCtc: b.monthlyCtc,
+          grossEarnings: b.grossEarnings,
+          netPay: b.netPay,
+          employeePf: b.employeePf,
+          employerPf: b.employerPf,
+          employeeEsi: b.employeeEsi,
+          profTax: b.profTax,
+          ctcGap: b.ctcGap ?? 0,
+        };
+      } catch (err: any) {
+        return { ...base, ok: false, error: err?.message || "Cannot assign" };
+      }
+    });
+
+    const failed = rows.filter((r) => !r.ok).length;
+    const strip = (r: any) => {
+      const { prep, ...rest } = r;
+      return rest;
+    };
+    if (dto.dryRun || failed) {
+      return { dryRun: !!dto.dryRun, saved: 0, failed, template: template.name, rows: rows.map(strip) };
+    }
+
+    await this.prisma.$transaction(
+      async (tx) => {
+        for (const r of rows as any[]) {
+          await this.writeAssignment(tx, r.employeeId, template, r.prep, r.annualCtc, dto.effectiveFrom, dto.reason || "Bulk template assignment");
+        }
+      },
+      { timeout: 120_000, maxWait: 20_000 },
+    );
+    return { dryRun: false, saved: rows.length, failed: 0, template: template.name, rows: rows.map(strip) };
+  }
+
+  /** Engine breakdown for one employee on a template (no writes). Throws a BadRequest when it cannot be assigned. */
+  private prepareAssignment(
+    template: any,
+    employee: any,
+    annualCtc: number,
+    effectiveFrom: string,
+    statutory: any,
+    vpfAmount?: number,
+  ) {
+    const activeVersion =
+      template.versions.find((v) => v.id === template.activeVersionId) ||
+      template.versions[0];
+    if (!activeVersion) {
+      throw new BadRequestException("Selected template has no active version");
+    }
+    if (!(Number(annualCtc) > 0)) {
+      throw new BadRequestException("Annual CTC must be more than 0");
+    }
 
     // PF and ESI are independent. An employee may opt in to one and not the other:
     // the template's flag only takes effect for the statutory scheme(s) they opted in to.
@@ -550,7 +643,6 @@ export class SalaryService {
     const pfOptIn = Boolean(employee?.pfSettings?.pfOptIn);
     const esiOptIn = Boolean(employee?.pfSettings?.esiOptIn);
 
-    // Use Engine to calculate component breakdown
     const calcItems: CalculationComponentItem[] = activeVersion.items.map(
       (i) => ({
         componentId: i.componentMasterId || undefined,
@@ -571,87 +663,84 @@ export class SalaryService {
       }),
     );
 
-    const statutory = await this.getOrgStatutoryConfig(orgId);
     const breakdown = this.salaryEngine.calculateSalary(
-      dto.annualCtc,
+      annualCtc,
       calcItems,
       {
         pfEnabled: Boolean(template.pfEnabled && pfOptIn),
         esiEnabled: Boolean(template.esiEnabled && esiOptIn),
         profTaxEnabled: Boolean(template.profTaxEnabled),
         statutory,
-        period: this.periodOf(dto.effectiveFrom),
+        period: this.periodOf(effectiveFrom),
         inputMode: "CTC",
       },
       1.0,
-      dto.vpfAmount ?? 0,
+      vpfAmount ?? 0,
     );
+    return { activeVersion, pfOptIn, breakdown };
+  }
 
-    // Get current version count for this employee
-    const existingRevisionsCount = await this.prisma.salaryRevisionV2.count({
+  private async writeAssignment(
+    tx: any,
+    employeeId: string,
+    template: any,
+    prep: { activeVersion: any; pfOptIn: boolean; breakdown: any },
+    annualCtc: number,
+    effectiveFrom: string,
+    reason?: string,
+    vpfAmount?: number,
+  ) {
+    const versionNumber =
+      (await tx.salaryRevisionV2.count({ where: { employeeId } })) + 1;
+    const assignment = await tx.employeeSalaryAssignment.upsert({
       where: { employeeId },
+      create: { employeeId, templateId: template.id },
+      update: { templateId: template.id },
     });
-    const versionNumber = existingRevisionsCount + 1;
 
-    return this.prisma.$transaction(async (tx) => {
-      const assignment = await tx.employeeSalaryAssignment.upsert({
-        where: { employeeId },
-        create: {
-          employeeId,
-          templateId: template.id,
+    const revision = await tx.salaryRevisionV2.create({
+      data: {
+        assignmentId: assignment.id,
+        employeeId,
+        versionNumber,
+        effectiveFrom: new Date(effectiveFrom),
+        annualCtc,
+        monthlyCtc: annualCtc / 12,
+        templateId: template.id,
+        templateVersionId: prep.activeVersion.id,
+        pfOptIn: prep.pfOptIn,
+        vpfAmount: vpfAmount ?? 0,
+        reason: reason || "Template Assignment",
+        status: RevisionStatus.APPROVED,
+        approvedAt: new Date(),
+        items: {
+          // Statutory lines (PF/ESI/PT/admin) are recomputed every payroll run on earned wages,
+          // so only salary components are frozen into the revision.
+          create: prep.breakdown.items
+            .filter((item) => !item.isStatutory)
+            .map((item) => ({
+              componentMasterId: item.componentId,
+              code: item.code,
+              name: item.name,
+              type: item.type,
+              calcType: item.calcType,
+              monthlyAmount: item.fullMonthlyAmount,
+              annualAmount: item.fullMonthlyAmount * 12,
+              taxable: item.taxableAmount > 0,
+              includeInPFWage: item.includeInPFWage,
+              includeInESIWage: item.includeInESIWage,
+              showInPayslip: item.showInPayslip,
+              sortOrder: item.sortOrder,
+            })),
         },
-        update: {
-          templateId: template.id,
-        },
-      });
-
-      const revision = await tx.salaryRevisionV2.create({
-        data: {
-          assignmentId: assignment.id,
-          employeeId,
-          versionNumber,
-          effectiveFrom: new Date(dto.effectiveFrom),
-          annualCtc: dto.annualCtc,
-          monthlyCtc: dto.annualCtc / 12,
-          templateId: template.id,
-          templateVersionId: activeVersion.id,
-          pfOptIn,
-          vpfAmount: dto.vpfAmount ?? 0,
-          reason: dto.reason || "Template Assignment",
-          status: RevisionStatus.APPROVED,
-          approvedAt: new Date(),
-          items: {
-            // Statutory lines (PF/ESI/PT/admin) are recomputed every payroll run on earned wages,
-            // so only salary components are frozen into the revision.
-            create: breakdown.items
-              .filter((item) => !item.isStatutory)
-              .map((item) => ({
-                componentMasterId: item.componentId,
-                code: item.code,
-                name: item.name,
-                type: item.type,
-                calcType: item.calcType,
-                monthlyAmount: item.fullMonthlyAmount,
-                annualAmount: item.fullMonthlyAmount * 12,
-                taxable: item.taxableAmount > 0,
-                includeInPFWage: item.includeInPFWage,
-                includeInESIWage: item.includeInESIWage,
-                showInPayslip: item.showInPayslip,
-                sortOrder: item.sortOrder,
-              })),
-          },
-        },
-      });
-
-      await tx.employeeSalaryAssignment.update({
-        where: { id: assignment.id },
-        data: {
-          currentRevisionId: revision.id,
-        },
-      });
-
-      return { assignment, revision, breakdown };
+      },
     });
+
+    await tx.employeeSalaryAssignment.update({
+      where: { id: assignment.id },
+      data: { currentRevisionId: revision.id },
+    });
+    return { assignment, revision, breakdown: prep.breakdown };
   }
 
   async createSalaryRevision(
@@ -817,6 +906,42 @@ export class SalaryService {
     return (org?.statutoryConfig as any) || undefined;
   }
 
+  /** Settings screen: the rules in force (defaults merged with the org's saved values). */
+  async getStatutorySettings(orgId: string) {
+    const saved = await this.getOrgStatutoryConfig(orgId);
+    const config = mergeStatutoryConfig(saved);
+    return {
+      config,
+      defaults: DEFAULT_STATUTORY_CONFIG,
+      customised: !!saved,
+      model: statutoryModelOf(config),
+    };
+  }
+
+  /** Saves the whole statutory config for the org (validated). Used by the next payroll run and new assignments. */
+  async saveStatutorySettings(orgId: string, body: any) {
+    let config;
+    try {
+      config = validateStatutoryConfig(body);
+    } catch (e: any) {
+      throw new BadRequestException(e?.message || "Invalid statutory settings");
+    }
+    await this.prisma.organization.update({
+      where: { id: orgId },
+      data: { statutoryConfig: config as any },
+    });
+    return this.getStatutorySettings(orgId);
+  }
+
+  /** Back to the built-in defaults (the org's saved values are removed). */
+  async resetStatutorySettings(orgId: string) {
+    await this.prisma.organization.update({
+      where: { id: orgId },
+      data: { statutoryConfig: Prisma.DbNull },
+    });
+    return this.getStatutorySettings(orgId);
+  }
+
   private periodOf(date: string | Date) {
     const d = new Date(date);
     return isNaN(d.getTime())
@@ -918,6 +1043,11 @@ export class SalaryService {
     const from = new Date(year, month - 1, 1);
     const to = new Date(year, month, 0);
     to.setHours(23, 59, 59, 999);
+    // Date-only bounds for @db.Date columns (attendance, leave, holiday, joining/exit, period). Prisma sends
+    // the UTC calendar date of a Date, so local midnight on an IST server (18:30 UTC the day before) would
+    // pull in the previous month's last day. `from`/`to` above stay local for the in-memory day loops.
+    const dbFrom = new Date(Date.UTC(year, month - 1, 1));
+    const dbTo = new Date(Date.UTC(year, month, 0));
 
     const existingRun = await this.prisma.payrollRun.findUnique({
       where: { orgId_year_month: { orgId, year, month } },
@@ -937,10 +1067,10 @@ export class SalaryService {
     // Nobody who joins after the month or left before it.
     const where: any = {
       orgId,
-      joiningDate: { lte: to },
+      joiningDate: { lte: dbTo },
       OR: [
-        { status: { in: ["ACTIVE", "ON_NOTICE", "ON_LEAVE"] }, OR: [{ exitDate: null }, { exitDate: { gte: from } }] },
-        { status: { in: ["SEPARATED", "EXITED", "INACTIVE"] }, exitDate: { gte: from } },
+        { status: { in: ["ACTIVE", "ON_NOTICE", "ON_LEAVE"] }, OR: [{ exitDate: null }, { exitDate: { gte: dbFrom } }] },
+        { status: { in: ["SEPARATED", "EXITED", "INACTIVE"] }, exitDate: { gte: dbFrom } },
       ],
     };
     if (dto.employeeIds?.length) where.id = { in: dto.employeeIds };
@@ -959,7 +1089,7 @@ export class SalaryService {
         pfSettings: true,
         department: { select: { name: true } },
         shiftAssignments: {
-          where: { effectiveFrom: { lte: to } },
+          where: { effectiveFrom: { lte: dbTo } },
           orderBy: { effectiveFrom: "desc" },
           take: 1,
           include: { shift: true },
@@ -968,7 +1098,7 @@ export class SalaryService {
     });
 
     const holidays = await this.prisma.holiday.findMany({
-      where: { orgId, date: { gte: from, lte: to }, restricted: false },
+      where: { orgId, date: { gte: dbFrom, lte: dbTo }, restricted: false },
       select: { date: true },
     });
     const holidaySet = new Set(
@@ -996,7 +1126,7 @@ export class SalaryService {
       this.prisma.workPolicy.findUnique({ where: { orgId } }).catch(() => null),
       this.prisma.specialWorkingDay
         .findMany({
-          where: { orgId, date: { gte: from, lte: to } },
+          where: { orgId, date: { gte: dbFrom, lte: dbTo } },
           select: { date: true },
         })
         .catch(() => []),
@@ -1041,8 +1171,8 @@ export class SalaryService {
           orgId,
           month,
           year,
-          periodStart: from,
-          periodEnd: to,
+          periodStart: dbFrom,
+          periodEnd: dbTo,
           status: "CALCULATED",
           processedBy: runBy,
           processedAt: new Date(),
@@ -1056,7 +1186,7 @@ export class SalaryService {
         where: {
           employeeId: emp.id,
           status: "APPROVED",
-          effectiveFrom: { lte: to },
+          effectiveFrom: { lte: dbTo },
         },
         orderBy: { effectiveFrom: "desc" },
         include: { items: { orderBy: { sortOrder: "asc" } } },
@@ -1154,7 +1284,7 @@ export class SalaryService {
         lateCount = await this.prisma.attendance.count({
           where: {
             employeeId: emp.id,
-            date: { gte: from, lte: to },
+            date: { gte: dbFrom, lte: dbTo },
             lateMark: true,
           },
         });
@@ -1162,7 +1292,7 @@ export class SalaryService {
         lateCount = await this.prisma.attendance.count({
           where: {
             employeeId: emp.id,
-            date: { gte: from, lte: to },
+            date: { gte: dbFrom, lte: dbTo },
             lateMark: true,
           },
         });
@@ -1175,8 +1305,8 @@ export class SalaryService {
             where: {
               employeeId: emp.id,
               status: "APPROVED",
-              fromDate: { lte: to },
-              toDate: { gte: from },
+              fromDate: { lte: dbTo },
+              toDate: { gte: dbFrom },
             },
           });
 
@@ -1225,7 +1355,7 @@ export class SalaryService {
             const attRecords = await this.prisma.attendance.findMany({
               where: {
                 employeeId: emp.id,
-                date: { gte: from, lte: to },
+                date: { gte: dbFrom, lte: dbTo },
                 status: { in: ["PRESENT", "HALF_DAY"] },
               },
               select: { halfDay: true, date: true },
@@ -1259,11 +1389,11 @@ export class SalaryService {
         const minuteRows: Array<{ date: Date; totalMinutes: number | null }> =
           dto.attendanceSource === "TRACKER"
             ? await this.prisma.trackerAttendance.findMany({
-                where: { employeeId: emp.id, date: { gte: from, lte: to } },
+                where: { employeeId: emp.id, date: { gte: dbFrom, lte: dbTo } },
                 select: { date: true, totalMinutes: true },
               })
             : await this.prisma.attendance.findMany({
-                where: { employeeId: emp.id, date: { gte: from, lte: to } },
+                where: { employeeId: emp.id, date: { gte: dbFrom, lte: dbTo } },
                 select: { date: true, totalMinutes: true },
               });
         totalMinutesWorked = minuteRows.reduce((sum, r) => {
@@ -1360,6 +1490,7 @@ export class SalaryService {
         source?: string;
         statutoryType?: string;
         remarks?: string;
+        hours?: number;
       }> = breakdown.items.map((item) => ({
         code: item.code,
         name: item.name,
@@ -1496,7 +1627,7 @@ export class SalaryService {
       const approvedOvertime = await this.prisma.overtimeRequest.findMany({
         where: {
           employeeId: emp.id,
-          date: { gte: from, lte: to },
+          date: { gte: dbFrom, lte: dbTo },
           status: "APPROVED",
         },
       });
@@ -1526,6 +1657,7 @@ export class SalaryService {
           taxable: true,
           showInPayslip: true,
           source: "OVERTIME",
+          hours: Math.round(totalOvertimeHours * 100) / 100,
         });
       }
 
@@ -1773,7 +1905,7 @@ export class SalaryService {
         // Bug 7: only the APPROVED rows were paid, so only those get tagged.
         where: {
           employeeId: emp.id,
-          date: { gte: from, lte: to },
+          date: { gte: dbFrom, lte: dbTo },
           status: "APPROVED",
         },
         data: { payrollMonth: month, payrollYear: year },

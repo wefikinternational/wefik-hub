@@ -4,6 +4,10 @@ import {
   calcProfTaxFromSlabs,
   mergeStatutoryConfig,
   resolvePfCeiling,
+  statutoryModelOf,
+  validateStatutoryConfig,
+  STATUTORY_MODEL_PRESETS,
+  DEFAULT_STATUTORY_CONFIG,
 } from './statutory.config';
 
 describe('resolvePfCeiling', () => {
@@ -39,5 +43,59 @@ describe('mergeStatutoryConfig', () => {
     expect(m.employerShareFromGross).toBe(true);
     expect(m.pfRate).toBe(12);
     expect(m.esiCeiling).toBe(21000);
+  });
+});
+const clone = () => JSON.parse(JSON.stringify(DEFAULT_STATUTORY_CONFIG));
+
+describe("validateStatutoryConfig", () => {
+  it("accepts the defaults unchanged", () => {
+    expect(validateStatutoryConfig(clone())).toEqual(DEFAULT_STATUTORY_CONFIG);
+  });
+
+  it("sorts PF ceilings by date and accepts a null ESI limit", () => {
+    const c = clone();
+    c.pfCeilings = [{ from: "2026-09-17", ceiling: 25000 }, { from: "2000-01-01", ceiling: "15000" }];
+    c.esiCeiling = null;
+    const out = validateStatutoryConfig(c);
+    expect(out.pfCeilings.map((e) => e.from)).toEqual(["2000-01-01", "2026-09-17"]);
+    expect(out.pfCeilings[0].ceiling).toBe(15000);
+    expect(out.esiCeiling).toBeNull();
+  });
+
+  it("refuses bad dates, rates, slab order and an upper limit on the last slab", () => {
+    const c = clone();
+    c.pfCeilings = [{ from: "2026-02-30", ceiling: 15000 }];
+    c.pfRate = 120;
+    c.ptSlabs = [{ upTo: 30000, amount: 100 }, { upTo: 20000, amount: 140 }, { upTo: 50000, amount: 200 }];
+    c.pfRoundDecimals = 1;
+    let msg = "";
+    try { validateStatutoryConfig(c); } catch (e: any) { msg = e.message; }
+    expect(msg).toContain("real date");
+    expect(msg).toContain("PF rate");
+    expect(msg).toContain("go up");
+    expect(msg).toContain("last PT slab");
+    expect(msg).toContain("PF rounding");
+  });
+
+  it("refuses duplicate ceiling dates and empty lists", () => {
+    const c = clone();
+    c.pfCeilings = [{ from: "2000-01-01", ceiling: 1 }, { from: "2000-01-01", ceiling: 2 }];
+    expect(() => validateStatutoryConfig(c)).toThrow(/listed twice/);
+    const d = clone();
+    d.ptSlabs = [];
+    expect(() => validateStatutoryConfig(d)).toThrow(/professional tax slab/);
+  });
+
+  it("drops unknown keys", () => {
+    const c = { ...clone(), evil: 1 };
+    expect((validateStatutoryConfig(c) as any).evil).toBeUndefined();
+  });
+});
+
+describe("statutoryModelOf", () => {
+  it("names the presets and falls back to CUSTOM", () => {
+    expect(statutoryModelOf(DEFAULT_STATUTORY_CONFIG)).toBe("CTC_SHEET");
+    expect(statutoryModelOf(mergeStatutoryConfig(STATUTORY_MODEL_PRESETS.FROM_GROSS))).toBe("FROM_GROSS");
+    expect(statutoryModelOf(mergeStatutoryConfig({ ptDeductFromPay: true }))).toBe("CUSTOM");
   });
 });

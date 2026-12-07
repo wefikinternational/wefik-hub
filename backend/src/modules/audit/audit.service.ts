@@ -32,7 +32,7 @@ export type AuditEntity =
   | 'SalaryStructure' | 'SalaryTemplate' | 'SalaryComponent' | 'PayrollRecord' | 'PayrollRun'
   | 'LateDeductionPolicy' | 'MinHoursPolicy' | 'StrictAttendancePolicy' | 'UnapprovedLeavePolicy'
   | 'Organization' | 'User' | 'Shift'
-  | 'PfSettings' | 'CompanyProfile'
+  | 'PfSettings' | 'CompanyProfile' | 'StatutoryConfig'
   | 'Course' | 'LearningPath' | 'AssignmentRule' | 'Enrollment' | 'Quiz' | 'LessonProgress'
   | 'AssignmentSubmission' | 'QuestionBank' | 'Certificate';
 

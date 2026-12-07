@@ -8,6 +8,10 @@ import {
   ValidateNested,
   IsDateString,
   IsEnum,
+  ArrayMinSize,
+  ArrayMaxSize,
+  Min,
+  Max,
 } from "class-validator";
 import { Type } from "class-transformer";
 import { SalaryComponentType, ComponentCalcType } from "@prisma/client";
@@ -189,4 +193,40 @@ export class CalculateSalaryPreviewDto {
   @IsNumber()
   @IsOptional()
   totalWorkingDays?: number;
+}
+
+export class BulkAssignItemDto {
+  @IsString()
+  @IsNotEmpty()
+  employeeId: string;
+
+  @IsNumber()
+  @Min(1)
+  @Max(1_000_000_000)
+  annualCtc: number;
+}
+
+/** Same template for many employees, each with their own annual CTC. dryRun = preview only. */
+export class BulkAssignSalaryTemplateDto {
+  @IsString()
+  @IsNotEmpty()
+  templateId: string;
+
+  @IsDateString()
+  effectiveFrom: string;
+
+  @IsString()
+  @IsOptional()
+  reason?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  dryRun?: boolean;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => BulkAssignItemDto)
+  items: BulkAssignItemDto[];
 }

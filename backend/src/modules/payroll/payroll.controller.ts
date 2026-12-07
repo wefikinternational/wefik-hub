@@ -1,3 +1,4 @@
+import { monthDateBounds } from "../../common/work-calendar";
 import { isHrSide } from '../../common/tenant/tenant.util';
 import {
   Controller,
@@ -15,8 +16,6 @@ import {
 import { ApiTags, ApiBearerAuth, ApiOperation } from "@nestjs/swagger";
 import { PayrollService } from "./payroll.service";
 import { SalaryService } from "./salary.service";
-import { CreateSalaryStructureDto } from "./dto/salary-structure.dto";
-import { CreateSalaryTemplateDto } from "./dto/salary-template.dto";
 import { UpdatePfSettingsDto } from "./dto/pf-settings.dto";
 import { UpdateLateDeductionPolicyDto } from "./dto/late-deduction.dto";
 import { UpdateMinHoursPolicyDto } from "./dto/min-hours.dto";
@@ -57,76 +56,6 @@ export class PayrollController {
 
   private requireOrg(orgId: string) {
     if (!orgId) throw new ForbiddenException("No organization context");
-  }
-
-  // ── Salary Templates ────────────────────────────────────────────────────────
-
-  @Get("templates")
-  @RequireAnyPermission("payroll:view", "payroll:run", "payroll:settings")
-  @UseGuards(PlanFeatureGuard)
-  @RequiresFeature("salary_templates")
-  @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
-  getTemplates(@OrgId() orgId: string) {
-    this.requireOrg(orgId);
-    return this.service.getTemplates(orgId);
-  }
-
-  @Post("templates")
-  @RequirePermissions("payroll:settings")
-  @UseGuards(PlanFeatureGuard)
-  @RequiresFeature("salary_templates")
-  @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
-  createTemplate(@OrgId() orgId: string, @Body() dto: CreateSalaryTemplateDto) {
-    this.requireOrg(orgId);
-    return this.service.createTemplate(orgId, dto);
-  }
-
-  @Patch("templates/:id")
-  @RequirePermissions("payroll:settings")
-  @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
-  updateTemplate(
-    @Param("id") id: string,
-    @OrgId() orgId: string,
-    @Body() dto: Partial<CreateSalaryTemplateDto>,
-  ) {
-    this.requireOrg(orgId);
-    return this.service.updateTemplate(id, orgId, dto);
-  }
-
-  @Delete("templates/:id")
-  @RequirePermissions("payroll:settings")
-  @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
-  deleteTemplate(@Param("id") id: string, @OrgId() orgId: string) {
-    this.requireOrg(orgId);
-    return this.service.deleteTemplate(id, orgId);
-  }
-
-  @Post("templates/preview-ctc")
-  @RequireAnyPermission("payroll:settings", "payroll:run")
-  @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
-  @ApiOperation({
-    summary: "Preview component breakdown for a given CTC + template",
-  })
-  previewCtc(
-    @OrgId() orgId: string,
-    @Body()
-    body: {
-      ctcAnnual: number;
-      templateId: string;
-      pfOptIn?: boolean;
-      vpfAmount?: number;
-      esiOptIn?: boolean;
-    },
-  ) {
-    this.requireOrg(orgId);
-    return this.service.previewCtc(
-      body.ctcAnnual,
-      body.templateId,
-      orgId,
-      body.pfOptIn ?? true,
-      body.vpfAmount ?? 0,
-      body.esiOptIn ?? true,
-    );
   }
 
   // ── PF Settings ─────────────────────────────────────────────────────────────
@@ -200,8 +129,7 @@ export class PayrollController {
     const now = new Date();
     const m = month ? +month : now.getMonth() + 1;
     const y = year ? +year : now.getFullYear();
-    const from = new Date(y, m - 1, 1);
-    const to = new Date(y, m, 0);
+    const { from, to } = monthDateBounds(y, m);
     const [policy, structure, lateCount] = await Promise.all([
       this.service.getLateDeductionPolicy(orgId),
       this.service.getSalaryStructure(employeeId),
@@ -319,26 +247,6 @@ export class PayrollController {
     this.requireOrg(orgId);
     await this.service.assertEmployeesInOrg(orgId, [employeeId]);
     return this.service.getSalaryRevisions(employeeId);
-  }
-
-  @Post("salaries/:employeeId")
-  @RequirePermissions("payroll:run")
-  @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
-  @UseInterceptors(AuditInterceptor)
-  @Audit({
-    action: "UPDATE",
-    entity: "SalaryStructure",
-    getEntityId: (r, req) => req.params.employeeId,
-  })
-  async setSalaryStructure(
-    @Param("employeeId") employeeId: string,
-    @OrgId() orgId: string,
-    @CurrentUser() user: any,
-    @Body() dto: CreateSalaryStructureDto,
-  ) {
-    this.requireOrg(orgId);
-    await this.service.assertEmployeesInOrg(orgId, [employeeId]);
-    return this.service.setSalaryStructure(employeeId, orgId, dto, user.id);
   }
 
   @Delete("salaries/:employeeId")

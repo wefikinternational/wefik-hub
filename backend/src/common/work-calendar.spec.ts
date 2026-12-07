@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { dayKey, eachDayKey, isWorkDate, isWorkDayKey } from './work-calendar';
+import { dayKey, eachDayKey, isWorkDate, isWorkDayKey, monthDateBounds } from './work-calendar';
 
 const sixDay = { workingDays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'], weekendType: 'SATURDAY_SUNDAY', offSaturdays: [] };
 const altSat = { workingDays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'], weekendType: 'ALTERNATE_SATURDAY', offSaturdays: [2, 4] };
@@ -57,5 +57,15 @@ describe('eachDayKey', () => {
     expect(days.filter((k) => isWorkDayKey(k, fiveDay)).length).toBe(23);
     expect(days.filter((k) => isWorkDayKey(k, sixDay)).length).toBe(27);
     expect(days.filter((k) => isWorkDayKey(k, altSat)).length).toBe(25);
+  });
+});
+
+describe('monthDateBounds', () => {
+  it('gives UTC-midnight first and last days, whatever the server time zone', () => {
+    const { from, to } = monthDateBounds(2026, 12);
+    expect(from.toISOString()).toBe('2026-12-01T00:00:00.000Z');
+    expect(to.toISOString()).toBe('2026-12-31T00:00:00.000Z');
+    expect(dayKey(from)).toBe('2026-12-01');
+    expect(dayKey(monthDateBounds(2028, 2).to)).toBe('2028-02-29');
   });
 });

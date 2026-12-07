@@ -75,3 +75,12 @@ export function eachDayKey(fromKey: string, toKey: string): string[] {
   }
   return out;
 }
+
+/**
+ * First and last day of a month as date-only values (UTC midnight), for filtering `@db.Date` columns.
+ * Prisma sends the UTC calendar date of a Date, so `new Date(y, m - 1, 1)` (local midnight) on an
+ * IST server would mean the previous day and pull in the last day of the previous month.
+ */
+export function monthDateBounds(year: number, month: number): { from: Date; to: Date } {
+  return { from: new Date(Date.UTC(year, month - 1, 1)), to: new Date(Date.UTC(year, month, 0)) };
+}

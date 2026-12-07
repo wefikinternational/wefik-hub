@@ -1,4 +1,4 @@
-import { dayKey, eachDayKey, isWorkDayKey } from '../../common/work-calendar';
+import { dayKey, eachDayKey, isWorkDayKey, monthDateBounds } from '../../common/work-calendar';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -130,9 +130,7 @@ export class ReportsService {
     // ── Attendance Reports ──────────────────────────────────────────────────────
 
     async attendanceSummary(orgId: string, month: number, year: number) {
-        const from = new Date(year, month - 1, 1);
-        const to = new Date(year, month, 0);
-        to.setHours(23, 59, 59, 999);
+        const { from, to } = monthDateBounds(year, month);
 
         const records = await this.prisma.attendance.findMany({
             where: { orgId, date: { gte: from, lte: to } },

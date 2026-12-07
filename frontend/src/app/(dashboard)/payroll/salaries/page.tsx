@@ -18,6 +18,7 @@ import Input from '@/components/ui/Input';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import Pagination from '@/components/ui/Pagination';
 import { Button } from '@/components/common/Button';
+import BulkAssignModal from '@/components/payroll/BulkAssignModal';
 
 const INR = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -1349,6 +1350,7 @@ export default function SalaryStructuresPage() {
     const qc = useQueryClient();
     const [search, setSearch] = useState('');
     const [assignTemplateModal, setAssignTemplateModal] = useState<any>(null);
+    const [bulkOpen, setBulkOpen] = useState(false);
     const [historyEmp, setHistoryEmp] = useState<any>(null);
     const [removeId, setRemoveId] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState<'all' | 'missing'>('all');
@@ -1402,10 +1404,16 @@ export default function SalaryStructuresPage() {
                             → Manage Templates
                         </Link>
                     </div>
-                    <div className="relative w-full sm:w-auto ml-auto sm:ml-0">
+                    <div className="flex items-center gap-2 w-full sm:w-auto ml-auto sm:ml-0">
+                    <button onClick={() => setBulkOpen(true)}
+                        className="shrink-0 px-3 py-2 text-sm font-semibold rounded-lg bg-brand-600 text-white hover:bg-brand-700">
+                        Assign to many
+                    </button>
+                    <div className="relative w-full sm:w-auto">
                         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
                         <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search employees…"
                             className="pl-8 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 w-full sm:w-64" />
+                    </div>
                     </div>
                 </div>
 
@@ -1542,6 +1550,7 @@ export default function SalaryStructuresPage() {
 
             {assignTemplateModal && <AssignTemplateModal employeeId={assignTemplateModal.employeeId} existing={assignTemplateModal.existing} employee={assignTemplateModal.employee} onClose={() => setAssignTemplateModal(null)} />}
             {historyEmp && <RevisionDrawer employee={historyEmp} onClose={() => setHistoryEmp(null)} />}
+            {bulkOpen && <BulkAssignModal salaries={salaries} onClose={() => setBulkOpen(false)} />}
             {!!removeId && (
                 <ConfirmDialog
                     title="Remove Salary Structure"

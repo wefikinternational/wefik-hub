@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { format } from 'date-fns';
 import { Download, X } from 'lucide-react';
 
-const INR = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+const INR = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const STATUS: Record<string, { label: string; color: string }> = {
@@ -115,7 +115,7 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
             </div>
             <div className="text-left sm:text-right">
               <p className="text-brand-800 text-sm font-medium">For {MONTHS[record.month - 1]} {record.year}</p>
-              {record.processedAt && (
+              {record.status === 'PAID' && record.processedAt && (
                 <p className="text-brand-600 text-xs mt-1">Paid on {format(new Date(record.processedAt), 'dd MMM yyyy')}</p>
               )}
             </div>
@@ -153,7 +153,7 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
                   ['LOP Days', record.lopDays || 0],
                   ...(() => {
                     const ot = record.componentSnapshot?.find((c: any) => c.code === 'overtime');
-                    return ot ? [['Overtime', ot.hours ? `${ot.hours} hrs` : 'Included']] : [];
+                    return ot ? [['Overtime', ot.hours ? `${ot.hours} hrs` : 'Paid']] : [];
                   })()
                 ].map(([label, value]) => (
                   <div key={label as string}>
@@ -179,8 +179,8 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
                 {/* Earnings */}
                 <div className="flex-1 px-6 py-5 border-r border-gray-200 space-y-3">
                   {record.componentSnapshot ? (
-                    record.componentSnapshot.filter((c: any) => c.type === 'EARNING' && c.showInPayslip !== false && c.amount > 0).map((c: any) => (
-                      <div key={c.code} className="flex justify-between items-center">
+                    record.componentSnapshot.filter((c: any) => c.type === 'EARNING' && Number(c.amount) > 0).map((c: any, i: number) => (
+                      <div key={`${c.code}-${i}`} className="flex justify-between items-center">
                         <span className="text-sm text-gray-600">{c.name}</span>
                         <span className="text-sm font-medium text-gray-900">{INR(c.amount)}</span>
                       </div>
@@ -207,7 +207,7 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
                   {(() => {
                     const snapshotDeductions = record.componentSnapshot
                       ? record.componentSnapshot
-                        .filter((c: any) => c.type === 'DEDUCTION' && c.showInPayslip !== false && c.amount > 0)
+                        .filter((c: any) => c.type === 'DEDUCTION' && Number(c.amount) > 0)
                         .map((c: any) => [c.name, c.amount])
                       : [];
 
@@ -257,7 +257,7 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
                       Deductions from CTC
                     </p>
                     <p className="text-[11px] text-gray-400 mb-3">
-                      Part of your monthly CTC that is not paid out in hand. Monthly CTC minus these = your in-hand pay (net pay above).
+                      Paid by the company out of your CTC (PF, PT and similar). They are not part of your in-hand pay and are not deducted from the net pay above.
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-2">
                       {ctcLines.map((c: any, i: number) => (

@@ -1,3 +1,4 @@
+import { monthDateBounds } from "../../common/work-calendar";
 import { assertEmployeesInOrg, assertLeavePoliciesInOrg, isHrSide } from "../../common/tenant/tenant.util";
 import {
   Injectable,
@@ -1437,9 +1438,7 @@ export class LeavesService {
     year: number,
     reportsToId?: string,
   ) {
-    const from = new Date(year, month - 1, 1);
-    const to = new Date(year, month, 0);
-    to.setHours(23, 59, 59, 999);
+    const { from, to } = monthDateBounds(year, month);
 
     const where: any = {
       orgId,

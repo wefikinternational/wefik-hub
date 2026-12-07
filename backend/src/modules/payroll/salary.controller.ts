@@ -26,6 +26,7 @@ import {
 import {
   CreateSalaryRevisionV2Dto,
   AssignSalaryTemplateDto,
+  BulkAssignSalaryTemplateDto,
   CalculateSalaryPreviewDto,
 } from "./dto/salary-revision-v2.dto";
 import { RunPayrollV2Dto } from "./dto/run-payroll-v2.dto";
@@ -205,6 +206,39 @@ export class SalaryController {
     return this.salaryService.createTemplateVersion(orgId, templateId, dto);
   }
 
+  // ── Statutory rules (PF / ESI / PT) ──────────────────────────────────────
+
+  @Get("statutory-config")
+  @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
+  @RequireAnyPermission("payroll:settings", "payroll:run", "payroll:view")
+  @ApiOperation({ summary: "PF / ESI / PT rules in force for this organisation (defaults + saved changes)" })
+  getStatutoryConfig(@OrgId() orgId: string) {
+    this.requireOrg(orgId);
+    return this.salaryService.getStatutorySettings(orgId);
+  }
+
+  @Put("statutory-config")
+  @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
+  @RequirePermissions("payroll:settings")
+  @UseInterceptors(AuditInterceptor)
+  @Audit({ action: "UPDATE", entity: "StatutoryConfig", getEntityId: (_r, req) => req.user?.orgId, getLabel: () => "PF / ESI / PT rules changed" })
+  @ApiOperation({ summary: "Save the organisation's PF / ESI / PT rules (whole config)" })
+  saveStatutoryConfig(@OrgId() orgId: string, @Body() body: any) {
+    this.requireOrg(orgId);
+    return this.salaryService.saveStatutorySettings(orgId, body);
+  }
+
+  @Delete("statutory-config")
+  @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
+  @RequirePermissions("payroll:settings")
+  @UseInterceptors(AuditInterceptor)
+  @Audit({ action: "UPDATE", entity: "StatutoryConfig", getEntityId: (_r, req) => req.user?.orgId, getLabel: () => "PF / ESI / PT rules reset to defaults" })
+  @ApiOperation({ summary: "Reset PF / ESI / PT rules to the built-in defaults" })
+  resetStatutoryConfig(@OrgId() orgId: string) {
+    this.requireOrg(orgId);
+    return this.salaryService.resetStatutorySettings(orgId);
+  }
+
   // ── 3. Employee Salary & Versioned Revisions ──────────────────────────────
 
   @Get("employees/:employeeId")
@@ -241,6 +275,25 @@ export class SalaryController {
   ) {
     this.requireOrg(orgId);
     return this.salaryService.assignTemplateToEmployee(orgId, employeeId, dto);
+  }
+
+  @Post("bulk-assign-template")
+  @Roles(Role.ORG_ADMIN, Role.HR_MANAGER)
+  @RequirePermissions("payroll:run")
+  @UseInterceptors(AuditInterceptor)
+  @Audit({
+    action: "UPDATE",
+    entity: "SalaryStructure",
+    getEntityId: (_r, req) => req.body?.templateId,
+    getLabel: (r) => `Salary template assigned to ${r?.saved ?? 0} employees`,
+    skip: (r, req) => !!req.body?.dryRun || !r?.saved,
+  })
+  @ApiOperation({
+    summary: "Assign one salary template to many employees (each with their own CTC); dryRun previews",
+  })
+  bulkAssignTemplate(@OrgId() orgId: string, @Body() dto: BulkAssignSalaryTemplateDto) {
+    this.requireOrg(orgId);
+    return this.salaryService.bulkAssignTemplate(orgId, dto);
   }
 
   @Post("employees/:employeeId/revisions")

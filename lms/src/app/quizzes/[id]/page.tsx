@@ -21,7 +21,8 @@ export default function QuizPage() {
 type Attempt = {
   id: string; status: string; attemptNo: number; expiresAt: string | null; serverNow: string;
   score: number | null; maxScore: number | null; scorePct: number | null; passed: boolean | null; answersRevealed?: boolean;
-  quiz: { id: string; title: string; description: string | null; passMark: number; timeLimitSec: number | null; maxAttempts: number | null; courseId: string; lessonId: string | null };
+  focusLost?: number;
+  quiz: { id: string; title: string; description: string | null; passMark: number; timeLimitSec: number | null; maxAttempts: number | null; courseId: string; lessonId: string | null; isExam?: boolean };
   questions: { id: string; type: string; text: string; points: number; options: { id: string; text: string }[]; answer: string[]; correct?: string[]; isCorrect?: boolean; explanation?: string | null }[];
 };
 
@@ -66,7 +67,10 @@ function QuizBody() {
     <>
       {back}
       <div className={`${card} p-6 mt-3 max-w-2xl`}>
-        <h1 className="text-xl font-bold text-slate-900">{quiz.title}</h1>
+        <h1 className="text-xl font-bold text-slate-900">
+          {quiz.title}
+          {quiz.isExam && <span className="ml-2 text-xs font-semibold text-purple-700 bg-purple-50 rounded px-2 py-0.5 align-middle">Exam</span>}
+        </h1>
         {quiz.lesson && <p className="text-xs text-slate-500 mt-1">After lesson: {quiz.lesson.title}</p>}
         {quiz.description && <p className="text-sm text-slate-600 mt-3 whitespace-pre-line">{quiz.description}</p>}
         <ul className="text-sm text-slate-600 mt-4 space-y-1">
@@ -74,6 +78,16 @@ function QuizBody() {
           <li>{state?.timeLimitSec ? `Time limit: ${fmtDuration(state.timeLimitSec)} (the timer keeps running if you leave)` : 'No time limit'}</li>
           <li>{state?.maxAttempts ? `${left} of ${state.maxAttempts} attempts left` : 'Unlimited attempts'}</li>
         </ul>
+        {quiz.isExam && (
+          <div className="mt-4 text-sm bg-amber-50 text-amber-900 rounded-lg px-4 py-3">
+            <p className="font-semibold">Before you start</p>
+            <ul className="list-disc ml-5 mt-1 space-y-0.5">
+              <li>Each attempt gets its own set of questions in a random order.</li>
+              <li>Stay on this page. Each time you switch tab or window it is recorded and your trainer can see it.</li>
+              <li>You will see your score, not the correct answers.</li>
+            </ul>
+          </div>
+        )}
         <div className="mt-5">
           {state?.passed ? (
             <p className="text-green-700 font-semibold flex items-center gap-1.5"><CheckCircle2 className="w-5 h-5" /> Passed — best score {state.bestScorePct}%</p>
@@ -84,7 +98,7 @@ function QuizBody() {
           ) : (
             <button className={btnPrimary} disabled={start.isPending} onClick={() => start.mutate()}>
               {start.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-              {state?.inProgressAttemptId ? 'Resume attempt' : attempts.length ? 'Try again' : 'Start quiz'}
+              {state?.inProgressAttemptId ? 'Resume attempt' : attempts.length ? 'Try again' : quiz.isExam ? 'Start exam' : 'Start quiz'}
             </button>
           )}
         </div>
@@ -157,14 +171,38 @@ function TakeQuiz({ attempt, onSubmitted }: { attempt: Attempt; onSubmitted: (a:
     return () => clearInterval(t);
   }, [deadline, doSubmit]);
 
-  // Tab-switch warning (a deterrent, not a guarantee).
+  // Tab-switch warning (a deterrent, not a guarantee). Exams also report it to the server.
+  const exam = !!attempt.quiz.isExam;
+  const [leftCount, setLeftCount] = useState(attempt.focusLost ?? 0);
   useEffect(() => {
-    const onHide = () => {
-      if (document.visibilityState === 'hidden') toast.warning('You left the quiz tab. The timer keeps running.');
+    let away = false;
+    const left = () => {
+      if (away || submitting.current) return;
+      away = true;
+      if (!exam) {
+        toast.warning('You left the quiz tab. The timer keeps running.');
+        return;
+      }
+      setLeftCount((n) => n + 1);
+      api.post(`/learning/me/attempts/${attempt.id}/focus-lost`)
+        .then((r) => { const n = unwrap<{ focusLost: number }>(r)?.focusLost; if (typeof n === 'number') setLeftCount(n); })
+        .catch(() => {});
     };
-    document.addEventListener('visibilitychange', onHide);
-    return () => document.removeEventListener('visibilitychange', onHide);
-  }, []);
+    const back = () => {
+      if (!away) return;
+      away = false;
+      if (exam) toast.warning('You left the exam page. This has been recorded.');
+    };
+    const onVis = () => (document.visibilityState === 'hidden' ? left() : back());
+    document.addEventListener('visibilitychange', onVis);
+    // A window blur also catches switching to another app with the tab still visible.
+    if (exam) { window.addEventListener('blur', left); window.addEventListener('focus', back); }
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('blur', left);
+      window.removeEventListener('focus', back);
+    };
+  }, [attempt.id, exam]);
 
   const set = (qid: string, v: string[]) => {
     dirty.current = true;
@@ -180,6 +218,9 @@ function TakeQuiz({ attempt, onSubmitted }: { attempt: Attempt; onSubmitted: (a:
     <div className="max-w-3xl mt-3">
       <div className="sticky top-14 z-20 bg-slate-50/95 backdrop-blur py-3 flex items-center gap-3">
         <h1 className="text-lg font-bold text-slate-900 flex-1 truncate">{attempt.quiz.title}</h1>
+        {exam && leftCount > 0 && (
+          <span className="text-xs font-semibold text-amber-800 bg-amber-100 rounded px-2 py-1" title="Times you left the exam page">Left page {leftCount}×</span>
+        )}
         <span className="text-sm text-slate-500">{answered}/{attempt.questions.length} answered</span>
         {remaining !== null && (
           <span className={cn('inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-sm font-mono font-semibold', remaining < 60_000 ? 'bg-red-50 text-red-700' : 'bg-white border border-slate-200 text-slate-700')}>
@@ -241,6 +282,9 @@ function Result({ attempt, onBack, canRetry }: { attempt: Attempt; onBack: () =>
           {!attempt.passed && canRetry && <button className={btnPrimary} onClick={onBack}>Try again</button>}
         </div>
       </div>
+      {attempt.quiz.isExam ? (
+        <p className="text-sm text-slate-500 mt-4 mb-10 text-center">This is an exam: only your score is shown, not the answers.</p>
+      ) : (<>
       <h2 className="font-semibold text-slate-800 mt-6 mb-1">Review</h2>
       {!attempt.answersRevealed && <p className="text-xs text-slate-500 mb-3">Correct answers are shown once you pass (or have no attempts left).</p>}
       <div className="space-y-3 mb-10">
@@ -268,6 +312,7 @@ function Result({ attempt, onBack, canRetry }: { attempt: Attempt; onBack: () =>
           </div>
         ))}
       </div>
+      </>)}
     </div>
   );
 }

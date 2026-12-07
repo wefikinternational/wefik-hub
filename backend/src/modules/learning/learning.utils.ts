@@ -165,6 +165,45 @@ export function addDays(d: Date, days: number) {
 }
 
 /** Fisher–Yates on a copy. */
+export type SnapQuestion = {
+  id: string; type: string; text: string; options: { id: string; text: string }[];
+  correct: string[]; points: number; explanation: string | null;
+};
+
+const snap = (q: any): SnapQuestion => ({
+  id: q.id, type: q.type, text: q.text, options: (q.options as any[]) ?? [], correct: (q.correct as string[]) ?? [],
+  points: q.points ?? 1, explanation: q.explanation ?? null,
+});
+
+/**
+ * The questions of one new attempt: the quiz's own questions plus `count` random questions
+ * from each bank (all of them if the bank has fewer). Returns the snapshot (copied questions)
+ * and the order shown to the learner (question ids + option order).
+ */
+export function buildAttemptQuestions(
+  fixed: any[],
+  draws: { count: number; questions: any[] }[],
+  shuffle: boolean,
+  shuffleFn: <T>(a: T[]) => T[] = shuffled,
+) {
+  const picked: any[] = [...fixed];
+  const seen = new Set(fixed.map((q) => q.id));
+  for (const d of draws) {
+    const pool = d.questions.filter((q) => !seen.has(q.id));
+    for (const q of shuffleFn(pool).slice(0, Math.max(0, d.count))) {
+      picked.push(q);
+      seen.add(q.id);
+    }
+  }
+  const snapshot = picked.map(snap);
+  const ordered = shuffle ? shuffleFn(snapshot) : snapshot;
+  const questionOrder = ordered.map((q) => {
+    const opts = q.options.map((o) => o.id);
+    return { id: q.id, options: shuffle && q.type !== 'TRUE_FALSE' ? shuffleFn(opts) : opts };
+  });
+  return { snapshot, questionOrder };
+}
+
 export function shuffled<T>(arr: T[]): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {

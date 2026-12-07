@@ -14,8 +14,9 @@ import {
   effectiveStatus,
   mergeSegments,
   safeHttpUrl,
-  shuffled,
   bestScoreAverages,
+  buildAttemptQuestions,
+  SnapQuestion,
 } from './learning.utils';
 
 /** Seconds of slack after a timed quiz expires (network latency). */
@@ -376,7 +377,10 @@ export class LearnerService {
     const l = await this.learner(user);
     const quiz = await this.prisma.quiz.findFirst({
       where: { id: quizId, orgId: l.orgId },
-      include: { questions: { orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] } },
+      include: {
+        questions: { orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] },
+        draws: { select: { count: true, bank: { select: { questions: true } } } },
+      },
     });
     if (!quiz) throw new NotFoundException('Quiz not found');
     const enrollment = await this.mustEnrollment(l, quiz.courseId);
@@ -397,21 +401,23 @@ export class LearnerService {
 
     if (qs.locked) throw new ForbiddenException(qs.lockReason ?? 'This quiz is locked');
     if (qs.passed) throw new BadRequestException('You have already passed this quiz');
-    if (!quiz.questions.length) throw new BadRequestException('This quiz has no questions yet');
+    const { snapshot, questionOrder } = buildAttemptQuestions(
+      quiz.questions,
+      quiz.draws.map((d) => ({ count: d.count, questions: d.bank.questions })),
+      quiz.shuffle || quiz.isExam,
+    );
+    if (!snapshot.length) throw new BadRequestException('This quiz has no questions yet');
     const used = await this.prisma.quizAttempt.count({ where: { quizId, enrollmentId: enrollment.id } });
     if (quiz.maxAttempts && used >= quiz.maxAttempts) {
       throw new ForbiddenException('No attempts left. Ask your trainer for another attempt.');
     }
 
-    const questionOrder = (quiz.shuffle ? shuffled(quiz.questions) : quiz.questions).map((q) => {
-      const opts = ((q.options as any[]) ?? []).map((o) => o.id);
-      return { id: q.id, options: quiz.shuffle && q.type !== 'TRUE_FALSE' ? shuffled(opts) : opts };
-    });
     const attempt = await this.prisma.quizAttempt.create({
       data: {
         orgId: l.orgId, quizId, enrollmentId: enrollment.id, employeeId: l.employeeId, attemptNo: used + 1,
         expiresAt: quiz.timeLimitSec ? new Date(Date.now() + quiz.timeLimitSec * 1000) : null,
         questionOrder,
+        questionSnapshot: snapshot as any,
       },
     });
     await this.progress.recompute(this.prisma, enrollment.id);
@@ -469,10 +475,24 @@ export class LearnerService {
     return {
       quiz: {
         id: quiz.id, title: quiz.title, description: quiz.description, course: quiz.course, lesson: quiz.lesson,
+        isExam: quiz.isExam,
       },
       state: state.quizzes.find((q) => q.id === quizId),
       attempts,
     };
+  }
+
+  /** Exam deterrent: the learner left the page (tab switch, window blur). Counted, never blocking. */
+  async focusLost(user: any, attemptId: string) {
+    const l = await this.learner(user);
+    const a = await this.mustAttempt(l, attemptId);
+    // Only while the attempt is open; capped so a misbehaving client cannot grow it without bound.
+    await this.prisma.quizAttempt.updateMany({
+      where: { id: a.id, status: 'IN_PROGRESS', focusLost: { lt: 1000 } },
+      data: { focusLost: { increment: 1 } },
+    });
+    const fresh = await this.prisma.quizAttempt.findUnique({ where: { id: a.id }, select: { focusLost: true } });
+    return { focusLost: fresh?.focusLost ?? a.focusLost };
   }
 
   // ── internals ────────────────────────────────────────────────────────────
@@ -497,10 +517,10 @@ export class LearnerService {
     const answers = (a.answers as Record<string, string[]>) ?? {};
     const inAttempt = new Set(((a.questionOrder as any[]) ?? []).map((q) => q.id));
     let score = 0, max = 0;
-    for (const q of a.quiz.questions) {
+    for (const q of attemptQuestions(a)) {
       if (!inAttempt.has(q.id)) continue;
       max += q.points;
-      if (isCorrect(q.type, (q.correct as string[]) ?? [], answers[q.id] ?? [])) score += q.points;
+      if (isCorrect(q.type, q.correct, answers[q.id] ?? [])) score += q.points;
     }
     const pct = max ? Math.round((score / max) * 100) : 0;
     // Only the first transition IN_PROGRESS → SUBMITTED counts (double submit is a no-op).
@@ -520,21 +540,22 @@ export class LearnerService {
     const submitted = a.status === 'SUBMITTED';
     // Correct answers are shown only once they can no longer help a retake:
     // after passing, or when no attempts are left.
+    const exam = a.quiz.isExam;
     let reveal = false;
-    if (submitted) {
+    if (submitted && a.quiz.revealAnswers && !exam) {
       if (a.passed) reveal = true;
       else if (a.quiz.maxAttempts) {
         const used = await this.prisma.quizAttempt.count({ where: { quizId: a.quizId, enrollmentId: a.enrollmentId } });
         reveal = used >= a.quiz.maxAttempts;
       }
     }
-    const byId = new Map(a.quiz.questions.map((q) => [q.id, q]));
+    const byId = new Map(attemptQuestions(a).map((q) => [q.id, q]));
     const answers = (a.answers as Record<string, string[]>) ?? {};
     const questions = ((a.questionOrder as any[]) ?? [])
       .map((qo) => {
         const q = byId.get(qo.id);
         if (!q) return null;
-        const opts = new Map(((q.options as any[]) ?? []).map((o) => [o.id, o]));
+        const opts = new Map(q.options.map((o) => [o.id, o]));
         const base: any = {
           id: q.id,
           type: q.type,
@@ -543,8 +564,9 @@ export class LearnerService {
           options: (qo.options as string[]).map((id) => opts.get(id)).filter(Boolean),
           answer: answers[q.id] ?? [],
         };
-        if (submitted) {
-          base.isCorrect = isCorrect(q.type, (q.correct as string[]) ?? [], answers[q.id] ?? []);
+        // Exams show only the total score, never which questions were right.
+        if (submitted && !exam) {
+          base.isCorrect = isCorrect(q.type, q.correct, answers[q.id] ?? []);
           if (reveal) {
             base.correct = q.correct;
             base.explanation = q.explanation;
@@ -558,8 +580,9 @@ export class LearnerService {
       quiz: {
         id: a.quiz.id, title: a.quiz.title, description: a.quiz.description, passMark: a.quiz.passMark,
         timeLimitSec: a.quiz.timeLimitSec, maxAttempts: a.quiz.maxAttempts, courseId: a.quiz.courseId,
-        lessonId: a.quiz.lessonId,
+        lessonId: a.quiz.lessonId, isExam: exam,
       },
+      focusLost: a.focusLost,
       attemptNo: a.attemptNo,
       status: a.status,
       startedAt: a.startedAt,
@@ -634,6 +657,15 @@ export class LearnerService {
       progressPct: fresh?.progressPct ?? state.totals.pct,
     };
   }
+}
+
+/** Questions of an attempt: its own copy, or (attempts made before copies existed) the quiz's current questions. */
+function attemptQuestions(a: { questionSnapshot: any; quiz: { questions: any[] } }): SnapQuestion[] {
+  if (Array.isArray(a.questionSnapshot)) return a.questionSnapshot as SnapQuestion[];
+  return a.quiz.questions.map((q) => ({
+    id: q.id, type: q.type, text: q.text, options: (q.options as any[]) ?? [], correct: (q.correct as string[]) ?? [],
+    points: q.points, explanation: q.explanation ?? null,
+  }));
 }
 
 function isCorrect(type: string, correct: string[], given: string[]) {

@@ -193,6 +193,11 @@ export class LearnerController {
     return this.svc.saveAnswers(u, id, dto);
   }
 
+  @Post('attempts/:id/focus-lost')
+  focusLost(@CurrentUser() u: any, @Param('id', Id()) id: string) {
+    return this.svc.focusLost(u, id);
+  }
+
   @Post('attempts/:id/submit')
   submit(@CurrentUser() u: any, @Param('id', Id()) id: string, @Body() dto: SaveAnswersDto) {
     return this.svc.submit(u, id, dto);

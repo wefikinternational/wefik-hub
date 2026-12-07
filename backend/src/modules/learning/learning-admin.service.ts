@@ -19,7 +19,9 @@ import {
   ManualEnrollDto,
   ModuleDto,
   PathDto,
+  QuestionBankDto,
   QuestionDto,
+  QuizDrawsDto,
   QuizDto,
   ReorderCourseDto,
   ReviewProofDto,
@@ -29,6 +31,7 @@ import {
   UpdateEnrollmentDto,
   UpdateLessonDto,
   UpdatePathDto,
+  UpdateQuestionBankDto,
   UpdateQuizDto,
   UpdateRuleDto,
 } from './dto/learning.dto';
@@ -86,7 +89,10 @@ export class LearningAdminService {
         },
         quizzes: {
           orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-          include: { questions: { orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] } },
+          include: {
+            questions: { orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] },
+            draws: { select: { bankId: true, count: true, bank: { select: { name: true, _count: { select: { questions: true } } } } } },
+          },
         },
       },
     });
@@ -116,7 +122,7 @@ export class LearningAdminService {
       const lessons = await this.prisma.lesson.count({ where: { courseId: id } });
       const quizzes = await this.prisma.quiz.count({ where: { courseId: id } });
       if (lessons + quizzes === 0) throw new BadRequestException('Add at least one lesson or quiz before publishing');
-      const emptyQuiz = await this.prisma.quiz.findFirst({ where: { courseId: id, questions: { none: {} } } });
+      const emptyQuiz = await this.prisma.quiz.findFirst({ where: { courseId: id, questions: { none: {} }, draws: { none: {} } } });
       if (emptyQuiz) throw new BadRequestException(`Quiz "${emptyQuiz.title}" has no questions`);
     }
     const updated = await this.prisma.course.update({
@@ -186,9 +192,14 @@ export class LearningAdminService {
             orgId: user.orgId, courseId: copy.id, lessonId: q.lessonId ? lessonMap.get(q.lessonId) ?? null : null,
             title: q.title, description: q.description, passMark: q.passMark, timeLimitSec: q.timeLimitSec,
             maxAttempts: q.maxAttempts, shuffle: q.shuffle, unlockMode: q.unlockMode, required: q.required,
-            sortOrder: q.sortOrder,
+            sortOrder: q.sortOrder, isExam: q.isExam, revealAnswers: q.revealAnswers,
           },
         });
+        if (q.draws.length) {
+          await tx.quizBankDraw.createMany({
+            data: q.draws.map((d) => ({ orgId: user.orgId, quizId: nq.id, bankId: d.bankId, count: d.count })),
+          });
+        }
         if (q.questions.length) {
           await tx.question.createMany({
             data: q.questions.map((qq) => ({
@@ -315,7 +326,8 @@ export class LearningAdminService {
       data: {
         orgId, courseId, lessonId: dto.lessonId ?? null, title: dto.title.trim(), description: dto.description,
         passMark: dto.passMark ?? 60, timeLimitSec: dto.timeLimitSec ?? null, maxAttempts: dto.maxAttempts ?? null,
-        shuffle: dto.shuffle ?? false, unlockMode: dto.unlockMode ?? 'AUTO_AFTER_PREREQS', required: dto.required ?? true,
+        shuffle: dto.isExam ? true : dto.shuffle ?? false, unlockMode: dto.unlockMode ?? 'AUTO_AFTER_PREREQS', required: dto.required ?? true,
+        isExam: dto.isExam ?? false, revealAnswers: dto.isExam ? false : dto.revealAnswers ?? true,
         sortOrder: (last._max.sortOrder ?? -1) + 1,
       },
     });
@@ -335,7 +347,9 @@ export class LearningAdminService {
         passMark: dto.passMark,
         timeLimitSec: dto.timeLimitSec === undefined ? undefined : dto.timeLimitSec || null,
         maxAttempts: dto.maxAttempts === undefined ? undefined : dto.maxAttempts || null,
-        shuffle: dto.shuffle,
+        shuffle: (dto.isExam ?? quiz.isExam) ? true : dto.shuffle,
+        isExam: dto.isExam,
+        revealAnswers: (dto.isExam ?? quiz.isExam) ? false : dto.revealAnswers,
         unlockMode: dto.unlockMode,
         required: dto.required,
       },
@@ -360,6 +374,104 @@ export class LearningAdminService {
       this.prisma.question.createMany({ data: rows }),
     ]);
     return this.prisma.question.findMany({ where: { quizId }, orderBy: { sortOrder: 'asc' } });
+  }
+
+  /** Replace the "draw N random questions from bank X" settings of a quiz. */
+  async setDraws(orgId: string, quizId: string, dto: QuizDrawsDto) {
+    const quiz = await this.mustQuiz(orgId, quizId);
+    const ids = dto.draws.map((d) => d.bankId);
+    if (new Set(ids).size !== ids.length) throw new BadRequestException('Each bank can be used once per quiz');
+    const banks = await this.prisma.questionBank.findMany({
+      where: { orgId, id: { in: ids } },
+      select: { id: true, name: true, _count: { select: { questions: true } } },
+    });
+    if (banks.length !== ids.length) throw new BadRequestException('Question bank not found');
+    for (const d of dto.draws) {
+      const b = banks.find((x) => x.id === d.bankId)!;
+      if (d.count > b._count.questions) {
+        throw new BadRequestException(`"${b.name}" has only ${b._count.questions} question(s)`);
+      }
+    }
+    await this.prisma.$transaction([
+      this.prisma.quizBankDraw.deleteMany({ where: { quizId } }),
+      this.prisma.quizBankDraw.createMany({ data: dto.draws.map((d) => ({ orgId, quizId, bankId: d.bankId, count: d.count })) }),
+    ]);
+    void this.progress.recomputeCourse(orgId, quiz.courseId).catch(() => {});
+    return this.prisma.quizBankDraw.findMany({ where: { quizId }, select: { bankId: true, count: true } });
+  }
+
+  // ── Question banks ───────────────────────────────────────────────────────
+
+  async listBanks(orgId: string) {
+    const banks = await this.prisma.questionBank.findMany({
+      where: { orgId },
+      orderBy: { name: 'asc' },
+      include: {
+        _count: { select: { questions: true } },
+        draws: { select: { count: true, quiz: { select: { id: true, title: true, course: { select: { id: true, title: true } } } } } },
+      },
+    });
+    return banks.map(({ draws, _count, ...b }) => ({
+      ...b, questionCount: _count.questions, usedBy: draws.map((d) => ({ ...d.quiz, count: d.count })),
+    }));
+  }
+
+  async getBank(orgId: string, id: string) {
+    const bank = await this.prisma.questionBank.findFirst({
+      where: { id, orgId },
+      include: { questions: { orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] } },
+    });
+    if (!bank) throw new NotFoundException('Question bank not found');
+    return bank;
+  }
+
+  async createBank(orgId: string, dto: QuestionBankDto) {
+    const name = dto.name.trim();
+    if (!name) throw new BadRequestException('Name is required');
+    if (await this.prisma.questionBank.findFirst({ where: { orgId, name } })) throw new ConflictException('A bank with this name already exists');
+    return this.prisma.questionBank.create({ data: { orgId, name, description: dto.description?.trim() || null } });
+  }
+
+  async updateBank(orgId: string, id: string, dto: UpdateQuestionBankDto) {
+    await this.getBank(orgId, id);
+    const name = dto.name?.trim();
+    if (dto.name !== undefined && !name) throw new BadRequestException('Name is required');
+    if (name && (await this.prisma.questionBank.findFirst({ where: { orgId, name, id: { not: id } } }))) {
+      throw new ConflictException('A bank with this name already exists');
+    }
+    return this.prisma.questionBank.update({
+      where: { id },
+      data: { name, description: dto.description === undefined ? undefined : dto.description.trim() || null },
+    });
+  }
+
+  async deleteBank(orgId: string, id: string) {
+    const bank = await this.getBank(orgId, id);
+    const used = await this.prisma.quizBankDraw.findFirst({ where: { bankId: id }, include: { quiz: { select: { title: true } } } });
+    if (used) throw new ConflictException(`This bank is used by "${used.quiz.title}". Remove it from that quiz first.`);
+    await this.prisma.questionBank.delete({ where: { id } });
+    return { id, name: bank.name };
+  }
+
+  /**
+   * Replace all questions of a bank. Attempts already started keep their own copy;
+   * a quiz drawing more questions than the bank now has draws what is left.
+   */
+  async syncBankQuestions(orgId: string, bankId: string, dto: SyncQuestionsDto) {
+    await this.getBank(orgId, bankId);
+    const rows = dto.questions.map((q, i) => ({ ...this.validateQuestion(q, i + 1), orgId, bankId, sortOrder: i }));
+    const needed = await this.prisma.quizBankDraw.findFirst({
+      where: { bankId, count: { gt: rows.length } },
+      include: { quiz: { select: { title: true } } },
+    });
+    if (needed) {
+      throw new BadRequestException(`"${needed.quiz.title}" draws ${needed.count} questions from this bank; keep at least that many`);
+    }
+    await this.prisma.$transaction([
+      this.prisma.bankQuestion.deleteMany({ where: { bankId } }),
+      this.prisma.bankQuestion.createMany({ data: rows }),
+    ]);
+    return this.getBank(orgId, bankId);
   }
 
   private validateQuestion(q: QuestionDto, n: number) {
@@ -624,7 +736,7 @@ export class LearningAdminService {
     const attempts = await this.prisma.quizAttempt.findMany({
       where: { enrollmentId: id },
       orderBy: { startedAt: 'desc' },
-      select: { id: true, quizId: true, attemptNo: true, status: true, scorePct: true, passed: true, startedAt: true, submittedAt: true },
+      select: { id: true, quizId: true, attemptNo: true, status: true, scorePct: true, passed: true, startedAt: true, submittedAt: true, focusLost: true },
     });
     return { employee: e.employee, ...state, course: { id: state.course.id, title: state.course.title, sequential: state.course.sequential }, attempts };
   }

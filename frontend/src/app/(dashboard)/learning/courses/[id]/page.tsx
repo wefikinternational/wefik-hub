@@ -27,7 +27,10 @@ type Question = { id: string; type: string; text: string; options: { id: string;
 type Quiz = {
   id: string; lessonId: string | null; title: string; description: string | null; passMark: number; timeLimitSec: number | null;
   maxAttempts: number | null; shuffle: boolean; unlockMode: string; required: boolean; questions: Question[];
+  isExam: boolean; revealAnswers: boolean;
+  draws: { bankId: string; count: number; bank: { name: string; _count: { questions: number } } }[];
 };
+type Bank = { id: string; name: string; questionCount: number };
 type Course = {
   id: string; title: string; description: string | null; category: string | null; thumbnailUrl: string | null; status: string;
   estimatedMinutes: number | null; sequential: boolean; certificateEnabled: boolean; modules: Mod[]; quizzes: Quiz[];
@@ -231,10 +234,14 @@ export default function CourseBuilderPage() {
                 <div key={q.id} className="flex items-center gap-3 px-4 py-3">
                   <HelpCircle className="w-4 h-4 text-purple-500" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-800">{q.title}</p>
+                    <p className="text-sm font-medium text-gray-800">
+                      {q.title}
+                      {q.isExam && <span className="ml-2 text-[11px] font-semibold text-purple-700 bg-purple-50 rounded px-1.5 py-0.5 align-middle">Exam</span>}
+                    </p>
                     <p className="text-xs text-gray-400">
                       {q.lessonId ? `After: ${allLessons.find((l) => l.id === q.lessonId)?.title ?? 'lesson'}` : 'Course-level (after all lessons)'}
-                      {' · '}{q.questions.length} questions · pass {q.passMark}%
+                      {' · '}{q.questions.length + q.draws.reduce((n, d) => n + d.count, 0)} questions
+                      {q.draws.length ? ` (${q.draws.map((d) => `${d.count} from ${d.bank.name}`).join(', ')})` : ''} · pass {q.passMark}%
                       {q.timeLimitSec ? ` · ${Math.round(q.timeLimitSec / 60)} min` : ''}
                       {q.maxAttempts ? ` · ${q.maxAttempts} attempts` : ' · unlimited attempts'}
                       {q.unlockMode === 'MANUAL' ? ' · trainer unlocks' : ''}
@@ -262,7 +269,7 @@ export default function CourseBuilderPage() {
       {lessonModal && <LessonModal {...lessonModal} onClose={() => setLessonModal(null)} onSaved={refresh} />}
       {quizModal && c && <QuizModal courseId={id} quiz={quizModal.quiz} lessons={allLessons} onClose={() => setQuizModal(null)} onSaved={refresh} />}
       {questionsFor && (
-        <QuestionEditor quiz={questionsFor} readOnly={ro} onClose={() => setQuestionsFor(null)} onSaved={() => { refresh(); setQuestionsFor(null); }} />
+        <QuestionEditor quiz={questionsFor} readOnly={ro} allowEmpty={questionsFor.draws.length > 0} onClose={() => setQuestionsFor(null)} onSaved={() => { refresh(); setQuestionsFor(null); }} />
       )}
       {enrollOpen && c && <EnrollModal courseId={id} onClose={() => setEnrollOpen(false)} />}
     </div>
@@ -443,23 +450,48 @@ function QuizModal({ courseId, quiz, lessons, onClose, onSaved }: { courseId: st
     passMark: String(quiz?.passMark ?? 60), timeMin: quiz?.timeLimitSec ? String(Math.round(quiz.timeLimitSec / 60)) : '',
     maxAttempts: quiz?.maxAttempts ? String(quiz.maxAttempts) : '', shuffle: quiz?.shuffle ?? false,
     unlockMode: quiz?.unlockMode ?? 'AUTO_AFTER_PREREQS', required: quiz?.required ?? true,
+    isExam: quiz?.isExam ?? false, revealAnswers: quiz?.revealAnswers ?? true,
   });
+  const [draws, setDraws] = useState<{ bankId: string; count: string }[]>(
+    (quiz?.draws ?? []).map((d) => ({ bankId: d.bankId, count: String(d.count) })),
+  );
+  const banks = useQuery({
+    queryKey: ['learning', 'banks'],
+    queryFn: async () => (unwrap(await api.get('/learning/admin/question-banks')) ?? []) as Bank[],
+  });
+  const drawsChanged =
+    JSON.stringify(draws.map((d) => [d.bankId, Number(d.count)])) !==
+    JSON.stringify((quiz?.draws ?? []).map((d) => [d.bankId, d.count]));
   const save = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const body: any = {
         title: f.title, description: f.description, passMark: Number(f.passMark || 0), shuffle: f.shuffle,
-        unlockMode: f.unlockMode, required: f.required,
+        unlockMode: f.unlockMode, required: f.required, isExam: f.isExam, revealAnswers: f.revealAnswers,
+      };
+      const saveDraws = async (quizId: string) => {
+        if (!drawsChanged) return;
+        await api.post(`/learning/admin/quizzes/${quizId}/draws`, {
+          draws: draws.filter((d) => d.bankId).map((d) => ({ bankId: d.bankId, count: Number(d.count || 0) })),
+        });
       };
       if (quiz) {
         body.lessonId = f.lessonId || null;
         body.timeLimitSec = f.timeMin ? Math.round(Number(f.timeMin) * 60) : 0;
         body.maxAttempts = f.maxAttempts ? Number(f.maxAttempts) : 0;
+        await saveDraws(quiz.id);
         return api.patch(`/learning/admin/quizzes/${quiz.id}`, body);
       }
       if (f.lessonId) body.lessonId = f.lessonId;
       if (f.timeMin) body.timeLimitSec = Math.round(Number(f.timeMin) * 60);
       if (f.maxAttempts) body.maxAttempts = Number(f.maxAttempts);
-      return api.post(`/learning/admin/courses/${courseId}/quizzes`, body);
+      const created = unwrap(await api.post(`/learning/admin/courses/${courseId}/quizzes`, body));
+      try {
+        await saveDraws(created.id);
+      } catch (e) {
+        onSaved(); // the quiz exists; show it even though the draws failed
+        throw e;
+      }
+      return created;
     },
     onSuccess: () => { toast.success('Quiz saved'); onSaved(); onClose(); },
     onError: (e) => toast.error(errMsg(e)),
@@ -491,7 +523,44 @@ function QuizModal({ courseId, quiz, lessons, onClose, onSaved }: { courseId: st
             <option value="MANUAL">Manually, by a trainer per learner</option>
           </select>
         </div>
-        <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={f.shuffle} onChange={(e) => setF({ ...f, shuffle: e.target.checked })} /> Shuffle questions and options</label>
+        <label className="flex items-start gap-2 text-sm text-gray-700">
+          <input type="checkbox" className="mt-0.5" checked={f.isExam} onChange={(e) => setF({ ...f, isExam: e.target.checked })} />
+          <span>
+            Exam
+            <span className="block text-xs text-gray-500">Questions and options are shuffled, correct answers are never shown (only the score), and the LMS records each time the employee leaves the exam page. Set a time limit too.</span>
+          </span>
+        </label>
+        <label className={`flex items-center gap-2 text-sm ${f.isExam ? 'text-gray-400' : 'text-gray-700'}`}><input type="checkbox" disabled={f.isExam} checked={f.isExam || f.shuffle} onChange={(e) => setF({ ...f, shuffle: e.target.checked })} /> Shuffle questions and options</label>
+        <label className={`flex items-center gap-2 text-sm ${f.isExam ? 'text-gray-400' : 'text-gray-700'}`}><input type="checkbox" disabled={f.isExam} checked={!f.isExam && f.revealAnswers} onChange={(e) => setF({ ...f, revealAnswers: e.target.checked })} /> Show correct answers after passing (or when out of attempts)</label>
+        <div className="border-t border-gray-100 pt-3">
+          <p className="text-sm font-medium text-gray-800">Questions from the question bank</p>
+          <p className="text-xs text-gray-500 mb-2">Each attempt gets this many random questions from each bank, on top of the quiz's own questions.</p>
+          {draws.map((d, i) => {
+            const bank = banks.data?.find((b) => b.id === d.bankId);
+            return (
+              <div key={i} className="flex items-center gap-2 mb-2">
+                <select className={`${inputCls} flex-1 min-w-0`} value={d.bankId} aria-label="Question bank"
+                  onChange={(e) => setDraws(draws.map((x, j) => (j === i ? { ...x, bankId: e.target.value } : x)))}>
+                  <option value="">Choose a bank…</option>
+                  {(banks.data ?? []).map((b) => (
+                    <option key={b.id} value={b.id} disabled={draws.some((x, j) => j !== i && x.bankId === b.id)}>{b.name} ({b.questionCount})</option>
+                  ))}
+                </select>
+                <div className="w-20 shrink-0">
+                  <input type="number" min={1} max={bank?.questionCount ?? 200} className={inputCls} aria-label="Number of questions" value={d.count}
+                    onChange={(e) => setDraws(draws.map((x, j) => (j === i ? { ...x, count: e.target.value } : x)))} />
+                </div>
+                <span className="text-xs text-gray-500 whitespace-nowrap">of {bank?.questionCount ?? '—'}</span>
+                <button type="button" className="p-1 text-red-400 hover:text-red-600" aria-label="Remove bank" onClick={() => setDraws(draws.filter((_, j) => j !== i))}><Trash2 className="w-3.5 h-3.5" /></button>
+              </div>
+            );
+          })}
+          {banks.data && banks.data.length === 0 ? (
+            <p className="text-xs text-gray-500">No question banks yet. <Link href="/learning/question-banks" className="text-brand-600 underline">Create one</Link>.</p>
+          ) : (
+            <button type="button" className={btnGhost} onClick={() => setDraws([...draws, { bankId: '', count: '5' }])}><Plus className="w-4 h-4" /> Add bank</button>
+          )}
+        </div>
         <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={f.required} onChange={(e) => setF({ ...f, required: e.target.checked })} /> Required to complete the course</label>
       </div>
     </Modal>

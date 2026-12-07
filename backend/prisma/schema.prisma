@@ -73,6 +73,7 @@ model Organization {
   enrollments            Enrollment[]
   certificates           Certificate[]
   assignmentSubmissions  AssignmentSubmission[]
+  questionBanks          QuestionBank[]
   overtimePolicy         OvertimePolicy?
   overtimeRequests       OvertimeRequest[]
   salaryTemplates        SalaryTemplate[]
@@ -1903,28 +1904,33 @@ model AssignmentSubmission {
 }
 
 model Quiz {
-  id           String         @id @default(uuid())
-  orgId        String         @map("org_id")
-  courseId     String         @map("course_id")
+  id            String         @id @default(uuid())
+  orgId         String         @map("org_id")
+  courseId      String         @map("course_id")
   /// null = course-level quiz (shown after all lessons)
-  lessonId     String?        @map("lesson_id")
-  title        String
-  description  String?
-  passMark     Int            @default(60) @map("pass_mark")
-  timeLimitSec Int?           @map("time_limit_sec")
-  maxAttempts  Int?           @map("max_attempts")
-  shuffle      Boolean        @default(false)
-  unlockMode   QuizUnlockMode @default(AUTO_AFTER_PREREQS) @map("unlock_mode")
-  required     Boolean        @default(true)
-  sortOrder    Int            @default(0) @map("sort_order")
-  createdAt    DateTime       @default(now()) @map("created_at")
-  updatedAt    DateTime       @updatedAt @map("updated_at")
+  lessonId      String?        @map("lesson_id")
+  title         String
+  description   String?
+  passMark      Int            @default(60) @map("pass_mark")
+  timeLimitSec  Int?           @map("time_limit_sec")
+  maxAttempts   Int?           @map("max_attempts")
+  shuffle       Boolean        @default(false)
+  /// Exam: questions and options always shuffled, answers never shown, leaving the page is counted.
+  isExam        Boolean        @default(false) @map("is_exam")
+  /// Show correct answers once passed / out of attempts (always false for exams).
+  revealAnswers Boolean        @default(true) @map("reveal_answers")
+  unlockMode    QuizUnlockMode @default(AUTO_AFTER_PREREQS) @map("unlock_mode")
+  required      Boolean        @default(true)
+  sortOrder     Int            @default(0) @map("sort_order")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
 
-  course    Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  lesson    Lesson?       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  course    Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson    Lesson?        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   questions Question[]
   attempts  QuizAttempt[]
   unlocks   QuizUnlock[]
+  draws     QuizBankDraw[]
 
   @@index([courseId])
   @@index([orgId])
@@ -1954,25 +1960,30 @@ model Question {
 }
 
 model QuizAttempt {
-  id            String            @id @default(uuid())
-  orgId         String            @map("org_id")
-  quizId        String            @map("quiz_id")
-  enrollmentId  String            @map("enrollment_id")
-  employeeId    String            @map("employee_id")
-  attemptNo     Int               @map("attempt_no")
-  status        QuizAttemptStatus @default(IN_PROGRESS)
-  startedAt     DateTime          @default(now()) @map("started_at")
-  expiresAt     DateTime?         @map("expires_at")
-  submittedAt   DateTime?         @map("submitted_at")
+  id               String            @id @default(uuid())
+  orgId            String            @map("org_id")
+  quizId           String            @map("quiz_id")
+  enrollmentId     String            @map("enrollment_id")
+  employeeId       String            @map("employee_id")
+  attemptNo        Int               @map("attempt_no")
+  status           QuizAttemptStatus @default(IN_PROGRESS)
+  startedAt        DateTime          @default(now()) @map("started_at")
+  expiresAt        DateTime?         @map("expires_at")
+  submittedAt      DateTime?         @map("submitted_at")
   /// question ids (and per-question option order when shuffled), fixed at start
-  questionOrder Json              @default("[]") @map("question_order")
-  answers       Json              @default("{}")
-  score         Int?
-  maxScore      Int?              @map("max_score")
-  scorePct      Int?              @map("score_pct")
-  passed        Boolean?
-  createdAt     DateTime          @default(now()) @map("created_at")
-  updatedAt     DateTime          @updatedAt @map("updated_at")
+  questionOrder    Json              @default("[]") @map("question_order")
+  /// Copy of every question in this attempt (fixed + drawn from banks), taken at start,
+  /// so later edits to the quiz or bank never change it. null on attempts made before banks existed.
+  questionSnapshot Json?             @map("question_snapshot")
+  /// Times the learner left the page during an exam (deterrent only).
+  focusLost        Int               @default(0) @map("focus_lost")
+  answers          Json              @default("{}")
+  score            Int?
+  maxScore         Int?              @map("max_score")
+  scorePct         Int?              @map("score_pct")
+  passed           Boolean?
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
 
   quiz       Quiz       @relation(fields: [quizId], references: [id], onDelete: Cascade)
   enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
@@ -1996,6 +2007,59 @@ model QuizUnlock {
 
   @@unique([quizId, enrollmentId])
   @@map("lms_quiz_unlocks")
+}
+
+/// Org-wide pool of questions that exams draw from.
+model QuestionBank {
+  id          String   @id @default(uuid())
+  orgId       String   @map("org_id")
+  name        String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  org       Organization   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  questions BankQuestion[]
+  draws     QuizBankDraw[]
+
+  @@unique([orgId, name])
+  @@map("lms_question_banks")
+}
+
+model BankQuestion {
+  id          String       @id @default(uuid())
+  orgId       String       @map("org_id")
+  bankId      String       @map("bank_id")
+  type        QuestionType
+  text        String
+  options     Json         @default("[]")
+  correct     Json         @default("[]")
+  points      Int          @default(1)
+  explanation String?
+  sortOrder   Int          @default(0) @map("sort_order")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  bank QuestionBank @relation(fields: [bankId], references: [id], onDelete: Cascade)
+
+  @@index([bankId])
+  @@map("lms_bank_questions")
+}
+
+/// "Draw `count` random questions from this bank" for every attempt of a quiz.
+model QuizBankDraw {
+  id     String @id @default(uuid())
+  orgId  String @map("org_id")
+  quizId String @map("quiz_id")
+  bankId String @map("bank_id")
+  count  Int
+
+  quiz Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  bank QuestionBank @relation(fields: [bankId], references: [id], onDelete: Cascade)
+
+  @@unique([quizId, bankId])
+  @@index([bankId])
+  @@map("lms_quiz_bank_draws")
 }
 
 /// Single-use code for the HR app → LMS hand-off (stored hashed, ~60 s).

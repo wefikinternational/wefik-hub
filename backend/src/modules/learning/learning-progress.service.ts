@@ -66,7 +66,7 @@ export class LearningProgressService {
         },
         quizzes: {
           orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-          include: { _count: { select: { questions: true } } },
+          include: { _count: { select: { questions: true } }, draws: { select: { count: true } } },
         },
       },
     });
@@ -175,7 +175,8 @@ export class LearningProgressService {
         maxAttempts: q.maxAttempts,
         required: q.required,
         unlockMode: q.unlockMode,
-        questionCount: q._count.questions,
+        questionCount: q._count.questions + q.draws.reduce((n, d) => n + d.count, 0),
+        isExam: q.isExam,
         attemptsUsed: info.used,
         bestScorePct: info.best,
         passed: info.passed,

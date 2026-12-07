@@ -26,8 +26,14 @@ export default function QuestionEditor({
   readOnly,
   onClose,
   onSaved,
+  savePath,
+  allowEmpty,
 }: {
   quiz: { id: string; title: string; questions: any[] };
+  /** Defaults to the quiz's questions; a question bank passes its own. */
+  savePath?: string;
+  /** Start with no question (an exam that only draws from banks). */
+  allowEmpty?: boolean;
   readOnly?: boolean;
   onClose: () => void;
   onSaved: () => void;
@@ -38,13 +44,13 @@ export default function QuestionEditor({
           type: q.type, text: q.text, options: q.options ?? [], correct: (q.correct ?? []).map(String),
           points: q.points ?? 1, explanation: q.explanation ?? '',
         }))
-      : [blank()],
+      : allowEmpty ? [] : [blank()],
   );
   const set = (i: number, patch: Partial<Q>) => setQs((all) => all.map((q, j) => (j === i ? { ...q, ...patch } : q)));
 
   const save = useMutation({
     mutationFn: () =>
-      api.post(`/learning/admin/quizzes/${quiz.id}/questions`, {
+      api.post(savePath ?? `/learning/admin/quizzes/${quiz.id}/questions`, {
         questions: qs.map((q) => ({
           type: q.type,
           text: q.text,

@@ -34,6 +34,8 @@ import {
   ManualEnrollDto,
   ModuleDto,
   PathDto,
+  QuestionBankDto,
+  QuizDrawsDto,
   QuizDto,
   ReorderCourseDto,
   ReviewProofDto,
@@ -43,6 +45,7 @@ import {
   UpdateEnrollmentDto,
   UpdateLessonDto,
   UpdatePathDto,
+  UpdateQuestionBankDto,
   UpdateQuizDto,
   UpdateRuleDto,
 } from './dto/learning.dto';
@@ -192,6 +195,56 @@ export class LearningAdminController {
   @Audit({ action: 'UPDATE', entity: 'Quiz', getLabel: () => 'Questions', getEntityId: (_r, req) => req.params.id })
   syncQuestions(@CurrentUser() u: any, @Param('id', Id()) id: string, @Body() dto: SyncQuestionsDto) {
     return this.svc.syncQuestions(u.orgId, id, dto);
+  }
+
+  @Post('quizzes/:id/draws')
+  @RequirePermissions(MANAGE)
+  @ApiOperation({ summary: 'Replace the question-bank draws of a quiz' })
+  @Audit({ action: 'UPDATE', entity: 'Quiz', getLabel: () => 'Question bank draws', getEntityId: (_r, req) => req.params.id })
+  setDraws(@CurrentUser() u: any, @Param('id', Id()) id: string, @Body() dto: QuizDrawsDto) {
+    return this.svc.setDraws(u.orgId, id, dto);
+  }
+
+  // ── Question banks ──
+  @Get('question-banks')
+  @RequireAnyPermission(VIEW, MANAGE)
+  listBanks(@CurrentUser() u: any) {
+    return this.svc.listBanks(u.orgId);
+  }
+
+  @Get('question-banks/:id')
+  @RequirePermissions(MANAGE)
+  getBank(@CurrentUser() u: any, @Param('id', Id()) id: string) {
+    return this.svc.getBank(u.orgId, id);
+  }
+
+  @Post('question-banks')
+  @RequirePermissions(MANAGE)
+  @Audit({ action: 'CREATE', entity: 'QuestionBank', getLabel: (r) => r?.name })
+  createBank(@CurrentUser() u: any, @Body() dto: QuestionBankDto) {
+    return this.svc.createBank(u.orgId, dto);
+  }
+
+  @Patch('question-banks/:id')
+  @RequirePermissions(MANAGE)
+  @Audit({ action: 'UPDATE', entity: 'QuestionBank', getLabel: (r) => r?.name })
+  updateBank(@CurrentUser() u: any, @Param('id', Id()) id: string, @Body() dto: UpdateQuestionBankDto) {
+    return this.svc.updateBank(u.orgId, id, dto);
+  }
+
+  @Delete('question-banks/:id')
+  @RequirePermissions(MANAGE)
+  @Audit({ action: 'DELETE', entity: 'QuestionBank', getLabel: (r) => r?.name })
+  deleteBank(@CurrentUser() u: any, @Param('id', Id()) id: string) {
+    return this.svc.deleteBank(u.orgId, id);
+  }
+
+  @Post('question-banks/:id/questions')
+  @RequirePermissions(MANAGE)
+  @ApiOperation({ summary: 'Replace all questions of a question bank' })
+  @Audit({ action: 'UPDATE', entity: 'QuestionBank', getLabel: (r) => `${r?.name ?? 'Bank'}: questions`, getEntityId: (_r, req) => req.params.id })
+  syncBankQuestions(@CurrentUser() u: any, @Param('id', Id()) id: string, @Body() dto: SyncQuestionsDto) {
+    return this.svc.syncBankQuestions(u.orgId, id, dto);
   }
 
   // ── Paths ──

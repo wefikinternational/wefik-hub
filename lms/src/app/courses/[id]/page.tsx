@@ -112,7 +112,7 @@ function Row({ href, icon: Icon, title, meta, status, locked, indent }: { href: 
 
 function QuizRow({ q, indent }: { q: any; indent?: boolean }) {
   const meta = [
-    `${q.questionCount} questions`,
+    q.isExam ? `Exam · ${q.questionCount} questions` : `${q.questionCount} questions`,
     `pass ${q.passMark}%`,
     q.timeLimitSec ? fmtDuration(q.timeLimitSec) : null,
     q.maxAttempts ? `${q.attemptsUsed}/${q.maxAttempts} attempts` : null,

@@ -102,6 +102,9 @@ export class QuizDto {
   @IsOptional() @IsBoolean() shuffle?: boolean;
   @IsOptional() @IsEnum(QuizUnlockMode) unlockMode?: QuizUnlockMode;
   @IsOptional() @IsBoolean() required?: boolean;
+  /** Exam: shuffled, answers never shown, leaving the page is counted. */
+  @IsOptional() @IsBoolean() isExam?: boolean;
+  @IsOptional() @IsBoolean() revealAnswers?: boolean;
 }
 
 export class UpdateQuizDto {
@@ -117,6 +120,9 @@ export class UpdateQuizDto {
   @IsOptional() @IsBoolean() shuffle?: boolean;
   @IsOptional() @IsEnum(QuizUnlockMode) unlockMode?: QuizUnlockMode;
   @IsOptional() @IsBoolean() required?: boolean;
+  /** Exam: shuffled, answers never shown, leaving the page is counted. */
+  @IsOptional() @IsBoolean() isExam?: boolean;
+  @IsOptional() @IsBoolean() revealAnswers?: boolean;
 }
 
 export class QuestionOptionDto {
@@ -138,6 +144,26 @@ export class QuestionDto {
 export class SyncQuestionsDto {
   @IsArray() @ArrayMaxSize(500) @ValidateNested({ each: true }) @Type(() => QuestionDto)
   questions: QuestionDto[];
+}
+
+export class QuestionBankDto {
+  @IsString() @MaxLength(200) name: string;
+  @IsOptional() @IsString() @MaxLength(2000) description?: string;
+}
+
+export class UpdateQuestionBankDto {
+  @IsOptional() @IsString() @MaxLength(200) name?: string;
+  @IsOptional() @IsString() @MaxLength(2000) description?: string;
+}
+
+export class BankDrawDto {
+  @IsUUID() bankId: string;
+  @IsInt() @Min(1) @Max(200) count: number;
+}
+
+export class QuizDrawsDto {
+  @IsArray() @ArrayMaxSize(20) @ValidateNested({ each: true }) @Type(() => BankDrawDto)
+  draws: BankDrawDto[];
 }
 
 // ── Paths & rules ──────────────────────────────────────────────────────────

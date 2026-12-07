@@ -39,6 +39,7 @@ const TABS = [
   { href: '/learning', label: 'Courses' },
   { href: '/learning/paths', label: 'Learning Paths' },
   { href: '/learning/rules', label: 'Assignment Rules' },
+  { href: '/learning/question-banks', label: 'Question Bank' },
   { href: '/learning/progress', label: 'Progress & Grading' },
 ];
 

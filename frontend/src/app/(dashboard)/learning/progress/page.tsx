@@ -359,6 +359,14 @@ function EnrollmentDetail({ id, canManage, canGrade, onClose }: { id: string; ca
                   <span className="text-xs text-gray-500">
                     {qz.attemptsUsed}{qz.maxAttempts ? `/${qz.maxAttempts}` : ''} attempts · best {qz.bestScorePct ?? '—'}{qz.bestScorePct != null ? '%' : ''}
                   </span>
+                  {qz.isExam && (() => {
+                    const left = (d.attempts ?? []).filter((a: any) => a.quizId === qz.id).reduce((n: number, a: any) => n + (a.focusLost ?? 0), 0);
+                    return left > 0 ? (
+                      <span className="text-xs text-amber-700 bg-amber-50 rounded px-1.5 py-0.5" title="Times the employee switched tab or window during this exam">
+                        Left the exam page {left}×
+                      </span>
+                    ) : null;
+                  })()}
                   {qz.passed ? <StatusBadge status="COMPLETED" /> : qz.locked ? <span className="text-xs text-gray-400">{qz.lockReason}</span> : <StatusBadge status="NOT_STARTED" />}
                   {canGrade && qz.unlockMode === 'MANUAL' && qz.locked && (
                     <button className="text-xs text-brand-600 font-semibold" onClick={() => act.mutate(() => api.post(`/learning/admin/enrollments/${id}/quizzes/${qz.id}/unlock`))}>Unlock</button>

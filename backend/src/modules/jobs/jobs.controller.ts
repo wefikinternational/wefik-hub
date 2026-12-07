@@ -15,6 +15,7 @@ import { IS_PUBLIC_KEY } from '../../common/guards/jwt-auth.guard';
 import { AttendanceCronService } from '../attendance/attendance-cron.service';
 import { EmployeesCronService } from '../employees/employees-cron.service';
 import { LeavesCronService } from '../leaves/leaves-cron.service';
+import { LearningRemindersService } from '../learning/learning-reminders.service';
 import { OvertimeCronService } from '../overtime/overtime-cron.service';
 
 /**
@@ -39,12 +40,14 @@ export class JobsController {
     employees: EmployeesCronService,
     leaves: LeavesCronService,
     overtime: OvertimeCronService,
+    learning: LearningRemindersService,
   ) {
     this.jobs = {
       'auto-clock-out': () => attendance.handleAutoClockOut(), // every 10 min (also keeps the API awake)
       birthdays: () => employees.handleBirthdayNotifications(), // daily 08:00
       'overtime-evaluation': () => overtime.evaluateOvertime(), // daily 12:00
       'leave-carry-forward': () => leaves.handleAnnualCarryForward(), // 1 Jan 00:00
+      'learning-reminders': () => learning.run(), // daily 09:00
     };
   }
 

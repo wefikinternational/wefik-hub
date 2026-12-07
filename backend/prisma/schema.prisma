@@ -1804,6 +1804,11 @@ model Enrollment {
   startedAt    DateTime?        @map("started_at")
   completedAt  DateTime?        @map("completed_at")
   revokedAt    DateTime?        @map("revoked_at")
+  /// Reminder state (learning-reminders.service). Reset when dueAt no longer equals reminderDueAt.
+  reminderDueAt       DateTime? @map("reminder_due_at")
+  dueSoonRemindedAt   DateTime? @map("due_soon_reminded_at")
+  overdueReminders    Int       @default(0) @map("overdue_reminders")
+  lastOverdueRemindAt DateTime? @map("last_overdue_remind_at")
   createdAt    DateTime         @default(now()) @map("created_at")
   updatedAt    DateTime         @updatedAt @map("updated_at")
 
@@ -1818,6 +1823,7 @@ model Enrollment {
 
   @@unique([employeeId, courseId])
   @@index([orgId, status])
+  @@index([status, dueAt])
   @@index([courseId])
   @@index([ruleId])
   @@map("lms_enrollments")

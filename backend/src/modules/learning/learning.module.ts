@@ -1,4 +1,5 @@
 import { LearningCertificatesService } from './learning-certificates.service';
+import { LearningRemindersService } from './learning-reminders.service';
 import { CertificateVerifyController } from './certificate-verify.controller';
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '../../prisma/prisma.module';
@@ -14,8 +15,9 @@ import { NoApiKeyGuard } from './no-api-key.guard';
 @Module({
   imports: [PrismaModule, NotificationsModule],
   controllers: [LearningAdminController, LearnerController, CertificateVerifyController],
-  providers: [LearningAdminService, LearnerService, LearningProgressService, LearningSyncService, LearningCertificatesService, NoApiKeyGuard],
+  providers: [LearningAdminService, LearnerService, LearningProgressService, LearningSyncService, LearningCertificatesService, LearningRemindersService, NoApiKeyGuard],
   // EmployeesModule calls LearningSyncService on create / job change / exit.
-  exports: [LearningSyncService],
+  // JobsModule runs the daily reminders.
+  exports: [LearningSyncService, LearningRemindersService],
 })
 export class LearningModule {}

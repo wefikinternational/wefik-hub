@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Award, Check, ExternalLink, Eye, Loader2, Search, X } from 'lucide-react';
+import { Award, Bell, Check, ExternalLink, Eye, Loader2, Search, X } from 'lucide-react';
 import { openApiFile } from '@/lib/open-file';
 import Topbar from '@/components/layout/Topbar';
 import NoPermission from '@/components/ui/NoPermission';
@@ -278,6 +278,29 @@ function Enrollments({ canManage, canGrade }: { canManage: boolean; canGrade: bo
   );
 }
 
+/** Automatic reminder history for one enrollment, plus HR's "send now". */
+function ReminderInfo({ e, canRemind, onRemind, busy }: { e: any; canRemind: boolean; onRemind: () => void; busy: boolean }) {
+  const open = e.status === 'NOT_STARTED' || e.status === 'IN_PROGRESS';
+  if (!open) return null;
+  // Reminder state belongs to the current due date; after a due-date change it starts over.
+  const current = e.dueAt && e.reminderDueAt && e.dueAt === e.reminderDueAt;
+  const parts: string[] = [];
+  if (current && e.dueSoonRemindedAt) parts.push(`"Due soon" sent ${fmtDate(e.dueSoonRemindedAt)}`);
+  if (current && e.overdueReminders > 0) parts.push(`${e.overdueReminders} overdue reminder${e.overdueReminders === 1 ? '' : 's'} (last ${fmtDate(e.lastOverdueRemindAt)})`);
+  const text = !e.dueAt
+    ? 'No due date, so no automatic reminders.'
+    : parts.length ? parts.join(' · ') : 'No reminders sent yet. They go out 3 days before the due date, then weekly once overdue (up to 4).';
+  return (
+    <div className="flex flex-wrap items-center gap-3 bg-gray-50 border border-gray-100 rounded-md px-3 py-2">
+      <Bell className="w-4 h-4 text-gray-400 shrink-0" />
+      <span className="text-xs text-gray-600 flex-1">{text}</span>
+      {canRemind && (
+        <button className={btnGhost} disabled={busy} onClick={onRemind}>Send reminder now</button>
+      )}
+    </div>
+  );
+}
+
 function EnrollmentDetail({ id, canManage, canGrade, onClose }: { id: string; canManage: boolean; canGrade: boolean; onClose: () => void }) {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['learning', 'enrollment', id], queryFn: async () => unwrap(await api.get(`/learning/admin/enrollments/${id}`)) });
@@ -285,6 +308,11 @@ function EnrollmentDetail({ id, canManage, canGrade, onClose }: { id: string; ca
   const act = useMutation({
     mutationFn: async (fn: () => Promise<any>) => fn(),
     onSuccess: () => { toast.success('Updated'); qc.invalidateQueries({ queryKey: ['learning'] }); },
+    onError: (e) => toast.error(errMsg(e)),
+  });
+  const remind = useMutation({
+    mutationFn: () => api.post(`/learning/admin/enrollments/${id}/remind`),
+    onSuccess: () => toast.success('Reminder sent to the employee'),
     onError: (e) => toast.error(errMsg(e)),
   });
   const d = q.data;
@@ -303,6 +331,7 @@ function EnrollmentDetail({ id, canManage, canGrade, onClose }: { id: string; ca
               </div>
             )}
           </div>
+          <ReminderInfo e={d.enrollment} canRemind={canManage || canGrade} onRemind={() => remind.mutate()} busy={remind.isPending} />
           <div>
             <h4 className="text-xs font-semibold text-gray-500 uppercase mb-1.5">Lessons</h4>
             <div className="border border-gray-100 rounded-md divide-y divide-gray-50">

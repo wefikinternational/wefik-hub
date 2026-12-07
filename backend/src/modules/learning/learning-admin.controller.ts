@@ -22,6 +22,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Audit, AuditInterceptor } from '../../common/interceptors/audit.interceptor';
 import { LearningAdminService } from './learning-admin.service';
 import { LearningCertificatesService } from './learning-certificates.service';
+import { LearningRemindersService } from './learning-reminders.service';
 import { sendPdf } from './learner.controller';
 import { NoApiKeyGuard } from './no-api-key.guard';
 import {
@@ -61,6 +62,7 @@ export class LearningAdminController {
   constructor(
     private readonly svc: LearningAdminService,
     private readonly certificates: LearningCertificatesService,
+    private readonly reminders: LearningRemindersService,
   ) {}
 
   // ── Certificates ──
@@ -286,6 +288,13 @@ export class LearningAdminController {
   @Audit({ action: 'UPDATE', entity: 'Enrollment', getLabel: () => 'Revoked' })
   revoke(@CurrentUser() u: any, @Param('id', Id()) id: string) {
     return this.svc.revokeEnrollment(u.orgId, id);
+  }
+
+  @Post('enrollments/:id/remind')
+  @RequireAnyPermission(MANAGE, GRADE)
+  @Audit({ action: 'UPDATE', entity: 'Enrollment', getLabel: () => 'Reminder sent' })
+  remind(@CurrentUser() u: any, @Param('id', Id()) id: string) {
+    return this.reminders.remindNow(u.orgId, id);
   }
 
   @Post('enrollments/:id/reinstate')

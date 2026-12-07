@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, Circle, Clock, FileText, HelpCircle, Hourglass, Link2, Loader2, Lock, PlayCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Circle, ClipboardCheck, Clock, FileText, HelpCircle, Hourglass, Link2, Loader2, Lock, PlayCircle } from 'lucide-react';
 import Shell from '@/components/Shell';
 import { DownloadCertificateButton, useMyCertificates } from '@/components/Certificates';
 import { Progress, StatusPill, card } from '@/components/ui';
@@ -18,7 +18,7 @@ export default function CoursePage() {
 }
 
 const lessonIcon = (type: string) =>
-  type === 'YOUTUBE' ? PlayCircle : type === 'TEXT' ? FileText : Link2;
+  type === 'YOUTUBE' ? PlayCircle : type === 'TEXT' ? FileText : type === 'ASSIGNMENT' ? ClipboardCheck : Link2;
 
 function CourseBody() {
   const { id } = useParams<{ id: string }>();

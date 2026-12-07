@@ -141,6 +141,7 @@ export const LESSON_TYPES = [
   { value: 'EXTERNAL_LINK', label: 'External link' },
   { value: 'FILE', label: 'File (link)' },
   { value: 'TEXT', label: 'Text / article' },
+  { value: 'ASSIGNMENT', label: 'Assignment (trainer grades)' },
 ];
 
 export const COMPLETION_RULES: Record<string, { label: string; types: string[] }> = {
@@ -148,6 +149,7 @@ export const COMPLETION_RULES: Record<string, { label: string; types: string[] }
   OPENED: { label: 'Opened', types: ['YOUTUBE', 'DRIVE', 'EXTERNAL_LINK', 'FILE', 'TEXT'] },
   ACKNOWLEDGED: { label: 'Learner clicks "Mark as done"', types: ['YOUTUBE', 'DRIVE', 'EXTERNAL_LINK', 'FILE', 'TEXT'] },
   SELF_REPORT_WITH_PROOF: { label: 'Upload proof, HR approves', types: ['UDEMY', 'EXTERNAL_LINK', 'FILE', 'DRIVE', 'YOUTUBE', 'TEXT'] },
+  TRAINER_GRADED: { label: 'Trainer passes the submission', types: ['ASSIGNMENT'] },
 };
 
 export const TARGET_TYPES = [

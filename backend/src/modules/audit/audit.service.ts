@@ -33,7 +33,8 @@ export type AuditEntity =
   | 'LateDeductionPolicy' | 'MinHoursPolicy' | 'StrictAttendancePolicy' | 'UnapprovedLeavePolicy'
   | 'Organization' | 'User' | 'Shift'
   | 'PfSettings' | 'CompanyProfile'
-  | 'Course' | 'LearningPath' | 'AssignmentRule' | 'Enrollment' | 'Quiz' | 'LessonProgress';
+  | 'Course' | 'LearningPath' | 'AssignmentRule' | 'Enrollment' | 'Quiz' | 'LessonProgress'
+  | 'AssignmentSubmission';
 
 /** Strip sensitive fields before storing */
 const SENSITIVE_FIELDS = ['password', 'passwordHash', 'token', 'refreshToken', 'secret'];

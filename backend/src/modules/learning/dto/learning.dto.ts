@@ -70,6 +70,9 @@ export class LessonDto {
   @IsOptional() @IsString() @MaxLength(100000) content?: string;
   @IsOptional() @IsInt() @Min(0) @Max(86400 * 2) durationSec?: number;
   @IsOptional() @IsEnum(LessonCompletionRule) completionRule?: LessonCompletionRule;
+  /** Assignments only: optional score out of maxScore and the mark needed to pass. */
+  @IsOptional() @IsInt() @Min(1) @Max(1000) maxScore?: number | null;
+  @IsOptional() @IsInt() @Min(0) @Max(1000) passScore?: number | null;
 }
 
 export class UpdateLessonDto {
@@ -79,6 +82,9 @@ export class UpdateLessonDto {
   @IsOptional() @IsString() @MaxLength(100000) content?: string;
   @IsOptional() @IsInt() @Min(0) @Max(86400 * 2) durationSec?: number;
   @IsOptional() @IsEnum(LessonCompletionRule) completionRule?: LessonCompletionRule;
+  /** Assignments only: optional score out of maxScore and the mark needed to pass. */
+  @IsOptional() @IsInt() @Min(1) @Max(1000) maxScore?: number | null;
+  @IsOptional() @IsInt() @Min(0) @Max(1000) passScore?: number | null;
   /** Move the lesson to another module of the same course. */
   @IsOptional() @IsUUID() moduleId?: string;
 }
@@ -229,4 +235,17 @@ export class CertificateFilterDto {
   @IsOptional() @IsUUID() courseId?: string;
   @IsOptional() @IsUUID() employeeId?: string;
   @IsOptional() @IsString() @MaxLength(100) search?: string;
+}
+
+// ── Assignments ────────────────────────────────────────────────────────────
+
+export class AssignmentSubmitDto {
+  @IsOptional() @IsString() @MaxLength(20000) text?: string;
+  @IsOptional() @IsString() @MaxLength(2000) url?: string;
+}
+
+export class GradeSubmissionDto {
+  @IsBoolean() pass: boolean;
+  @IsOptional() @IsInt() @Min(0) @Max(1000) score?: number;
+  @IsOptional() @IsString() @MaxLength(5000) feedback?: string;
 }

@@ -23,12 +23,13 @@ import { Audit, AuditInterceptor } from '../../common/interceptors/audit.interce
 import { LearningAdminService } from './learning-admin.service';
 import { LearningCertificatesService } from './learning-certificates.service';
 import { LearningRemindersService } from './learning-reminders.service';
-import { sendPdf } from './learner.controller';
+import { sendAssignmentFile, sendPdf } from './learner.controller';
 import { NoApiKeyGuard } from './no-api-key.guard';
 import {
   CertificateFilterDto,
   CreateCourseDto,
   EnrollmentFilterDto,
+  GradeSubmissionDto,
   LessonDto,
   ManualEnrollDto,
   ModuleDto,
@@ -346,6 +347,34 @@ export class LearningAdminController {
   @Audit({ action: 'APPROVE', entity: 'LessonProgress', getLabel: (r) => (r?.approved ? 'Proof approved' : 'Proof rejected') })
   reviewProof(@CurrentUser() u: any, @Param('id', Id()) id: string, @Body() dto: ReviewProofDto) {
     return this.svc.reviewProof(u, id, dto);
+  }
+
+  // ── Assignments ──
+  @Get('assignments/submissions')
+  @RequireAnyPermission(GRADE, MANAGE)
+  listSubmissions(@CurrentUser() u: any, @Query('status') status?: string) {
+    const allowed = ['SUBMITTED', 'PASSED', 'NEEDS_REVISION'] as const;
+    return this.svc.listSubmissions(u.orgId, (allowed as readonly string[]).includes(status ?? '') ? (status as any) : 'SUBMITTED');
+  }
+
+  @Get('assignments/submissions/:id')
+  @RequireAnyPermission(GRADE, MANAGE)
+  getSubmission(@CurrentUser() u: any, @Param('id', Id()) id: string) {
+    return this.svc.getSubmission(u.orgId, id);
+  }
+
+  @Get('assignments/submissions/:id/file')
+  @RequireAnyPermission(GRADE, MANAGE)
+  async submissionFile(@CurrentUser() u: any, @Param('id', Id()) id: string, @Res() res: Response) {
+    const { buffer, key, fileName } = await this.svc.submissionFile(u.orgId, id);
+    sendAssignmentFile(res, buffer, key, fileName);
+  }
+
+  @Post('assignments/submissions/:id/grade')
+  @RequireAnyPermission(GRADE, MANAGE)
+  @Audit({ action: 'APPROVE', entity: 'AssignmentSubmission', getLabel: (r) => (r?.passed ? 'Assignment passed' : 'Assignment sent back') })
+  gradeSubmission(@CurrentUser() u: any, @Param('id', Id()) id: string, @Body() dto: GradeSubmissionDto) {
+    return this.svc.gradeSubmission(u, id, dto);
   }
 
   // ── Reports ──

@@ -7,7 +7,7 @@ import {
 import { PrismaService } from '../../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { LearningProgressService } from './learning-progress.service';
-import { ProofLinkDto, SaveAnswersDto, VideoProgressDto } from './dto/learning.dto';
+import { AssignmentSubmitDto, ProofLinkDto, SaveAnswersDto, VideoProgressDto } from './dto/learning.dto';
 import {
   NO_LMS_STATUSES,
   coveredSeconds,
@@ -149,7 +149,7 @@ export class LearnerService {
       lesson: {
         id: lesson.id, courseId: lesson.courseId, moduleId: lesson.moduleId, title: lesson.title, type: lesson.type,
         url: lesson.url, providerId: lesson.providerId, content: lesson.content, durationSec: lesson.durationSec,
-        completionRule: lesson.completionRule,
+        completionRule: lesson.completionRule, maxScore: lesson.maxScore, passScore: lesson.passScore,
       },
       progress: {
         status: p?.status ?? 'NOT_STARTED',
@@ -161,6 +161,17 @@ export class LearnerService {
         reviewNote: p?.reviewNote ?? null,
       },
       quizzes: state.quizzes.filter((q) => q.lessonId === lessonId),
+      submissions:
+        lesson.type === 'ASSIGNMENT'
+          ? await this.prisma.assignmentSubmission.findMany({
+              where: { enrollmentId: enrollment.id, lessonId },
+              orderBy: { attempt: 'desc' },
+              select: {
+                id: true, attempt: true, text: true, url: true, fileName: true, status: true,
+                score: true, feedback: true, gradedAt: true, createdAt: true,
+              },
+            })
+          : [],
       learner: { employeeId: l.employeeId },
     };
   }
@@ -278,6 +289,85 @@ export class LearnerService {
       },
     });
     return this.afterChange(enrollment.id, lessonId);
+  }
+
+  /**
+   * Assignment hand-in. A not-yet-graded attempt is replaced in place (its old file removed);
+   * after "needs changes" a new attempt is created, so the trainer sees the whole history.
+   */
+  async submitAssignment(user: any, lessonId: string, dto: AssignmentSubmitDto, file?: Express.Multer.File) {
+    const { l, lesson, enrollment } = await this.lessonContext(user, lessonId, true);
+    if (lesson.type !== 'ASSIGNMENT') throw new BadRequestException('This lesson is not an assignment');
+    const text = dto.text?.trim() || null;
+    const url = dto.url?.trim() ? safeHttpUrl(dto.url.trim()) : null;
+    if (dto.url?.trim() && !url) throw new BadRequestException('Enter a valid http(s) link');
+    const nothing = new BadRequestException('Write an answer, add a link or upload a file');
+
+    const p = await this.upsertProgress(enrollment, lesson.id);
+    if (p.status === 'COMPLETED') throw new BadRequestException('This assignment has already passed');
+
+    const stored = file
+      ? await this.storage.upload({
+          buffer: file.buffer,
+          originalName: file.originalname,
+          mimeType: file.mimetype,
+          folder: `orgs/${l.orgId}/learning/assignments/${enrollment.id}`,
+        })
+      : null;
+    const fileName = file ? String(file.originalname ?? '').replace(/[\r\n"]/g, '').slice(0, 200) : null;
+
+    let replacedKey: string | null = null;
+    let submission: { id: string; attempt: number };
+    try {
+      submission = await this.prisma.$transaction(async (tx) => {
+        const last = await tx.assignmentSubmission.findFirst({
+          where: { enrollmentId: enrollment.id, lessonId },
+          orderBy: { attempt: 'desc' },
+        });
+        if (last?.status === 'PASSED') throw new BadRequestException('This assignment has already passed');
+        // An ungraded attempt keeps its file when no new one is sent.
+        const keptFile = last?.status === 'SUBMITTED' && !stored ? last.fileKey : null;
+        if (!text && !url && !stored && !keptFile) throw nothing;
+        const fields = { text, url, ...(stored ? { fileKey: stored.key, fileName } : {}) };
+        let out;
+        if (last?.status === 'SUBMITTED') {
+          // Only replace it while it is still ungraded (a trainer may be grading it right now).
+          const { count } = await tx.assignmentSubmission.updateMany({
+            where: { id: last.id, status: 'SUBMITTED' },
+            data: { ...fields, ...(stored ? {} : { fileKey: last.fileKey, fileName: last.fileName }) },
+          });
+          if (count !== 1) throw new BadRequestException('Your trainer has just graded this attempt. Reload the page.');
+          if (stored && last.fileKey) replacedKey = last.fileKey;
+          out = { id: last.id, attempt: last.attempt };
+        } else {
+          out = await tx.assignmentSubmission.create({
+            data: { orgId: l.orgId, enrollmentId: enrollment.id, lessonId, attempt: (last?.attempt ?? 0) + 1, ...fields },
+            select: { id: true, attempt: true },
+          });
+        }
+        await tx.lessonProgress.update({
+          where: { id: p.id },
+          data: { status: 'PENDING_APPROVAL', openedAt: p.openedAt ?? new Date(), reviewNote: null, reviewedAt: null, approvedById: null },
+        });
+        return out;
+      });
+    } catch (e) {
+      if (stored) await this.storage.delete(stored.key).catch(() => {});
+      throw e;
+    }
+    if (replacedKey) await this.storage.delete(replacedKey).catch(() => {});
+    const out = await this.afterChange(enrollment.id, lessonId);
+    return { ...out, submissionId: submission.id, attempt: submission.attempt };
+  }
+
+  /** The learner's own uploaded file. */
+  async submissionFile(user: any, submissionId: string) {
+    const l = await this.learner(user);
+    const s = await this.prisma.assignmentSubmission.findFirst({
+      where: { id: submissionId, orgId: l.orgId, enrollment: { employeeId: l.employeeId } },
+    });
+    if (!s?.fileKey || !s.fileKey.startsWith(`orgs/${l.orgId}/learning/`)) throw new NotFoundException('No file uploaded');
+    return { buffer: await this.storage.getBuffer(s.fileKey), key: s.fileKey, fileName: s.fileName };
   }
 
   // ── Quizzes ──────────────────────────────────────────────────────────────

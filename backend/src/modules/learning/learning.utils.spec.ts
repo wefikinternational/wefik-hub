@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { bestScoreAverages } from './learning.utils';
+import { bestScoreAverages, lessonScores, normalizeLesson } from './learning.utils';
 
 const row = (employeeId: string, best: number | null) => ({ employeeId, _max: { scorePct: best } });
 
@@ -16,5 +16,21 @@ describe('bestScoreAverages', () => {
     const r = bestScoreAverages([row('e1', null)]);
     expect(r.overall).toBeNull();
     expect(r.byEmployee.has('e1')).toBe(false);
+  });
+});
+
+describe('assignments', () => {
+  it('need instructions and are always trainer graded', () => {
+    expect(() => normalizeLesson({ type: 'ASSIGNMENT' as any, content: ' ' })).toThrow();
+    expect(normalizeLesson({ type: 'ASSIGNMENT' as any, content: 'Write a report', completionRule: 'ACKNOWLEDGED' as any }).completionRule).toBe('TRAINER_GRADED');
+    expect(() => normalizeLesson({ type: 'TEXT' as any, content: 'x', completionRule: 'TRAINER_GRADED' as any })).toThrow();
+  });
+
+  it('check the score settings', () => {
+    expect(lessonScores('TEXT' as any, 10, 5)).toEqual({ maxScore: null, passScore: null });
+    expect(lessonScores('ASSIGNMENT' as any, 10, 6)).toEqual({ maxScore: 10, passScore: 6 });
+    expect(lessonScores('ASSIGNMENT' as any, null, null)).toEqual({ maxScore: null, passScore: null });
+    expect(() => lessonScores('ASSIGNMENT' as any, null, 5)).toThrow();
+    expect(() => lessonScores('ASSIGNMENT' as any, 10, 11)).toThrow();
   });
 });

@@ -22,10 +22,31 @@ import { Audit, AuditInterceptor } from '../../common/interceptors/audit.interce
 import { LearnerService } from './learner.service';
 import { LearningCertificatesService } from './learning-certificates.service';
 import { NoApiKeyGuard } from './no-api-key.guard';
-import { ProofLinkDto, SaveAnswersDto, VideoProgressDto } from './dto/learning.dto';
+import { AssignmentSubmitDto, ProofLinkDto, SaveAnswersDto, VideoProgressDto } from './dto/learning.dto';
 
 const Id = () => new ParseUUIDPipe({ version: undefined });
 const PROOF_TYPES = ['.pdf', '.png', '.jpg', '.jpeg', '.webp'];
+const ASSIGNMENT_TYPES: Record<string, string> = {
+  '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
+  '.txt': 'text/plain; charset=utf-8',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  '.zip': 'application/zip',
+};
+
+/** Sends an uploaded assignment file. PDF and images open inline; everything else downloads. */
+export function sendAssignmentFile(res: Response, buffer: Buffer, key: string, fileName?: string | null) {
+  const ext = path.extname(key).toLowerCase();
+  const inline = ['.pdf', '.png', '.jpg', '.jpeg', '.webp'].includes(ext);
+  const base = (fileName || `submission${ext}`).replace(/[^a-zA-Z0-9._ -]/g, '_').slice(0, 120);
+  res.setHeader('Content-Type', ASSIGNMENT_TYPES[ext] ?? 'application/octet-stream');
+  res.setHeader('Content-Disposition', `${inline ? 'inline' : 'attachment'}; filename="${base}"`);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
+  res.setHeader('Content-Length', buffer.length);
+  res.send(buffer);
+}
 
 export function sendPdf(res: Response, buffer: Buffer, fileName: string) {
   res.setHeader('Content-Type', 'application/pdf');
@@ -119,6 +140,37 @@ export class LearnerController {
     @UploadedFile() file?: Express.Multer.File,
   ) {
     return this.svc.submitProof(u, id, dto, file);
+  }
+
+  /** Assignment: text and/or link and/or one file. Resubmitting replaces a not-yet-graded attempt. */
+  @Post('lessons/:id/submission')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+      limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+      fileFilter: (_req, file, cb) => {
+        const ext = path.extname(file.originalname ?? '').toLowerCase();
+        if (!ASSIGNMENT_TYPES[ext]) {
+          return cb(new BadRequestException('Upload a PDF, image, Word, Excel, PowerPoint, ZIP or text file'), false);
+        }
+        cb(null, true);
+      },
+    }),
+  )
+  @Audit({ action: 'UPLOAD', entity: 'AssignmentSubmission', getLabel: () => 'Assignment submitted', getEntityId: (r) => r?.submissionId })
+  submitAssignment(
+    @CurrentUser() u: any,
+    @Param('id', Id()) id: string,
+    @Body() dto: AssignmentSubmitDto,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    return this.svc.submitAssignment(u, id, dto, file);
+  }
+
+  @Get('submissions/:id/file')
+  async submissionFile(@CurrentUser() u: any, @Param('id', Id()) id: string, @Res() res: Response) {
+    const { buffer, key, fileName } = await this.svc.submissionFile(u, id);
+    sendAssignmentFile(res, buffer, key, fileName);
   }
 
   @Get('quizzes/:id')

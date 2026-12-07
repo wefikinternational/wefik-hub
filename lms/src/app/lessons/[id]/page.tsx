@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ArrowLeft, ArrowRight, CheckCircle2, ExternalLink, Loader2, Upload } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Download, ExternalLink, Loader2, Upload } from 'lucide-react';
 import Shell from '@/components/Shell';
 import YouTubePlayer, { WatchReport } from '@/components/YouTubePlayer';
 import { Progress, StatusPill, btnGhost, btnPrimary, card, input } from '@/components/ui';
-import api, { errMsg, unwrap } from '@/lib/api';
+import api, { downloadFile, errMsg, unwrap } from '@/lib/api';
+import { fmtDate } from '@/lib/format';
 
 export default function LessonPage() {
   return (
@@ -23,6 +24,7 @@ const RULE_HINT: Record<string, string> = {
   OPENED: 'Completes when you open it.',
   ACKNOWLEDGED: 'Click “Mark as done” when you have finished.',
   SELF_REPORT_WITH_PROOF: 'Finish it, then upload your certificate or a screenshot. A trainer approves it.',
+  TRAINER_GRADED: 'Hand in your work below. A trainer reviews it and either passes it or asks for changes.',
 };
 
 /** Google Drive / Docs link → embeddable preview URL. */
@@ -68,7 +70,7 @@ function LessonBody() {
     opened.current = true;
     setStartAt(progress?.lastPositionSec ?? 0);
     // Inline content counts as opened on view; outside links count when clicked.
-    if (['YOUTUBE', 'DRIVE', 'TEXT'].includes(lesson.type)) {
+    if (['YOUTUBE', 'DRIVE', 'TEXT', 'ASSIGNMENT'].includes(lesson.type)) {
       api.post(`/learning/me/lessons/${lesson.id}/open`).then((r) => apply(unwrap(r))).catch(() => {});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -164,11 +166,28 @@ function LessonBody() {
 
       {lesson.content && (
         <div className={`${card} p-6 mt-4 prose-lesson text-[15px] text-slate-800`}>
+          {lesson.type === 'ASSIGNMENT' && (
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
+              Instructions{lesson.maxScore ? ` · scored out of ${lesson.maxScore}${lesson.passScore != null ? `, pass mark ${lesson.passScore}` : ''}` : ''}
+            </p>
+          )}
           {String(lesson.content).split(/\n{2,}/).map((p: string, i: number) => <p key={i} className="whitespace-pre-line">{p}</p>)}
         </div>
       )}
 
+      {lesson.type === 'ASSIGNMENT' && lesson.url && (
+        <p className="text-sm mt-3">
+          Reference material:{' '}
+          <a className="text-brand-600 underline break-all" href={lesson.url} target="_blank" rel="noopener noreferrer">{lesson.url}</a>
+        </p>
+      )}
+
       <p className="text-xs text-slate-500 mt-4">{RULE_HINT[lesson.completionRule]}</p>
+
+      {lesson.type === 'ASSIGNMENT' && (
+        <AssignmentForm lessonId={id} status={current} lesson={lesson} submissions={q.data.submissions ?? []}
+          onDone={(r) => { apply(r); qc.invalidateQueries({ queryKey: ['lesson', id] }); }} />
+      )}
 
       {lesson.completionRule === 'SELF_REPORT_WITH_PROOF' && (
         <ProofForm lessonId={id} status={current} progress={progress} onDone={apply} />
@@ -226,5 +245,100 @@ function ProofForm({ lessonId, status, progress, onDone }: { lessonId: string; s
         {submit.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Submit for approval
       </button>
     </div>
+  );
+}
+
+const SUB_LABEL: Record<string, { text: string; cls: string }> = {
+  SUBMITTED: { text: 'Waiting for review', cls: 'bg-amber-50 text-amber-700' },
+  PASSED: { text: 'Passed', cls: 'bg-green-50 text-green-700' },
+  NEEDS_REVISION: { text: 'Needs changes', cls: 'bg-red-50 text-red-700' },
+};
+
+function AssignmentForm({ lessonId, status, lesson, submissions, onDone }: {
+  lessonId: string; status: string; lesson: any; submissions: any[]; onDone: (r: any) => void;
+}) {
+  const latest = submissions[0];
+  const pending = latest?.status === 'SUBMITTED';
+  const [text, setText] = useState('');
+  const [url, setUrl] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const [fileKey, setFileKey] = useState(0);
+  // Editing a not-yet-reviewed attempt starts from what was sent.
+  useEffect(() => {
+    if (pending) { setText(latest.text ?? ''); setUrl(latest.url ?? ''); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [latest?.id, pending]);
+
+  const submit = useMutation({
+    mutationFn: async () => {
+      const fd = new FormData();
+      if (file) fd.append('file', file);
+      if (text.trim()) fd.append('text', text.trim());
+      if (url.trim()) fd.append('url', url.trim());
+      return unwrap(await api.post(`/learning/me/lessons/${lessonId}/submission`, fd));
+    },
+    onSuccess: (r) => { onDone(r); toast.success(pending ? 'Submission updated' : 'Sent to your trainer'); setFile(null); setFileKey((k) => k + 1); },
+    onError: (e) => toast.error(errMsg(e)),
+  });
+
+  const keepsFile = pending && latest?.fileName && !file;
+  const canSend = !!(text.trim() || url.trim() || file || keepsFile);
+
+  return (
+    <>
+      {status !== 'COMPLETED' && (
+        <div className={`${card} p-5 mt-4`}>
+          <p className="font-semibold text-slate-800">{pending ? 'Your submission (not reviewed yet)' : latest ? 'Hand in a new version' : 'Your submission'}</p>
+          {pending && <p className="text-sm text-amber-700 mt-1">Your trainer has not reviewed it yet. You can still change it.</p>}
+          {latest?.status === 'NEEDS_REVISION' && (
+            <p className="text-sm text-red-600 mt-1">Your trainer asked for changes{latest.feedback ? `: ${latest.feedback}` : '.'}</p>
+          )}
+          <label className="block text-sm text-slate-600 mt-3" htmlFor="asg-text">Answer</label>
+          <textarea id="asg-text" className={`${input} mt-1`} rows={6} maxLength={20000} placeholder="Write your answer here (optional if you add a file or link)"
+            value={text} onChange={(e) => setText(e.target.value)} />
+          <div className="grid gap-3 md:grid-cols-2 mt-3">
+            <label className={`${input} flex items-center gap-2 cursor-pointer text-slate-500`}>
+              <Upload className="w-4 h-4 shrink-0" />
+              <span className="truncate">{file ? file.name : keepsFile ? `Keep ${latest.fileName} (or choose another)` : 'File (PDF, image, Word, Excel, PowerPoint, ZIP, text; max 10 MB)'}</span>
+              <input key={fileKey} type="file" className="hidden" accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx,.pptx,.zip,.txt"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            </label>
+            <input className={input} placeholder="Link to your work (https://, optional)" value={url} onChange={(e) => setUrl(e.target.value)} />
+          </div>
+          <button className={`${btnPrimary} mt-3`} disabled={!canSend || submit.isPending} onClick={() => submit.mutate()}>
+            {submit.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {pending ? 'Update submission' : 'Submit for review'}
+          </button>
+        </div>
+      )}
+
+      {submissions.length > 0 && (
+        <div className={`${card} p-5 mt-4`}>
+          <p className="font-semibold text-slate-800 mb-3">Your attempts</p>
+          <ul className="space-y-3">
+            {submissions.map((s) => (
+              <li key={s.id} className="border border-slate-200 rounded-lg p-3">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="font-semibold text-slate-700">Attempt {s.attempt}</span>
+                  <span className="text-slate-500">· sent {fmtDate(s.createdAt)}</span>
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${SUB_LABEL[s.status]?.cls}`}>{SUB_LABEL[s.status]?.text ?? s.status}</span>
+                  {s.score != null && <span className="text-slate-700">Score {s.score}{lesson.maxScore ? `/${lesson.maxScore}` : ''}</span>}
+                </div>
+                {s.text && <p className="text-sm text-slate-700 mt-2 whitespace-pre-line line-clamp-6">{s.text}</p>}
+                <div className="flex flex-wrap gap-3 mt-2 text-sm">
+                  {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-brand-600 underline break-all">{s.url}</a>}
+                  {s.fileName && (
+                    <button className="inline-flex items-center gap-1 text-brand-600 underline"
+                      onClick={() => downloadFile(`/learning/me/submissions/${s.id}/file`, s.fileName).catch((e) => toast.error(errMsg(e)))}>
+                      <Download className="w-3.5 h-3.5" /> {s.fileName}
+                    </button>
+                  )}
+                </div>
+                {s.feedback && <p className="text-sm mt-2 bg-slate-50 rounded p-2 text-slate-700"><span className="font-semibold">Trainer:</span> {s.feedback}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
   );
 }

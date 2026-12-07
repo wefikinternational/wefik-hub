@@ -72,6 +72,7 @@ model Organization {
   assignmentRules        AssignmentRule[]
   enrollments            Enrollment[]
   certificates           Certificate[]
+  assignmentSubmissions  AssignmentSubmission[]
   overtimePolicy         OvertimePolicy?
   overtimeRequests       OvertimeRequest[]
   salaryTemplates        SalaryTemplate[]
@@ -1602,6 +1603,7 @@ enum LessonType {
   EXTERNAL_LINK
   TEXT
   FILE
+  ASSIGNMENT
 }
 
 enum LessonCompletionRule {
@@ -1609,6 +1611,13 @@ enum LessonCompletionRule {
   OPENED
   ACKNOWLEDGED
   SELF_REPORT_WITH_PROOF
+  TRAINER_GRADED
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  PASSED
+  NEEDS_REVISION
 }
 
 enum LearningTargetType {
@@ -1716,14 +1725,18 @@ model Lesson {
   content        String?
   durationSec    Int?                 @map("duration_sec")
   completionRule LessonCompletionRule @default(OPENED) @map("completion_rule")
+  /// Assignments only: optional marks out of maxScore; passing needs at least passScore.
+  maxScore       Int?                 @map("max_score")
+  passScore      Int?                 @map("pass_score")
   sortOrder      Int                  @default(0) @map("sort_order")
   createdAt      DateTime             @default(now()) @map("created_at")
   updatedAt      DateTime             @updatedAt @map("updated_at")
 
-  course   Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  module   CourseModule     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  progress LessonProgress[]
-  quizzes  Quiz[]
+  course      Course                 @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  module      CourseModule           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress    LessonProgress[]
+  quizzes     Quiz[]
+  submissions AssignmentSubmission[]
 
   @@index([courseId])
   @@index([moduleId])
@@ -1790,36 +1803,37 @@ model AssignmentRule {
 }
 
 model Enrollment {
-  id           String           @id @default(uuid())
-  orgId        String           @map("org_id")
-  employeeId   String           @map("employee_id")
-  courseId     String           @map("course_id")
-  source       EnrollmentSource
-  ruleId       String?          @map("rule_id")
-  assignedById String?          @map("assigned_by_id")
-  mandatory    Boolean          @default(true)
-  dueAt        DateTime?        @map("due_at")
-  status       EnrollmentStatus @default(NOT_STARTED)
-  progressPct  Int              @default(0) @map("progress_pct")
-  startedAt    DateTime?        @map("started_at")
-  completedAt  DateTime?        @map("completed_at")
-  revokedAt    DateTime?        @map("revoked_at")
+  id                  String           @id @default(uuid())
+  orgId               String           @map("org_id")
+  employeeId          String           @map("employee_id")
+  courseId            String           @map("course_id")
+  source              EnrollmentSource
+  ruleId              String?          @map("rule_id")
+  assignedById        String?          @map("assigned_by_id")
+  mandatory           Boolean          @default(true)
+  dueAt               DateTime?        @map("due_at")
+  status              EnrollmentStatus @default(NOT_STARTED)
+  progressPct         Int              @default(0) @map("progress_pct")
+  startedAt           DateTime?        @map("started_at")
+  completedAt         DateTime?        @map("completed_at")
+  revokedAt           DateTime?        @map("revoked_at")
   /// Reminder state (learning-reminders.service). Reset when dueAt no longer equals reminderDueAt.
-  reminderDueAt       DateTime? @map("reminder_due_at")
-  dueSoonRemindedAt   DateTime? @map("due_soon_reminded_at")
-  overdueReminders    Int       @default(0) @map("overdue_reminders")
-  lastOverdueRemindAt DateTime? @map("last_overdue_remind_at")
-  createdAt    DateTime         @default(now()) @map("created_at")
-  updatedAt    DateTime         @updatedAt @map("updated_at")
+  reminderDueAt       DateTime?        @map("reminder_due_at")
+  dueSoonRemindedAt   DateTime?        @map("due_soon_reminded_at")
+  overdueReminders    Int              @default(0) @map("overdue_reminders")
+  lastOverdueRemindAt DateTime?        @map("last_overdue_remind_at")
+  createdAt           DateTime         @default(now()) @map("created_at")
+  updatedAt           DateTime         @updatedAt @map("updated_at")
 
-  org            Organization     @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  employee       Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  course         Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  rule           AssignmentRule?  @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  org            Organization           @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  employee       Employee               @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  course         Course                 @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  rule           AssignmentRule?        @relation(fields: [ruleId], references: [id], onDelete: SetNull)
   lessonProgress LessonProgress[]
   quizAttempts   QuizAttempt[]
   quizUnlocks    QuizUnlock[]
   certificate    Certificate?
+  submissions    AssignmentSubmission[]
 
   @@unique([employeeId, courseId])
   @@index([orgId, status])
@@ -1856,6 +1870,36 @@ model LessonProgress {
   @@index([orgId, status])
   @@index([lessonId])
   @@map("lms_lesson_progress")
+}
+
+/// One attempt at an assignment lesson. A new row per attempt after "needs revision";
+/// a submission still waiting for grading is replaced in place.
+model AssignmentSubmission {
+  id           String           @id @default(uuid())
+  orgId        String           @map("org_id")
+  enrollmentId String           @map("enrollment_id")
+  lessonId     String           @map("lesson_id")
+  attempt      Int
+  text         String?
+  url          String?
+  fileKey      String?          @map("file_key")
+  fileName     String?          @map("file_name")
+  status       SubmissionStatus @default(SUBMITTED)
+  score        Int?
+  feedback     String?
+  gradedById   String?          @map("graded_by_id")
+  gradedAt     DateTime?        @map("graded_at")
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  enrollment Enrollment   @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lesson     Lesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([enrollmentId, lessonId, attempt])
+  @@index([orgId, status])
+  @@index([lessonId])
+  @@map("lms_assignment_submissions")
 }
 
 model Quiz {

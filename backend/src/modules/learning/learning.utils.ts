@@ -99,17 +99,36 @@ export function normalizeLesson(input: {
       if (!input.content?.trim()) throw new BadRequestException('Text lessons need content');
       completionRule = completionRule ?? 'ACKNOWLEDGED';
       break;
+    case 'ASSIGNMENT':
+      if (!input.content?.trim()) throw new BadRequestException('Assignments need instructions');
+      url = input.url ? safeHttpUrl(input.url) : null; // optional reference material
+      if (input.url && !url) throw new BadRequestException('Enter a valid http(s) link');
+      completionRule = 'TRAINER_GRADED';
+      break;
   }
 
   // What each provider can actually prove (docs/LMS-PLAN.md §4).
   if (completionRule === 'VIDEO_WATCHED_90' && type !== 'YOUTUBE') {
     throw new BadRequestException('"Watched 90%" can only be tracked for YouTube lessons');
   }
+  if (completionRule === 'TRAINER_GRADED' && type !== 'ASSIGNMENT') {
+    throw new BadRequestException('Only assignments are graded by a trainer');
+  }
   if (type === 'UDEMY' && completionRule !== 'SELF_REPORT_WITH_PROOF') {
     throw new BadRequestException('Udemy lessons can only be completed by uploading proof');
   }
 
   return { url, providerId, content: input.content ?? null, completionRule };
+}
+
+/** Score settings for a lesson: only assignments are scored; passScore needs maxScore and may not exceed it. */
+export function lessonScores(type: LessonType, maxScore?: number | null, passScore?: number | null) {
+  if (type !== 'ASSIGNMENT') return { maxScore: null, passScore: null };
+  const max = maxScore ?? null;
+  const pass = passScore ?? null;
+  if (pass != null && max == null) throw new BadRequestException('Set the maximum score before a pass mark');
+  if (pass != null && max != null && pass > max) throw new BadRequestException('The pass mark cannot be more than the maximum score');
+  return { maxScore: max, passScore: pass };
 }
 
 /** Merge [start, end] ranges (seconds) and return the merged list. */

@@ -20,6 +20,7 @@ import EmployeePicker, { PickedEmployee } from '@/components/learning/EmployeePi
 type Lesson = {
   id: string; moduleId: string; title: string; type: string; url: string | null; content: string | null;
   durationSec: number | null; completionRule: string; sortOrder: number;
+  maxScore?: number | null; passScore?: number | null;
 };
 type Mod = { id: string; title: string; sortOrder: number; lessons: Lesson[] };
 type Question = { id: string; type: string; text: string; options: { id: string; text: string }[]; correct: string[]; points: number; explanation: string | null };
@@ -338,7 +339,9 @@ function LessonModal({ moduleId, lesson, onClose, onSaved }: { moduleId: string;
   const [f, setF] = useState({
     title: lesson?.title ?? '', type: lesson?.type ?? 'YOUTUBE', url: lesson?.url ?? '', content: lesson?.content ?? '',
     durationMin: lesson?.durationSec ? String(Math.round(lesson.durationSec / 60)) : '', completionRule: lesson?.completionRule ?? '',
+    maxScore: lesson?.maxScore != null ? String(lesson.maxScore) : '', passScore: lesson?.passScore != null ? String(lesson.passScore) : '',
   });
+  const isAsg = f.type === 'ASSIGNMENT';
   const rules = Object.entries(COMPLETION_RULES).filter(([, r]) => r.types.includes(f.type));
   useEffect(() => {
     if (f.completionRule && !COMPLETION_RULES[f.completionRule]?.types.includes(f.type)) setF((x) => ({ ...x, completionRule: '' }));
@@ -353,6 +356,12 @@ function LessonModal({ moduleId, lesson, onClose, onSaved }: { moduleId: string;
         durationSec: f.durationMin ? Math.round(Number(f.durationMin) * 60) : undefined,
         completionRule: f.completionRule || undefined,
       };
+      if (isAsg) {
+        body.url = f.url.trim() || null;
+        body.maxScore = f.maxScore ? Number(f.maxScore) : null;
+        body.passScore = f.maxScore && f.passScore ? Number(f.passScore) : null;
+        body.completionRule = undefined;
+      }
       return lesson ? api.patch(`/learning/admin/lessons/${lesson.id}`, body) : api.post(`/learning/admin/modules/${moduleId}/lessons`, body);
     },
     onSuccess: () => { toast.success('Lesson saved'); onSaved(); onClose(); },
@@ -366,6 +375,7 @@ function LessonModal({ moduleId, lesson, onClose, onSaved }: { moduleId: string;
     EXTERNAL_LINK: 'Opens in a new tab. Only opening can be tracked.',
     FILE: 'Link to a PDF or file hosted elsewhere.',
     TEXT: 'Written content shown inside the LMS.',
+    ASSIGNMENT: 'Learners hand in text, a link and/or a file. A trainer (Progress & Grading > Assignments) passes it or asks for changes; the next lessons unlock only after a pass.',
   };
 
   return (
@@ -386,7 +396,7 @@ function LessonModal({ moduleId, lesson, onClose, onSaved }: { moduleId: string;
           </div>
           <div>
             <label className={labelCls}>Completed when</label>
-            <select className={inputCls} value={f.completionRule} onChange={(e) => setF({ ...f, completionRule: e.target.value })} disabled={f.type === 'UDEMY'}>
+            <select className={inputCls} value={f.completionRule} onChange={(e) => setF({ ...f, completionRule: e.target.value })} disabled={f.type === 'UDEMY' || isAsg}>
               <option value="">Default for this type</option>
               {rules.map(([k, r]) => <option key={k} value={k}>{r.label}</option>)}
             </select>
@@ -395,7 +405,7 @@ function LessonModal({ moduleId, lesson, onClose, onSaved }: { moduleId: string;
         <p className="text-xs text-gray-500 bg-gray-50 rounded-md px-3 py-2">{hint[f.type]}</p>
         {f.type !== 'TEXT' && (
           <div>
-            <label className={labelCls}>{f.type === 'YOUTUBE' ? 'YouTube link' : f.type === 'DRIVE' ? 'Drive / Docs link' : 'Link'}</label>
+            <label className={labelCls}>{f.type === 'YOUTUBE' ? 'YouTube link' : f.type === 'DRIVE' ? 'Drive / Docs link' : isAsg ? 'Reference material link (optional)' : 'Link'}</label>
             <input className={inputCls} placeholder="https://…" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} />
           </div>
         )}
@@ -406,9 +416,21 @@ function LessonModal({ moduleId, lesson, onClose, onSaved }: { moduleId: string;
             <p className="text-[11px] text-gray-400 mt-1">Read from the player if left empty.</p>
           </div>
         )}
+        {isAsg && (
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls}>Maximum score (optional)</label>
+              <input type="number" min={1} max={1000} className={inputCls} placeholder="No score" value={f.maxScore} onChange={(e) => setF({ ...f, maxScore: e.target.value })} />
+            </div>
+            <div>
+              <label className={labelCls}>Pass mark (optional)</label>
+              <input type="number" min={0} max={1000} className={inputCls} disabled={!f.maxScore} value={f.passScore} onChange={(e) => setF({ ...f, passScore: e.target.value })} />
+            </div>
+          </div>
+        )}
         <div>
-          <label className={labelCls}>{f.type === 'TEXT' ? 'Content' : 'Notes for learners (optional)'}</label>
-          <textarea rows={f.type === 'TEXT' ? 10 : 3} className={inputCls} value={f.content} onChange={(e) => setF({ ...f, content: e.target.value })} />
+          <label className={labelCls}>{f.type === 'TEXT' ? 'Content' : isAsg ? 'Instructions' : 'Notes for learners (optional)'}</label>
+          <textarea rows={f.type === 'TEXT' || isAsg ? 10 : 3} className={inputCls} value={f.content} onChange={(e) => setF({ ...f, content: e.target.value })} />
         </div>
       </div>
     </Modal>

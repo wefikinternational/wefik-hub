@@ -14,6 +14,7 @@ import { LearningProgressService } from './learning-progress.service';
 import {
   CreateCourseDto,
   EnrollmentFilterDto,
+  GradeSubmissionDto,
   LessonDto,
   ManualEnrollDto,
   ModuleDto,
@@ -31,7 +32,7 @@ import {
   UpdateQuizDto,
   UpdateRuleDto,
 } from './dto/learning.dto';
-import { NO_LMS_STATUSES, bestScoreAverages, effectiveStatus, normalizeLesson } from './learning.utils';
+import { NO_LMS_STATUSES, bestScoreAverages, effectiveStatus, lessonScores, normalizeLesson } from './learning.utils';
 
 @Injectable()
 export class LearningAdminService {
@@ -173,7 +174,7 @@ export class LearningAdminService {
             data: {
               orgId: user.orgId, courseId: copy.id, moduleId: nm.id, title: l.title, type: l.type,
               url: l.url, providerId: l.providerId, content: l.content, durationSec: l.durationSec,
-              completionRule: l.completionRule, sortOrder: l.sortOrder,
+              completionRule: l.completionRule, sortOrder: l.sortOrder, maxScore: l.maxScore, passScore: l.passScore,
             },
           });
           lessonMap.set(l.id, nl.id);
@@ -246,11 +247,12 @@ export class LearningAdminService {
   async createLesson(orgId: string, moduleId: string, dto: LessonDto) {
     const m = await this.mustModule(orgId, moduleId);
     const norm = normalizeLesson(dto);
+    const scores = lessonScores(dto.type, dto.maxScore, dto.passScore);
     const last = await this.prisma.lesson.aggregate({ where: { moduleId }, _max: { sortOrder: true } });
     const lesson = await this.prisma.lesson.create({
       data: {
         orgId, courseId: m.courseId, moduleId, title: dto.title.trim(), type: dto.type,
-        ...norm, durationSec: dto.durationSec ?? null, sortOrder: (last._max.sortOrder ?? -1) + 1,
+        ...norm, ...scores, durationSec: dto.durationSec ?? null, sortOrder: (last._max.sortOrder ?? -1) + 1,
       },
     });
     void this.progress.recomputeCourse(orgId, m.courseId).catch(() => {});
@@ -273,6 +275,15 @@ export class LearningAdminService {
           completionRule: dto.completionRule ?? (dto.type && dto.type !== lesson.type ? null : lesson.completionRule),
         })
       : {};
+    const type = dto.type ?? lesson.type;
+    const scores =
+      dto.maxScore !== undefined || dto.passScore !== undefined || dto.type !== undefined
+        ? lessonScores(
+            type,
+            dto.maxScore !== undefined ? dto.maxScore : lesson.maxScore,
+            dto.passScore !== undefined ? dto.passScore : lesson.passScore,
+          )
+        : {};
     return this.prisma.lesson.update({
       where: { id },
       data: {
@@ -281,6 +292,7 @@ export class LearningAdminService {
         moduleId: dto.moduleId,
         durationSec: dto.durationSec,
         ...norm,
+        ...scores,
       },
     });
   }
@@ -739,12 +751,13 @@ export class LearningAdminService {
     const p = await this.prisma.lessonProgress.findFirst({
       where: { id: progressId, orgId: user.orgId },
       include: {
-        lesson: { select: { title: true, courseId: true } },
+        lesson: { select: { title: true, courseId: true, completionRule: true } },
         enrollment: { select: { employee: { select: { userId: true } } } },
       },
     });
     if (!p) throw new NotFoundException('Submission not found');
     if (p.status !== 'PENDING_APPROVAL') throw new BadRequestException('This submission was already reviewed');
+    if (p.lesson.completionRule !== 'SELF_REPORT_WITH_PROOF') throw new BadRequestException('Grade assignments from the Assignments tab');
     await this.prisma.lessonProgress.update({
       where: { id: progressId },
       data: {
@@ -772,6 +785,122 @@ export class LearningAdminService {
         .catch(() => {});
     }
     return { id: progressId, approved: dto.approve };
+  }
+
+  // ── Grading: assignments ─────────────────────────────────────────────────
+
+  listSubmissions(orgId: string, status: 'SUBMITTED' | 'PASSED' | 'NEEDS_REVISION' = 'SUBMITTED') {
+    return this.prisma.assignmentSubmission.findMany({
+      where: { orgId, status },
+      orderBy: { createdAt: status === 'SUBMITTED' ? 'asc' : 'desc' },
+      take: 500,
+      select: {
+        id: true, attempt: true, status: true, score: true, createdAt: true, gradedAt: true,
+        fileName: true, url: true,
+        lesson: { select: { id: true, title: true, maxScore: true, passScore: true, course: { select: { id: true, title: true } } } },
+        enrollment: {
+          select: { id: true, employee: { select: { id: true, firstName: true, lastName: true, employeeCode: true } } },
+        },
+      },
+    });
+  }
+
+  /** One submission with the instructions and every attempt of the same person on the same assignment. */
+  async getSubmission(orgId: string, id: string) {
+    const s = await this.prisma.assignmentSubmission.findFirst({
+      where: { id, orgId },
+      include: {
+        lesson: {
+          select: { id: true, title: true, content: true, url: true, maxScore: true, passScore: true, course: { select: { id: true, title: true } } },
+        },
+        enrollment: {
+          select: { id: true, employee: { select: { id: true, firstName: true, lastName: true, employeeCode: true } } },
+        },
+      },
+    });
+    if (!s) throw new NotFoundException('Submission not found');
+    const attempts = await this.prisma.assignmentSubmission.findMany({
+      where: { orgId, enrollmentId: s.enrollmentId, lessonId: s.lessonId },
+      orderBy: { attempt: 'asc' },
+      select: {
+        id: true, attempt: true, text: true, url: true, fileName: true, status: true, score: true,
+        feedback: true, gradedAt: true, createdAt: true,
+      },
+    });
+    const { fileKey, ...rest } = s;
+    return { ...rest, hasFile: !!fileKey, attempts };
+  }
+
+  async submissionFile(orgId: string, id: string) {
+    const s = await this.prisma.assignmentSubmission.findFirst({ where: { id, orgId } });
+    if (!s?.fileKey || !s.fileKey.startsWith(`orgs/${orgId}/learning/`)) throw new NotFoundException('No file uploaded');
+    return { buffer: await this.storage.getBuffer(s.fileKey), key: s.fileKey, fileName: s.fileName };
+  }
+
+  async gradeSubmission(user: any, id: string, dto: GradeSubmissionDto) {
+    const s = await this.prisma.assignmentSubmission.findFirst({
+      where: { id, orgId: user.orgId },
+      include: {
+        lesson: { select: { title: true, maxScore: true, passScore: true } },
+        enrollment: { select: { employee: { select: { userId: true } } } },
+      },
+    });
+    if (!s) throw new NotFoundException('Submission not found');
+    if (s.status !== 'SUBMITTED') throw new BadRequestException('This submission was already graded');
+    const { maxScore, passScore } = s.lesson;
+    let score: number | null = null;
+    if (maxScore != null) {
+      if (dto.score == null) throw new BadRequestException(`Enter a score out of ${maxScore}`);
+      if (dto.score > maxScore) throw new BadRequestException(`The score cannot be more than ${maxScore}`);
+      score = dto.score;
+      if (dto.pass && passScore != null && score < passScore) {
+        throw new BadRequestException(`A pass needs at least ${passScore} out of ${maxScore}`);
+      }
+    } else if (dto.score != null) {
+      throw new BadRequestException('This assignment is not scored');
+    }
+    const feedback = dto.feedback?.trim() || null;
+    if (!dto.pass && !feedback) throw new BadRequestException('Tell the employee what to change');
+    const now = new Date();
+
+    await this.prisma.$transaction(async (tx) => {
+      // Claim it: two trainers grading at once cannot both win.
+      const { count } = await tx.assignmentSubmission.updateMany({
+        where: { id, status: 'SUBMITTED' },
+        data: { status: dto.pass ? 'PASSED' : 'NEEDS_REVISION', score, feedback, gradedById: user.id, gradedAt: now },
+      });
+      if (count !== 1) throw new BadRequestException('This submission was already graded');
+      await tx.lessonProgress.updateMany({
+        where: { enrollmentId: s.enrollmentId, lessonId: s.lessonId },
+        data: {
+          status: dto.pass ? 'COMPLETED' : 'REJECTED',
+          completedAt: dto.pass ? now : null,
+          approvedById: user.id,
+          reviewedAt: now,
+          reviewNote: feedback,
+        },
+      });
+    });
+    await this.progress.recompute(this.prisma, s.enrollmentId);
+
+    const recipient = s.enrollment.employee.userId;
+    if (recipient) {
+      const scoreText = score != null ? ` (${score}/${maxScore})` : '';
+      this.notifications
+        .createNotification({
+          orgId: user.orgId,
+          recipientId: recipient,
+          senderId: user.id,
+          title: dto.pass ? 'Assignment passed' : 'Assignment needs changes',
+          message: dto.pass
+            ? `Your assignment "${s.lesson.title}" was marked as passed${scoreText}.`
+            : `Your assignment "${s.lesson.title}" needs changes${scoreText}: ${feedback}`,
+          type: 'LEARNING',
+          link: '/learning/open',
+        })
+        .catch(() => {});
+    }
+    return { id, passed: dto.pass, score };
   }
 
   async unlockQuiz(user: any, enrollmentId: string, quizId: string) {
@@ -837,10 +966,13 @@ export class LearningAdminService {
       _max: { scorePct: true },
     });
     const scores = bestScoreAverages(scoresRows);
-    const pendingProofs = await this.prisma.lessonProgress.count({ where: { orgId, status: 'PENDING_APPROVAL' } });
+    const [pendingProofs, pendingAssignments] = await Promise.all([
+      this.prisma.lessonProgress.count({ where: { orgId, status: 'PENDING_APPROVAL', lesson: { completionRule: 'SELF_REPORT_WITH_PROOF' } } }),
+      this.prisma.assignmentSubmission.count({ where: { orgId, status: 'SUBMITTED' } }),
+    ]);
 
     return {
-      totals: { ...totals, avgScore: scores.overall, pendingProofs },
+      totals: { ...totals, avgScore: scores.overall, pendingProofs, pendingAssignments },
       byDepartment: [...byDept.values()]
         .map((d) => ({
           id: d.id, name: d.name, employees: d.employees.size, enrollments: d.enrollments, completed: d.completed,

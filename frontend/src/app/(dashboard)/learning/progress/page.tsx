@@ -14,7 +14,7 @@ import {
   labelCls, unwrap, useLearningAccess,
 } from '@/components/learning/shared';
 
-type View = 'overview' | 'employees' | 'enrollments' | 'proofs' | 'certificates';
+type View = 'overview' | 'employees' | 'enrollments' | 'assignments' | 'proofs' | 'certificates';
 
 export default function LearningProgressPage() {
   const access = useLearningAccess();
@@ -29,6 +29,7 @@ export default function LearningProgressPage() {
     { key: 'overview', label: 'Overview', show: access.reports },
     { key: 'employees', label: 'By employee', show: access.reports },
     { key: 'enrollments', label: 'Enrollments', show: access.reports || access.grade },
+    { key: 'assignments', label: 'Assignments', show: access.grade },
     { key: 'proofs', label: 'Proofs to review', show: access.grade },
     { key: 'certificates', label: 'Certificates', show: access.reports || access.grade || access.manage },
   ];
@@ -53,6 +54,7 @@ export default function LearningProgressPage() {
         {current === 'overview' && <Overview onPick={() => setView('enrollments')} />}
         {current === 'employees' && <ByEmployee />}
         {current === 'enrollments' && <Enrollments canManage={access.manage} canGrade={access.grade} />}
+        {current === 'assignments' && <Assignments />}
         {current === 'proofs' && <Proofs />}
         {current === 'certificates' && <Certificates />}
       </div>
@@ -91,6 +93,9 @@ function Overview({ onPick }: { onPick: () => void }) {
         <Stat label="Avg progress" value={`${t.avgProgress ?? 0}%`} />
         <Stat label="Avg quiz score" value={t.avgScore != null ? `${t.avgScore}%` : '—'} />
       </div>
+      {t.pendingAssignments > 0 && (
+        <p className="mb-4 text-sm bg-amber-50 text-amber-800 rounded-md px-3 py-2">{t.pendingAssignments} assignment submission(s) are waiting for grading.</p>
+      )}
       {t.pendingProofs > 0 && (
         <p className="mb-4 text-sm bg-amber-50 text-amber-800 rounded-md px-3 py-2">{t.pendingProofs} proof(s) are waiting for review.</p>
       )}
@@ -432,6 +437,146 @@ function Proofs() {
         </Modal>
       )}
     </>
+  );
+}
+
+const SUB_STATUS: Record<string, { label: string; cls: string }> = {
+  SUBMITTED: { label: 'Waiting for grading', cls: 'bg-amber-50 text-amber-700' },
+  PASSED: { label: 'Passed', cls: 'bg-green-50 text-green-700' },
+  NEEDS_REVISION: { label: 'Needs changes', cls: 'bg-red-50 text-red-700' },
+};
+
+/** PDF and images open in a new tab; other files (Word, ZIP…) download under their own name. */
+async function openSubmissionFile(id: string, fileName: string) {
+  const inline = /\.(pdf|png|jpe?g|webp)$/i.test(fileName);
+  const win = inline ? window.open('', '_blank') : null;
+  try {
+    const res = await api.get(`/learning/admin/assignments/submissions/${id}/file`, { responseType: 'blob' });
+    const url = URL.createObjectURL(res.data);
+    if (inline) {
+      if (win) win.location.href = url; else window.open(url, '_blank');
+    } else {
+      const a = document.createElement('a');
+      a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } catch (e) {
+    win?.close();
+    toast.error(errMsg(e, 'Could not open file'));
+  }
+}
+
+function Assignments() {
+  const [status, setStatus] = useState('SUBMITTED');
+  const [open, setOpen] = useState<string | null>(null);
+  const q = useQuery({
+    queryKey: ['learning', 'assignments', status],
+    queryFn: async () => (unwrap(await api.get('/learning/admin/assignments/submissions', { params: { status } })) ?? []) as any[],
+  });
+  return (
+    <>
+      <select className={`${inputCls} w-auto mb-3`} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Show">
+        <option value="SUBMITTED">Waiting for grading</option><option value="PASSED">Passed</option><option value="NEEDS_REVISION">Sent back for changes</option>
+      </select>
+      <div className={`${cardCls} divide-y divide-gray-100`}>
+        {q.isLoading && <p className="p-6 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-gray-400" /></p>}
+        {!q.isLoading && !q.data?.length && <p className="p-8 text-center text-sm text-gray-400">Nothing here</p>}
+        {(q.data ?? []).map((s) => (
+          <div key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+            <div className="flex-1 min-w-[220px]">
+              <p className="font-medium text-gray-800">{s.enrollment.employee.firstName} {s.enrollment.employee.lastName} <span className="text-xs text-gray-400">{s.enrollment.employee.employeeCode}</span></p>
+              <p className="text-sm text-gray-600">{s.lesson.course.title} → {s.lesson.title}</p>
+              <p className="text-[11px] text-gray-400 mt-0.5">
+                Attempt {s.attempt} · sent {fmtDate(s.createdAt)}
+                {s.gradedAt && ` · graded ${fmtDate(s.gradedAt)}`}
+                {s.score != null && ` · score ${s.score}${s.lesson.maxScore ? `/${s.lesson.maxScore}` : ''}`}
+              </p>
+            </div>
+            <button className={s.status === 'SUBMITTED' ? btnPrimary : btnGhost} onClick={() => setOpen(s.id)}>
+              {s.status === 'SUBMITTED' ? 'Grade' : <><Eye className="w-4 h-4" /> View</>}
+            </button>
+          </div>
+        ))}
+      </div>
+      {open && <GradeSubmission id={open} onClose={() => setOpen(null)} />}
+    </>
+  );
+}
+
+function GradeSubmission({ id, onClose }: { id: string; onClose: () => void }) {
+  const qc = useQueryClient();
+  const q = useQuery({
+    queryKey: ['learning', 'assignment', id],
+    queryFn: async () => unwrap(await api.get(`/learning/admin/assignments/submissions/${id}`)) as any,
+  });
+  const [score, setScore] = useState('');
+  const [feedback, setFeedback] = useState('');
+  const grade = useMutation({
+    mutationFn: (pass: boolean) => api.post(`/learning/admin/assignments/submissions/${id}/grade`, {
+      pass, feedback: feedback.trim() || undefined, score: score === '' ? undefined : Number(score),
+    }),
+    onSuccess: (_r, pass) => { toast.success(pass ? 'Marked as passed' : 'Sent back for changes'); qc.invalidateQueries({ queryKey: ['learning'] }); onClose(); },
+    onError: (e) => toast.error(errMsg(e)),
+  });
+  const s = q.data;
+  const lesson = s?.lesson;
+  const canGrade = s?.status === 'SUBMITTED';
+  const scoreNum = score === '' ? null : Number(score);
+  const passBlocked = !!lesson?.maxScore && (scoreNum == null || (lesson.passScore != null && scoreNum < lesson.passScore));
+
+  return (
+    <Modal title={s ? `${s.enrollment.employee.firstName} ${s.enrollment.employee.lastName ?? ''} · ${lesson.title}` : 'Submission'} onClose={onClose} wide footer={
+      canGrade ? <>
+        <button className={btnGhost} onClick={onClose}>Close</button>
+        <button className={btnDanger} disabled={grade.isPending || !feedback.trim() || (!!lesson?.maxScore && scoreNum == null)} onClick={() => grade.mutate(false)}
+          title={!feedback.trim() ? 'Write feedback first' : undefined}><X className="w-4 h-4" /> Needs changes</button>
+        <button className={btnPrimary} disabled={grade.isPending || passBlocked} onClick={() => grade.mutate(true)}>
+          {grade.isPending && <Loader2 className="w-4 h-4 animate-spin" />}<Check className="w-4 h-4" /> Pass
+        </button>
+      </> : <button className={btnGhost} onClick={onClose}>Close</button>
+    }>
+      {!s ? <p className="p-6 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-gray-400" /></p> : (
+        <div className="space-y-4">
+          <p className="text-sm text-gray-500">{lesson.course.title}{lesson.maxScore ? ` · scored out of ${lesson.maxScore}${lesson.passScore != null ? `, pass mark ${lesson.passScore}` : ''}` : ' · not scored'}</p>
+          <details className="text-sm">
+            <summary className="cursor-pointer text-gray-600">Instructions</summary>
+            <p className="whitespace-pre-line text-gray-700 mt-2 bg-gray-50 rounded-md p-3">{lesson.content}</p>
+          </details>
+          <div className="space-y-3">
+            {[...s.attempts].reverse().map((a: any) => (
+              <div key={a.id} className={cn('border rounded-lg p-3', a.id === s.id ? 'border-brand-300' : 'border-gray-200')}>
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="font-semibold text-gray-800">Attempt {a.attempt}</span>
+                  <span className="text-gray-400">· {fmtDate(a.createdAt)}</span>
+                  <span className={cn('px-2 py-0.5 rounded-full text-xs font-semibold', SUB_STATUS[a.status]?.cls)}>{SUB_STATUS[a.status]?.label ?? a.status}</span>
+                  {a.score != null && <span className="text-gray-700">Score {a.score}{lesson.maxScore ? `/${lesson.maxScore}` : ''}</span>}
+                </div>
+                {a.text && <p className="text-sm text-gray-800 whitespace-pre-line mt-2 max-h-72 overflow-y-auto">{a.text}</p>}
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {a.fileName && <button className={btnGhost} onClick={() => openSubmissionFile(a.id, a.fileName)}><Eye className="w-4 h-4" /> {a.fileName}</button>}
+                  {a.url && <a className={btnGhost} href={a.url} target="_blank" rel="noopener noreferrer"><ExternalLink className="w-4 h-4" /> Link</a>}
+                </div>
+                {a.feedback && <p className="text-sm mt-2 bg-gray-50 rounded-md p-2 text-gray-700"><span className="font-semibold">Feedback:</span> {a.feedback}</p>}
+              </div>
+            ))}
+          </div>
+          {canGrade && (
+            <div className="grid gap-3 md:grid-cols-[160px_1fr] border-t border-gray-100 pt-4">
+              {lesson.maxScore ? (
+                <div>
+                  <label className={labelCls} htmlFor="asg-score">Score (0–{lesson.maxScore})</label>
+                  <input id="asg-score" type="number" min={0} max={lesson.maxScore} className={inputCls} value={score} onChange={(e) => setScore(e.target.value)} />
+                </div>
+              ) : <div />}
+              <div>
+                <label className={labelCls} htmlFor="asg-feedback">Feedback {canGrade && <span className="text-gray-400 font-normal">(needed when asking for changes)</span>}</label>
+                <textarea id="asg-feedback" rows={3} className={inputCls} value={feedback} onChange={(e) => setFeedback(e.target.value)} />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </Modal>
   );
 }
 

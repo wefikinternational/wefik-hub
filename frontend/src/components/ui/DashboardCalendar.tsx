@@ -65,8 +65,8 @@ export default function DashboardCalendar({ leaves, birthdays, holidays }: { lea
 
   const EventWrapper = ({ event }: any) => {
     let icon = null;
-    let bgColor = 'bg-gray-100';
-    let textColor = 'text-gray-800';
+    let bgColor = 'bg-surface-3';
+    let textColor = 'text-fg';
 
     if (event.type === 'holiday') {
         icon = <Star className="w-3.5 h-3.5" />;
@@ -91,9 +91,9 @@ export default function DashboardCalendar({ leaves, birthdays, holidays }: { lea
   };
 
   return (
-    <div className="flex flex-col h-full bg-white relative">
-        <div className="px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white flex items-center justify-between shrink-0">
-            <p className="text-sm font-bold text-gray-900 uppercase tracking-wide">My Calendar</p>
+    <div className="flex flex-col h-full bg-surface relative">
+        <div className="px-6 py-4 border-b border-line bg-gradient-to-r from-surface-2 to-surface flex items-center justify-between shrink-0">
+            <p className="text-sm font-semibold text-fg ">My Calendar</p>
         </div>
         <div className="p-4 flex-1 h-[430px] overflow-hidden calendar-override">
             <style jsx global>{`

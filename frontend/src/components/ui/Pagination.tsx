@@ -24,9 +24,9 @@ export default function Pagination({
   const endItem = totalItems ? Math.min(page * currentLimit, totalItems) : page * currentLimit;
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-5 py-3.5 bg-white border-t border-gray-100 mt-2">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-5 py-3.5 bg-surface border-t border-line mt-2">
       {/* Left side: Rows per page & Details */}
-      <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 font-medium">
+      <div className="flex flex-wrap items-center gap-3 text-xs text-fg-muted font-medium">
         {setLimit && (
           <div className="flex items-center gap-2">
             <span>Rows per page:</span>
@@ -53,10 +53,10 @@ export default function Pagination({
         )}
 
         {totalItems !== undefined && totalItems > 0 && (
-          <span className="text-gray-500">
-            Showing <span className="font-semibold text-gray-800">{startItem}</span> to{' '}
-            <span className="font-semibold text-gray-800">{endItem}</span> of{' '}
-            <span className="font-semibold text-gray-800">{totalItems}</span> results
+          <span className="text-fg-muted">
+            Showing <span className="font-semibold text-fg">{startItem}</span> to{' '}
+            <span className="font-semibold text-fg">{endItem}</span> of{' '}
+            <span className="font-semibold text-fg">{totalItems}</span> results
           </span>
         )}
       </div>
@@ -67,7 +67,7 @@ export default function Pagination({
           <button
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="w-8 h-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:hover:bg-transparent transition-colors text-lg"
+            className="w-8 h-8 flex items-center justify-center rounded-md border border-line-strong text-fg-2 hover:bg-surface-2 disabled:opacity-30 disabled:hover:bg-transparent transition-colors text-lg"
             title="Previous Page"
           >
             «
@@ -94,10 +94,10 @@ export default function Pagination({
                 onClick={() => typeof p === 'number' && setPage(p)}
                 className={`w-8 h-8 flex items-center justify-center rounded-md text-sm font-medium transition-colors ${
                   p === page
-                    ? 'bg-brand-500 text-white border-none shadow-sm font-bold'
+                    ? 'bg-brand-500 text-white border-none shadow-sm font-semibold'
                     : p === '...'
-                    ? 'text-gray-400 cursor-default'
-                    : 'text-gray-600 border border-gray-300 hover:bg-gray-50'
+                    ? 'text-fg-subtle cursor-default'
+                    : 'text-fg-2 border border-line-strong hover:bg-surface-2'
                 }`}
               >
                 {p}
@@ -108,7 +108,7 @@ export default function Pagination({
           <button
             disabled={page >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="w-8 h-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:hover:bg-transparent transition-colors text-lg"
+            className="w-8 h-8 flex items-center justify-center rounded-md border border-line-strong text-fg-2 hover:bg-surface-2 disabled:opacity-30 disabled:hover:bg-transparent transition-colors text-lg"
             title="Next Page"
           >
             »

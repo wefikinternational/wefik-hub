@@ -35,10 +35,10 @@ export default function UpgradeGate({
           <Zap className="w-3 h-3" /> {feature}
         </span>
       )}
-      <p className="text-sm font-bold text-gray-800 mt-2">Upgrade Required</p>
-      <p className="text-sm text-gray-500 mt-2 max-w-sm mx-auto">{message}</p>
+      <p className="text-sm font-semibold text-fg mt-2">Upgrade Required</p>
+      <p className="text-sm text-fg-muted mt-2 max-w-sm mx-auto">{message}</p>
       <div className="mt-5 flex flex-col items-center gap-2">
-        <div className="flex gap-3 text-xs text-gray-400">
+        <div className="flex gap-3 text-xs text-fg-subtle">
           {plans.map(p => {
             const cfg = PLAN_CONFIG[p as keyof typeof PLAN_CONFIG];
             return (
@@ -55,8 +55,8 @@ export default function UpgradeGate({
             <Zap className="w-3.5 h-3.5" /> View Plans & Upgrade
           </a>
         ) : (
-          <div className="inline-flex items-center gap-1.5 mt-3 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 px-4 py-2 rounded-lg cursor-not-allowed">
-            <Lock className="w-3.5 h-3.5 text-gray-400" /> Contact Org Admin to Upgrade
+          <div className="inline-flex items-center gap-1.5 mt-3 text-xs font-semibold text-fg-muted bg-surface-3 border border-line px-4 py-2 rounded-lg cursor-not-allowed">
+            <Lock className="w-3.5 h-3.5 text-fg-subtle" /> Contact Org Admin to Upgrade
           </div>
         )}
       </div>

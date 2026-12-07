@@ -68,29 +68,29 @@ function MinHoursPanel() {
 		: 0;
 	const exDeduction = form.enabled ? Math.round(shortfall * hourlyRate * 100) / 100 : 0;
 
-	if (isLoading) return <div className="h-48 bg-gray-100 rounded-xl animate-pulse" />;
+	if (isLoading) return <div className="h-48 bg-surface-3 rounded-xl animate-pulse" />;
 
 	return (
 		<div className="space-y-4 mx-auto pb-10">
 
 			{/* Enable */}
-			<div className="bg-white rounded-xl p-5 flex items-center justify-between gap-4">
+			<div className="bg-surface rounded-xl p-5 flex items-center justify-between gap-4 border border-line shadow-xs">
 				<div className="flex items-center gap-4">
 					<div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
 						<Shield className="w-5 h-5 text-indigo-500" />
 					</div>
 					<div>
-						<p className="text-sm font-bold text-gray-900">Non-Maintenance Min Hours Deduction</p>
-						<p className="text-xs text-gray-500 mt-0.5">Deduct from salary when employee works fewer hours than required per month</p>
+						<p className="text-sm font-semibold text-fg">Non-Maintenance Min Hours Deduction</p>
+						<p className="text-xs text-fg-muted mt-0.5">Deduct from salary when employee works fewer hours than required per month</p>
 					</div>
 				</div>
-				<div className={`relative inline-block w-[38px] h-5 rounded-full cursor-pointer transition-colors shrink-0 ${form.enabled ? 'bg-brand-500' : 'bg-gray-300'}`} onClick={() => {
+				<div className={`relative inline-block w-[38px] h-5 rounded-full cursor-pointer transition-colors shrink-0 ${form.enabled ? 'bg-brand-500' : 'bg-line-strong'}`} onClick={() => {
 					const v = !form.enabled;
 					set('enabled', v);
 					api.patch('/payroll/min-hours-policy', { ...form, enabled: v })
 						.then(() => qc.invalidateQueries({ queryKey: ['min-hours-policy'] }));
 				}}>
-					<div className={`absolute top-[2px] w-4 h-4 rounded-full bg-white transition-all shadow-sm ${form.enabled ? 'left-[20px]' : 'left-[2px]'}`} />
+					<div className={`absolute top-[2px] w-4 h-4 rounded-full bg-surface transition-all shadow-sm ${form.enabled ? 'left-[20px]' : 'left-[2px]'}`} />
 				</div>
 			</div>
 
@@ -100,17 +100,17 @@ function MinHoursPanel() {
 						{/* First Section */}
 						<div className="space-y-6">
 							{/* Required hours source */}
-							<div className="bg-white rounded-xl p-6 space-y-4">
+							<div className="bg-surface rounded-xl p-6 space-y-4 border border-line shadow-xs">
 								<div>
-									<p className="text-[13px] font-bold text-gray-900">Required Hours Source</p>
-									<p className="text-xs text-gray-500">Choose how required working hours are determined</p>
+									<p className="text-[13px] font-semibold text-fg">Required Hours Source</p>
+									<p className="text-xs text-fg-muted">Choose how required working hours are determined</p>
 								</div>
 
 								<div className="flex flex-col gap-4">
-									<label className={`flex flex-1 items-start gap-4 p-4 rounded-xl border transition-all cursor-pointer ${form.useShiftMinHours ? 'border-indigo-400 bg-indigo-50/30' : 'border-gray-100 bg-white hover:border-gray-200'}`}>
+									<label className={`flex flex-1 items-start gap-4 p-4 rounded-xl border transition-all cursor-pointer ${form.useShiftMinHours ? 'border-indigo-400 bg-indigo-50/30' : 'border-line bg-surface hover:border-line'}`}>
 										<div className="mt-1">
-											<div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${form.useShiftMinHours ? 'border-indigo-600 bg-white' : 'border-gray-300 bg-white'}`}>
-												{form.useShiftMinHours && <div className="w-2.5 h-2.5 rounded-full bg-indigo-600" />}
+											<div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${form.useShiftMinHours ? 'border-indigo-600 bg-surface' : 'border-line-strong bg-surface'}`}>
+												{form.useShiftMinHours && <div className="w-2.5 h-2.5 rounded-full bg-brand-600" />}
 											</div>
 										</div>
 										<div className="flex gap-4">
@@ -118,30 +118,30 @@ function MinHoursPanel() {
 												<Calendar className="w-4 h-4 text-indigo-600" />
 											</div>
 											<div>
-												<p className="text-[13px] font-bold text-gray-900">From Shift Configuration (Recommended)</p>
-												<p className="text-xs text-gray-500 mt-1 leading-relaxed">Required = workingDays × shift.minHours per employee.<br />Each employee uses their assigned shift.</p>
+												<p className="text-[13px] font-semibold text-fg">From Shift Configuration (Recommended)</p>
+												<p className="text-xs text-fg-muted mt-1 leading-relaxed">Required = workingDays × shift.minHours per employee.<br />Each employee uses their assigned shift.</p>
 											</div>
 										</div>
 										<Input type="radio" className="hidden" checked={form.useShiftMinHours} onChange={() => set('useShiftMinHours', true)} />
 									</label>
 
-									<label className={`flex flex-1 items-start gap-4 p-4 rounded-xl border transition-all cursor-pointer ${!form.useShiftMinHours ? 'border-indigo-400 bg-indigo-50/30' : 'border-gray-100 bg-white hover:border-gray-200'}`}>
+									<label className={`flex flex-1 items-start gap-4 p-4 rounded-xl border transition-all cursor-pointer ${!form.useShiftMinHours ? 'border-indigo-400 bg-indigo-50/30' : 'border-line bg-surface hover:border-line'}`}>
 										<div className="mt-1">
-											<div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${!form.useShiftMinHours ? 'border-indigo-600 bg-white' : 'border-gray-300 bg-white'}`}>
-												{!form.useShiftMinHours && <div className="w-2.5 h-2.5 rounded-full bg-indigo-600" />}
+											<div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${!form.useShiftMinHours ? 'border-indigo-600 bg-surface' : 'border-line-strong bg-surface'}`}>
+												{!form.useShiftMinHours && <div className="w-2.5 h-2.5 rounded-full bg-brand-600" />}
 											</div>
 										</div>
 										<div className="flex gap-4">
-											<div className="w-9 h-9 rounded-lg bg-gray-50 flex items-center justify-center shrink-0 border border-gray-100">
-												<Clock className="w-4 h-4 text-gray-500" />
+											<div className="w-9 h-9 rounded-lg bg-surface-2 flex items-center justify-center shrink-0 border border-line">
+												<Clock className="w-4 h-4 text-fg-muted" />
 											</div>
 											<div>
-												<p className="text-[13px] font-bold text-gray-900">Fixed Monthly Hours (Override)</p>
-												<p className="text-xs text-gray-500 mt-1 leading-relaxed">Same required hours for all employees<br />regardless of shift.</p>
+												<p className="text-[13px] font-semibold text-fg">Fixed Monthly Hours (Override)</p>
+												<p className="text-xs text-fg-muted mt-1 leading-relaxed">Same required hours for all employees<br />regardless of shift.</p>
 												{!form.useShiftMinHours && (
 													<div className="flex items-center gap-2 mt-3">
-														<Input type="number" min={1} max={744} step={0.5} value={form.fixedMonthlyHours} onChange={e => set('fixedMonthlyHours', parseFloat(e.target.value) || 0)} className="w-20 px-2 py-1 text-sm border border-gray-200 rounded-md" />
-														<span className="text-xs text-gray-500">hours/month</span>
+														<Input type="number" min={1} max={744} step={0.5} value={form.fixedMonthlyHours} onChange={e => set('fixedMonthlyHours', parseFloat(e.target.value) || 0)} className="w-20 px-2 py-1 text-sm border border-line rounded-md" />
+														<span className="text-xs text-fg-muted">hours/month</span>
 													</div>
 												)}
 											</div>
@@ -152,14 +152,14 @@ function MinHoursPanel() {
 							</div>
 
 							{/* Grace buffer */}
-							<div className="bg-white rounded-xl p-6 flex flex-col gap-6">
+							<div className="bg-surface rounded-xl p-6 flex flex-col gap-6 border border-line shadow-xs">
 								<div className="flex items-start gap-4">
 									<div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0 border border-emerald-100">
 										<Shield className="w-5 h-5 text-emerald-500" />
 									</div>
 									<div>
-										<p className="text-[13px] font-bold text-gray-900">Grace Buffer</p>
-										<p className="text-xs text-gray-500 mt-0.5">Deduction triggers only when worked hours fall below (required - grace hours).</p>
+										<p className="text-[13px] font-semibold text-fg">Grace Buffer</p>
+										<p className="text-xs text-fg-muted mt-0.5">Deduction triggers only when worked hours fall below (required - grace hours).</p>
 									</div>
 								</div>
 
@@ -167,13 +167,13 @@ function MinHoursPanel() {
 									<div className="flex items-center gap-3">
 										<Input type="number" min={0} max={100} step={0.5} value={form.graceHours}
 											onChange={e => set('graceHours', parseFloat(e.target.value) || 0)}
-											className="w-16 px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-semibold text-gray-900 text-center focus:outline-none focus:border-brand-500 bg-white" />
-										<span className="text-sm font-medium text-gray-600">hours grace</span>
+											className="w-16 px-3 py-1.5 border border-line rounded-lg text-sm font-semibold text-fg text-center focus:outline-none focus:border-brand-500 bg-surface" />
+										<span className="text-sm font-medium text-fg-2">hours grace</span>
 									</div>
 
 									<div className="bg-emerald-50/50 border border-emerald-100 rounded-lg px-4 py-2.5 flex items-center gap-3 w-full">
 										<CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-										<p className="text-[11px] text-gray-600 font-medium">Deduction triggers below <br /><strong className="text-emerald-700">required - {form.graceHours} hrs</strong></p>
+										<p className="text-[11px] text-fg-2 font-medium">Deduction triggers below <br /><strong className="text-emerald-700">required - {form.graceHours} hrs</strong></p>
 									</div>
 								</div>
 							</div>
@@ -182,72 +182,72 @@ function MinHoursPanel() {
 						{/* Second Section */}
 						<div className="space-y-6">
 							{/* Deduction Formula */}
-							<div className="bg-white rounded-xl p-6 flex flex-col">
+							<div className="bg-surface rounded-xl p-6 flex flex-col border border-line shadow-xs">
 								<div className="flex items-center gap-3 mb-5">
 									<div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
 										<Sigma className="w-4 h-4 text-indigo-500" />
 									</div>
-									<p className="text-[13px] font-bold text-gray-900">Deduction Formula</p>
+									<p className="text-[13px] font-semibold text-fg">Deduction Formula</p>
 								</div>
 
-								<div className="bg-slate-50/80 rounded-xl p-5 font-mono text-[11px] space-y-2.5 text-slate-600 flex-1 border border-slate-100">
+								<div className="bg-surface-2/80 rounded-xl p-5 font-mono text-[11px] space-y-2.5 text-fg-2 flex-1 border border-line">
 									<p>Hourly Rate  = Basic / (WorkingDays * Shift.MinHours)</p>
 									<p>Required Hrs = WorkingDays * Shift.MinHours</p>
 									<p>Threshold    = Required Hrs - {form.graceHours} (grace)</p>
 									<p>Shortfall    = max(0, Threshold - Actual Hours Worked)</p>
-									<p className="text-indigo-600 font-bold">Deduction    = Shortfall * Hourly Rate</p>
+									<p className="text-indigo-600 font-semibold">Deduction    = Shortfall * Hourly Rate</p>
 								</div>
 
-								<div className="flex items-center gap-2 mt-4 text-[10px] text-gray-500">
+								<div className="flex items-center gap-2 mt-4 text-[10px] text-fg-muted">
 									<Info className="w-3.5 h-3.5 text-brand-500" />
 									<span>Formula is applied to calculate minimum hours deduction.</span>
 								</div>
 							</div>
 
 							{/* Live Example */}
-							<div className="bg-white rounded-xl p-6 flex flex-col">
+							<div className="bg-surface rounded-xl p-6 flex flex-col border border-line shadow-xs">
 								<div className="flex justify-between items-start mb-4">
 									<div>
-										<p className="text-[13px] font-bold text-indigo-700 flex items-center gap-1.5">Live Example</p>
-										<p className="text-[10px] font-medium text-gray-400 mt-0.5">
+										<p className="text-[13px] font-semibold text-indigo-700 flex items-center gap-1.5">Live Example</p>
+										<p className="text-[10px] font-medium text-fg-subtle mt-0.5">
 											Basic: ₹30,000 &middot; 21 working days &middot; Shift min: 8.5h/day &middot; Worked: 172.5 hrs
 										</p>
 									</div>
-									<Eye className="w-4 h-4 text-gray-300 shrink-0 ml-2" />
+									<Eye className="w-4 h-4 text-fg-subtle shrink-0 ml-2" />
 								</div>
 
 								<div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 text-center mb-5">
-									<div className="border border-gray-100 rounded-xl py-3 px-1 flex flex-col justify-center bg-white">
-										<p className="text-[14px] sm:text-[15px] font-bold text-indigo-900">{requiredHrs}h</p>
-										<p className="text-[9px] sm:text-[10px] font-medium text-gray-500 mt-0.5">Required Hrs</p>
+									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface">
+										<p className="text-[14px] sm:text-[15px] font-semibold text-indigo-900">{requiredHrs}h</p>
+										<p className="text-[9px] sm:text-[10px] font-medium text-fg-muted mt-0.5">Required Hrs</p>
 									</div>
-									<div className="border border-gray-100 rounded-xl py-3 px-1 flex flex-col justify-center bg-slate-50">
-										<p className="text-[14px] sm:text-[15px] font-bold text-slate-700">{threshold}h</p>
-										<p className="text-[9px] sm:text-[10px] font-medium text-gray-500 mt-0.5">Threshold<br />(-{form.graceHours}h)</p>
+									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface-2">
+										<p className="text-[14px] sm:text-[15px] font-semibold text-fg-2">{threshold}h</p>
+										<p className="text-[9px] sm:text-[10px] font-medium text-fg-muted mt-0.5">Threshold<br />(-{form.graceHours}h)</p>
 									</div>
-									<div className="border border-gray-100 rounded-xl py-3 px-1 flex flex-col justify-center bg-white">
-										<p className="text-[14px] sm:text-[15px] font-bold text-emerald-600">{exWorkedHrs}h</p>
-										<p className="text-[9px] sm:text-[10px] font-medium text-gray-500 mt-0.5">Worked Hrs</p>
+									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface">
+										<p className="text-[14px] sm:text-[15px] font-semibold text-emerald-600">{exWorkedHrs}h</p>
+										<p className="text-[9px] sm:text-[10px] font-medium text-fg-muted mt-0.5">Worked Hrs</p>
 									</div>
 									<div className="border border-red-50 rounded-xl py-3 px-1 flex flex-col justify-center bg-red-50/30">
-										<p className="text-[14px] sm:text-[15px] font-bold text-red-500">{shortfall}h</p>
-										<p className="text-[9px] sm:text-[10px] font-medium text-gray-500 mt-0.5">Shortfall</p>
+										<p className="text-[14px] sm:text-[15px] font-semibold text-red-500">{shortfall}h</p>
+										<p className="text-[9px] sm:text-[10px] font-medium text-fg-muted mt-0.5">Shortfall</p>
 									</div>
 								</div>
 
-								<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-t border-gray-100 pt-4 gap-4">
+								<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-t border-line pt-4 gap-4">
 									<div>
-										<p className="text-[11px] font-semibold text-gray-800 mb-0.5">Min Hours Deduction</p>
-										<p className="text-xl font-bold text-red-500">{INR(exDeduction)}</p>
-										<p className="text-[10px] font-medium text-gray-400 mt-0.5">{shortfall}h x {INR(hourlyRate)}/hr</p>
+										<p className="text-[11px] font-semibold text-fg mb-0.5">Min Hours Deduction</p>
+										<p className="text-xl font-semibold text-red-500">{INR(exDeduction)}</p>
+										<p className="text-[10px] font-medium text-fg-subtle mt-0.5">{shortfall}h x {INR(hourlyRate)}/hr</p>
 									</div>
-									<div className="text-left sm:text-right space-y-1 bg-gray-50 px-3 py-2 rounded-lg border border-gray-100 w-full sm:w-auto">
-										<p className="text-[10px] font-medium text-gray-500">Hourly rate: {INR(hourlyRate)}/hr</p>
-										<p className="text-[11px] font-medium text-gray-500">After deduction: <span className="text-emerald-600 font-bold">{INR(30000 - exDeduction)}</span></p>
+									<div className="text-left sm:text-right space-y-1 bg-surface-2 px-3 py-2 rounded-lg border border-line w-full sm:w-auto">
+										<p className="text-[10px] font-medium text-fg-muted">Hourly rate: {INR(hourlyRate)}/hr</p>
+										<p className="text-[11px] font-medium text-fg-muted">After deduction: <span className="text-emerald-600 font-semibold">{INR(30000 - exDeduction)}</span></p>
 									</div>
 								</div>
 
-								<p className="text-[9px] font-medium text-gray-400 text-center mt-5 bg-gray-50/50 py-1.5 px-2 rounded leading-tight">
+								<p className="text-[9px] font-medium text-fg-subtle text-center mt-5 bg-surface-2/50 py-1.5 px-2 rounded leading-tight">
 									Your example: {exWorkingDays} days x {exShiftMinHrs}h = {requiredHrs}h required - minus {form.graceHours}h grace = {threshold}h threshold
 								</p>
 							</div>
@@ -309,78 +309,78 @@ function StrictAttendancePanel() {
 		}
 	});
 
-	if (isLoading) return <div className="h-48 bg-gray-100 rounded-xl animate-pulse" />;
+	if (isLoading) return <div className="h-48 bg-surface-3 rounded-xl animate-pulse" />;
 
 	return (
 		<div className="space-y-4 mx-auto pb-10">
 			{/* Enable */}
-			<div className="bg-white rounded-xl p-5 flex items-center justify-between gap-4">
+			<div className="bg-surface rounded-xl p-5 flex items-center justify-between gap-4 border border-line shadow-xs">
 				<div className="flex items-center gap-4">
 					<div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
 						<ShieldAlert className="w-5 h-5 text-indigo-500" />
 					</div>
 					<div>
-						<p className="text-sm font-bold text-gray-900">Strict Attendance Rule</p>
-						<p className="text-xs text-gray-500 mt-0.5">Automatically mark employees as Absent or Half Day based on total hours worked at checkout.</p>
+						<p className="text-sm font-semibold text-fg">Strict Attendance Rule</p>
+						<p className="text-xs text-fg-muted mt-0.5">Automatically mark employees as Absent or Half Day based on total hours worked at checkout.</p>
 					</div>
 				</div>
-				<div className={`relative inline-block w-[38px] h-5 rounded-full cursor-pointer transition-colors shrink-0 ${form.enabled ? 'bg-brand-500' : 'bg-gray-300'}`} onClick={() => {
+				<div className={`relative inline-block w-[38px] h-5 rounded-full cursor-pointer transition-colors shrink-0 ${form.enabled ? 'bg-brand-500' : 'bg-line-strong'}`} onClick={() => {
 					const v = !form.enabled;
 					set('enabled', v);
 					api.patch('/payroll/policies/strict-attendance', { ...form, enabled: v })
 						.then(() => qc.invalidateQueries({ queryKey: ['strict-attendance-policy'] }));
 				}}>
-					<div className={`absolute top-[2px] w-4 h-4 rounded-full bg-white transition-all shadow-sm ${form.enabled ? 'left-[20px]' : 'left-[2px]'}`} />
+					<div className={`absolute top-[2px] w-4 h-4 rounded-full bg-surface transition-all shadow-sm ${form.enabled ? 'left-[20px]' : 'left-[2px]'}`} />
 				</div>
 			</div>
 
 			{form.enabled && (
 				<>
-					<div className="bg-white rounded-xl p-6 space-y-6">
+					<div className="bg-surface rounded-xl p-6 space-y-6 border border-line shadow-xs">
 						<div>
-							<p className="text-[13px] font-bold text-gray-900">Hour Thresholds</p>
-							<p className="text-xs text-gray-500 mt-0.5">Define minimum hours required for attendance markers</p>
+							<p className="text-[13px] font-semibold text-fg">Hour Thresholds</p>
+							<p className="text-xs text-fg-muted mt-0.5">Define minimum hours required for attendance markers</p>
 						</div>
 
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 							{/* Absent Threshold */}
-							<div className="border border-gray-100 rounded-xl p-5 bg-slate-50 flex flex-col gap-4">
+							<div className="border border-line rounded-xl p-5 bg-surface-2 flex flex-col gap-4">
 								<div className="flex justify-between items-start">
 									<div>
-										<p className="text-sm font-bold text-gray-800">Absent Threshold</p>
-										<p className="text-xs text-gray-500 mt-1">Minimum hours to avoid Full Day LOP</p>
+										<p className="text-sm font-semibold text-fg">Absent Threshold</p>
+										<p className="text-xs text-fg-muted mt-1">Minimum hours to avoid Full Day LOP</p>
 									</div>
-									<div className="bg-red-100 text-red-600 px-2 py-0.5 rounded text-[10px] font-bold tracking-wide">ABSENT</div>
+									<div className="bg-red-100 text-red-600 px-2 py-0.5 rounded text-[10px] font-semibold tracking-wide">ABSENT</div>
 								</div>
 
 								<div className="flex items-center gap-3">
 									<Input type="number" min={0} step={0.5} value={form.absentThreshold}
 										onChange={e => set('absentThreshold', parseFloat(e.target.value) || 0)}
-										className="w-20 px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-semibold text-gray-900 text-center bg-white shadow-sm" />
-									<span className="text-xs text-gray-600 font-medium">If work &lt; {form.absentThreshold}h</span>
+										className="w-20 px-3 py-1.5 border border-line rounded-lg text-sm font-semibold text-fg text-center bg-surface shadow-sm" />
+									<span className="text-xs text-fg-2 font-medium">If work &lt; {form.absentThreshold}h</span>
 								</div>
 							</div>
 
 							{/* Half Day Threshold */}
-							<div className="border border-gray-100 rounded-xl p-5 bg-slate-50 flex flex-col gap-4">
+							<div className="border border-line rounded-xl p-5 bg-surface-2 flex flex-col gap-4">
 								<div className="flex justify-between items-start">
 									<div>
-										<p className="text-sm font-bold text-gray-800">Half Day Threshold</p>
-										<p className="text-xs text-gray-500 mt-1">Minimum hours to avoid Half Day LOP</p>
+										<p className="text-sm font-semibold text-fg">Half Day Threshold</p>
+										<p className="text-xs text-fg-muted mt-1">Minimum hours to avoid Half Day LOP</p>
 									</div>
-									<div className="bg-amber-100 text-amber-600 px-2 py-0.5 rounded text-[10px] font-bold tracking-wide">HALF DAY</div>
+									<div className="bg-amber-100 text-amber-600 px-2 py-0.5 rounded text-[10px] font-semibold tracking-wide">HALF DAY</div>
 								</div>
 
 								<div className="flex items-center gap-3">
 									<Input type="number" min={0} step={0.5} value={form.halfDayThreshold}
 										onChange={e => set('halfDayThreshold', parseFloat(e.target.value) || 0)}
-										className="w-20 px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-semibold text-gray-900 text-center bg-white shadow-sm" />
-									<span className="text-xs text-gray-600 font-medium">If work &lt; {form.halfDayThreshold}h</span>
+										className="w-20 px-3 py-1.5 border border-line rounded-lg text-sm font-semibold text-fg text-center bg-surface shadow-sm" />
+									<span className="text-xs text-fg-2 font-medium">If work &lt; {form.halfDayThreshold}h</span>
 								</div>
 							</div>
 						</div>
 
-						<div className="bg-indigo-50/50 border border-indigo-100 rounded-xl p-4 flex gap-3 text-xs text-gray-600">
+						<div className="bg-indigo-50/50 border border-indigo-100 rounded-xl p-4 flex gap-3 text-xs text-fg-2">
 							<Info className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
 							<div className="space-y-1">
 								<p className="font-semibold text-indigo-900 mb-1">Logic Summary</p>
@@ -443,56 +443,56 @@ function UnapprovedLeavePanel() {
 		}
 	});
 
-	if (isLoading) return <div className="h-48 bg-gray-100 rounded-xl animate-pulse" />;
+	if (isLoading) return <div className="h-48 bg-surface-3 rounded-xl animate-pulse" />;
 
 	return (
 		<div className="space-y-4 mx-auto pb-10">
 			{/* Enable */}
-			<div className="bg-white rounded-xl p-5 flex items-center justify-between gap-4">
+			<div className="bg-surface rounded-xl p-5 flex items-center justify-between gap-4 border border-line shadow-xs">
 				<div className="flex items-center gap-4">
 					<div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
 						<CalendarMinus className="w-5 h-5 text-indigo-500" />
 					</div>
 					<div>
-						<p className="text-sm font-bold text-gray-900">Unapproved Leave Penalty</p>
-						<p className="text-xs text-gray-500 mt-0.5">Apply an extra penalty multiplier for unapproved absences.</p>
+						<p className="text-sm font-semibold text-fg">Unapproved Leave Penalty</p>
+						<p className="text-xs text-fg-muted mt-0.5">Apply an extra penalty multiplier for unapproved absences.</p>
 					</div>
 				</div>
 
-				<div className={`relative inline-block w-[38px] h-5 rounded-full cursor-pointer transition-colors shrink-0 ${form.enabled ? 'bg-brand-500' : 'bg-gray-300'}`} onClick={() => {
+				<div className={`relative inline-block w-[38px] h-5 rounded-full cursor-pointer transition-colors shrink-0 ${form.enabled ? 'bg-brand-500' : 'bg-line-strong'}`} onClick={() => {
 					const v = !form.enabled;
 					set('enabled', v);
 					api.patch('/payroll/policies/unapproved-leave', { ...form, enabled: v })
 						.then(() => qc.invalidateQueries({ queryKey: ['unapproved-leave-policy'] }));
 				}}>
-					<div className={`absolute top-[2px] w-4 h-4 rounded-full bg-white transition-all shadow-sm ${form.enabled ? 'left-[20px]' : 'left-[2px]'}`} />
+					<div className={`absolute top-[2px] w-4 h-4 rounded-full bg-surface transition-all shadow-sm ${form.enabled ? 'left-[20px]' : 'left-[2px]'}`} />
 				</div>
 			</div>
 
 			{form.enabled && (
 				<>
-					<div className="bg-white rounded-xl p-6 space-y-6">
+					<div className="bg-surface rounded-xl p-6 space-y-6 border border-line shadow-xs">
 						<div className="flex flex-col sm:flex-row gap-6">
 							<div className="flex-1 space-y-3">
 								<div>
-									<label className="text-[13px] font-bold text-gray-900 block mb-1">Deduction Multiplier</label>
-									<p className="text-xs text-gray-500">Configure how much an unapproved absence deducts from salary</p>
+									<label className="text-[13px] font-semibold text-fg block mb-1">Deduction Multiplier</label>
+									<p className="text-xs text-fg-muted">Configure how much an unapproved absence deducts from salary</p>
 								</div>
 
 								<div className="relative w-32 mt-2">
 									<Input type="number" min={1.0} step={0.1} value={form.multiplier}
 										onChange={e => set('multiplier', parseFloat(e.target.value) || 1.0)}
-										className="pl-4 pr-8 py-2 border border-gray-200 rounded-lg text-sm font-semibold text-gray-900 focus:outline-none focus:border-brand-500 shadow-sm" />
-									<span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">X</span>
+										className="pl-4 pr-8 py-2 border border-line rounded-lg text-sm font-semibold text-fg focus:outline-none focus:border-brand-500 shadow-sm" />
+									<span className="absolute right-4 top-1/2 -translate-y-1/2 text-fg-subtle font-semibold text-xs">X</span>
 								</div>
 							</div>
 
 							<div className="flex-1 bg-indigo-50/50 border border-indigo-100 rounded-xl p-5 flex flex-col justify-center">
 								<div className="flex items-center gap-2 mb-2">
 									<Info className="w-4 h-4 text-indigo-500" />
-									<p className="text-xs font-bold text-indigo-900">How it works</p>
+									<p className="text-xs font-semibold text-indigo-900">How it works</p>
 								</div>
-								<p className="text-[11px] text-gray-600 leading-relaxed">
+								<p className="text-[11px] text-fg-2 leading-relaxed">
 									By default, an absent day reduces the Gross Salary by 1 day (1.0X). <br />
 									If you set this to 1.5X, an extra 0.5X penalty will be added to the employee's Deductions.
 								</p>
@@ -553,7 +553,7 @@ function LateDeductionPanel() {
 	});
 
 	const INR = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
-	const ic = " bg-white";
+	const ic = " bg-surface";
 
 	// Live example
 	const exBasic = 30000, exLate = 5;
@@ -566,28 +566,28 @@ function LateDeductionPanel() {
 		if (form.maxDeductionPercent > 0) exDed = Math.min(exDed, exBasic * form.maxDeductionPercent / 100);
 	}
 
-	if (isLoading) return <div className="h-48 bg-gray-100 rounded-xl animate-pulse" />;
+	if (isLoading) return <div className="h-48 bg-surface-3 rounded-xl animate-pulse" />;
 
 	return (
 		<div className="space-y-4 mx-auto pb-10">
 			{/* Enable */}
-			<div className="bg-white rounded-xl p-5 flex items-center justify-between gap-4">
+			<div className="bg-surface rounded-xl p-5 flex items-center justify-between gap-4">
 				<div className="flex items-center gap-4">
 					<div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
 						<AlertTriangle className="w-5 h-5 text-indigo-500" />
 					</div>
 					<div>
-						<p className="text-sm font-bold text-gray-900">Late Deduction Policy</p>
-						<p className="text-xs text-gray-500 mt-0.5">Deduct from salary when employee is late beyond grace period</p>
+						<p className="text-sm font-semibold text-fg">Late Deduction Policy</p>
+						<p className="text-xs text-fg-muted mt-0.5">Deduct from salary when employee is late beyond grace period</p>
 					</div>
 				</div>
-				<div className={`relative inline-block w-[38px] h-5 rounded-full cursor-pointer transition-colors shrink-0 ${form.enabled ? 'bg-brand-500' : 'bg-gray-300'}`} onClick={() => {
+				<div className={`relative inline-block w-[38px] h-5 rounded-full cursor-pointer transition-colors shrink-0 ${form.enabled ? 'bg-brand-500' : 'bg-line-strong'}`} onClick={() => {
 					const v = !form.enabled;
 					set('enabled', v);
 					api.patch('/payroll/late-deduction-policy', { ...form, enabled: v })
 						.then(() => qc.invalidateQueries({ queryKey: ['late-deduction-policy'] }));
 				}}>
-					<div className={`absolute top-[2px] w-4 h-4 rounded-full bg-white transition-all shadow-sm ${form.enabled ? 'left-[20px]' : 'left-[2px]'}`} />
+					<div className={`absolute top-[2px] w-4 h-4 rounded-full bg-surface transition-all shadow-sm ${form.enabled ? 'left-[20px]' : 'left-[2px]'}`} />
 				</div>
 			</div>
 
@@ -599,46 +599,46 @@ function LateDeductionPanel() {
 							{/* Grace & Cap in one row */}
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 								{/* Grace period */}
-								<div className="bg-white rounded-xl p-5 border border-gray-100 flex flex-col justify-between">
+								<div className="bg-surface rounded-xl p-5 border border-line flex flex-col justify-between">
 									<div>
-										<p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">Grace Period</p>
+										<p className="text-[11px] font-semibold text-fg-subtle uppercase tracking-widest mb-3">Grace Period</p>
 										<div className="flex items-center gap-3">
 											<Input type="number" min={0} max={31} value={form.graceLateCount}
 												onChange={e => set('graceLateCount', parseInt(e.target.value) || 0)}
-												className="w-16 px-2 py-1.5 rounded-md text-sm text-center font-bold text-gray-900 focus:outline-none focus:border-brand-500 bg-gray-50 border border-gray-200" />
-											<span className="text-sm font-medium text-gray-700">Lates / Month</span>
+												className="w-16 px-2 py-1.5 rounded-md text-sm text-center font-semibold text-fg focus:outline-none focus:border-brand-500 bg-surface-2 border border-line" />
+											<span className="text-sm font-medium text-fg-2">Lates / Month</span>
 										</div>
 									</div>
-									<p className="text-[11px] text-gray-500 leading-relaxed bg-gray-50/80 px-3 py-2 rounded-lg border border-gray-100 mt-4">
-										First <strong className="text-gray-800">{form.graceLateCount}</strong> lates are completely free.
+									<p className="text-[11px] text-fg-muted leading-relaxed bg-surface-2/80 px-3 py-2 rounded-lg border border-line mt-4">
+										First <strong className="text-fg">{form.graceLateCount}</strong> lates are completely free.
 									</p>
 								</div>
 
 								{/* Cap */}
-								<div className="bg-white rounded-xl p-5 border border-gray-100 flex flex-col justify-between">
+								<div className="bg-surface rounded-xl p-5 border border-line flex flex-col justify-between">
 									<div>
-										<p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">
-											Max Deduction Cap <span className="font-medium text-gray-400/80 normal-case ml-1">(0 = No Cap)</span>
+										<p className="text-[11px] font-semibold text-fg-subtle uppercase tracking-widest mb-3">
+											Max Deduction Cap <span className="font-medium text-fg-subtle/80 normal-case ml-1">(0 = No Cap)</span>
 										</p>
 										<div className="flex items-center gap-3">
 											<div className="relative">
 												<Input type="number" min={0} max={100} step={1} value={form.maxDeductionPercent}
 													onChange={e => set('maxDeductionPercent', parseFloat(e.target.value) || 0)}
-													className="w-16 pl-3 pr-6 py-1.5 rounded-md text-sm text-center font-bold text-gray-900 focus:outline-none focus:border-brand-500 bg-gray-50 border border-gray-200" />
-												<span className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 font-medium text-xs">%</span>
+													className="w-16 pl-3 pr-6 py-1.5 rounded-md text-sm text-center font-semibold text-fg focus:outline-none focus:border-brand-500 bg-surface-2 border border-line" />
+												<span className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-subtle font-medium text-xs">%</span>
 											</div>
-											<span className="text-sm font-medium text-gray-700">of Basic</span>
+											<span className="text-sm font-medium text-fg-2">of Basic</span>
 										</div>
 									</div>
-									<p className="text-[11px] text-gray-500 leading-relaxed bg-gray-50/80 px-3 py-2 rounded-lg border border-gray-100 mt-4">
+									<p className="text-[11px] text-fg-muted leading-relaxed bg-surface-2/80 px-3 py-2 rounded-lg border border-line mt-4">
 										Hard limit on maximum penalty per month.
 									</p>
 								</div>
 							</div>
 
 							{/* Method */}
-							<div className="bg-white rounded-xl p-6 border border-gray-100 space-y-4">
-								<p className="text-[13px] font-bold text-gray-900">Deduction Method & Rate</p>
+							<div className="bg-surface rounded-xl p-6 border border-line space-y-4">
+								<p className="text-[13px] font-semibold text-fg">Deduction Method & Rate</p>
 
 								<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
 									{[
@@ -648,19 +648,19 @@ function LateDeductionPanel() {
 									].map(opt => {
 										const active = form.deductionMethod === opt.id;
 										return (
-											<label key={opt.id} className={`relative overflow-hidden flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all duration-200 ${active ? 'border-indigo-400 bg-indigo-50/30' : 'border-gray-100 bg-white hover:border-gray-200'}`}>
+											<label key={opt.id} className={`relative overflow-hidden flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all duration-200 ${active ? 'border-indigo-400 bg-indigo-50/30' : 'border-line bg-surface hover:border-line'}`}>
 												<Input type="radio" name="dmethod" value={opt.id} checked={active}
 													onChange={() => set('deductionMethod', opt.id)} className="sr-only" />
 
 												<div className="mt-0.5">
-													<div className={`w-4 h-4 rounded-full border-[2px] p-0.5 flex items-center justify-center ${active ? 'border-indigo-600' : 'border-gray-300'}`}>
-														{active && <div className="w-2 h-2 rounded-full bg-indigo-600" />}
+													<div className={`w-4 h-4 rounded-full border-[2px] p-0.5 flex items-center justify-center ${active ? 'border-indigo-600' : 'border-line-strong'}`}>
+														{active && <div className="w-2 h-2 rounded-full bg-brand-600" />}
 													</div>
 												</div>
 
 												<div>
-													<p className={`text-[12px] font-bold ${active ? 'text-gray-900' : 'text-gray-700'}`}>{opt.label}</p>
-													<p className={`text-[10px] mt-0.5 ${active ? 'text-gray-600' : 'text-gray-500'}`}>{opt.desc}</p>
+													<p className={`text-[12px] font-semibold ${active ? 'text-fg' : 'text-fg-2'}`}>{opt.label}</p>
+													<p className={`text-[10px] mt-0.5 ${active ? 'text-fg-2' : 'text-fg-muted'}`}>{opt.desc}</p>
 												</div>
 											</label>
 										)
@@ -670,17 +670,17 @@ function LateDeductionPanel() {
 								<div className="mt-4 p-4 bg-indigo-50/30 rounded-xl border border-indigo-100/50 flex flex-col gap-3">
 									<div className="flex items-center gap-2">
 										<Info className="w-4 h-4 text-indigo-500" />
-										<p className="text-xs font-bold text-indigo-900">Configuration</p>
+										<p className="text-xs font-semibold text-indigo-900">Configuration</p>
 									</div>
-									<div className="flex items-center flex-wrap gap-2 text-[12px] text-gray-700 font-medium">
+									<div className="flex items-center flex-wrap gap-2 text-[12px] text-fg-2 font-medium">
 										{form.deductionMethod === 'PERCENT_BASIC' && (
 											<>
 												<span>Deduct</span>
 												<div className="relative">
 													<Input type="number" min={0.1} max={100} step={0.1} value={form.ratePercent}
 														onChange={e => set('ratePercent', parseFloat(e.target.value) || 0)}
-														className="w-16 pl-2 pr-6 py-1 rounded border border-gray-200 bg-white text-center font-bold" />
-													<span className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs">%</span>
+														className="w-16 pl-2 pr-6 py-1 rounded border border-line bg-surface text-center font-semibold" />
+													<span className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-subtle text-xs">%</span>
 												</div>
 												<span>of basic salary per late mark.</span>
 											</>
@@ -689,10 +689,10 @@ function LateDeductionPanel() {
 											<>
 												<span>Deduct exactly</span>
 												<div className="relative">
-													<span className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400">₹</span>
+													<span className="absolute left-2 top-1/2 -translate-y-1/2 text-fg-subtle">₹</span>
 													<Input type="number" min={0} step={50} value={form.fixedAmount}
 														onChange={e => set('fixedAmount', parseFloat(e.target.value) || 0)}
-														className="w-20 pl-5 pr-2 py-1 rounded border border-gray-200 bg-white text-center font-bold" />
+														className="w-20 pl-5 pr-2 py-1 rounded border border-line bg-surface text-center font-semibold" />
 												</div>
 												<span>per late mark.</span>
 											</>
@@ -702,7 +702,7 @@ function LateDeductionPanel() {
 												<span>For every</span>
 												<Input type="number" min={1} max={10} step={1} value={form.halfDayAfterN}
 													onChange={e => set('halfDayAfterN', parseInt(e.target.value) || 1)}
-													className="w-14 px-2 py-1 rounded border border-gray-200 bg-white text-center font-bold" />
+													className="w-14 px-2 py-1 rounded border border-line bg-surface text-center font-semibold" />
 												<span>lates, deduct 0.5 LOP day.</span>
 											</>
 										)}
@@ -714,42 +714,42 @@ function LateDeductionPanel() {
 						{/* Second Section */}
 						<div className="space-y-6">
 							{/* Live example */}
-							<div className="bg-white rounded-xl p-6 border border-gray-100 flex flex-col shadow-sm">
+							<div className="bg-surface rounded-xl p-6 border border-line flex flex-col shadow-sm">
 								<div className="flex justify-between items-start mb-4">
 									<div>
-										<p className="text-[13px] font-bold text-indigo-700 flex items-center gap-1.5">Live Example Preview</p>
-										<p className="text-[10px] font-medium text-gray-400 mt-0.5">
+										<p className="text-[13px] font-semibold text-indigo-700 flex items-center gap-1.5">Live Example Preview</p>
+										<p className="text-[10px] font-medium text-fg-subtle mt-0.5">
 											Basic: ₹30,000 &middot; {exLate} late marks this month
 										</p>
 									</div>
-									<Eye className="w-4 h-4 text-gray-300 shrink-0 ml-2" />
+									<Eye className="w-4 h-4 text-fg-subtle shrink-0 ml-2" />
 								</div>
 
 								<div className="grid grid-cols-3 gap-2 text-center mb-5">
-									<div className="border border-gray-100 rounded-xl py-3 px-1 flex flex-col justify-center bg-white shadow-sm">
-										<p className="text-[15px] font-bold text-indigo-900">{exLate}</p>
-										<p className="text-[10px] font-medium text-gray-500 mt-0.5">Total Lates</p>
+									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface shadow-sm">
+										<p className="text-[15px] font-semibold text-indigo-900">{exLate}</p>
+										<p className="text-[10px] font-medium text-fg-muted mt-0.5">Total Lates</p>
 									</div>
-									<div className="border border-gray-100 rounded-xl py-3 px-1 flex flex-col justify-center bg-slate-50 shadow-sm">
-										<p className="text-[15px] font-bold text-slate-700">{Math.min(form.graceLateCount, exLate)}</p>
-										<p className="text-[10px] font-medium text-gray-500 mt-0.5">Grace (free)</p>
+									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface-2 shadow-sm">
+										<p className="text-[15px] font-semibold text-fg-2">{Math.min(form.graceLateCount, exLate)}</p>
+										<p className="text-[10px] font-medium text-fg-muted mt-0.5">Grace (free)</p>
 									</div>
-									<div className="border border-gray-100 rounded-xl py-3 px-1 flex flex-col justify-center bg-white shadow-sm">
-										<p className={`text-[15px] font-bold ${deductible > 0 ? 'text-amber-600' : 'text-gray-400'}`}>{deductible}</p>
-										<p className="text-[10px] font-medium text-gray-500 mt-0.5">Deductible</p>
+									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface shadow-sm">
+										<p className={`text-[15px] font-semibold ${deductible > 0 ? 'text-amber-600' : 'text-fg-subtle'}`}>{deductible}</p>
+										<p className="text-[10px] font-medium text-fg-muted mt-0.5">Deductible</p>
 									</div>
 								</div>
 
-								<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-t border-gray-100 pt-4 gap-4">
+								<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-t border-line pt-4 gap-4">
 									<div>
-										<p className="text-[11px] font-semibold text-gray-800 mb-0.5">Late Deduction</p>
-										<p className="text-xl font-bold text-red-500">{INR(exDed)}</p>
+										<p className="text-[11px] font-semibold text-fg mb-0.5">Late Deduction</p>
+										<p className="text-xl font-semibold text-red-500">{INR(exDed)}</p>
 									</div>
-									<div className="text-left sm:text-right space-y-1 bg-gray-50 px-3 py-2 rounded-lg border border-gray-100 w-full sm:w-auto">
-										<p className="text-[10px] font-medium text-gray-500">Gross Basic: {INR(exBasic)}</p>
-										<p className="text-[11px] font-medium text-gray-500">After Late Ded: <span className="text-emerald-600 font-bold">{INR(exBasic - exDed)}</span></p>
+									<div className="text-left sm:text-right space-y-1 bg-surface-2 px-3 py-2 rounded-lg border border-line w-full sm:w-auto">
+										<p className="text-[10px] font-medium text-fg-muted">Gross Basic: {INR(exBasic)}</p>
+										<p className="text-[11px] font-medium text-fg-muted">After Late Ded: <span className="text-emerald-600 font-semibold">{INR(exBasic - exDed)}</span></p>
 										{form.maxDeductionPercent > 0 && exDed >= exBasic * form.maxDeductionPercent / 100 && (
-											<p className="text-[10px] text-amber-600 font-bold">Cap applied ✓</p>
+											<p className="text-[10px] text-amber-600 font-semibold">Cap applied ✓</p>
 										)}
 									</div>
 								</div>
@@ -812,31 +812,31 @@ function PfSettingsPanel() {
 
 	return (
 		<div className="rounded-xl overflow-hidden mx-auto pb-0 space-y-0 border-none">
-			<div className="flex flex-col sm:flex-row sm:items-center justify-between p-5 border-b border-gray-100 bg-white gap-4 rounded-xl  border mb-4">
+			<div className="flex flex-col sm:flex-row sm:items-center justify-between p-5 border-b border-line bg-surface gap-4 rounded-xl  border mb-4">
 				<div className="flex items-center gap-4">
 					<div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
 						<Users className="w-5 h-5 text-indigo-500" />
 					</div>
 					<div>
-						<p className="text-sm font-bold text-gray-900">PF & ESI Registrations</p>
-						<p className="text-xs text-gray-500 mt-0.5">Manage employee statutory compliance and voluntary contributions.</p>
+						<p className="text-sm font-semibold text-fg">PF & ESI Registrations</p>
+						<p className="text-xs text-fg-muted mt-0.5">Manage employee statutory compliance and voluntary contributions.</p>
 					</div>
 				</div>
 				<div className="relative">
-					<Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+					<Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" />
 					<Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search employee..."
-						className="pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 w-full sm:w-64 bg-gray-50" />
+						className="pl-9 pr-4 py-2 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 w-full sm:w-64 bg-surface-2" />
 				</div>
 			</div>
 
-			<div className="divide-y divide-gray-100 bg-white rounded-xl overflow-hidden">
+			<div className="divide-y divide-line bg-surface rounded-xl overflow-hidden">
 				{isLoading ? (
 					<div className="p-6 space-y-4">
-						<div className="h-16 bg-gray-100 rounded-xl animate-pulse" />
-						<div className="h-16 bg-gray-100 rounded-xl animate-pulse" />
+						<div className="h-16 bg-surface-3 rounded-xl animate-pulse" />
+						<div className="h-16 bg-surface-3 rounded-xl animate-pulse" />
 					</div>
 				) : employees.length === 0 ? (
-					<div className="p-8 text-center text-gray-400 text-sm">No employees found.</div>
+					<div className="p-8 text-center text-fg-subtle text-sm">No employees found.</div>
 				) : employees.map((emp: any) => {
 					const pf = emp.pfSettings || {};
 					const mandatory = emp.pfMandatory;
@@ -846,31 +846,31 @@ function PfSettingsPanel() {
 
 					return (
 
-						<div key={emp.id} className={`p-4 transition-colors ${isEditing ? 'bg-brand-50/30' : 'hover:bg-gray-50/50'}`}>
+						<div key={emp.id} className={`p-4 transition-colors ${isEditing ? 'bg-brand-50/30' : 'hover:bg-surface-2/50'}`}>
 							<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 								<div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
 									<img src={emp.profilePhoto || getAvatarUrl(`${emp.firstName} ${emp.lastName}`)} alt=""
-										className="w-10 h-10 rounded-full object-cover border border-gray-200 shadow-sm shrink-0" />
+										className="w-10 h-10 rounded-full object-cover border border-line shadow-sm shrink-0" />
 									<div className="min-w-0">
-										<p className="text-sm font-bold text-gray-900 flex flex-wrap items-center gap-2">
+										<p className="text-sm font-semibold text-fg flex flex-wrap items-center gap-2">
 											<span className="truncate">{emp.firstName} {emp.lastName}</span>
-											{mandatory && <span className="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded uppercase tracking-wider font-bold shrink-0">PF Mandatory</span>}
+											{mandatory && <span className="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded uppercase tracking-wider font-semibold shrink-0">PF Mandatory</span>}
 										</p>
-										<div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] text-gray-500 font-medium">
+										<div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] text-fg-muted font-medium">
 											<span>{emp.department?.name || 'No Dept'}</span>
-											<span className="w-1 h-1 bg-gray-300 rounded-full shrink-0"></span>
+											<span className="w-1 h-1 bg-line-strong rounded-full shrink-0"></span>
 											<span>Gross: {INR(emp.grossSalary)}</span>
-											<span className="w-1 h-1 bg-gray-300 rounded-full shrink-0"></span>
-											<span className={`${isOptedIn ? 'text-emerald-600' : 'text-gray-400'}`}>
+											<span className="w-1 h-1 bg-line-strong rounded-full shrink-0"></span>
+											<span className={`${isOptedIn ? 'text-emerald-600' : 'text-fg-subtle'}`}>
 												{isOptedIn ? 'PF Active' : 'PF Opted Out'}
 											</span>
-											<span className="w-1 h-1 bg-gray-300 rounded-full shrink-0"></span>
-											<span className={`${isEsiOptedIn ? 'text-blue-600' : 'text-gray-400'}`}>
+											<span className="w-1 h-1 bg-line-strong rounded-full shrink-0"></span>
+											<span className={`${isEsiOptedIn ? 'text-blue-600' : 'text-fg-subtle'}`}>
 												{isEsiOptedIn ? 'ESI Active' : 'ESI Opted Out'}
 											</span>
 											{pf.vpfAmount > 0 && (
 												<>
-													<span className="w-1 h-1 bg-gray-300 rounded-full shrink-0"></span>
+													<span className="w-1 h-1 bg-line-strong rounded-full shrink-0"></span>
 													<span className="text-brand-600">VPF: {INR(pf.vpfAmount)}</span>
 												</>
 											)}
@@ -890,10 +890,10 @@ function PfSettingsPanel() {
 
 							{isEditing && (
 								<div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-									<div className="bg-white rounded-xl w-full max-w-2xl shadow-xl animate-in fade-in zoom-in-95 max-h-[90vh] flex flex-col overflow-hidden">
-										<div className="flex items-center justify-between p-5 sm:p-6 pb-4 sm:pb-5 border-b border-gray-100 shrink-0">
-											<h3 className="text-lg font-bold text-gray-900">Edit Settings for {emp.firstName}</h3>
-											<button onClick={() => setEditId(null)} className="p-2 hover:bg-gray-100 rounded-full text-gray-500 transition-colors">
+									<div className="bg-surface rounded-xl w-full max-w-2xl shadow-xl animate-in fade-in zoom-in-95 max-h-[90vh] flex flex-col overflow-hidden">
+										<div className="flex items-center justify-between p-5 sm:p-6 pb-4 sm:pb-5 border-b border-line shrink-0">
+											<h3 className="text-lg font-semibold text-fg">Edit Settings for {emp.firstName}</h3>
+											<button onClick={() => setEditId(null)} className="p-2 hover:bg-surface-3 rounded-full text-fg-muted transition-colors">
 												<X className="w-5 h-5" />
 											</button>
 										</div>
@@ -902,61 +902,61 @@ function PfSettingsPanel() {
 												{/* Column 1: Financials */}
 												<div className="space-y-4">
 													<div>
-														<p className="text-xs font-bold text-gray-800 uppercase tracking-wide mb-3">Contributions</p>
+														<p className="text-xs font-semibold text-fg uppercase tracking-wide mb-3">Contributions</p>
 														<div className="space-y-3">
-															<div className="flex items-center justify-between p-3 border border-gray-100 bg-gray-50 rounded-lg">
+															<div className="flex items-center justify-between p-3 border border-line bg-surface-2 rounded-lg">
 																<div>
-																	<p className="text-sm font-semibold text-gray-800">PF Opt-In</p>
-																	<p className="text-[10px] text-gray-500 mt-0.5">Deduct standard 12% PF</p>
+																	<p className="text-sm font-semibold text-fg">PF Opt-In</p>
+																	<p className="text-[10px] text-fg-muted mt-0.5">Deduct standard 12% PF</p>
 																</div>
 																<button onClick={() => setEditForm((f: any) => ({ ...f, pfOptIn: !f.pfOptIn }))}
-																	className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${editForm.pfOptIn ? 'bg-brand-500' : 'bg-gray-300'}`}>
-																	<span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${editForm.pfOptIn ? 'translate-x-5' : 'translate-x-1'}`} />
+																	className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${editForm.pfOptIn ? 'bg-brand-500' : 'bg-line-strong'}`}>
+																	<span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform ${editForm.pfOptIn ? 'translate-x-5' : 'translate-x-1'}`} />
 																</button>
 															</div>
 
-															<div className="flex items-center justify-between p-3 border border-gray-100 bg-gray-50 rounded-lg">
+															<div className="flex items-center justify-between p-3 border border-line bg-surface-2 rounded-lg">
 																<div>
-																	<p className="text-sm font-semibold text-gray-800">ESI Opt-In</p>
-																	<p className="text-[10px] text-gray-500 mt-0.5">Deduct standard ESI (0.75% emp / 3.25% employer)</p>
+																	<p className="text-sm font-semibold text-fg">ESI Opt-In</p>
+																	<p className="text-[10px] text-fg-muted mt-0.5">Deduct standard ESI (0.75% emp / 3.25% employer)</p>
 																</div>
 																<button onClick={() => setEditForm((f: any) => ({ ...f, esiOptIn: !f.esiOptIn }))}
-																	className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${editForm.esiOptIn ? 'bg-brand-500' : 'bg-gray-300'}`}>
-																	<span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${editForm.esiOptIn ? 'translate-x-5' : 'translate-x-1'}`} />
+																	className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${editForm.esiOptIn ? 'bg-brand-500' : 'bg-line-strong'}`}>
+																	<span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform ${editForm.esiOptIn ? 'translate-x-5' : 'translate-x-1'}`} />
 																</button>
 															</div>
 														</div>
 													</div>
 													<div>
-														<label className="block text-xs font-semibold text-gray-700 mb-1">Voluntary PF (VPF) Amount</label>
+														<label className="block text-xs font-semibold text-fg-2 mb-1">Voluntary PF (VPF) Amount</label>
 														<div className="relative">
-															<span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">₹</span>
+															<span className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle text-sm">₹</span>
 															<Input type="number" min={0} value={editForm.vpfAmount || ''}
 																onChange={e => setEditForm((f: any) => ({ ...f, vpfAmount: parseFloat(e.target.value) || 0 }))}
-																className="w-full pl-7 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="0" />
+																className="w-full pl-7 pr-3 py-2 border border-line-strong rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="0" />
 														</div>
-														<p className="text-[10px] text-gray-400 mt-1">Extra fixed amount deducted per month.</p>
+														<p className="text-[10px] text-fg-subtle mt-1">Extra fixed amount deducted per month.</p>
 													</div>
 												</div>
 
 												{/* Column 2: Gov IDs */}
 												<div className="space-y-4">
-													<p className="text-xs font-bold text-gray-800 uppercase tracking-wide mb-3">Statutory Registrations</p>
+													<p className="text-xs font-semibold text-fg uppercase tracking-wide mb-3">Statutory Registrations</p>
 													<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 														<div className="sm:col-span-1">
-															<label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">UAN Number</label>
+															<label className="block text-[10px] font-semibold text-fg-muted uppercase mb-1">UAN Number</label>
 															<Input type="text" value={editForm.uanNumber}
 																onChange={e => setEditForm((f: any) => ({ ...f, uanNumber: e.target.value }))}
 																placeholder="100XXXXXXXXX" />
 														</div>
 														<div className="sm:col-span-1">
-															<label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">PF Account</label>
+															<label className="block text-[10px] font-semibold text-fg-muted uppercase mb-1">PF Account</label>
 															<Input type="text" value={editForm.pfAccountNumber}
 																onChange={e => setEditForm((f: any) => ({ ...f, pfAccountNumber: e.target.value }))}
 																placeholder="MH/BAN/XXXX/XXX" />
 														</div>
 														<div className="col-span-1 sm:col-span-2">
-															<label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">ESI Number / IP Number</label>
+															<label className="block text-[10px] font-semibold text-fg-muted uppercase mb-1">ESI Number / IP Number</label>
 															<Input type="text" value={editForm.esiNumber}
 																onChange={e => setEditForm((f: any) => ({ ...f, esiNumber: e.target.value }))}
 																placeholder="3100XXXXXX000XXXX" />
@@ -966,8 +966,8 @@ function PfSettingsPanel() {
 											</div>
 										</div>
 
-										<div className="p-5 sm:p-6 pt-4 sm:pt-5 border-t border-gray-100 flex flex-col-reverse sm:flex-row justify-end gap-3 shrink-0 bg-gray-50/50">
-											<button onClick={() => setEditId(null)} className="px-5 py-2 text-sm font-semibold text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300 rounded-lg transition-colors w-full sm:w-auto shadow-sm">
+										<div className="p-5 sm:p-6 pt-4 sm:pt-5 border-t border-line flex flex-col-reverse sm:flex-row justify-end gap-3 shrink-0 bg-surface-2/50">
+											<button onClick={() => setEditId(null)} className="px-5 py-2 text-sm font-semibold text-fg-2 bg-surface border border-line hover:bg-surface-2 hover:border-line-strong rounded-lg transition-colors w-full sm:w-auto shadow-sm">
 												Cancel
 											</button>
 											<Button
@@ -988,21 +988,21 @@ function PfSettingsPanel() {
 			</div>
 
 			{totalPages > 1 && (
-				<div className="px-6 py-4 border-t border-gray-100 flex items-center justify-between bg-gray-50/30">
-					<p className="text-xs text-gray-500">
+				<div className="px-6 py-4 border-t border-line flex items-center justify-between bg-surface-2/30">
+					<p className="text-xs text-fg-muted">
 						Showing {(page - 1) * perPage + 1} to {Math.min(page * perPage, allEmployees.length)} of {allEmployees.length} employees
 					</p>
 					<div className="flex gap-2">
 						<button
 							disabled={page === 1}
 							onClick={() => setPage(p => Math.max(1, p - 1))}
-							className="px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 transition-colors">
+							className="px-3 py-1.5 text-xs font-medium text-fg-2 bg-surface border border-line-strong rounded-md hover:bg-surface-2 disabled:opacity-50 transition-colors">
 							Previous
 						</button>
 						<button
 							disabled={page === totalPages}
 							onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-							className="px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 transition-colors">
+							className="px-3 py-1.5 text-xs font-medium text-fg-2 bg-surface border border-line-strong rounded-md hover:bg-surface-2 disabled:opacity-50 transition-colors">
 							Next
 						</button>
 					</div>
@@ -1049,51 +1049,51 @@ function OvertimePanel() {
 		},
 	});
 
-	if (isLoading) return <div className="h-48 bg-gray-100 rounded-xl animate-pulse" />;
+	if (isLoading) return <div className="h-48 bg-surface-3 rounded-xl animate-pulse" />;
 
 	return (
 		<div className="space-y-4 mx-auto pb-10">
 			{/* Enable */}
-			<div className="bg-white rounded-xl p-5 flex items-center justify-between gap-4">
+			<div className="bg-surface rounded-xl p-5 flex items-center justify-between gap-4">
 				<div className="flex items-center gap-4">
 					<div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
 						<Clock className="w-5 h-5 text-indigo-500" />
 					</div>
 					<div>
-						<p className="text-sm font-bold text-gray-900">Overtime Policy</p>
-						<p className="text-xs text-gray-500 mt-0.5">Configure threshold for automatic overtime tracking based on shift times.</p>
+						<p className="text-sm font-semibold text-fg">Overtime Policy</p>
+						<p className="text-xs text-fg-muted mt-0.5">Configure threshold for automatic overtime tracking based on shift times.</p>
 					</div>
 				</div>
 
-				<div className={`relative inline-block w-[38px] h-5 rounded-full cursor-pointer transition-colors shrink-0 ${form.enabled ? 'bg-brand-500' : 'bg-gray-300'}`} onClick={() => setForm(f => ({ ...f, enabled: !f.enabled }))}>
-					<div className={`absolute top-[2px] w-4 h-4 rounded-full bg-white transition-all shadow-sm ${form.enabled ? 'left-[20px]' : 'left-[2px]'}`} />
+				<div className={`relative inline-block w-[38px] h-5 rounded-full cursor-pointer transition-colors shrink-0 ${form.enabled ? 'bg-brand-500' : 'bg-line-strong'}`} onClick={() => setForm(f => ({ ...f, enabled: !f.enabled }))}>
+					<div className={`absolute top-[2px] w-4 h-4 rounded-full bg-surface transition-all shadow-sm ${form.enabled ? 'left-[20px]' : 'left-[2px]'}`} />
 				</div>
 			</div>
 
 			{form.enabled && (
 				<>
-					<div className="bg-white rounded-xl p-6 space-y-6">
+					<div className="bg-surface rounded-xl p-6 space-y-6">
 						<div className="flex flex-col sm:flex-row gap-6">
 							<div className="flex-1 space-y-3">
 								<div>
-									<label className="text-[13px] font-bold text-gray-900 block mb-1">Threshold Hours</label>
-									<p className="text-xs text-gray-500">Count overtime only after this many hours past the shift duration.</p>
+									<label className="text-[13px] font-semibold text-fg block mb-1">Threshold Hours</label>
+									<p className="text-xs text-fg-muted">Count overtime only after this many hours past the shift duration.</p>
 								</div>
 
 								<div className="relative w-32 mt-2">
 									<Input type="number" min={0} step={0.5} value={form.thresholdHours}
 										onChange={e => setForm(f => ({ ...f, thresholdHours: parseFloat(e.target.value) || 0 }))}
-										className="pl-4 pr-12 py-2 border border-gray-200 rounded-lg text-sm font-semibold text-gray-900 focus:outline-none focus:border-brand-500 shadow-sm" />
-									<span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">hours</span>
+										className="pl-4 pr-12 py-2 border border-line rounded-lg text-sm font-semibold text-fg focus:outline-none focus:border-brand-500 shadow-sm" />
+									<span className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle font-semibold text-xs">hours</span>
 								</div>
 							</div>
 
 							<div className="flex-1 bg-indigo-50/50 border border-indigo-100 rounded-xl p-5 flex flex-col justify-center">
 								<div className="flex items-center gap-2 mb-2">
 									<Info className="w-4 h-4 text-indigo-500" />
-									<p className="text-xs font-bold text-indigo-900">How it works</p>
+									<p className="text-xs font-semibold text-indigo-900">How it works</p>
 								</div>
-								<p className="text-[11px] text-gray-600 leading-relaxed">
+								<p className="text-[11px] text-fg-2 leading-relaxed">
 									If an employee's total tracked hours exceeds their shift minimum hours plus the threshold set below, an overtime request will be automatically created and sent to their manager at the end of the day.
 								</p>
 							</div>
@@ -1130,16 +1130,16 @@ export default function PayrollSettingsPage() {
 		<div>
 			<Topbar title="Payroll Settings" breadcrumb={['Finance', 'Payroll']} />
 			<div className="px-5 py-4 space-y-4">
-				<Link href="/payroll" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700">
+				<Link href="/payroll" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg-2">
 					<ArrowLeft className="w-4 h-4" /> Back to Payroll
 				</Link>
 
-				<div className="flex border-b border-gray-200 mb-6 overflow-x-auto hide-scrollbar">
+				<div className="flex border-b border-line mb-6 overflow-x-auto hide-scrollbar">
 					{[{ id: 'templates', label: 'Salary Templates', icon: Settings }, { id: 'pf', label: 'PF / ESI Settings', icon: Users }, { id: 'statutory', label: 'Statutory Rules', icon: Shield }, { id: 'late', label: 'Late Deduction', icon: AlertTriangle }, { id: 'minhours', label: 'Min Hours', icon: Clock }, { id: 'overtime', label: 'Overtime', icon: Clock }, { id: 'strict', label: 'Strict Attendance', icon: ShieldAlert }, { id: 'unapproved', label: 'Unapproved Leaves', icon: CalendarMinus }].map(t => (
 						<button
 							key={t.id}
 							onClick={() => (t.id === 'templates' ? router.push('/payroll/templates') : setTab(t.id as any))}
-							className={`px-4 py-3 text-sm font-semibold border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap ${tab === t.id ? 'border-brand-600 text-brand-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
+							className={`px-4 py-3 text-sm font-semibold border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap ${tab === t.id ? 'border-brand-600 text-brand-600' : 'border-transparent text-fg-muted hover:text-fg-2 hover:border-line-strong'}`}
 						>
 							<t.icon className="w-4 h-4 shrink-0" />
 							{t.label}

@@ -21,12 +21,12 @@ import NoPermission from '@/components/ui/NoPermission';
 import JobChangeModal from '@/components/employees/JobChangeModal';
 import EmployeeAssetsTab, { PendingAssetsNote } from '@/components/employees/EmployeeAssetsTab';
 
-const ic = "w-full px-3 py-2.5 bg-white border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 transition-all placeholder-gray-400 text-gray-900";
+const ic = "w-full px-3 py-2.5 bg-surface border border-line rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 transition-all placeholder-fg-subtle text-fg";
 const sc = ic;
 
 const Field = ({ label, required, error, children, half }: any) => (
     <div className={half ? '' : ''}>
-        <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+        <label className="block text-xs font-semibold text-fg-2 mb-1.5">
             {label}{required && <span className="text-red-500 ml-0.5">*</span>}
         </label>
         {children}
@@ -46,7 +46,7 @@ const STANDARD_RELATIONS = ['Spouse', 'Brother', 'Sister', 'Father', 'Mother', '
 
 const Section = ({ title, children }: any) => (
     <div className="space-y-4">
-        <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest border-b border-gray-100 pb-2">{title}</h3>
+        <h3 className="text-xs font-semibold text-fg-muted uppercase tracking-widest border-b border-line pb-2">{title}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{children}</div>
     </div>
 );
@@ -375,7 +375,7 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
 
     if (isLoading || permsLoading) return (
         <div><Topbar title="Edit Employee" />
-            <div className="p-6"><div className="h-64 bg-gray-100 rounded-xl animate-pulse" /></div>
+            <div className="p-6"><div className="h-64 bg-surface-3 rounded-xl animate-pulse" /></div>
         </div>
     );
 
@@ -383,12 +383,12 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
         return (
             <div>
                 <Topbar title="Edit Employee" />
-                <div className="p-12 text-center flex flex-col items-center justify-center bg-white rounded-xl shadow-sm border border-gray-100 min-h-[400px]">
-                    <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-                        <User className="w-8 h-8 text-gray-400" />
+                <div className="p-12 text-center flex flex-col items-center justify-center bg-surface rounded-xl shadow-sm border border-line min-h-[400px]">
+                    <div className="w-16 h-16 bg-surface-2 rounded-full flex items-center justify-center mb-4">
+                        <User className="w-8 h-8 text-fg-subtle" />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-2">Something went wrong</h3>
-                    <p className="text-gray-500 max-w-sm">We could not fetch the employee details.</p>
+                    <h3 className="text-xl font-semibold text-fg mb-2">Something went wrong</h3>
+                    <p className="text-fg-muted max-w-sm">We could not fetch the employee details.</p>
                 </div>
             </div>
         );
@@ -407,25 +407,25 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
         return (
             <div>
                 <Topbar title="Edit Employee" />
-                <div className="p-12 text-center flex flex-col items-center justify-center bg-white rounded-xl shadow-sm border border-gray-100 min-h-[400px]">
-                    <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-                        <User className="w-8 h-8 text-gray-400" />
+                <div className="p-12 text-center flex flex-col items-center justify-center bg-surface rounded-xl shadow-sm border border-line min-h-[400px]">
+                    <div className="w-16 h-16 bg-surface-2 rounded-full flex items-center justify-center mb-4">
+                        <User className="w-8 h-8 text-fg-subtle" />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-2">Employee Not Found</h3>
-                    <p className="text-gray-500 max-w-sm">The employee you are looking for does not exist or has been removed.</p>
+                    <h3 className="text-xl font-semibold text-fg mb-2">Employee Not Found</h3>
+                    <p className="text-fg-muted max-w-sm">The employee you are looking for does not exist or has been removed.</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="bg-gray-50 min-h-screen pb-10">
+        <div className="bg-surface-2 min-h-screen pb-10">
             <Topbar title="Edit Employee" />
 
             {/* Top Header Section */}
-            <div className="bg-white border-b border-gray-200">
+            <div className="bg-surface border-b border-line">
                 <div className='px-4 pt-4'>
-                    <Link href={isProfileMode ? '/profile' : `/employees/${id}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 px-4 py-2">
+                    <Link href={isProfileMode ? '/profile' : `/employees/${id}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-2 hover:text-fg px-4 py-2">
                         <ArrowLeft className="w-4 h-4" /> Back to profile
                     </Link>
                 </div>
@@ -438,7 +438,7 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
                                         className="relative w-[62px] h-[62px] rounded-full flex items-center justify-center"
                                         style={{ background: `conic-gradient(${getProfileCompletionHexColor(calculateProfileCompletion(emp))} ${calculateProfileCompletion(emp)}%, #e5e7eb ${calculateProfileCompletion(emp)}%)` }}
                                     >
-                                        <div className="w-14 h-14 rounded-full border-[3px] border-white overflow-hidden bg-white">
+                                        <div className="w-14 h-14 rounded-full border-[3px] border-white overflow-hidden bg-surface">
                                             {selectedPhoto ? (
                                                 <img src={URL.createObjectURL(selectedPhoto)} alt="Profile" className="w-full h-full object-cover" />
                                             ) : emp?.profilePhoto ? (
@@ -449,7 +449,7 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
                                         </div>
                                     </div>
 
-                                    <label className="absolute -bottom-1 -right-1 bg-white p-1 rounded-full border border-gray-200 shadow-sm cursor-pointer hover:bg-gray-50 transition-colors z-10 text-brand-600">
+                                    <label className="absolute -bottom-1 -right-1 bg-surface p-1 rounded-full border border-line shadow-sm cursor-pointer hover:bg-surface-2 transition-colors z-10 text-brand-600">
                                         {uploadingPhoto ? (
                                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
                                         ) : (
@@ -458,17 +458,17 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
                                         <Input type="file" className="hidden" accept="image/*" onChange={handlePhotoUpload} disabled={uploadingPhoto} />
                                     </label>
                                 </div>
-                                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wide">{calculateProfileCompletion(emp)}%</span>
+                                <span className="text-[10px] font-semibold text-fg-muted uppercase tracking-wide">{calculateProfileCompletion(emp)}%</span>
                             </div>
                             <div>
-                                <h1 className="text-xl font-bold text-gray-900">
+                                <h1 className="text-xl font-semibold text-fg">
                                     {emp?.firstName} {emp?.lastName}
                                     {emp?.employeeCode && (
-                                        <span className="text-gray-500 font-normal ml-2 text-lg">({emp.employeeCode})</span>
+                                        <span className="text-fg-muted font-normal ml-2 text-lg">({emp.employeeCode})</span>
                                     )}
                                 </h1>
                                 <div className="flex items-center gap-3">
-                                    <p className="text-sm text-gray-500">
+                                    <p className="text-sm text-fg-muted">
                                         {emp?.designation?.name || 'Employee'}
                                     </p>
                                     {photoError && (
@@ -500,7 +500,7 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
                                 <button key={t.key} onClick={() => setTab(t.key)}
                                     className={`shrink-0 pb-3 text-sm font-medium transition-colors border-b-2 whitespace-nowrap flex items-center gap-1.5 ${tab === t.key
                                         ? hasErr ? 'border-red-600 text-red-600' : 'border-brand-600 text-brand-600'
-                                        : hasErr ? 'border-transparent text-red-500 hover:text-red-700 hover:border-red-300' : 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-300'
+                                        : hasErr ? 'border-transparent text-red-500 hover:text-red-700 hover:border-red-300' : 'border-transparent text-fg-muted hover:text-fg hover:border-line-strong'
                                         }`}>
                                     <t.icon className="w-4 h-4 shrink-0" />
                                     <span>{t.label}</span>
@@ -513,7 +513,7 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
 
             <div className="p-4 sm:px-8 py-4 sm:py-6">
                 {/* Tab content */}
-                <div className="bg-white rounded-lg shadow p-4 sm:p-6 space-y-4 sm:space-y-6">
+                <div className="bg-surface rounded-lg shadow p-4 sm:p-6 space-y-4 sm:space-y-6 border border-line shadow-xs">
 
                     {tab === 'personal' && (
                         <>
@@ -604,7 +604,7 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
                                 <Input
                                     type="checkbox"
                                     id="sameAsCurrent"
-                                    className="rounded border-gray-300 text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer"
+                                    className="rounded border-line-strong text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer"
                                     onChange={(e) => {
                                         if (e.target.checked) {
                                             set('permanentAddress', form.address || '');
@@ -614,7 +614,7 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
                                         }
                                     }}
                                 />
-                                <label htmlFor="sameAsCurrent" className="text-sm text-gray-700 cursor-pointer font-medium">
+                                <label htmlFor="sameAsCurrent" className="text-sm text-fg-2 cursor-pointer font-medium">
                                     Same as Current Address
                                 </label>
                             </div>
@@ -740,9 +740,9 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
                     )}
 
                     {tab === 'job_history' && (
-                        <div className="bg-white rounded-xl border border-gray-100 p-6 md:p-8 animate-fade-in">
+                        <div className="bg-surface rounded-xl border border-line p-6 md:p-8 animate-fade-in">
                             <div className="flex items-center justify-between mb-6">
-                                <h3 className="text-lg font-bold text-gray-900">Job History</h3>
+                                <h3 className="text-lg font-semibold text-fg">Job History</h3>
                                 {hasAccess && (
                                     <Button
                                         onClick={() => {
@@ -756,40 +756,40 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
                                 )}
                             </div>
 
-                            <div className="relative border-l-2 border-gray-100 ml-3 md:ml-4 space-y-8">
+                            <div className="relative border-l-2 border-line ml-3 md:ml-4 space-y-8">
                                 {emp.assignments?.length ? emp.assignments.map((assignment: any) => (
                                     <div key={assignment.id} className="relative pl-6 md:pl-8 group">
                                         <div className="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full border-2 border-white bg-brand-500 shadow-sm" />
 
                                         <div className="flex flex-col md:flex-row md:items-start justify-between gap-2 mb-2">
                                             <div>
-                                                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 mr-2 uppercase tracking-wide">
+                                                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-surface-3 text-fg-2 mr-2 uppercase tracking-wide">
                                                     {assignment.reason?.replace(/_/g, ' ')}
                                                 </span>
-                                                <h4 className="text-sm md:text-base font-bold text-gray-900 inline-block">
+                                                <h4 className="text-sm md:text-base font-semibold text-fg inline-block">
                                                     {assignment.designation?.name || 'Employee'}
                                                 </h4>
                                             </div>
-                                            <div className="text-xs text-gray-500 font-medium md:text-right shrink-0">
+                                            <div className="text-xs text-fg-muted font-medium md:text-right shrink-0">
                                                 {formatDate(assignment.effectiveFrom)}
                                                 {assignment.effectiveTo ? ` — ${formatDate(assignment.effectiveTo)}` : ' — Present'}
                                             </div>
                                         </div>
 
-                                        <div className="text-sm text-gray-600 grid grid-cols-1 md:grid-cols-2 gap-y-2 mt-3">
-                                            {assignment.department && <div><span className="text-gray-400 text-xs">Department:</span> {assignment.department.name}</div>}
-                                            {assignment.level && <div><span className="text-gray-400 text-xs">Level:</span> {assignment.level.code} - {assignment.level.name}</div>}
-                                            {assignment.reportsTo && <div><span className="text-gray-400 text-xs">Reports to:</span> {assignment.reportsTo.firstName} {assignment.reportsTo.lastName}</div>}
-                                            {assignment.employmentType && <div><span className="text-gray-400 text-xs">Type:</span> {assignment.employmentType}</div>}
+                                        <div className="text-sm text-fg-2 grid grid-cols-1 md:grid-cols-2 gap-y-2 mt-3">
+                                            {assignment.department && <div><span className="text-fg-subtle text-xs">Department:</span> {assignment.department.name}</div>}
+                                            {assignment.level && <div><span className="text-fg-subtle text-xs">Level:</span> {assignment.level.code} - {assignment.level.name}</div>}
+                                            {assignment.reportsTo && <div><span className="text-fg-subtle text-xs">Reports to:</span> {assignment.reportsTo.firstName} {assignment.reportsTo.lastName}</div>}
+                                            {assignment.employmentType && <div><span className="text-fg-subtle text-xs">Type:</span> {assignment.employmentType}</div>}
                                         </div>
                                         {assignment.notes && (
-                                            <div className="mt-3 text-sm text-gray-500 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                                            <div className="mt-3 text-sm text-fg-muted bg-surface-2 p-3 rounded-lg border border-line">
                                                 {assignment.notes}
                                             </div>
                                         )}
                                     </div>
                                 )) : (
-                                    <div className="text-sm text-gray-500 pl-6">No historical job assignments recorded.</div>
+                                    <div className="text-sm text-fg-muted pl-6">No historical job assignments recorded.</div>
                                 )}
                             </div>
                         </div>
@@ -865,7 +865,7 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
 
                     {tab === 'documents' && (
                         <div>
-                            <p className="text-xs text-gray-500 mb-4">
+                            <p className="text-xs text-fg-muted mb-4">
                                 Upload and manage employee documents. Medical certificates attached to sick leave requests are automatically stored here.
                             </p>
                             <EmployeeDocuments employeeId={id as string} canUpload={true} />
@@ -881,13 +881,13 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
                             <Section title="Emergency Contacts">
                                 <div className="md:col-span-2 space-y-4">
                                     {form.emergencyContacts?.map((contact: any, index: number) => (
-                                        <div key={index} className={`relative border border-gray-100 rounded-md p-4 sm:p-6 bg-gray-50/30 ${index > 0 ? 'pt-10 sm:pt-6' : ''}`}>
+                                        <div key={index} className={`relative border border-line rounded-md p-4 sm:p-6 bg-surface-2/30 ${index > 0 ? 'pt-10 sm:pt-6' : ''}`}>
                                             {index > 0 && (
                                                 <button type="button" onClick={() => {
                                                     const newContacts = [...form.emergencyContacts];
                                                     newContacts.splice(index, 1);
                                                     set('emergencyContacts', newContacts);
-                                                }} className="absolute top-2 right-2 sm:top-4 sm:right-4 p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                                                }} className="absolute top-2 right-2 sm:top-4 sm:right-4 p-1.5 text-fg-subtle hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>
                                             )}
@@ -968,7 +968,7 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
 
                     {tab === 'custom_fields' && (
                         <div>
-                            <p className="text-xs text-gray-500 mb-4">
+                            <p className="text-xs text-fg-muted mb-4">
                                 Custom fields defined in <Link href="/settings/custom-fields" className="text-brand-600 hover:underline">Settings → Custom Fields</Link>.
                             </p>
                             <CustomFieldsForm resource="Employee" entityId={id as string} ref={customFieldsRef} hideSaveButton={true} />

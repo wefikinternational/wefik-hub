@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, GraduationCap, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import AuthShell, { AuthField } from '@/components/AuthShell';
 import axios from 'axios';
 import { APP_HEADERS, errMsg, hasSession, saveSession, unwrap } from '@/lib/api';
-import { btnPrimary, card, input } from '@/components/ui';
+import { btnPrimary, input } from '@/components/ui';
 
 const TEMP_PASSWORD_MSG = 'You signed in with a temporary password. Set your own password in the HR portal first, then sign in here.';
 
@@ -45,35 +46,36 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-to-br from-brand-50 to-white">
-      <form onSubmit={submit} className={`${card} w-full max-w-sm p-7 shadow-sm`}>
-        <div className="flex flex-col items-center text-center mb-6">
-          <span className="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center mb-3"><GraduationCap className="w-6 h-6" /></span>
-          <h1 className="text-xl font-bold text-slate-900">WEFIK Learning</h1>
-          <p className="text-sm text-slate-500 mt-1">Sign in with your HR portal account</p>
-        </div>
-        <label className="block text-xs font-semibold text-slate-600 mb-1">Work email</label>
-        <input className={input} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
-        <label className="block text-xs font-semibold text-slate-600 mb-1 mt-4">Password</label>
-        <div className="relative">
-          <input className={`${input} pr-10`} type={show ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          <button type="button" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'}>
-            {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          </button>
-        </div>
+    <AuthShell
+      eyebrow="Sign in"
+      title="Welcome back"
+      subtitle="Use the same email and password as the HR portal."
+      footer={<p className="text-[13px] text-fg-muted">Forgot your password? Reset it from the HR portal.</p>}
+    >
+      <form onSubmit={submit} className="space-y-5">
+        <AuthField label="Work email">
+          <input className={`${input} h-11`} type="email" autoComplete="username" placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+        </AuthField>
+        <AuthField label="Password">
+          <div className="relative">
+            <input className={`${input} h-11 pr-11`} type={show ? 'text' : 'password'} autoComplete="current-password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <button type="button" className="absolute inset-y-0 right-0 px-3.5 flex items-center text-fg-subtle hover:text-fg-2" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'}>
+              {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+        </AuthField>
         {error && (
-          <p className="text-sm text-red-600 mt-3" role="alert">
+          <p className="text-[13px] text-red-600 border border-red-200 bg-red-50 px-3.5 py-3" role="alert">
             {error}
             {error === TEMP_PASSWORD_MSG && process.env.NEXT_PUBLIC_HR_URL && (
-              <> <a className="underline font-semibold" href={process.env.NEXT_PUBLIC_HR_URL}>Open the HR portal</a></>
+              <> <a className="underline font-medium" href={process.env.NEXT_PUBLIC_HR_URL}>Open the HR portal</a></>
             )}
           </p>
         )}
-        <button className={`${btnPrimary} w-full mt-5`} disabled={busy}>
+        <button className={`${btnPrimary} w-full h-11 !mt-7`} disabled={busy}>
           {busy && <Loader2 className="w-4 h-4 animate-spin" />} Sign in
         </button>
-        <p className="text-xs text-slate-400 text-center mt-4">Forgot your password? Reset it from the HR portal.</p>
       </form>
-    </div>
+    </AuthShell>
   );
 }

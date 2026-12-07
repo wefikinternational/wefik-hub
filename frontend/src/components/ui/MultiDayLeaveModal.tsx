@@ -56,21 +56,21 @@ function MultiDayLeaveModalInner({ isOpen, leave, onClose, isHR, onSave, isSavin
     switch (status) {
       case 'APPROVED': return 'text-emerald-500 bg-emerald-50 border-emerald-200';
       case 'REJECTED': return 'text-red-500 bg-red-50 border-red-200';
-      case 'CANCELLED': return 'text-gray-500 bg-gray-50 border-gray-200';
+      case 'CANCELLED': return 'text-fg-muted bg-surface-2 border-line';
       default: return 'text-amber-500 bg-amber-50 border-amber-200';
     }
   };
 
   return (
     <div className="fixed inset-0 bg-gray-900/40 flex items-center justify-center z-[120] p-4">
-      <div className="bg-white rounded-lg shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col max-h-[85vh]">
+      <div className="bg-surface rounded-lg shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col max-h-[85vh] border border-line shadow-xs">
 
         {/* Header */}
-        <div className="px-6 py-4 flex items-center justify-between border-b border-gray-100 shrink-0">
-          <h2 className="text-xl font-medium text-gray-800">
+        <div className="px-6 py-4 flex items-center justify-between border-b border-line shrink-0">
+          <h2 className="text-xl font-medium text-fg">
             Total Leave ( {employeeName} )
           </h2>
-          <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors text-gray-400 hover:text-gray-700">
+          <button onClick={onClose} className="p-1.5 hover:bg-surface-3 rounded-lg transition-colors text-fg-subtle hover:text-fg-2">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -78,31 +78,31 @@ function MultiDayLeaveModalInner({ isOpen, leave, onClose, isHR, onSave, isSavin
         {/* Content Table */}
         <div className="overflow-y-auto flex-1">
           <table className="w-full text-sm text-left">
-            <thead className="bg-white border-b border-gray-100 sticky top-0 z-10">
+            <thead className="bg-surface border-b border-line sticky top-0 z-10">
               <tr>
-                <th className="px-6 py-4 text-[13px] font-semibold text-gray-400">Leave Date</th>
-                <th className="px-6 py-4 text-[13px] font-semibold text-gray-400">Leave Type</th>
-                <th className="px-6 py-4 text-[13px] font-semibold text-gray-400">Paid</th>
-                <th className="px-6 py-4 text-[13px] font-semibold text-gray-400">Status</th>
+                <th className="px-6 py-4 text-[13px] font-semibold text-fg-subtle">Leave Date</th>
+                <th className="px-6 py-4 text-[13px] font-semibold text-fg-subtle">Leave Type</th>
+                <th className="px-6 py-4 text-[13px] font-semibold text-fg-subtle">Paid</th>
+                <th className="px-6 py-4 text-[13px] font-semibold text-fg-subtle">Status</th>
                 {isHR && leave.status === 'PENDING' ? (
-                  <th className="px-6 py-4 text-[13px] font-semibold text-gray-400 text-right">Action</th>
+                  <th className="px-6 py-4 text-[13px] font-semibold text-fg-subtle text-right">Action</th>
                 ) : null}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-line">
               {dates.map((date, idx) => (
-                <tr key={idx} className="hover:bg-gray-50/50 transition-colors">
+                <tr key={idx} className="hover:bg-surface-2/50 transition-colors">
                   <td className="px-6 py-4">
-                    <p className="text-[13px] text-gray-700">{format(date, 'EEE dd MMM yyyy')}</p>
-                    <p className="text-gray-500 text-[13px] mt-0.5">({format(date, 'EEEE')})</p>
+                    <p className="text-[13px] text-fg-2">{format(date, 'EEE dd MMM yyyy')}</p>
+                    <p className="text-fg-muted text-[13px] mt-0.5">({format(date, 'EEEE')})</p>
                   </td>
                   <td className="px-6 py-4">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-bold">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-semibold">
                       {leave.leaveType}
                     </span>
                   </td>
                   <td className="px-6 py-4">
-                    <span className={cn("inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold",
+                    <span className={cn("inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold",
                       isUnpaid ? "bg-red-600 text-white" : "bg-emerald-600 text-white"
                     )}>
                       {isUnpaid ? 'Unpaid' : 'Paid'}
@@ -124,7 +124,7 @@ function MultiDayLeaveModalInner({ isOpen, leave, onClose, isHR, onSave, isSavin
                           className={cn("p-1.5 rounded-lg border transition-all",
                             statuses[date.toISOString().split('T')[0]] === 'APPROVED'
                               ? "bg-emerald-500 border-emerald-600 text-white shadow-inner"
-                              : "bg-white border-gray-200 text-gray-400 hover:text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50"
+                              : "bg-surface border-line text-fg-subtle hover:text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50"
                           )}
                           title="Approve Day"
                         >
@@ -135,7 +135,7 @@ function MultiDayLeaveModalInner({ isOpen, leave, onClose, isHR, onSave, isSavin
                           className={cn("p-1.5 rounded-lg border transition-all",
                             statuses[date.toISOString().split('T')[0]] === 'REJECTED'
                               ? "bg-red-500 border-red-600 text-white shadow-inner"
-                              : "bg-white border-gray-200 text-gray-400 hover:text-red-600 hover:border-red-200 hover:bg-red-50"
+                              : "bg-surface border-line text-fg-subtle hover:text-red-600 hover:border-red-200 hover:bg-red-50"
                           )}
                           title="Reject Day"
                         >
@@ -151,10 +151,10 @@ function MultiDayLeaveModalInner({ isOpen, leave, onClose, isHR, onSave, isSavin
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3 shrink-0">
+        <div className="px-6 py-4 border-t border-line flex justify-end gap-3 shrink-0">
           <button
             onClick={onClose}
-            className="px-5 py-2 cursor-pointer text-sm text-gray-600 hover:text-gray-800 transition-colors"
+            className="px-5 py-2 cursor-pointer text-sm text-fg-2 hover:text-fg transition-colors"
           >
             Cancel
           </button>

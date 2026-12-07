@@ -48,22 +48,22 @@ export default function EmployeePicker({
         </div>
       )}
       <div className="relative">
-        <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
         <input className={`${inputCls} pl-9`} placeholder="Search by name, code or email" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      <div className="mt-2 max-h-56 overflow-y-auto border border-gray-100 rounded-md divide-y divide-gray-50">
-        {list.isLoading && <p className="p-3 text-sm text-gray-400">Loading…</p>}
-        {list.data?.length === 0 && <p className="p-3 text-sm text-gray-400">No employees found</p>}
+      <div className="mt-2 max-h-56 overflow-y-auto border border-line rounded-md divide-y divide-line">
+        {list.isLoading && <p className="p-3 text-sm text-fg-subtle">Loading…</p>}
+        {list.data?.length === 0 && <p className="p-3 text-sm text-fg-subtle">No employees found</p>}
         {list.data?.map((e) => (
           <button
             key={e.id}
             type="button"
             onClick={() => toggle(e)}
-            className="w-full flex items-center justify-between px-3 py-2 text-left text-sm hover:bg-gray-50"
+            className="w-full flex items-center justify-between px-3 py-2 text-left text-sm hover:bg-surface-2"
           >
             <span>
-              <span className="font-medium text-gray-800">{e.name}</span>
-              <span className="text-xs text-gray-400 ml-2">{e.code}{e.dept ? ` · ${e.dept}` : ''}</span>
+              <span className="font-medium text-fg">{e.name}</span>
+              <span className="text-xs text-fg-subtle ml-2">{e.code}{e.dept ? ` · ${e.dept}` : ''}</span>
             </span>
             {selected.has(e.id) && <Check className="w-4 h-4 text-brand-600" />}
           </button>

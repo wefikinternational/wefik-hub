@@ -47,8 +47,8 @@ function modelOf(c: Cfg) {
 	return 'CUSTOM';
 }
 
-const box = 'w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white';
-const lbl = 'block text-xs font-semibold text-gray-600 mb-1';
+const box = 'w-full px-3 py-2 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 bg-surface';
+const lbl = 'block text-xs font-semibold text-fg-2 mb-1';
 
 function NumField({ label, value, onChange, suffix, step = 'any' }: any) {
 	return (
@@ -56,7 +56,7 @@ function NumField({ label, value, onChange, suffix, step = 'any' }: any) {
 			<label className={lbl}>{label}</label>
 			<div className="relative">
 				<input type="number" step={step} min={0} className={box} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
-				{suffix && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">{suffix}</span>}
+				{suffix && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-fg-subtle">{suffix}</span>}
 			</div>
 		</div>
 	);
@@ -110,7 +110,7 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 		onError: onFail,
 	});
 
-	if (isLoading || !form) return <div className="h-48 bg-gray-100 rounded-xl animate-pulse" />;
+	if (isLoading || !form) return <div className="h-48 bg-surface-3 rounded-xl animate-pulse" />;
 
 	const set = (k: keyof Cfg, v: any) => setForm((f) => ({ ...(f as Cfg), [k]: v }));
 	const model = modelOf(form);
@@ -119,14 +119,14 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 
 	return (
 		<fieldset disabled={ro} className="space-y-4 mx-auto pb-10">
-			<div className="bg-white rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+			<div className="bg-surface rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-line shadow-xs">
 				<div className="flex items-center gap-4">
 					<div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
 						<Landmark className="w-5 h-5 text-indigo-500" />
 					</div>
 					<div>
-						<p className="text-sm font-bold text-gray-900">PF, ESI &amp; Professional Tax rules</p>
-						<p className="text-xs text-gray-500 mt-0.5">
+						<p className="text-sm font-semibold text-fg">PF, ESI &amp; Professional Tax rules</p>
+						<p className="text-xs text-fg-muted mt-0.5">
 							{data?.customised ? 'Your organisation has its own rules.' : 'Using the built-in defaults (West Bengal PT).'}
 							{' '}Changes apply to the next payroll run and to new salary assignments; payslips already generated do not change.
 						</p>
@@ -136,7 +136,7 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 					<div className="flex gap-2 shrink-0">
 						<button type="button" disabled={!data?.customised || reset.isPending}
 							onClick={() => { if (confirm('Reset PF / ESI / PT rules to the built-in defaults?')) reset.mutate(); }}
-							className="px-3 py-2 text-sm font-semibold rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 flex items-center gap-1.5">
+							className="px-3 py-2 text-sm font-semibold rounded-lg border border-line text-fg-2 hover:bg-surface-2 disabled:opacity-40 flex items-center gap-1.5">
 							<RotateCcw className="w-4 h-4" /> Reset to defaults
 						</button>
 						<button type="button" disabled={!dirty || save.isPending} onClick={() => save.mutate()}
@@ -150,24 +150,24 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 			{error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>}
 
 			{/* Money model */}
-			<div className="bg-white rounded-xl p-5 space-y-3">
-				<p className="text-sm font-bold text-gray-900">How CTC is split</p>
+			<div className="bg-surface rounded-xl p-5 space-y-3 border border-line shadow-xs">
+				<p className="text-sm font-semibold text-fg">How CTC is split</p>
 				<div className="grid sm:grid-cols-3 gap-2">
 					{[...Object.entries(PRESETS), ['CUSTOM', { label: 'Custom', help: 'Pick each rule yourself below.', flags: {} }] as const].map(([k, p]: any) => (
-						<label key={k} className={`border rounded-xl p-3 cursor-pointer ${model === k ? 'border-brand-500 bg-brand-50/40' : 'border-gray-200 hover:bg-gray-50'}`}>
+						<label key={k} className={`border rounded-xl p-3 cursor-pointer ${model === k ? 'border-brand-500 bg-brand-50/40' : 'border-line hover:bg-surface-2'}`}>
 							<div className="flex items-center gap-2">
 								<input type="radio" name="model" checked={model === k}
 									onChange={() => { if (k === 'CUSTOM') setCustomOpen(true); else setForm((f) => ({ ...(f as Cfg), ...p.flags })); }} />
-								<span className="text-sm font-semibold text-gray-800">{p.label}</span>
+								<span className="text-sm font-semibold text-fg">{p.label}</span>
 							</div>
-							<p className="text-xs text-gray-500 mt-1">{p.help}</p>
+							<p className="text-xs text-fg-muted mt-1">{p.help}</p>
 						</label>
 					))}
 				</div>
 				{(model === 'CUSTOM' || customOpen) && (
-					<div className="space-y-2 border-t border-gray-100 pt-3">
+					<div className="space-y-2 border-t border-line pt-3">
 						{FLAG_KEYS.map((k) => (
-							<label key={k} className="flex items-center gap-2 text-sm text-gray-700">
+							<label key={k} className="flex items-center gap-2 text-sm text-fg-2">
 								<input type="checkbox" checked={!!form[k]} onChange={(e) => set(k, e.target.checked)} />
 								{FLAG_LABELS[k]}
 							</label>
@@ -177,8 +177,8 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 			</div>
 
 			{/* PF */}
-			<div className="bg-white rounded-xl p-5 space-y-4">
-				<p className="text-sm font-bold text-gray-900">Provident Fund</p>
+			<div className="bg-surface rounded-xl p-5 space-y-4 border border-line shadow-xs">
+				<p className="text-sm font-semibold text-fg">Provident Fund</p>
 				<div className="grid sm:grid-cols-3 gap-3">
 					<NumField label="PF rate (employee and employer, each)" value={form.pfRate} suffix="%" onChange={(v: any) => set('pfRate', v)} />
 					<NumField label="PF admin charge (incl. EDLI)" value={form.pfAdminRate} suffix="%" onChange={(v: any) => set('pfAdminRate', v)} />
@@ -195,15 +195,15 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 					<div className="space-y-2">
 						{form.pfCeilings.map((c, i) => (
 							<div key={i} className="flex items-center gap-2">
-								<span className="text-xs text-gray-500 w-10">From</span>
+								<span className="text-xs text-fg-muted w-10">From</span>
 								<input type="date" className={`${box} max-w-[180px]`} value={c.from}
 									onChange={(e) => set('pfCeilings', form.pfCeilings.map((x, j) => (j === i ? { ...x, from: e.target.value } : x)))} />
-								<span className="text-xs text-gray-500">₹</span>
+								<span className="text-xs text-fg-muted">₹</span>
 								<input type="number" min={1} className={`${box} max-w-[160px]`} value={c.ceiling}
 									onChange={(e) => set('pfCeilings', form.pfCeilings.map((x, j) => (j === i ? { ...x, ceiling: e.target.value } : x)))} />
 								<button type="button" aria-label="Remove ceiling" disabled={form.pfCeilings.length < 2}
 									onClick={() => set('pfCeilings', form.pfCeilings.filter((_, j) => j !== i))}
-									className="p-2 text-gray-400 hover:text-red-500 disabled:opacity-30"><Trash2 className="w-4 h-4" /></button>
+									className="p-2 text-fg-subtle hover:text-red-500 disabled:opacity-30"><Trash2 className="w-4 h-4" /></button>
 							</div>
 						))}
 						<button type="button" onClick={() => set('pfCeilings', [...form.pfCeilings, { from: '', ceiling: '' }])}
@@ -213,8 +213,8 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 			</div>
 
 			{/* ESI */}
-			<div className="bg-white rounded-xl p-5 space-y-4">
-				<p className="text-sm font-bold text-gray-900">ESI</p>
+			<div className="bg-surface rounded-xl p-5 space-y-4 border border-line shadow-xs">
+				<p className="text-sm font-semibold text-fg">ESI</p>
 				<div className="grid sm:grid-cols-3 gap-3">
 					<NumField label="Employee rate" value={form.esiEmployeeRate} suffix="%" onChange={(v: any) => set('esiEmployeeRate', v)} />
 					<NumField label="Employer rate" value={form.esiEmployerRate} suffix="%" onChange={(v: any) => set('esiEmployerRate', v)} />
@@ -222,7 +222,7 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 						<label className={lbl}>Applies while monthly gross is at most</label>
 						<input type="number" min={1} className={box} disabled={form.esiCeiling === null} value={form.esiCeiling ?? ''}
 							onChange={(e) => set('esiCeiling', e.target.value)} />
-						<label className="flex items-center gap-2 text-xs text-gray-600 mt-1.5">
+						<label className="flex items-center gap-2 text-xs text-fg-2 mt-1.5">
 							<input type="checkbox" checked={form.esiCeiling === null}
 								onChange={(e) => set('esiCeiling', e.target.checked ? null : 21000)} /> No limit
 						</label>
@@ -231,26 +231,26 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 			</div>
 
 			{/* PT */}
-			<div className="bg-white rounded-xl p-5 space-y-3">
-				<p className="text-sm font-bold text-gray-900">Professional Tax slabs (monthly)</p>
-				<p className="text-xs text-gray-500 flex items-start gap-1.5"><Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+			<div className="bg-surface rounded-xl p-5 space-y-3 border border-line shadow-xs">
+				<p className="text-sm font-semibold text-fg">Professional Tax slabs (monthly)</p>
+				<p className="text-xs text-fg-muted flex items-start gap-1.5"><Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
 					The first slab whose upper limit is not below the monthly pay applies. The last slab covers everything above. For a state without PT, keep one slab with amount 0.</p>
 				<div className="space-y-2">
 					{form.ptSlabs.map((s, i) => {
 						const last = i === form.ptSlabs.length - 1;
 						return (
 							<div key={i} className="flex items-center gap-2">
-								<span className="text-xs text-gray-500 w-24">{last ? 'Above that' : 'Pay up to ₹'}</span>
+								<span className="text-xs text-fg-muted w-24">{last ? 'Above that' : 'Pay up to ₹'}</span>
 								{last ? <div className="max-w-[160px] w-full" /> : (
 									<input type="number" min={0} className={`${box} max-w-[160px]`} value={s.upTo ?? ''}
 										onChange={(e) => set('ptSlabs', form.ptSlabs.map((x, j) => (j === i ? { ...x, upTo: e.target.value } : x)))} />
 								)}
-								<span className="text-xs text-gray-500">PT ₹</span>
+								<span className="text-xs text-fg-muted">PT ₹</span>
 								<input type="number" min={0} className={`${box} max-w-[120px]`} value={s.amount}
 									onChange={(e) => set('ptSlabs', form.ptSlabs.map((x, j) => (j === i ? { ...x, amount: e.target.value } : x)))} />
 								<button type="button" aria-label="Remove slab" disabled={form.ptSlabs.length < 2}
 									onClick={() => set('ptSlabs', form.ptSlabs.filter((_, j) => j !== i).map((x, j, a) => (j === a.length - 1 ? { ...x, upTo: null } : x)))}
-									className="p-2 text-gray-400 hover:text-red-500 disabled:opacity-30"><Trash2 className="w-4 h-4" /></button>
+									className="p-2 text-fg-subtle hover:text-red-500 disabled:opacity-30"><Trash2 className="w-4 h-4" /></button>
 							</div>
 						);
 					})}

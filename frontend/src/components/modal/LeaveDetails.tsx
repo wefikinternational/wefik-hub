@@ -14,7 +14,7 @@ export function LeaveDetailsModal({ isOpen, leave, onClose, onApprove, onReject,
         switch (status) {
             case 'APPROVED': return 'text-emerald-500 bg-emerald-50 border-emerald-200';
             case 'REJECTED': return 'text-red-500 bg-red-50 border-red-200';
-            case 'CANCELLED': return 'text-gray-500 bg-gray-50 border-gray-200';
+            case 'CANCELLED': return 'text-fg-muted bg-surface-2 border-line';
             default: return 'text-amber-500 bg-amber-50 border-amber-200';
         }
     };
@@ -73,14 +73,14 @@ export function LeaveDetailsModal({ isOpen, leave, onClose, onApprove, onReject,
 
     return (
         <div className="fixed inset-0 bg-gray-900/40 flex items-center justify-center z-[120] p-4 animate-in fade-in duration-200">
-            <div className="bg-white animate-scale-up rounded-md  max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-300">
+            <div className="bg-surface animate-scale-up rounded-md  max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-300">
 
                 {/* Header */}
-                <div className="px-6 py-4 flex items-center justify-between border-b border-gray-100 shrink-0">
-                    <h2 className="text-xl font-medium text-gray-800 flex items-center gap-2">
+                <div className="px-6 py-4 flex items-center justify-between border-b border-line shrink-0">
+                    <h2 className="text-xl font-medium text-fg flex items-center gap-2">
                         Leave Details
                     </h2>
-                    <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors text-gray-400 hover:text-gray-700">
+                    <button onClick={onClose} className="p-1.5 hover:bg-surface-3 rounded-lg transition-colors text-fg-subtle hover:text-fg-2">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
@@ -95,19 +95,19 @@ export function LeaveDetailsModal({ isOpen, leave, onClose, onApprove, onReject,
                                 <img
                                     src={leave.employee?.profilePhoto || getAvatarUrl(`${leave.employee?.firstName} ${leave.employee?.lastName}`)}
                                     alt={`${leave.employee?.firstName}`}
-                                    className="w-10 h-10 rounded-full object-cover shadow-sm border border-gray-100"
+                                    className="w-10 h-10 rounded-full object-cover shadow-sm border border-line"
                                 />
                                 <div>
-                                    <p className="text-[15px] font-semibold text-gray-900 leading-tight">
+                                    <p className="text-[15px] font-semibold text-fg leading-tight">
                                         {leave.employee?.firstName} {leave.employee?.lastName}
                                     </p>
-                                    <p className="text-[13px] text-gray-500 mt-0.5">{leave.employee?.department?.name || 'No Department'}</p>
+                                    <p className="text-[13px] text-fg-muted mt-0.5">{leave.employee?.department?.name || 'No Department'}</p>
                                 </div>
                             </div>
                         ) : (
                             <div>
-                                <p className="text-[13px] font-semibold text-gray-500 mb-0.5">Leave Type</p>
-                                <p className="text-[15px] font-medium text-gray-900">{leave.leaveType}</p>
+                                <p className="text-[13px] font-semibold text-fg-muted mb-0.5">Leave Type</p>
+                                <p className="text-[15px] font-medium text-fg">{leave.leaveType}</p>
                             </div>
                         )}
 
@@ -118,32 +118,32 @@ export function LeaveDetailsModal({ isOpen, leave, onClose, onApprove, onReject,
 
                     {/* Leave Type for HR view */}
                     {leave.employee && (
-                        <div className="flex items-center justify-between py-3 border-b border-gray-100">
-                            <span className="text-[14px] text-gray-500">Leave Type</span>
-                            <span className="text-[14px] font-medium text-gray-900">{leave.leaveType}</span>
+                        <div className="flex items-center justify-between py-3 border-b border-line">
+                            <span className="text-[14px] text-fg-muted">Leave Type</span>
+                            <span className="text-[14px] font-medium text-fg">{leave.leaveType}</span>
                         </div>
                     )}
 
                     {/* Dates Grid */}
                     <div className="grid grid-cols-2 gap-4">
-                        <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/50">
-                            <p className="text-[12px] font-medium text-gray-500 mb-1">From</p>
-                            <p className="text-[15px] font-semibold text-gray-900">{format(new Date(leave.fromDate), 'dd MMM yyyy')}</p>
+                        <div className="p-4 rounded-xl border border-line bg-surface-2/50">
+                            <p className="text-[12px] font-medium text-fg-muted mb-1">From</p>
+                            <p className="text-[15px] font-semibold text-fg">{format(new Date(leave.fromDate), 'dd MMM yyyy')}</p>
                         </div>
-                        <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/50">
-                            <p className="text-[12px] font-medium text-gray-500 mb-1">To</p>
-                            <p className="text-[15px] font-semibold text-gray-900">{format(new Date(leave.toDate), 'dd MMM yyyy')}</p>
+                        <div className="p-4 rounded-xl border border-line bg-surface-2/50">
+                            <p className="text-[12px] font-medium text-fg-muted mb-1">To</p>
+                            <p className="text-[15px] font-semibold text-fg">{format(new Date(leave.toDate), 'dd MMM yyyy')}</p>
                         </div>
                     </div>
 
                     {/* Duration */}
-                    <div className="flex items-center justify-between py-4 border-b border-gray-100">
+                    <div className="flex items-center justify-between py-4 border-b border-line">
                         <div className="flex items-center gap-2">
-                            <Clock className="w-4 h-4 text-gray-400" />
-                            <span className="text-[14px] text-gray-500">Total Duration</span>
+                            <Clock className="w-4 h-4 text-fg-subtle" />
+                            <span className="text-[14px] text-fg-muted">Total Duration</span>
                         </div>
                         <div className="text-right flex items-center gap-2">
-                            <span className="text-[15px] font-semibold text-gray-900">
+                            <span className="text-[15px] font-semibold text-fg">
                                 {leave.days} {leave.days === 1 ? 'Day' : 'Days'}
                             </span>
                             {leave.isHalfDay && (
@@ -156,24 +156,24 @@ export function LeaveDetailsModal({ isOpen, leave, onClose, onApprove, onReject,
 
                     {/* Reason */}
                     <div className="space-y-2">
-                        <p className="text-[13px] font-medium text-gray-500">Reason</p>
-                        <p className="text-[14px] text-gray-800 bg-gray-50 p-3 rounded-lg border border-gray-100">
-                            {leave.reason || <span className="text-gray-400 italic">No reason provided</span>}
+                        <p className="text-[13px] font-medium text-fg-muted">Reason</p>
+                        <p className="text-[14px] text-fg bg-surface-2 p-3 rounded-lg border border-line">
+                            {leave.reason || <span className="text-fg-subtle italic">No reason provided</span>}
                         </p>
                     </div>
 
                     {/* Approved By / Rejected By */}
                     {(leave.approvedBy || leave.reviewerName || leave.approvedByUser) && (
-                        <div className="flex items-center justify-between py-3 border-t border-b border-gray-100">
-                            <span className="text-[14px] text-gray-500">
+                        <div className="flex items-center justify-between py-3 border-t border-b border-line">
+                            <span className="text-[14px] text-fg-muted">
                                 {leave.status === 'REJECTED' ? 'Rejected By' : leave.status === 'APPROVED' ? 'Approved By' : 'Reviewed By'}
                             </span>
                             <div className="text-right">
-                                <p className="text-[14px] font-semibold text-gray-900">
+                                <p className="text-[14px] font-semibold text-fg">
                                     {leave.reviewerName || leave.approvedByUser?.name || leave.approvedBy}
                                 </p>
                                 {(leave.reviewerEmail || leave.approvedByUser?.email) && (
-                                    <p className="text-[12px] text-gray-400">
+                                    <p className="text-[12px] text-fg-subtle">
                                         {leave.reviewerEmail || leave.approvedByUser?.email}
                                     </p>
                                 )}
@@ -194,7 +194,7 @@ export function LeaveDetailsModal({ isOpen, leave, onClose, onApprove, onReject,
                     {/* Attachments */}
                     {leave.files && leave.files.length > 0 && (
                         <div className="space-y-2">
-                            <p className="text-[13px] font-medium text-gray-500">Attachments</p>
+                            <p className="text-[13px] font-medium text-fg-muted">Attachments</p>
                             <div className="grid gap-2">
                                 {leave.files.map((file: any, idx: number) => {
                                     const fileUrl = typeof file === 'string'
@@ -210,18 +210,18 @@ export function LeaveDetailsModal({ isOpen, leave, onClose, onApprove, onReject,
                                             key={idx}
                                             onClick={() => handleDownload(fileUrl, fileName)}
                                             disabled={downloading === fileUrl}
-                                            className="flex items-center text-left gap-3 p-3 bg-white border border-gray-200 rounded-lg hover:border-brand-300 hover:bg-brand-50 transition-colors group w-full disabled:opacity-50 disabled:cursor-wait overflow-hidden"
+                                            className="flex items-center text-left gap-3 p-3 bg-surface border border-line rounded-lg hover:border-brand-300 hover:bg-brand-50 transition-colors group w-full disabled:opacity-50 disabled:cursor-wait overflow-hidden"
                                         >
-                                            <FileText className="w-5 h-5 text-gray-400 group-hover:text-brand-500 shrink-0" />
+                                            <FileText className="w-5 h-5 text-fg-subtle group-hover:text-brand-500 shrink-0" />
                                             <div className="min-w-0 flex-1">
-                                                <p className="text-[13px] font-medium text-gray-900 truncate">
+                                                <p className="text-[13px] font-medium text-fg truncate">
                                                     {fileName}
                                                 </p>
-                                                <p className="text-[12px] text-gray-500">
+                                                <p className="text-[12px] text-fg-muted">
                                                     {fileSize ? `${(fileSize / 1024).toFixed(1)} KB` : 'Click to view'}
                                                 </p>
                                             </div>
-                                            <ExternalLink className="w-4 h-4 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                                            <ExternalLink className="w-4 h-4 text-fg-subtle opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                                         </button>
                                     );
                                 })}
@@ -232,14 +232,14 @@ export function LeaveDetailsModal({ isOpen, leave, onClose, onApprove, onReject,
                 </div>
 
                 {/* Footer */}
-                <div className="bg-gray-50/50 p-4 md:px-6 md:py-4 border-t border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shrink-0">
-                    <p className="text-[11px] md:text-[12px] text-gray-400 order-2 md:order-1">
+                <div className="bg-surface-2/50 p-4 md:px-6 md:py-4 border-t border-line flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shrink-0">
+                    <p className="text-[11px] md:text-[12px] text-fg-subtle order-2 md:order-1">
                         Submitted on {format(new Date(leave.createdAt), 'dd MMM yyyy, hh:mm a')}
                     </p>
                     <div className="flex flex-row items-center gap-2 md:gap-3 w-full md:w-auto order-1 md:order-2">
                         <Button
                             onClick={onClose}
-                            className="flex-1 md:flex-none bg-gray-100 hover:bg-gray-200 border border-gray-200 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors py-2 md:py-2.5"
+                            className="flex-1 md:flex-none bg-surface-3 hover:bg-surface-4 border border-line text-fg-2 hover:bg-surface-2 rounded-lg transition-colors py-2 md:py-2.5"
                             label='Cancel'
                         />
                         {onWithdraw && leave.status === 'APPROVED' && (
@@ -248,7 +248,7 @@ export function LeaveDetailsModal({ isOpen, leave, onClose, onApprove, onReject,
                                     onClose();
                                     onWithdraw(leave.id);
                                 }}
-                                className="flex-1 md:flex-none px-4 md:px-5 py-2 md:py-2.5 text-sm font-medium bg-white border border-amber-200 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+                                className="flex-1 md:flex-none px-4 md:px-5 py-2 md:py-2.5 text-sm font-medium bg-surface border border-amber-200 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
                             >
                                 Withdraw
                             </button>

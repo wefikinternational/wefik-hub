@@ -67,26 +67,26 @@ function ReadOnlyList({ assets, hideEmpty }: { assets: any[]; hideEmpty?: boolea
         if (hideEmpty) return null;
         return (
             <div className="text-center py-10">
-                <Package className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-                <p className="text-gray-500">No company assets have been issued.</p>
+                <Package className="w-8 h-8 text-fg-subtle mx-auto mb-2" />
+                <p className="text-fg-muted">No company assets have been issued.</p>
             </div>
         );
     }
     return (
         <div className="space-y-4">
             {assets.map((a) => (
-                <div key={a.id} className="border border-gray-100 rounded-lg p-4 sm:p-5 bg-gray-50/30">
+                <div key={a.id} className="border border-line rounded-lg p-4 sm:p-5 bg-surface-2/30">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <p className="font-semibold text-gray-900">{a.name}</p>
+                        <p className="font-semibold text-fg">{a.name}</p>
                         <StatusPill returnedOn={a.returnedOn} />
                     </div>
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-3 text-sm">
-                        <div><p className="text-xs text-gray-500">Serial / ID no.</p><p className="text-gray-900">{a.serialNo || '—'}</p></div>
-                        <div><p className="text-xs text-gray-500">Issued on</p><p className="text-gray-900">{show(a.issuedOn)}</p></div>
-                        <div><p className="text-xs text-gray-500">Condition</p><p className="text-gray-900">{a.condition || '—'}</p></div>
-                        <div><p className="text-xs text-gray-500">Returned on</p><p className="text-gray-900">{show(a.returnedOn)}</p></div>
+                        <div><p className="text-xs text-fg-muted">Serial / ID no.</p><p className="text-fg">{a.serialNo || '—'}</p></div>
+                        <div><p className="text-xs text-fg-muted">Issued on</p><p className="text-fg">{show(a.issuedOn)}</p></div>
+                        <div><p className="text-xs text-fg-muted">Condition</p><p className="text-fg">{a.condition || '—'}</p></div>
+                        <div><p className="text-xs text-fg-muted">Returned on</p><p className="text-fg">{show(a.returnedOn)}</p></div>
                         {(a.details || []).map((d: any, i: number) => (
-                            <div key={i}><p className="text-xs text-gray-500">{d.key}</p><p className="text-gray-900">{d.value || '—'}</p></div>
+                            <div key={i}><p className="text-xs text-fg-muted">{d.key}</p><p className="text-fg">{d.value || '—'}</p></div>
                         ))}
                     </div>
                 </div>
@@ -128,14 +128,14 @@ export default function EmployeeAssetsTab({
 
     if (query.isLoading) {
         return (
-            <div className="flex items-center justify-center py-12 text-gray-400">
+            <div className="flex items-center justify-center py-12 text-fg-subtle">
                 <Loader2 className="w-5 h-5 animate-spin" />
             </div>
         );
     }
     if (query.isError) {
         return (
-            <div className="text-center py-10 text-sm text-gray-500">
+            <div className="text-center py-10 text-sm text-fg-muted">
                 You don&apos;t have access to company assets, or they could not be loaded.
             </div>
         );
@@ -145,9 +145,9 @@ export default function EmployeeAssetsTab({
     if (mode === 'view') {
         return (
             <div className="animate-fade-in">
-                <div className="bg-white rounded-2xl p-4 sm:p-6">
-                    <h3 className="text-lg font-bold text-gray-900 mb-1">{self ? 'My Assets' : 'Company Assets'}</h3>
-                    <p className="text-sm text-gray-500 mb-4 sm:mb-6">
+                <div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+                    <h3 className="text-lg font-semibold text-fg mb-1">{self ? 'My Assets' : 'Company Assets'}</h3>
+                    <p className="text-sm text-fg-muted mb-4 sm:mb-6">
                         {self ? 'Items the company has issued to you. Contact HR for any change.' : 'Items issued to this employee.'}
                     </p>
                     <ReadOnlyList assets={legacy} hideEmpty={invItems.length > 0} />
@@ -163,8 +163,8 @@ export default function EmployeeAssetsTab({
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2">
-                <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest">Company Assets</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
+                <h3 className="text-xs font-semibold text-fg-muted uppercase tracking-widest">Company Assets</h3>
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
                     <Lock className="w-3 h-3" /> Visible to HR &amp; Admin only
                 </span>
@@ -180,7 +180,7 @@ export default function EmployeeAssetsTab({
                 </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-600">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-2 px-4 py-3 text-sm text-fg-2">
                 <span>To assign or return assets, use Asset Inventory under Workplace.</span>
                 <button
                     type="button"
@@ -195,16 +195,16 @@ export default function EmployeeAssetsTab({
 
             {legacy.length > 0 && (
                 <div>
-                    <div className="flex items-center gap-2 border-b border-gray-100 pb-2 mb-3">
-                        <Package className="w-4 h-4 text-gray-400" />
-                        <h4 className="text-xs font-bold text-gray-500 uppercase tracking-widest">Earlier records (read-only)</h4>
+                    <div className="flex items-center gap-2 border-b border-line pb-2 mb-3">
+                        <Package className="w-4 h-4 text-fg-subtle" />
+                        <h4 className="text-xs font-semibold text-fg-muted uppercase tracking-widest">Earlier records (read-only)</h4>
                     </div>
                     <ReadOnlyList assets={legacy} />
                 </div>
             )}
 
             {legacy.length === 0 && invItems.length === 0 && (
-                <div className="text-center py-8 text-gray-500 text-sm">No assets assigned to this employee.</div>
+                <div className="text-center py-8 text-fg-muted text-sm">No assets assigned to this employee.</div>
             )}
         </div>
     );

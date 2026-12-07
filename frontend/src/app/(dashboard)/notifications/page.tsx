@@ -93,14 +93,14 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
+    <div className="flex flex-col min-h-screen bg-surface-2">
       <Topbar title="Notifications" />
 
       <main className="flex-1 p-0 sm:p-6 md:p-8 w-full">
-        <div className="bg-white rounded-md overflow-hidden">
+        <div className="bg-surface rounded-md overflow-hidden border border-line shadow-xs">
           {notifications.length > 0 && (
-            <div className="border-b border-gray-100 flex justify-between items-center px-4 sm:px-6 lg:px-8 py-3 bg-gray-50/50">
-              <span className="text-sm font-medium text-gray-600">Recent Notifications</span>
+            <div className="border-b border-line flex justify-between items-center px-4 sm:px-6 lg:px-8 py-3 bg-surface-2/50">
+              <span className="text-sm font-medium text-fg-2">Recent Notifications</span>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => markAllAsRead.mutate()}
@@ -127,22 +127,22 @@ export default function NotificationsPage() {
           )}
 
           {isLoading ? (
-            <div className="p-8 text-center text-gray-500 font-medium">Loading notifications...</div>
+            <div className="p-8 text-center text-fg-muted font-medium">Loading notifications...</div>
           ) : notifications.length === 0 ? (
             <div className="px-6 py-12 md:py-16 text-center flex flex-col items-center">
               <div className="w-16 h-16 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mb-4">
                 <Bell className="w-8 h-8" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-1">All caught up!</h3>
-              <p className="text-gray-500">You don't have any notifications right now.</p>
+              <h3 className="text-lg font-semibold text-fg mb-1">All caught up!</h3>
+              <p className="text-fg-muted">You don't have any notifications right now.</p>
             </div>
           ) : (
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-line">
               {notifications.map((notif) => (
                 <div
                   key={notif.id}
                   onClick={() => handleNotificationClick(notif)}
-                  className={`px-4 sm:px-6 lg:px-8 py-4 flex gap-3 sm:gap-4 cursor-pointer transition-colors ${notif.isRead ? 'bg-white hover:bg-gray-50' : 'bg-brand-50/40 hover:bg-brand-50/70'}`}
+                  className={`px-4 sm:px-6 lg:px-8 py-4 flex gap-3 sm:gap-4 cursor-pointer transition-colors ${notif.isRead ? 'bg-surface hover:bg-surface-2' : 'bg-brand-50/40 hover:bg-brand-50/70'}`}
                 >
                   <div className="shrink-0 pt-1">
                     {notif.avatar ? (
@@ -160,17 +160,17 @@ export default function NotificationsPage() {
 
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between items-start">
-                      <p className={`text-xs font-semibold ${notif.isRead ? 'text-gray-600' : 'text-gray-800'}`}>
+                      <p className={`text-xs font-semibold ${notif.isRead ? 'text-fg-2' : 'text-fg'}`}>
                         {notif.title}
                       </p>
-                      <div className="flex items-center text-xs text-gray-400 whitespace-nowrap shrink-0 pt-0.5">
+                      <div className="flex items-center text-xs text-fg-subtle whitespace-nowrap shrink-0 pt-0.5">
                         <Clock className="w-3.5 h-3.5 mr-1" />
 
                         {formatDistanceToNow(new Date(notif.createdAt), { addSuffix: true })}
                       </div>
                     </div>
                     <div className="mt-1">
-                      <p className={`text-[11px] ${notif.isRead ? 'text-gray-500' : 'text-gray-700'} ${!expandedNotifs.has(notif.id) && notif.message.length > 150 ? 'line-clamp-2' : ''}`}>
+                      <p className={`text-[11px] ${notif.isRead ? 'text-fg-muted' : 'text-fg-2'} ${!expandedNotifs.has(notif.id) && notif.message.length > 150 ? 'line-clamp-2' : ''}`}>
                         {notif.message}
                       </p>
                       {notif.message.length > 150 && (
@@ -182,7 +182,7 @@ export default function NotificationsPage() {
                         </button>
                       )}
                     </div>
-                    <p className="text-[10px] text-gray-400 mt-1">
+                    <p className="text-[10px] text-fg-subtle mt-1">
                       {format(new Date(notif.createdAt), 'MMM d, yyyy h:mm a')}
                     </p>
                   </div>
@@ -196,7 +196,7 @@ export default function NotificationsPage() {
                         e.stopPropagation();
                         deleteNotification.mutate(notif.id);
                       }}
-                      className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
+                      className="p-1.5 text-fg-subtle hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
                       title="Delete notification"
                     >
                       <Trash2 className="w-4 h-4" />

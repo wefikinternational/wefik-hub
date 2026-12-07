@@ -27,19 +27,19 @@ function LevelModal({ level, onClose }: any) {
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4">
-      <div className="bg-white rounded-md w-full max-w-[420px] overflow-hidden flex flex-col">
+      <div className="bg-surface rounded-md w-full max-w-[420px] overflow-hidden flex flex-col border border-line shadow-xs">
         {/* Header */}
-        <div className="relative bg-gradient-to-r from-brand-50/80 via-white to-brand-50/30 px-6 py-5 border-b border-gray-100 flex items-start justify-between">
+        <div className="relative bg-gradient-to-r from-brand-50/80 via-surface to-brand-50/30 px-6 py-5 border-b border-line flex items-start justify-between">
           <div className="flex items-center gap-4 relative z-10">
-            <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm border border-brand-100/50">
+            <div className="w-12 h-12 bg-surface rounded-full flex items-center justify-center shadow-sm border border-brand-100/50">
               <Layers className="w-6 h-6 text-brand-600" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-gray-900">{level?.id ? 'Edit Level' : 'New Level'}</h2>
-              <p className="text-xs text-gray-500 font-medium mt-0.5">Manage your organization's hierarchy</p>
+              <h2 className="text-lg font-semibold text-fg">{level?.id ? 'Edit Level' : 'New Level'}</h2>
+              <p className="text-xs text-fg-muted font-medium mt-0.5">Manage your organization's hierarchy</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 bg-white hover:bg-gray-50 rounded-full border border-gray-100 shadow-sm text-gray-500 transition-colors z-10 relative">
+          <button onClick={onClose} className="p-1.5 bg-surface hover:bg-surface-2 rounded-full border border-line shadow-sm text-fg-muted transition-colors z-10 relative">
             <X className="w-4 h-4" />
           </button>
 
@@ -54,34 +54,34 @@ function LevelModal({ level, onClose }: any) {
         <div className="p-6 overflow-y-auto space-y-5">
           <div>
             <div className="mb-1.5">
-              <label className="block text-[13px] font-bold text-gray-700">Code *</label>
-              <p className="text-xs text-gray-500 font-medium">Internal identifier for this level</p>
+              <label className="block text-[13px] font-semibold text-fg-2">Code *</label>
+              <p className="text-xs text-fg-muted font-medium">Internal identifier for this level</p>
             </div>
-            <Input value={code} onChange={e => setCode(e.target.value)} placeholder="e.g. L1" className="border-gray-300" />
+            <Input value={code} onChange={e => setCode(e.target.value)} placeholder="e.g. L1" className="border-line-strong" />
           </div>
 
           <div>
             <div className="mb-1.5">
-              <label className="block text-[13px] font-bold text-gray-700">Name *</label>
-              <p className="text-xs text-gray-500 font-medium">Display name for this level</p>
+              <label className="block text-[13px] font-semibold text-fg-2">Name *</label>
+              <p className="text-xs text-fg-muted font-medium">Display name for this level</p>
             </div>
-            <Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Junior" className="border-gray-300" />
+            <Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Junior" className="border-line-strong" />
           </div>
 
           <div>
             <div className="mb-1.5">
-              <label className="block text-[13px] font-bold text-gray-700">Rank *</label>
-              <p className="text-xs text-gray-500 font-medium">Numeric order (1 is lowest)</p>
+              <label className="block text-[13px] font-semibold text-fg-2">Rank *</label>
+              <p className="text-xs text-fg-muted font-medium">Numeric order (1 is lowest)</p>
             </div>
-            <Input type="number" min={1} value={rank} onChange={e => setRank(+e.target.value)} className="border-gray-300" />
+            <Input type="number" min={1} value={rank} onChange={e => setRank(+e.target.value)} className="border-line-strong" />
           </div>
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-gray-100 flex gap-3 justify-end bg-gray-50/50">
+        <div className="px-6 py-4 border-t border-line flex gap-3 justify-end bg-surface-2/50">
           <button
             onClick={onClose}
-            className="px-5 py-2 cursor-pointer font-bold border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-100 transition-colors bg-white shadow-sm"
+            className="px-5 py-2 cursor-pointer font-semibold border border-line-strong text-fg-2 text-sm rounded-lg hover:bg-surface-3 transition-colors bg-surface shadow-sm"
           >
             Cancel
           </button>
@@ -90,7 +90,7 @@ function LevelModal({ level, onClose }: any) {
             disabled={!name || !code || !rank || mutation.isPending}
             label={mutation.isPending ? 'Saving…' : (level?.id ? 'Save Changes' : 'Create Level')}
             icon={!mutation.isPending && <Save className="w-4 h-4" />}
-            className="text-white px-5 py-2 font-bold shadow-sm"
+            className="text-white px-5 py-2 font-semibold shadow-sm"
           />
         </div>
       </div>
@@ -134,26 +134,26 @@ export default function LevelsTab() {
 
       {isLoading ? (
         <div className="animate-pulse space-y-3">
-          {[...Array(3)].map((_, i) => <div key={i} className="h-16 bg-gray-100 rounded-lg" />)}
+          {[...Array(3)].map((_, i) => <div key={i} className="h-16 bg-surface-3 rounded-lg" />)}
         </div>
       ) : (
-        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+        <div className="bg-surface border border-line rounded-lg overflow-hidden">
           <div className="overflow-x-auto custom-scrollbar">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <table className="min-w-full divide-y divide-line">
+              <thead className="bg-surface-2">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rank</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Code</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                  {canEdit && <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>}
+                  <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Rank</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Code</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Name</th>
+                  {canEdit && <th className="px-6 py-3 text-right text-xs font-medium text-fg-muted uppercase tracking-wider">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="bg-surface divide-y divide-line">
                 {levels?.map((lvl: any) => (
                   <tr key={lvl.id}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{lvl.rank}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{lvl.code}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{lvl.name}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-fg-muted">{lvl.rank}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-fg">{lvl.code}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-fg-muted">{lvl.name}</td>
                     {canEdit && (
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <button onClick={() => setModal(lvl)} className="text-brand-600 hover:text-brand-900 mr-4">Edit</button>
@@ -164,7 +164,7 @@ export default function LevelsTab() {
                 ))}
                 {!levels?.length && (
                   <tr>
-                    <td colSpan={canEdit ? 4 : 3} className="px-6 py-8 text-center text-gray-500 text-sm">
+                    <td colSpan={canEdit ? 4 : 3} className="px-6 py-8 text-center text-fg-muted text-sm">
                       No levels configured yet.
                     </td>
                   </tr>

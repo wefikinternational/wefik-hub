@@ -42,13 +42,13 @@ export default function SetupChecklist() {
   if (!data.steps || data.steps.length === 0) return null;
 
   return (
-    <div className="mx-5 mt-4 bg-white rounded-xl border border-brand-200 overflow-hidden shadow-sm">
+    <div className="mx-5 mt-4 bg-surface rounded-xl border border-brand-200 overflow-hidden shadow-sm">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-3 bg-brand-50 border-b border-brand-100">
         <div className="flex-1">
           <div className="flex items-center gap-2">
             <p className="text-sm font-semibold text-brand-900">🚀 Get Started with WefikHR</p>
-            <span className="text-xs font-bold text-brand-700 bg-brand-100 px-2 py-0.5 rounded-full">
+            <span className="text-xs font-semibold text-brand-700 bg-brand-100 px-2 py-0.5 rounded-full">
               {data.completed}/{data.total}
             </span>
           </div>
@@ -75,7 +75,7 @@ export default function SetupChecklist() {
           {data.steps.map((step: any) => (
             <div key={step.key}
               className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-all ${
-                step.done ? 'bg-emerald-50' : 'bg-gray-50'
+                step.done ? 'bg-emerald-50' : 'bg-surface-2'
               }`}>
 
               {/* Tick button — click to manually mark done */}
@@ -90,11 +90,11 @@ export default function SetupChecklist() {
                 }`}>
                 {step.done
                   ? <CheckCircle className="w-4 h-4 text-emerald-500" />
-                  : <Circle className="w-4 h-4 text-gray-300 hover:text-brand-400" />}
+                  : <Circle className="w-4 h-4 text-fg-subtle hover:text-brand-400" />}
               </button>
 
               {/* Label */}
-              <span className={`text-xs flex-1 ${step.done ? 'text-emerald-700 line-through' : 'text-gray-700'}`}>
+              <span className={`text-xs flex-1 ${step.done ? 'text-emerald-700 line-through' : 'text-fg-2'}`}>
                 {step.label}
               </span>
 
@@ -113,8 +113,8 @@ export default function SetupChecklist() {
 
       {/* Footer hint */}
       {!collapsed && (
-        <div className="px-4 py-2 border-t border-gray-100 bg-gray-50">
-          <p className="text-[10px] text-gray-400">
+        <div className="px-4 py-2 border-t border-line bg-surface-2">
+          <p className="text-[10px] text-fg-subtle">
             Steps are marked automatically when you complete them. Click the ○ circle to mark manually.
           </p>
         </div>

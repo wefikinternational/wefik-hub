@@ -85,12 +85,12 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
   };
 
   return (
-    <div className="bg-white rounded-lg shadow mt-6">
-      <div className="p-5 border-b border-gray-100 space-y-4">
+    <div className="bg-surface rounded-lg shadow mt-6">
+      <div className="p-5 border-b border-line space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-base font-extrabold text-gray-900">{isHR ? 'Daily Attendance Log' : 'My Attendance Log'}</h2>
-            <p className="text-xs text-gray-400 mt-0.5">
+            <h2 className="text-[15px]  font-medium text-fg">{isHR ? 'Daily Attendance Log' : 'My Attendance Log'}</h2>
+            <p className="text-xs text-fg-subtle mt-0.5">
               {isHR ? 'Manage and monitor daily attendance logs across the organization.' : 'View your detailed attendance history.'}
             </p>
           </div>
@@ -101,7 +101,7 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
                 type="date"
                 value={date}
                 onChange={e => { setDate(e.target.value); setPage(1); }}
-                className="text-xs font-bold border border-gray-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white cursor-pointer"
+                className="text-xs font-semibold border border-line rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-surface cursor-pointer"
               />
             )}
             {!isHR && (
@@ -112,7 +112,7 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
                   const [y, m] = e.target.value.split('-');
                   setDate(`${y}-${m}-01`);
                 }}
-                className="text-xs font-bold border border-gray-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white cursor-pointer"
+                className="text-xs font-semibold border border-line rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-surface cursor-pointer"
               />
             )}
           </div>
@@ -121,19 +121,19 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
         <div className="flex flex-col sm:flex-row gap-3">
           {isHR && (
             <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 transform -translate-y-1/2 text-fg-subtle" />
               <Input
                 type="text"
                 placeholder="Search employee by name or code..."
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="w-full text-xs border border-gray-200 rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-gray-50/50 focus:bg-white transition-all font-medium"
+                className="w-full text-xs border border-line rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-surface-2/50 focus:bg-surface transition-all font-medium"
               />
             </div>
           )}
 
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-gray-400 shrink-0" />
+            <Filter className="w-4 h-4 text-fg-subtle shrink-0" />
             <div className="w-[140px]">
               <Select
                 value={statusFilter}
@@ -155,7 +155,7 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-gray-50/70 border-b border-gray-100 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+            <tr className="bg-surface-2/70 border-b border-line text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">
               {isHR && <th className="px-6 py-4">Employee</th>}
               {!isHR && <th className="px-6 py-4">Date</th>}
               <th className="px-6 py-4 hidden md:table-cell">Check In</th>
@@ -165,35 +165,35 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
               {isHR && <th className="px-6 py-4 text-right">Actions</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody className="divide-y divide-line">
             {isLoading ? (
               [...Array(6)].map((_, i) => (
                 <tr key={i}>
                   <td colSpan={isHR ? 6 : 5} className="px-6 py-4">
-                    <div className="h-8 bg-gray-50 rounded-xl animate-pulse" />
+                    <div className="h-8 bg-surface-2 rounded-xl animate-pulse" />
                   </td>
                 </tr>
               ))
             ) : filteredRecords.map((r: any) => {
               const config = r.status ? statusColorLocal[r.status] : null;
               return (
-                <tr key={r.id || r.date} className="hover:bg-gray-50/60 transition-colors">
+                <tr key={r.id || r.date} className="hover:bg-surface-2/60 transition-colors">
                   {isHR && (
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <img
                           src={r.employee?.profilePhoto || getAvatarUrl(`${r.employee?.firstName} ${r.employee?.lastName}`)}
                           alt=""
-                          className="w-8 h-8 rounded-full object-cover border border-gray-100"
+                          className="w-8 h-8 rounded-full object-cover border border-line"
                         />
                         <div>
-                          <p className="font-extrabold text-gray-800 text-xs flex items-center gap-2">
+                          <p className="font-semibold text-fg text-xs flex items-center gap-2">
                             {r.employee?.firstName} {r.employee?.lastName}
                             {r.employee?.id === user?.employeeId && (
-                                <span className="bg-gray-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0">You</span>
+                                <span className="bg-gray-600 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded shrink-0">You</span>
                             )}
                           </p>
-                          <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mt-0.5">
+                          <p className="text-[9px] text-fg-subtle font-semibold uppercase tracking-wider mt-0.5">
                             {r.employee?.employeeCode} · {r.employee?.department?.name || 'No Dept'}
                           </p>
                         </div>
@@ -201,38 +201,38 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
                     </td>
                   )}
                   {!isHR && (
-                    <td className="px-6 py-4 text-xs font-extrabold text-gray-800">
+                    <td className="px-6 py-4 text-xs font-semibold text-fg">
                       {format(new Date(r.date), 'dd MMM yyyy (EEE)')}
                     </td>
                   )}
-                  <td className="px-6 py-4 text-xs font-semibold text-gray-600 hidden md:table-cell">
+                  <td className="px-6 py-4 text-xs font-semibold text-fg-2 hidden md:table-cell">
                     {r.checkIn ? (
                       <div className="flex items-center gap-1.5">
                         <span>{format(new Date(r.checkIn), 'hh:mm a')}</span>
                         {r.lateMark && (
-                          <span className="text-[9px] bg-amber-50 border border-amber-100 text-amber-700 font-bold px-1.5 py-0.5 rounded">
+                          <span className="text-[9px] bg-amber-50 border border-amber-100 text-amber-700 font-semibold px-1.5 py-0.5 rounded">
                             Late
                           </span>
                         )}
                       </div>
                     ) : (
-                      <span className="text-gray-300 italic">—</span>
+                      <span className="text-fg-subtle italic">—</span>
                     )}
                   </td>
-                  <td className="px-6 py-4 text-xs font-semibold text-gray-600 hidden lg:table-cell">
-                    {r.checkOut ? format(new Date(r.checkOut), 'hh:mm a') : <span className="text-gray-300 italic">—</span>}
+                  <td className="px-6 py-4 text-xs font-semibold text-fg-2 hidden lg:table-cell">
+                    {r.checkOut ? format(new Date(r.checkOut), 'hh:mm a') : <span className="text-fg-subtle italic">—</span>}
                   </td>
-                  <td className="px-6 py-4 text-xs font-extrabold text-gray-500 hidden lg:table-cell">
+                  <td className="px-6 py-4 text-xs font-semibold text-fg-muted hidden lg:table-cell">
                     {r.totalMinutes ? (
-                      <span className="bg-gray-100 px-2 py-1 rounded-lg">
+                      <span className="bg-surface-3 px-2 py-1 rounded-lg">
                         {Math.floor(r.totalMinutes / 60)}h {r.totalMinutes % 60}m
                       </span>
                     ) : (
-                      <span className="text-gray-300 italic">—</span>
+                      <span className="text-fg-subtle italic">—</span>
                     )}
                   </td>
                   <td className="px-6 py-4">
-                    <span className={`text-[10px] font-black px-2.5 py-1 rounded-full border ${config?.bg || 'bg-gray-50 text-gray-500 border-gray-100'
+                    <span className={`text-[10px] font-semibold px-2.5 py-1 rounded-full border ${config?.bg || 'bg-surface-2 text-fg-muted border-line'
                       } ${config?.text || ''}`}>
                       {config?.label || r.status?.replace('_', ' ')}
                     </span>
@@ -244,7 +244,7 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
                           setSelectedRecord(r);
                           setIsEditModalOpen(true);
                         }}
-                        className="p-1.5 text-gray-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-colors"
+                        className="p-1.5 text-fg-subtle hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-colors"
                         title="Edit Attendance"
                       >
                         <Edit className="w-4 h-4" />
@@ -256,10 +256,10 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
             })}
             {!isLoading && filteredRecords.length === 0 && (
               <tr>
-                <td colSpan={isHR ? 6 : 5} className="px-6 py-12 text-center text-gray-400">
-                  <Clock className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-                  <p className="text-sm font-bold">No attendance logs found</p>
-                  <p className="text-xs text-gray-400 mt-0.5">Try adjusting your search or filters.</p>
+                <td colSpan={isHR ? 6 : 5} className="px-6 py-12 text-center text-fg-subtle">
+                  <Clock className="w-8 h-8 text-fg-subtle mx-auto mb-2" />
+                  <p className="text-sm font-semibold">No attendance logs found</p>
+                  <p className="text-xs text-fg-subtle mt-0.5">Try adjusting your search or filters.</p>
                 </td>
               </tr>
             )}
@@ -268,12 +268,12 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
       </div>
 
       {isHR && hrMeta?.totalPages > 1 && (
-        <div className="flex items-center justify-center px-5 py-4 bg-white border-t border-gray-100 rounded-b-lg">
+        <div className="flex items-center justify-center px-5 py-4 bg-surface border-t border-line rounded-b-lg">
           <div className="flex items-center gap-1.5">
             <button
               disabled={page <= 1}
               onClick={() => setPage(p => p - 1)}
-              className="w-8 h-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:hover:bg-transparent transition-colors text-lg"
+              className="w-8 h-8 flex items-center justify-center rounded-md border border-line-strong text-fg-2 hover:bg-surface-2 disabled:opacity-30 disabled:hover:bg-transparent transition-colors text-lg"
             >
               «
             </button>
@@ -296,7 +296,7 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
 
               return pages.map((p, i) => {
                 if (p === '...') {
-                  return <span key={`ellipsis-${i}`} className="px-1 text-gray-400">...</span>;
+                  return <span key={`ellipsis-${i}`} className="px-1 text-fg-subtle">...</span>;
                 }
                 return (
                   <button
@@ -304,7 +304,7 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
                     onClick={() => setPage(p as number)}
                     className={`w-8 h-8 flex items-center justify-center rounded-md border text-sm transition-colors ${page === p
                         ? 'border-brand-500 text-brand-600 font-bold bg-brand-50/50'
-                        : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                        : 'border-line-strong text-fg-2 hover:bg-surface-2'
                       }`}
                   >
                     {p}
@@ -316,7 +316,7 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
             <button
               disabled={page >= hrMeta.totalPages}
               onClick={() => setPage(p => p + 1)}
-              className="w-8 h-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:hover:bg-transparent transition-colors text-lg"
+              className="w-8 h-8 flex items-center justify-center rounded-md border border-line-strong text-fg-2 hover:bg-surface-2 disabled:opacity-30 disabled:hover:bg-transparent transition-colors text-lg"
             >
               »
             </button>

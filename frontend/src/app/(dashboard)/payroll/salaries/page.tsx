@@ -66,7 +66,7 @@ function RevisionDrawer({ employee, onClose }: { employee: any; onClose: () => v
     const DiffIcon = ({ old: o, nw }: { old: number; nw: number }) => {
         if (nw > o) return <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />;
         if (nw < o) return <TrendingDown className="w-3.5 h-3.5 text-red-400" />;
-        return <Minus className="w-3.5 h-3.5 text-gray-300" />;
+        return <Minus className="w-3.5 h-3.5 text-fg-subtle" />;
     };
 
     return (
@@ -75,18 +75,18 @@ function RevisionDrawer({ employee, onClose }: { employee: any; onClose: () => v
             <div className="flex-1 bg-black/30" onClick={onClose} />
 
             {/* Drawer */}
-            <div className="w-full sm:w-[480px] max-w-[100vw] shrink-0 bg-white shadow-2xl flex flex-col h-full overflow-hidden">
+            <div className="w-full sm:w-[480px] max-w-[100vw] shrink-0 bg-surface shadow-2xl flex flex-col h-full overflow-hidden">
                 {/* Header */}
-                <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+                <div className="px-5 py-4 border-b border-line flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <img src={employee.profilePhoto || getAvatarUrl(`${employee.firstName} ${employee.lastName}`)} alt=""
                             className="w-8 h-8 rounded-full object-cover" />
                         <div>
-                            <p className="text-sm font-semibold text-gray-900">{employee.firstName} {employee.lastName}</p>
-                            <p className="text-xs text-gray-400">{employee.employeeCode} · Salary History</p>
+                            <p className="text-sm font-semibold text-fg">{employee.firstName} {employee.lastName}</p>
+                            <p className="text-xs text-fg-subtle">{employee.employeeCode} · Salary History</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400">
+                    <button onClick={onClose} className="p-1.5 hover:bg-surface-3 rounded-lg text-fg-subtle">
                         <X className="w-4 h-4" />
                     </button>
                 </div>
@@ -99,19 +99,19 @@ function RevisionDrawer({ employee, onClose }: { employee: any; onClose: () => v
                                 <p className="text-xs font-semibold text-indigo-900 uppercase tracking-wide">
                                     Current Revision (v{currentRev.versionNumber})
                                 </p>
-                                <span className="text-[10px] bg-indigo-600 text-white px-2 py-0.5 rounded-full font-medium">
+                                <span className="text-[10px] bg-brand-600 text-white px-2 py-0.5 rounded-full font-medium">
                                     Approved & Active
                                 </span>
                             </div>
                             <div className="flex justify-between items-baseline mb-3">
                                 <span className="text-xs text-indigo-700">Annual CTC Target</span>
-                                <span className="text-base font-bold text-indigo-950">{INR(Number(currentRev.annualCtc))}</span>
+                                <span className="text-base font-semibold text-indigo-950">{INR(Number(currentRev.annualCtc))}</span>
                             </div>
                             <div className="space-y-3 text-xs mb-3 border-t border-indigo-100 pt-2.5">
                                 {/* Earnings */}
                                 {currentEarnings.length > 0 && (
                                     <div>
-                                        <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider mb-1">Earnings</p>
+                                        <p className="text-[10px] font-semibold text-emerald-700 uppercase tracking-wider mb-1">Earnings</p>
                                         <div className="space-y-1 pl-1">
                                             {currentEarnings.map((item: any) => (
                                                 <div key={item.code || item.name} className="flex justify-between items-center">
@@ -125,7 +125,7 @@ function RevisionDrawer({ employee, onClose }: { employee: any; onClose: () => v
                                 {/* Deductions */}
                                 {currentDeductions.length > 0 && (
                                     <div className="border-t border-indigo-100/60 pt-2">
-                                        <p className="text-[10px] font-bold text-red-600 uppercase tracking-wider mb-1">Deductions</p>
+                                        <p className="text-[10px] font-semibold text-red-600 uppercase tracking-wider mb-1">Deductions</p>
                                         <div className="space-y-1 pl-1">
                                             {currentDeductions.map((item: any) => (
                                                 <div key={item.code || item.name} className="flex justify-between items-center">
@@ -148,17 +148,17 @@ function RevisionDrawer({ employee, onClose }: { employee: any; onClose: () => v
                     {/* Revision timeline */}
                     <div>
                         <div className="flex items-center gap-2 mb-3">
-                            <History className="w-4 h-4 text-gray-400" />
-                            <p className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Revision History</p>
+                            <History className="w-4 h-4 text-fg-subtle" />
+                            <p className="text-xs font-semibold text-fg-2 uppercase tracking-wide">Revision History</p>
                             {revList.length > 0 && (
-                                <span className="text-[10px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded-full">{revList.length} revision{revList.length > 1 ? 's' : ''}</span>
+                                <span className="text-[10px] bg-surface-3 text-fg-muted px-1.5 py-0.5 rounded-full">{revList.length} revision{revList.length > 1 ? 's' : ''}</span>
                             )}
                         </div>
 
                         {isLoading ? (
-                            <div className="space-y-2">{[...Array(3)].map((_, i) => <div key={i} className="h-16 bg-gray-100 rounded-lg animate-pulse" />)}</div>
+                            <div className="space-y-2">{[...Array(3)].map((_, i) => <div key={i} className="h-16 bg-surface-3 rounded-lg animate-pulse" />)}</div>
                         ) : revList.length === 0 ? (
-                            <div className="text-center py-8 text-gray-400">
+                            <div className="text-center py-8 text-fg-subtle">
                                 <History className="w-8 h-8 mx-auto mb-2 opacity-30" />
                                 <p className="text-sm">No revisions yet</p>
                                 <p className="text-xs mt-1">Revision history will appear here after the first salary update</p>
@@ -166,7 +166,7 @@ function RevisionDrawer({ employee, onClose }: { employee: any; onClose: () => v
                         ) : (
                             <div className="relative">
                                 {/* Timeline line */}
-                                <div className="absolute left-3 top-0 bottom-0 w-px bg-gray-200" />
+                                <div className="absolute left-3 top-0 bottom-0 w-px bg-surface-4" />
 
                                 <div className="space-y-4">
                                     {revList.map((rev: any) => {
@@ -179,43 +179,43 @@ function RevisionDrawer({ employee, onClose }: { employee: any; onClose: () => v
                                                 {/* Timeline dot */}
                                                 <div className="absolute left-1.5 top-3 w-3 h-3 rounded-full border-2 border-white bg-indigo-500" />
 
-                                                <div className="bg-white border border-gray-200 rounded-xl p-4 hover:shadow-md transition-shadow">
+                                                <div className="bg-surface border border-line rounded-xl p-4 hover:shadow-md transition-shadow">
                                                     {/* Rev header */}
                                                     <div className="flex items-center justify-between mb-2">
                                                         <div>
                                                             <div className="flex items-center gap-2">
-                                                                <p className="text-xs font-bold text-gray-900">Revision v{rev.versionNumber || 1}</p>
+                                                                <p className="text-xs font-semibold text-fg">Revision v{rev.versionNumber || 1}</p>
                                                                 <span className="text-[10px] bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-medium border border-indigo-100">
                                                                     {rev.status || 'APPROVED'}
                                                                 </span>
                                                             </div>
-                                                            <p className="text-[10px] text-gray-400 mt-0.5">
+                                                            <p className="text-[10px] text-fg-subtle mt-0.5">
                                                                 Effective {formatDate(rev.effectiveFrom)} {rev.reason ? `· ${rev.reason}` : ''}
                                                             </p>
                                                         </div>
                                                         <div className="text-right">
-                                                            <p className="text-xs font-bold text-indigo-600">{INR(ctcVal)}</p>
-                                                            <p className="text-[10px] text-gray-400">Annual CTC</p>
+                                                            <p className="text-xs font-semibold text-indigo-600">{INR(ctcVal)}</p>
+                                                            <p className="text-[10px] text-fg-subtle">Annual CTC</p>
                                                         </div>
                                                     </div>
 
                                                     {/* Items Snapshot */}
                                                     {(revEarnings.length > 0 || revDeductions.length > 0) && (
-                                                        <div className="bg-slate-50 rounded-lg p-3 border border-slate-100 mt-2 space-y-2 text-xs">
+                                                        <div className="bg-surface-2 rounded-lg p-3 border border-line mt-2 space-y-2 text-xs">
                                                             {revEarnings.length > 0 && (
                                                                 <div>
-                                                                    <p className="text-[9px] font-bold text-emerald-700 uppercase tracking-wider mb-0.5">Earnings</p>
+                                                                    <p className="text-[9px] font-semibold text-emerald-700 uppercase tracking-wider mb-0.5">Earnings</p>
                                                                     {revEarnings.map((it: any) => (
                                                                         <div key={it.code || it.name} className="flex justify-between text-[11px]">
-                                                                            <span className="text-slate-700">{it.name}</span>
-                                                                            <span className="font-semibold text-slate-900">{INR(it.amount)}</span>
+                                                                            <span className="text-fg-2">{it.name}</span>
+                                                                            <span className="font-semibold text-fg">{INR(it.amount)}</span>
                                                                         </div>
                                                                     ))}
                                                                 </div>
                                                             )}
                                                             {revDeductions.length > 0 && (
-                                                                <div className="border-t border-slate-200/60 pt-1.5">
-                                                                    <p className="text-[9px] font-bold text-red-600 uppercase tracking-wider mb-0.5">Deductions</p>
+                                                                <div className="border-t border-line/60 pt-1.5">
+                                                                    <p className="text-[9px] font-semibold text-red-600 uppercase tracking-wider mb-0.5">Deductions</p>
                                                                     {revDeductions.map((it: any) => (
                                                                         <div key={it.code || it.name} className="flex justify-between text-[11px]">
                                                                             <span className="text-red-900">{it.name}</span>
@@ -757,43 +757,43 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-gray-100">
+            <div className="bg-surface rounded-xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-line">
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-slate-50/50 shrink-0">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-surface-2/50 shrink-0">
                     <div>
-                        <h2 className="text-base font-bold text-gray-900">{existing ? 'Revise / Edit Salary Structure' : 'Set Salary Structure'}</h2>
-                        <p className="text-xs text-gray-500 mt-0.5">
-                            {existing ? 'Updating' : 'Defining'} salary structure for <span className="font-semibold text-gray-700">{employee?.firstName} {employee?.lastName}</span> ({employee?.employeeCode || 'Emp'})
+                        <h2 className="text-[15px]  font-medium text-fg">{existing ? 'Revise / Edit Salary Structure' : 'Set Salary Structure'}</h2>
+                        <p className="text-xs text-fg-muted mt-0.5">
+                            {existing ? 'Updating' : 'Defining'} salary structure for <span className="font-semibold text-fg-2">{employee?.firstName} {employee?.lastName}</span> ({employee?.employeeCode || 'Emp'})
                         </p>
                     </div>
-                    <button onClick={onClose} className="p-1.5 hover:bg-gray-200/60 rounded-lg text-gray-400 hover:text-gray-600 transition-colors">
+                    <button onClick={onClose} className="p-1.5 hover:bg-surface-4/60 rounded-lg text-fg-subtle hover:text-fg-2 transition-colors">
                         <X className="w-4 h-4" />
                     </button>
                 </div>
 
                 <div className="p-6 space-y-5 overflow-y-auto flex-1">
                     {/* Mode Segmented Switcher */}
-                    <div className="flex gap-1.5 p-1 bg-slate-100 rounded-lg border border-slate-200/60">
+                    <div className="flex gap-1.5 p-1 bg-surface-3 rounded-lg border border-line/60">
                         <button
                             type="button"
                             onClick={() => { setMode('template'); setError(''); }}
-                            className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-xs font-semibold transition-all ${mode === 'template' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                            className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-xs font-semibold transition-all ${mode === 'template' ? 'bg-surface text-brand-700 shadow-sm' : 'text-fg-2 hover:text-fg'}`}
                         >
                             <Zap className="w-3.5 h-3.5" /> Template Assignment (CTC)
                         </button>
                         <button
                             type="button"
                             onClick={() => { setMode('manual'); setError(''); }}
-                            className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-xs font-semibold transition-all ${mode === 'manual' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                            className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-xs font-semibold transition-all ${mode === 'manual' ? 'bg-surface text-brand-700 shadow-sm' : 'text-fg-2 hover:text-fg'}`}
                         >
                             <Sliders className="w-3.5 h-3.5" /> Manual / Custom Structure
                         </button>
                     </div>
 
                     {/* Common Parameters: Effective Date & Assignment Reason */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/60">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-surface-2/80 p-3.5 rounded-xl border border-line/60">
                         <div>
-                            <label className="block text-xs font-semibold text-gray-700 mb-1">Effective Date *</label>
+                            <label className="block text-xs font-semibold text-fg-2 mb-1">Effective Date *</label>
                             <Input
                                 type="date"
                                 value={effectiveFrom}
@@ -803,7 +803,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                         </div>
 
                         <div>
-                            <label className="block text-xs font-semibold text-gray-700 mb-1">Revision / Assignment Reason</label>
+                            <label className="block text-xs font-semibold text-fg-2 mb-1">Revision / Assignment Reason</label>
                             <Input
                                 type="text"
                                 value={reason}
@@ -819,7 +819,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                         <div className="space-y-4">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-indigo-50/30 p-4 rounded-xl border border-indigo-100">
                                 <div>
-                                    <label className="block text-xs font-semibold text-gray-700 mb-1">Salary Template *</label>
+                                    <label className="block text-xs font-semibold text-fg-2 mb-1">Salary Template *</label>
                                     <Select
                                         value={selectedTemplateId}
                                         onChange={(val) => {
@@ -833,9 +833,9 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-semibold text-gray-700 mb-1">Annual CTC (₹) *</label>
+                                    <label className="block text-xs font-semibold text-fg-2 mb-1">Annual CTC (₹) *</label>
                                     <div className="relative">
-                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs font-semibold">₹</span>
+                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle text-xs font-semibold">₹</span>
                                         <Input
                                             type="number"
                                             min={0}
@@ -851,8 +851,8 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                                         />
                                     </div>
                                     {ctcAnnual && parseFloat(ctcAnnual) > 0 && (
-                                        <p className="text-[10px] text-gray-500 mt-1">
-                                            Monthly CTC: <span className="font-semibold text-gray-700">{INR(parseFloat(ctcAnnual) / 12)}</span>
+                                        <p className="text-[10px] text-fg-muted mt-1">
+                                            Monthly CTC: <span className="font-semibold text-fg-2">{INR(parseFloat(ctcAnnual) / 12)}</span>
                                         </p>
                                     )}
                                 </div>
@@ -862,15 +862,15 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                                 <div className="flex items-center gap-2">
                                     {selectedTpl ? (
                                         <>
-                                            <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border ${templateRequiresPf ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
+                                            <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border ${templateRequiresPf ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-surface-3 text-fg-muted border-line'}`}>
                                                 {templateRequiresPf ? '✓ PF Included' : '✕ No PF'}
                                             </span>
-                                            <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border ${templateRequiresEsi ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
+                                            <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border ${templateRequiresEsi ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-surface-3 text-fg-muted border-line'}`}>
                                                 {templateRequiresEsi ? '✓ ESI Included' : '✕ No ESI'}
                                             </span>
                                         </>
                                     ) : (
-                                        <span className="text-xs text-slate-400">Select a template to view statutory rules</span>
+                                        <span className="text-xs text-fg-subtle">Select a template to view statutory rules</span>
                                     )}
                                 </div>
 
@@ -881,7 +881,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                                     loading={calcMutation.isPending}
                                     label="Preview Calculation"
                                     icon={<Zap className="w-3.5 h-3.5" />}
-                                    className="text-xs py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg"
+                                    className="text-xs py-2 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg"
                                 />
                             </div>
 
@@ -903,7 +903,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                             {calculated && (
                                 <div className="border border-emerald-200 bg-emerald-50/30 rounded-xl p-4 space-y-3">
                                     <div className="flex items-center justify-between border-b border-emerald-100 pb-2">
-                                        <span className="text-xs font-bold text-emerald-800 uppercase tracking-wide flex items-center gap-1.5">
+                                        <span className="text-xs font-semibold text-emerald-800 uppercase tracking-wide flex items-center gap-1.5">
                                             <Zap className="w-3.5 h-3.5 text-emerald-600" /> Live Calculated Breakdown
                                         </span>
                                         <span className="text-xs font-semibold text-emerald-700">
@@ -929,42 +929,42 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                                             <>
                                                 <div className={`grid grid-cols-1 ${companyCosts.length > 0 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-3 text-xs`}>
                                                     {/* Column 1: Earnings (Gross) */}
-                                                    <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1.5 flex flex-col justify-between">
+                                                    <div className="bg-surface p-3 rounded-lg border border-line space-y-1.5 flex flex-col justify-between">
                                                         <div>
-                                                            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Earnings (Gross)</p>
+                                                            <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-2">Earnings (Gross)</p>
                                                             <div className="space-y-1">
                                                                 {earningItems.map((item: any) => (
-                                                                    <div key={item.code} className="flex justify-between items-center text-slate-700 py-0.5 border-b border-slate-50 last:border-0">
+                                                                    <div key={item.code} className="flex justify-between items-center text-fg-2 py-0.5 border-b border-line last:border-0">
                                                                         <span className="truncate pr-2">{item.name}</span>
-                                                                        <span className="font-semibold text-slate-900 shrink-0">{INR(item.fullMonthlyAmount)}</span>
+                                                                        <span className="font-semibold text-fg shrink-0">{INR(item.fullMonthlyAmount)}</span>
                                                                     </div>
                                                                 ))}
                                                             </div>
                                                         </div>
-                                                        <div className="flex justify-between items-center font-bold text-emerald-700 pt-2 border-t border-slate-100 mt-2">
+                                                        <div className="flex justify-between items-center font-semibold text-emerald-700 pt-2 border-t border-line mt-2">
                                                             <span>Gross Monthly</span>
                                                             <span>{INR(calculated.grossEarnings)}</span>
                                                         </div>
                                                     </div>
 
                                                     {/* Column 2: Employee Deductions */}
-                                                    <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1.5 flex flex-col justify-between">
+                                                    <div className="bg-surface p-3 rounded-lg border border-line space-y-1.5 flex flex-col justify-between">
                                                         <div>
-                                                            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Employee Deductions</p>
+                                                            <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-2">Employee Deductions</p>
                                                             {employeeDeductions.length === 0 ? (
-                                                                <p className="text-slate-400 italic py-1">No employee deductions</p>
+                                                                <p className="text-fg-subtle italic py-1">No employee deductions</p>
                                                             ) : (
                                                                 <div className="space-y-1">
                                                                     {employeeDeductions.map((item: any) => (
-                                                                        <div key={item.code} className="flex justify-between items-center text-slate-700 py-0.5 border-b border-slate-50 last:border-0">
+                                                                        <div key={item.code} className="flex justify-between items-center text-fg-2 py-0.5 border-b border-line last:border-0">
                                                                             <span className="truncate pr-2">{item.name}</span>
-                                                                            <span className="font-semibold text-slate-900 shrink-0">{INR(item.fullMonthlyAmount)}</span>
+                                                                            <span className="font-semibold text-fg shrink-0">{INR(item.fullMonthlyAmount)}</span>
                                                                         </div>
                                                                     ))}
                                                                 </div>
                                                             )}
                                                         </div>
-                                                        <div className="flex justify-between items-center font-bold text-red-600 pt-2 border-t border-slate-100 mt-2">
+                                                        <div className="flex justify-between items-center font-semibold text-red-600 pt-2 border-t border-line mt-2">
                                                             <span>Total Deductions</span>
                                                             <span>-{INR(calculated.totalDeductions)}</span>
                                                         </div>
@@ -972,22 +972,22 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
 
                                                     {/* Column 3: Company Costs & CTC Deductions (if any) */}
                                                     {companyCosts.length > 0 && (
-                                                        <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1.5 flex flex-col justify-between">
+                                                        <div className="bg-surface p-3 rounded-lg border border-line space-y-1.5 flex flex-col justify-between">
                                                             <div>
                                                                 <div className="flex items-center justify-between mb-2">
-                                                                    <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Company CTC Costs</p>
-                                                                    <span className="text-[9px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-medium">CTC part</span>
+                                                                    <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider">Company CTC Costs</p>
+                                                                    <span className="text-[9px] bg-surface-3 text-fg-2 px-1.5 py-0.5 rounded font-medium">CTC part</span>
                                                                 </div>
                                                                 <div className="space-y-1">
                                                                     {companyCosts.map((item: any) => (
-                                                                        <div key={item.code} className="flex justify-between items-center text-slate-700 py-0.5 border-b border-slate-50 last:border-0">
+                                                                        <div key={item.code} className="flex justify-between items-center text-fg-2 py-0.5 border-b border-line last:border-0">
                                                                             <span className="truncate pr-2">{item.name}</span>
-                                                                            <span className="font-semibold text-slate-900 shrink-0">{INR(item.fullMonthlyAmount)}</span>
+                                                                            <span className="font-semibold text-fg shrink-0">{INR(item.fullMonthlyAmount)}</span>
                                                                         </div>
                                                                     ))}
                                                                 </div>
                                                             </div>
-                                                            <div className="flex justify-between items-center font-bold text-slate-700 pt-2 border-t border-slate-100 mt-2">
+                                                            <div className="flex justify-between items-center font-semibold text-fg-2 pt-2 border-t border-line mt-2">
                                                                 <span>Total Company Costs</span>
                                                                 <span>{INR(totalCompanyCosts)}</span>
                                                             </div>
@@ -997,7 +997,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
 
                                                 <div className="bg-emerald-600 text-white p-3 rounded-lg flex items-center justify-between shadow-sm">
                                                     <span className="text-xs font-semibold uppercase tracking-wider">Estimated Monthly Net Pay</span>
-                                                    <span className="text-base font-extrabold">{INR(calculated.netPay)}</span>
+                                                    <span className="text-base font-semibold">{INR(calculated.netPay)}</span>
                                                 </div>
                                             </>
                                         );
@@ -1011,8 +1011,8 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                     {mode === 'manual' && (
                         <div className="space-y-4">
                             {/* Statutory Toggles */}
-                            <div className="flex items-center gap-6 bg-slate-50 p-3 rounded-xl border border-slate-200/60 text-xs">
-                                <label className="flex items-center gap-2 cursor-pointer font-medium text-gray-700">
+                            <div className="flex items-center gap-6 bg-surface-2 p-3 rounded-xl border border-line/60 text-xs">
+                                <label className="flex items-center gap-2 cursor-pointer font-medium text-fg-2">
                                     <input
                                         type="checkbox"
                                         checked={pfOptIn}
@@ -1022,7 +1022,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                                     <span>Opt-in for PF (12% of Basic)</span>
                                 </label>
 
-                                <label className="flex items-center gap-2 cursor-pointer font-medium text-gray-700">
+                                <label className="flex items-center gap-2 cursor-pointer font-medium text-fg-2">
                                     <input
                                         type="checkbox"
                                         checked={esiOptIn}
@@ -1036,15 +1036,15 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                             {/* Earnings & Deductions Sections */}
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                 {/* Earnings Box */}
-                                <div className="border border-emerald-200/80 rounded-xl overflow-hidden bg-white">
+                                <div className="border border-emerald-200/80 rounded-xl overflow-hidden bg-surface">
                                     <div className="bg-emerald-50/70 px-4 py-2.5 border-b border-emerald-100 flex items-center justify-between">
-                                        <span className="text-xs font-bold text-emerald-800 uppercase tracking-wide">Monthly Earnings</span>
-                                        <span className="text-xs font-extrabold text-emerald-700">{INR(manualGrossMonthly)}</span>
+                                        <span className="text-xs font-semibold text-emerald-800 uppercase tracking-wide">Monthly Earnings</span>
+                                        <span className="text-xs font-semibold text-emerald-700">{INR(manualGrossMonthly)}</span>
                                     </div>
 
                                     <div className="p-4 space-y-3">
                                         <div>
-                                            <label className="block text-xs font-semibold text-gray-700 mb-1">Basic Salary *</label>
+                                            <label className="block text-xs font-semibold text-fg-2 mb-1">Basic Salary *</label>
                                             <Input
                                                 type="number"
                                                 min={0}
@@ -1057,7 +1057,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                                         </div>
 
                                         <div>
-                                            <label className="block text-xs font-semibold text-gray-700 mb-1">House Rent Allowance (HRA)</label>
+                                            <label className="block text-xs font-semibold text-fg-2 mb-1">House Rent Allowance (HRA)</label>
                                             <Input
                                                 type="number"
                                                 min={0}
@@ -1071,7 +1071,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
 
                                         <div className="grid grid-cols-2 gap-2">
                                             <div>
-                                                <label className="block text-xs font-semibold text-gray-700 mb-1">Conveyance / TA</label>
+                                                <label className="block text-xs font-semibold text-fg-2 mb-1">Conveyance / TA</label>
                                                 <Input
                                                     type="number"
                                                     min={0}
@@ -1083,7 +1083,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                                                 />
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-semibold text-gray-700 mb-1">Medical Allow.</label>
+                                                <label className="block text-xs font-semibold text-fg-2 mb-1">Medical Allow.</label>
                                                 <Input
                                                     type="number"
                                                     min={0}
@@ -1098,7 +1098,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
 
                                         <div className="grid grid-cols-2 gap-2">
                                             <div>
-                                                <label className="block text-xs font-semibold text-gray-700 mb-1">Special Allowance</label>
+                                                <label className="block text-xs font-semibold text-fg-2 mb-1">Special Allowance</label>
                                                 <Input
                                                     type="number"
                                                     min={0}
@@ -1110,7 +1110,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                                                 />
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-semibold text-gray-700 mb-1">Other Allowance</label>
+                                                <label className="block text-xs font-semibold text-fg-2 mb-1">Other Allowance</label>
                                                 <Input
                                                     type="number"
                                                     min={0}
@@ -1125,7 +1125,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
 
                                         {/* Dynamic Custom Earnings */}
                                         {customEarnings.map((ce, idx) => (
-                                            <div key={idx} className="flex items-center gap-2 pt-1 border-t border-slate-100">
+                                            <div key={idx} className="flex items-center gap-2 pt-1 border-t border-line">
                                                 <Input
                                                     type="text"
                                                     value={ce.name}
@@ -1170,44 +1170,44 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                                 </div>
 
                                 {/* Deductions Box */}
-                                <div className="border border-red-200/80 rounded-xl overflow-hidden bg-white">
+                                <div className="border border-red-200/80 rounded-xl overflow-hidden bg-surface">
                                     <div className="bg-red-50/70 px-4 py-2.5 border-b border-red-100 flex items-center justify-between">
-                                        <span className="text-xs font-bold text-red-800 uppercase tracking-wide">Monthly Deductions</span>
-                                        <span className="text-xs font-extrabold text-red-700">-{INR(manualTotalDeductions)}</span>
+                                        <span className="text-xs font-semibold text-red-800 uppercase tracking-wide">Monthly Deductions</span>
+                                        <span className="text-xs font-semibold text-red-700">-{INR(manualTotalDeductions)}</span>
                                     </div>
 
                                     <div className="p-4 space-y-3">
                                         {/* Statutory PF preview */}
-                                        <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200/60 flex items-center justify-between text-xs">
+                                        <div className="bg-surface-2 p-2.5 rounded-lg border border-line/60 flex items-center justify-between text-xs">
                                             <div>
-                                                <p className="font-semibold text-slate-800">Provident Fund (PF)</p>
-                                                <p className="text-[10px] text-slate-400">
+                                                <p className="font-semibold text-fg">Provident Fund (PF)</p>
+                                                <p className="text-[10px] text-fg-subtle">
                                                     {pfOptIn ? `12% of basic (Capped: ₹${cappedPfWage})` : 'Opted out'}
                                                 </p>
                                             </div>
                                             <div className="text-right">
-                                                <p className="font-bold text-red-600">{pfOptIn ? `-${INR(pfEmployee)}` : '₹0'}</p>
-                                                {pfOptIn && <p className="text-[10px] text-slate-400">Emplr: {INR(pfEmployer)}</p>}
+                                                <p className="font-semibold text-red-600">{pfOptIn ? `-${INR(pfEmployee)}` : '₹0'}</p>
+                                                {pfOptIn && <p className="text-[10px] text-fg-subtle">Emplr: {INR(pfEmployer)}</p>}
                                             </div>
                                         </div>
 
                                         {/* Statutory ESI preview */}
-                                        <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200/60 flex items-center justify-between text-xs">
+                                        <div className="bg-surface-2 p-2.5 rounded-lg border border-line/60 flex items-center justify-between text-xs">
                                             <div>
-                                                <p className="font-semibold text-slate-800">Employee State Insurance (ESI)</p>
-                                                <p className="text-[10px] text-slate-400">
+                                                <p className="font-semibold text-fg">Employee State Insurance (ESI)</p>
+                                                <p className="text-[10px] text-fg-subtle">
                                                     {esiOptIn ? (esiEligible ? '0.75% of Gross' : 'Not eligible (> ₹21k)') : 'Opted out'}
                                                 </p>
                                             </div>
                                             <div className="text-right">
-                                                <p className="font-bold text-red-600">{esiEmployee > 0 ? `-${INR(esiEmployee)}` : '₹0'}</p>
-                                                {esiEmployer > 0 && <p className="text-[10px] text-slate-400">Emplr: {INR(esiEmployer)}</p>}
+                                                <p className="font-semibold text-red-600">{esiEmployee > 0 ? `-${INR(esiEmployee)}` : '₹0'}</p>
+                                                {esiEmployer > 0 && <p className="text-[10px] text-fg-subtle">Emplr: {INR(esiEmployer)}</p>}
                                             </div>
                                         </div>
 
                                         <div className="grid grid-cols-2 gap-2">
                                             <div>
-                                                <label className="block text-xs font-semibold text-gray-700 mb-1">Professional Tax (PT)</label>
+                                                <label className="block text-xs font-semibold text-fg-2 mb-1">Professional Tax (PT)</label>
                                                 <Input
                                                     type="number"
                                                     min={0}
@@ -1219,7 +1219,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                                                 />
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-semibold text-gray-700 mb-1">TDS (Income Tax)</label>
+                                                <label className="block text-xs font-semibold text-fg-2 mb-1">TDS (Income Tax)</label>
                                                 <Input
                                                     type="number"
                                                     min={0}
@@ -1234,7 +1234,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
 
                                         {/* Dynamic Custom Deductions */}
                                         {customDeductions.map((cd, idx) => (
-                                            <div key={idx} className="flex items-center gap-2 pt-1 border-t border-slate-100">
+                                            <div key={idx} className="flex items-center gap-2 pt-1 border-t border-line">
                                                 <Input
                                                     type="text"
                                                     value={cd.name}
@@ -1280,23 +1280,23 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                             </div>
 
                             {/* Live Calculations Summary Box */}
-                            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                            <div className="bg-surface-2 border border-line rounded-xl p-4 space-y-3">
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                                    <div className="bg-white p-2.5 rounded-lg border border-slate-200/80">
-                                        <p className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Gross Monthly</p>
-                                        <p className="text-sm font-bold text-gray-900 mt-0.5">{INR(manualGrossMonthly)}</p>
+                                    <div className="bg-surface p-2.5 rounded-lg border border-line/80">
+                                        <p className="text-[10px] text-fg-muted uppercase tracking-wider font-semibold">Gross Monthly</p>
+                                        <p className="text-sm font-semibold text-fg mt-0.5">{INR(manualGrossMonthly)}</p>
                                     </div>
-                                    <div className="bg-white p-2.5 rounded-lg border border-slate-200/80">
-                                        <p className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Total Deductions</p>
-                                        <p className="text-sm font-bold text-red-600 mt-0.5">-{INR(manualTotalDeductions)}</p>
+                                    <div className="bg-surface p-2.5 rounded-lg border border-line/80">
+                                        <p className="text-[10px] text-fg-muted uppercase tracking-wider font-semibold">Total Deductions</p>
+                                        <p className="text-sm font-semibold text-red-600 mt-0.5">-{INR(manualTotalDeductions)}</p>
                                     </div>
-                                    <div className="bg-white p-2.5 rounded-lg border border-slate-200/80">
-                                        <p className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Monthly CTC</p>
-                                        <p className="text-sm font-bold text-indigo-700 mt-0.5">{INR(manualMonthlyCtc)}</p>
+                                    <div className="bg-surface p-2.5 rounded-lg border border-line/80">
+                                        <p className="text-[10px] text-fg-muted uppercase tracking-wider font-semibold">Monthly CTC</p>
+                                        <p className="text-sm font-semibold text-indigo-700 mt-0.5">{INR(manualMonthlyCtc)}</p>
                                     </div>
-                                    <div className="bg-white p-2.5 rounded-lg border border-slate-200/80">
-                                        <p className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Annual CTC</p>
-                                        <p className="text-sm font-bold text-emerald-700 mt-0.5">{INR(manualAnnualCtc)}</p>
+                                    <div className="bg-surface p-2.5 rounded-lg border border-line/80">
+                                        <p className="text-[10px] text-fg-muted uppercase tracking-wider font-semibold">Annual CTC</p>
+                                        <p className="text-sm font-semibold text-emerald-700 mt-0.5">{INR(manualAnnualCtc)}</p>
                                     </div>
                                 </div>
 
@@ -1305,7 +1305,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                                         <span className="text-xs font-semibold uppercase tracking-wider block">Estimated Monthly Net Take-Home</span>
                                         <span className="text-[10px] text-emerald-100">Calculated: Gross Monthly − All Employee & Statutory Deductions</span>
                                     </div>
-                                    <span className="text-lg font-extrabold">{INR(manualNetTakeHome)}</span>
+                                    <span className="text-lg font-semibold">{INR(manualNetTakeHome)}</span>
                                 </div>
                             </div>
                         </div>
@@ -1320,14 +1320,14 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                 </div>
 
                 {/* Footer Buttons */}
-                <div className="px-6 py-4 bg-slate-50 border-t border-gray-100 flex items-center justify-between shrink-0">
-                    <p className="text-[11px] text-gray-400">
+                <div className="px-6 py-4 bg-surface-2 border-t border-line flex items-center justify-between shrink-0">
+                    <p className="text-[11px] text-fg-subtle">
                         {mode === 'template' ? 'Using V2 Template Assignment' : 'Using V2 Versioned Revision Engine'}
                     </p>
                     <div className="flex items-center gap-3">
                         <button
                             onClick={onClose}
-                            className="px-4 py-2 border border-gray-300 text-gray-700 hover:bg-gray-100 text-xs font-semibold rounded-lg transition-colors"
+                            className="px-4 py-2 border border-line-strong text-fg-2 hover:bg-surface-3 text-xs font-semibold rounded-lg transition-colors"
                         >
                             Cancel
                         </button>
@@ -1397,7 +1397,7 @@ export default function SalaryStructuresPage() {
             <div className="px-5 py-4 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                        <Link href="/payroll" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700">
+                        <Link href="/payroll" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg-2">
                             <ArrowLeft className="w-4 h-4" /> Back
                         </Link>
                         <Link href="/payroll/settings" className="ml-2 text-xs text-brand-600 hover:underline">
@@ -1410,25 +1410,25 @@ export default function SalaryStructuresPage() {
                         Assign to many
                     </button>
                     <div className="relative w-full sm:w-auto">
-                        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+                        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-fg-subtle" />
                         <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search employees…"
-                            className="pl-8 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 w-full sm:w-64" />
+                            className="pl-8 pr-3 py-2 text-sm border border-line-strong rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 w-full sm:w-64" />
                     </div>
                     </div>
                 </div>
 
                 {/* UI Proposal Option 1: Filter Tabs instead of Yellow Banner */}
-                <div className="flex border-b border-gray-200">
+                <div className="flex border-b border-line">
                     <button
                         onClick={() => handleTabChange('all')}
-                        className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${activeTab === 'all' ? 'border-brand-600 text-brand-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
+                        className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${activeTab === 'all' ? 'border-brand-600 text-brand-600' : 'border-transparent text-fg-muted hover:text-fg-2 hover:border-line-strong'}`}
                     >
                         Assigned ({salaries.length})
                     </button>
                     {withoutSalary.length > 0 && (
                         <button
                             onClick={() => handleTabChange('missing')}
-                            className={`px-4 py-3 text-sm font-semibold border-b-2 flex items-center gap-2 transition-colors ${activeTab === 'missing' ? 'border-brand-600 text-brand-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
+                            className={`px-4 py-3 text-sm font-semibold border-b-2 flex items-center gap-2 transition-colors ${activeTab === 'missing' ? 'border-brand-600 text-brand-600' : 'border-transparent text-fg-muted hover:text-fg-2 hover:border-line-strong'}`}
                         >
                             Missing Structure
                             <span className="bg-red-100 text-red-600 py-0.5 px-2 rounded-full text-xs">{withoutSalary.length}</span>
@@ -1436,37 +1436,37 @@ export default function SalaryStructuresPage() {
                     )}
                 </div>
 
-                <div className="bg-white rounded-md border border-gray-200 overflow-hidden ">
+                <div className="bg-surface rounded-md border border-line overflow-hidden ">
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
+                                <tr className="px-6 py-4 border-b border-line bg-gradient-to-r from-surface-2 to-surface">
                                     {['Employee', 'Template', 'Basic', 'Gross', 'PF', 'Net Est.', 'Effective', 'Actions'].map(h => (
-                                        <th key={h} className="text-left px-6 py-3 text-[11px] font-bold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                                        <th key={h} className="text-left px-6 py-3 text-[11px] font-semibold text-fg-muted uppercase tracking-wider whitespace-nowrap">{h}</th>
                                     ))}
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody className="divide-y divide-line">
                                 {isLoading ? [...Array(5)].map((_, i) => (
-                                    <tr key={i}><td colSpan={8}><div className="h-7 bg-gray-100 rounded m-3 animate-pulse" /></td></tr>
+                                    <tr key={i}><td colSpan={8}><div className="h-7 bg-surface-3 rounded m-3 animate-pulse" /></td></tr>
                                 )) : activeTab === 'missing' ? paginatedWithoutSalary.map((e: any) => (
-                                    <tr key={e.id} className="hover:bg-gray-50/80 transition-colors group">
+                                    <tr key={e.id} className="hover:bg-surface-2/80 transition-colors group">
                                         <td className="px-6 py-3">
                                             <div className="flex items-center gap-2">
                                                 <img src={e.profilePhoto || getAvatarUrl(`${e.firstName} ${e.lastName}`)} alt=""
                                                     className="w-6 h-6 rounded-full object-cover shrink-0" />
                                                 <div>
-                                                    <p className="text-[13px] font-semibold text-gray-900 leading-tight">{e.firstName} {e.lastName}</p>
-                                                    <p className="text-[10px] text-gray-400">{e.designation?.name}</p>
+                                                    <p className="text-[13px] font-semibold text-fg leading-tight">{e.firstName} {e.lastName}</p>
+                                                    <p className="text-[10px] text-fg-subtle">{e.designation?.name}</p>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-3"><span className="text-xs text-gray-400">—</span></td>
-                                        <td className="px-6 py-3"><span className="text-xs text-gray-400">—</span></td>
-                                        <td className="px-6 py-3"><span className="text-xs text-gray-400">—</span></td>
-                                        <td className="px-6 py-3"><span className="text-xs text-gray-400">—</span></td>
-                                        <td className="px-6 py-3"><span className="text-xs text-gray-400">—</span></td>
-                                        <td className="px-6 py-3"><span className="text-xs text-gray-400">—</span></td>
+                                        <td className="px-6 py-3"><span className="text-xs text-fg-subtle">—</span></td>
+                                        <td className="px-6 py-3"><span className="text-xs text-fg-subtle">—</span></td>
+                                        <td className="px-6 py-3"><span className="text-xs text-fg-subtle">—</span></td>
+                                        <td className="px-6 py-3"><span className="text-xs text-fg-subtle">—</span></td>
+                                        <td className="px-6 py-3"><span className="text-xs text-fg-subtle">—</span></td>
+                                        <td className="px-6 py-3"><span className="text-xs text-fg-subtle">—</span></td>
                                         <td className="px-6 py-3">
                                             <button onClick={() => setAssignTemplateModal({ employeeId: e.id, existing: null, employee: e })}
                                                 className="text-[11px] font-semibold text-brand-600 hover:text-brand-800 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap">
@@ -1477,31 +1477,31 @@ export default function SalaryStructuresPage() {
                                 )) : paginatedSalaries.map((s: any) => {
                                     const net = s.grossSalary - s.pfEmployee - s.esiEmployee - s.profTax - s.tds;
                                     return (
-                                        <tr key={s.id} className="hover:bg-gray-50/80 transition-colors group">
+                                        <tr key={s.id} className="hover:bg-surface-2/80 transition-colors group">
                                             <td className="px-6 py-3">
                                                 <div className="flex items-center gap-2">
                                                     <img src={s.employee?.profilePhoto || getAvatarUrl(`${s.employee?.firstName} ${s.employee?.lastName}`)} alt=""
                                                         className="w-6 h-6 rounded-full object-cover shrink-0" />
                                                     <div>
-                                                        <p className="text-[13px] font-semibold text-gray-900 leading-tight">{s.employee?.firstName} {s.employee?.lastName}</p>
-                                                        <p className="text-[10px] text-gray-400">{s.employee?.designation?.name}</p>
+                                                        <p className="text-[13px] font-semibold text-fg leading-tight">{s.employee?.firstName} {s.employee?.lastName}</p>
+                                                        <p className="text-[10px] text-fg-subtle">{s.employee?.designation?.name}</p>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-3">
                                                 {s.template
                                                     ? <span className="text-xs bg-brand-50 text-brand-700 px-1.5 py-0.5 rounded font-medium">{s.template.name}</span>
-                                                    : <span className="text-xs text-gray-400">Manual</span>}
+                                                    : <span className="text-xs text-fg-subtle">Manual</span>}
                                             </td>
-                                            <td className="px-6 py-3 text-xs text-gray-700">{INR(s.basic)}</td>
-                                            <td className="px-6 py-3 text-xs font-semibold text-gray-800">{INR(s.grossSalary)}</td>
+                                            <td className="px-6 py-3 text-xs text-fg-2">{INR(s.basic)}</td>
+                                            <td className="px-6 py-3 text-xs font-semibold text-fg">{INR(s.grossSalary)}</td>
                                             <td className="px-6 py-3">
-                                                <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-medium ${s.pfEmployee > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+                                                <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-medium ${s.pfEmployee > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-surface-3 text-fg-muted'}`}>
                                                     {s.pfEmployee > 0 ? INR(s.pfEmployee) : 'Opted out'}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-3 text-xs font-bold text-emerald-700">{INR(net)}</td>
-                                            <td className="px-6 py-3 text-xs text-gray-400">{formatDate(s.effectiveFrom)}</td>
+                                            <td className="px-6 py-3 text-xs font-semibold text-emerald-700">{INR(net)}</td>
+                                            <td className="px-6 py-3 text-xs text-fg-subtle">{formatDate(s.effectiveFrom)}</td>
                                             <td className="px-6 py-3">
                                                 <div className="flex items-center gap-1">
                                                     <button onClick={() => setAssignTemplateModal({ employeeId: s.employeeId, existing: s, employee: s.employee })}
@@ -1510,7 +1510,7 @@ export default function SalaryStructuresPage() {
                                                     </button>
                                                     <button
                                                         onClick={() => setHistoryEmp(s.employee)}
-                                                        className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 font-medium px-2 py-1 hover:bg-gray-100 rounded transition-colors"
+                                                        className="flex items-center gap-1 text-xs text-fg-muted hover:text-fg-2 font-medium px-2 py-1 hover:bg-surface-3 rounded transition-colors"
                                                         title="View salary history">
                                                         <History className="w-3 h-3" /> History
                                                     </button>
@@ -1525,7 +1525,7 @@ export default function SalaryStructuresPage() {
                                     );
                                 })}
                                 {!isLoading && activeTab === 'all' && salaries.length === 0 && (
-                                    <tr><td colSpan={8} className="px-3 py-10 text-center text-sm text-gray-400">No salary structures yet</td></tr>
+                                    <tr><td colSpan={8} className="px-3 py-10 text-center text-sm text-fg-subtle">No salary structures yet</td></tr>
                                 )}
                                 {!isLoading && activeTab === 'missing' && withoutSalary.length === 0 && (
                                     <tr><td colSpan={8} className="px-3 py-10 text-center text-sm text-emerald-600">All employees have a salary structure! 🎉</td></tr>

@@ -22,7 +22,7 @@ const STATUS: Record<string, { label: string; color: string }> = {
     PENDING: { label: 'Pending', color: 'bg-amber-100 text-amber-700' },
     APPROVED: { label: 'Approved', color: 'bg-emerald-100 text-emerald-700' },
     REJECTED: { label: 'Rejected', color: 'bg-red-100 text-red-700' },
-    CANCELLED: { label: 'Cancelled', color: 'bg-gray-100 text-gray-500' },
+    CANCELLED: { label: 'Cancelled', color: 'bg-surface-3 text-fg-muted' },
 };
 
 
@@ -142,17 +142,17 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-md w-full max-w-lg flex flex-col max-h-[90vh] overflow-hidden">
-                <div className="flex items-center justify-between p-6 border-b border-gray-100 shrink-0">
-                    <h2 className="text-base font-semibold text-gray-900">Apply for Leave</h2>
-                    <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded-lg"><X className="w-4 h-4" /></button>
+            <div className="bg-surface rounded-md w-full max-w-lg flex flex-col max-h-[90vh] overflow-hidden border border-line shadow-xs">
+                <div className="flex items-center justify-between p-6 border-b border-line shrink-0">
+                    <h2 className="text-[15px]  font-medium text-fg">Apply for Leave</h2>
+                    <button onClick={onClose} className="p-1 hover:bg-surface-3 rounded-lg"><X className="w-4 h-4" /></button>
                 </div>
 
                 <div className="p-6 overflow-y-auto flex-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                     <div className="space-y-4">
                         {/* Leave type */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1.5">Leave Type *</label>
+                            <label className="block text-sm font-medium text-fg-2 mb-1.5">Leave Type *</label>
                             <Select
                                 value={form.leaveType}
                                 onChange={(val) => setForm(f => ({ ...f, leaveType: val }))}
@@ -166,7 +166,7 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
 
                         {/* Full day / Half day toggle */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1.5">Duration</label>
+                            <label className="block text-sm font-medium text-fg-2 mb-1.5">Duration</label>
                             <div className="flex gap-2">
                                 {[
                                     { v: false, label: 'Full Day(s)' },
@@ -176,7 +176,7 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
                                         onClick={() => toggleHalfDay(opt.v)}
                                         className={`flex-1 py-2 rounded-lg border text-sm font-medium transition-all ${form.isHalfDay === opt.v
                                             ? 'border-brand-500 bg-brand-50 text-brand-700'
-                                            : 'border-gray-200 text-gray-600 hover:border-gray-300'
+                                            : 'border-line text-fg-2 hover:border-line-strong'
                                             }`}>
                                         {opt.label}
                                     </button>
@@ -187,7 +187,7 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
                         {/* Date(s) */}
                         {form.isHalfDay ? (
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1.5">Date *</label>
+                                <label className="block text-sm font-medium text-fg-2 mb-1.5">Date *</label>
                                 <Input type="date" value={form.fromDate}
                                     onChange={e => setForm(f => ({ ...f, fromDate: e.target.value, toDate: e.target.value }))}
                                     className={ic} />
@@ -195,13 +195,13 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
                         ) : (
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1.5">From *</label>
+                                    <label className="block text-sm font-medium text-fg-2 mb-1.5">From *</label>
                                     <Input type="date" value={form.fromDate}
                                         onChange={e => setForm(f => ({ ...f, fromDate: e.target.value, toDate: f.toDate < e.target.value ? e.target.value : f.toDate }))}
                                         className={ic} />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1.5">To *</label>
+                                    <label className="block text-sm font-medium text-fg-2 mb-1.5">To *</label>
                                     <Input type="date" value={form.toDate} min={form.fromDate}
                                         onChange={e => setForm(f => ({ ...f, toDate: e.target.value }))}
                                         className={ic} />
@@ -212,7 +212,7 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
                         {/* Session selector — only for half day */}
                         {form.isHalfDay && (
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1.5">Session</label>
+                                <label className="block text-sm font-medium text-fg-2 mb-1.5">Session</label>
                                 <div className="grid grid-cols-2 gap-2">
                                     {[
                                         { v: 'FIRST_HALF', label: 'First Half', sub: 'Morning session' },
@@ -222,10 +222,10 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
                                             onClick={() => setForm(f => ({ ...f, session: s.v }))}
                                             className={`text-left px-3 py-2.5 rounded-lg border text-sm transition-all ${form.session === s.v
                                                 ? 'border-brand-500 bg-brand-50'
-                                                : 'border-gray-200 hover:border-gray-300'
+                                                : 'border-line hover:border-line-strong'
                                                 }`}>
-                                            <p className={`font-medium ${form.session === s.v ? 'text-brand-700' : 'text-gray-800'}`}>{s.label}</p>
-                                            <p className="text-xs text-gray-400 mt-0.5">{s.sub}</p>
+                                            <p className={`font-medium ${form.session === s.v ? 'text-brand-700' : 'text-fg'}`}>{s.label}</p>
+                                            <p className="text-xs text-fg-subtle mt-0.5">{s.sub}</p>
                                         </button>
                                     ))}
                                 </div>
@@ -239,7 +239,7 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
                                 : 'bg-brand-50 border border-brand-100'
                                 }`}>
                                 <div className="flex items-center gap-2">
-                                    <span className="font-semibold text-gray-900">
+                                    <span className="font-semibold text-fg">
                                         {form.isHalfDay ? '0.5 day' : `${days} day${days > 1 ? 's' : ''}`}
                                     </span>
                                     {form.isHalfDay && (
@@ -258,7 +258,7 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
 
                         {/* Reason */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1.5">Reason <span className="text-red-500">*</span></label>
+                            <label className="block text-sm font-medium text-fg-2 mb-1.5">Reason <span className="text-red-500">*</span></label>
                             <Textarea value={form.reason} onChange={e => setForm(f => ({ ...f, reason: e.target.value }))}
                                 rows={3} placeholder="Required — provide reason for your leave request"
                                 className="resize-none" />
@@ -266,18 +266,18 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
 
                         {/* Attachments */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1.5">Attachments (Optional)</label>
+                            <label className="block text-sm font-medium text-fg-2 mb-1.5">Attachments (Optional)</label>
                             <div className="space-y-3">
                                 {selectedFiles.map((file, idx) => (
-                                    <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                                    <div key={idx} className="flex items-center justify-between p-3 bg-surface-2 border border-line rounded-lg">
                                         <div className="flex items-center gap-3 min-w-0">
                                             <FileText className="w-4 h-4 text-brand-500 shrink-0" />
                                             <div className="min-w-0 flex-1">
-                                                <p className="text-xs font-medium text-gray-900 truncate">{file.name}</p>
-                                                <p className="text-[10px] text-gray-500">{(file.size / 1024).toFixed(1)} KB</p>
+                                                <p className="text-xs font-medium text-fg truncate">{file.name}</p>
+                                                <p className="text-[10px] text-fg-muted">{(file.size / 1024).toFixed(1)} KB</p>
                                             </div>
                                         </div>
-                                        <button onClick={() => removeFile(idx)} className="text-gray-400 hover:text-red-500 p-1 shrink-0 ml-2">
+                                        <button onClick={() => removeFile(idx)} className="text-fg-subtle hover:text-red-500 p-1 shrink-0 ml-2">
                                             <Trash2 className="w-4 h-4" />
                                         </button>
                                     </div>
@@ -285,11 +285,11 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
 
                                 <div>
                                     <Input type="file" id="leave-attachment" multiple className="hidden" onChange={handleFileSelect} accept=".pdf,.png,.jpg,.jpeg" />
-                                    <label htmlFor="leave-attachment" className="flex items-center justify-center gap-2 w-full py-2.5 border-2 border-dashed border-gray-300 rounded-lg text-sm text-gray-600 hover:border-brand-500 hover:text-brand-600 cursor-pointer transition-colors bg-gray-50/50 hover:bg-brand-50/50">
+                                    <label htmlFor="leave-attachment" className="flex items-center justify-center gap-2 w-full py-2.5 border-2 border-dashed border-line-strong rounded-lg text-sm text-fg-2 hover:border-brand-500 hover:text-brand-600 cursor-pointer transition-colors bg-surface-2/50 hover:bg-brand-50/50">
                                         <UploadCloud className="w-4 h-4" />
                                         Click to attach document(s)
                                     </label>
-                                    <p className="text-[11px] text-gray-400 text-center mt-1.5">Supported formats: PDF, JPG, PNG (Max 5MB each)</p>
+                                    <p className="text-[11px] text-fg-subtle text-center mt-1.5">Supported formats: PDF, JPG, PNG (Max 5MB each)</p>
                                 </div>
                             </div>
                         </div>
@@ -304,7 +304,7 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
                     </div>
                 </div>
 
-                <div className="flex gap-3 p-6 border-t border-gray-100 bg-gray-50/50 shrink-0">
+                <div className="flex gap-3 p-6 border-t border-line bg-surface-2/50 shrink-0">
                     <button
                         onClick={handleApply}
                         disabled={!form.leaveType || !form.fromDate || (form.isHalfDay ? false : !form.toDate || days <= 0) || !form.reason.trim() || mutation.isPending}
@@ -322,7 +322,7 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
                         )}
                     </button>
                     <button onClick={onClose}
-                        className="px-4 py-2.5 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 bg-white">
+                        className="px-4 py-2.5 border border-line-strong text-fg-2 text-sm font-medium rounded-lg hover:bg-surface-2 bg-surface">
                         Cancel
                     </button>
                 </div>
@@ -389,83 +389,83 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
             {/* Top 4 KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* 1. Available Leave */}
-                <div className="bg-white rounded-md p-4.5 flex flex-col justify-between">
+                <div className="bg-surface rounded-md p-4.5 flex flex-col justify-between border border-line shadow-xs">
                     <div className="flex items-center gap-3 mb-3">
                         <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100/60 flex items-center justify-center shrink-0">
                             <Calendar className="w-4.5 h-4.5" />
                         </div>
-                        <span className="text-xs font-semibold text-gray-600">Available Leave</span>
+                        <span className="text-xs font-semibold text-fg-2">Available Leave</span>
                     </div>
                     <div>
-                        <div className="text-xl font-bold text-gray-900 leading-none">{totalAvailable} days</div>
-                        <div className="text-[11px] text-gray-400 font-medium mt-1">of {totalEntitled} days ({primaryLeave})</div>
+                        <div className="text-xl font-semibold text-fg leading-none">{totalAvailable} days</div>
+                        <div className="text-[11px] text-fg-subtle font-medium mt-1">of {totalEntitled} days ({primaryLeave})</div>
                     </div>
                     <div className="mt-4 flex items-center gap-3">
-                        <div className="flex-1 bg-gray-100 h-1.5 rounded-full overflow-hidden">
+                        <div className="flex-1 bg-surface-3 h-1.5 rounded-full overflow-hidden">
                             <div className="bg-emerald-500 h-full rounded-full transition-all duration-300" style={{ width: `${availablePct}%` }} />
                         </div>
-                        <span className="text-xs font-semibold text-gray-500 shrink-0">{availablePct}%</span>
+                        <span className="text-xs font-semibold text-fg-muted shrink-0">{availablePct}%</span>
                     </div>
                 </div>
 
                 {/* 2. Used Leave */}
-                <div className="bg-white rounded-md p-4.5 flex flex-col justify-between">
+                <div className="bg-surface rounded-md p-4.5 flex flex-col justify-between border border-line shadow-xs">
                     <div className="flex items-center gap-3 mb-3">
                         <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 border border-blue-100/60 flex items-center justify-center shrink-0">
                             <Clock className="w-4.5 h-4.5" />
                         </div>
-                        <span className="text-xs font-semibold text-gray-600">Used Leave</span>
+                        <span className="text-xs font-semibold text-fg-2">Used Leave</span>
                     </div>
                     <div>
-                        <div className="text-xl font-bold text-gray-900 leading-none">{totalUsed} days</div>
-                        <div className="text-[11px] text-gray-400 font-medium mt-1">this year</div>
+                        <div className="text-xl font-semibold text-fg leading-none">{totalUsed} days</div>
+                        <div className="text-[11px] text-fg-subtle font-medium mt-1">this year</div>
                     </div>
                     <div className="mt-4 flex items-center gap-3">
-                        <div className="flex-1 bg-gray-100 h-1.5 rounded-full overflow-hidden">
+                        <div className="flex-1 bg-surface-3 h-1.5 rounded-full overflow-hidden">
                             <div className="bg-blue-600 h-full rounded-full transition-all duration-300" style={{ width: `${usedPct}%` }} />
                         </div>
-                        <span className="text-xs font-semibold text-gray-500 shrink-0">{usedPct}%</span>
+                        <span className="text-xs font-semibold text-fg-muted shrink-0">{usedPct}%</span>
                     </div>
                 </div>
 
                 {/* 3. Pending Requests */}
-                <div className="bg-white rounded-md p-4.5 flex flex-col justify-between">
+                <div className="bg-surface rounded-md p-4.5 flex flex-col justify-between border border-line shadow-xs">
                     <div className="flex items-center gap-3 mb-3">
                         <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 border border-amber-100/60 flex items-center justify-center shrink-0">
                             <Hourglass className="w-4.5 h-4.5" />
                         </div>
-                        <span className="text-xs font-semibold text-gray-600">Pending Requests</span>
+                        <span className="text-xs font-semibold text-fg-2">Pending Requests</span>
                     </div>
                     <div>
-                        <div className="text-xl font-bold text-gray-900 leading-none">{pendingCount}</div>
-                        <div className="text-[11px] text-gray-400 font-medium mt-1">awaiting approval</div>
+                        <div className="text-xl font-semibold text-fg leading-none">{pendingCount}</div>
+                        <div className="text-[11px] text-fg-subtle font-medium mt-1">awaiting approval</div>
                     </div>
                     <div className="mt-4 flex items-center gap-3">
-                        <div className="flex-1 bg-gray-100 h-1.5 rounded-full overflow-hidden">
+                        <div className="flex-1 bg-surface-3 h-1.5 rounded-full overflow-hidden">
                             <div className="bg-amber-500 h-full rounded-full transition-all duration-300" style={{ width: `${pendingPct}%` }} />
                         </div>
-                        <span className="text-xs font-semibold text-gray-500 shrink-0">{pendingPct}%</span>
+                        <span className="text-xs font-semibold text-fg-muted shrink-0">{pendingPct}%</span>
                     </div>
                 </div>
 
                 {/* 4. Upcoming Holiday */}
-                <div className="bg-white rounded-md p-4.5 flex flex-col justify-between relative group">
+                <div className="bg-surface rounded-md p-4.5 flex flex-col justify-between relative group border border-line shadow-xs">
                     <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-3 min-w-0">
                             <div className="w-9 h-9 rounded-lg bg-purple-50 text-purple-600 border border-purple-100/60 flex items-center justify-center shrink-0">
                                 <Calendar className="w-4.5 h-4.5" />
                             </div>
-                            <span className="text-xs font-semibold text-gray-600 truncate">Upcoming Holiday</span>
+                            <span className="text-xs font-semibold text-fg-2 truncate">Upcoming Holiday</span>
                         </div>
                         {isHR && (
-                            <Link href="/leaves/holidays" className="text-gray-400 hover:text-gray-600 transition-colors shrink-0">
+                            <Link href="/leaves/holidays" className="text-fg-subtle hover:text-fg-2 transition-colors shrink-0">
                                 <ChevronRight className="w-4 h-4" />
                             </Link>
                         )}
                     </div>
                     <div>
-                        <div className="text-base font-bold text-gray-900 truncate">{nextHoliday?.name || 'No upcoming holiday'}</div>
-                        <div className="text-[11px] text-gray-400 font-medium mt-1">
+                        <div className="text-base font-semibold text-fg truncate">{nextHoliday?.name || 'No upcoming holiday'}</div>
+                        <div className="text-[11px] text-fg-subtle font-medium mt-1">
                             {nextHoliday ? `${format(new Date(nextHoliday.date), 'dd MMM yyyy')} (${format(new Date(nextHoliday.date), 'EEEE')})` : 'Enjoy your days!'}
                         </div>
                     </div>
@@ -476,11 +476,11 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
                 {/* Left 2 Cols: Leave Balances */}
-                <div className="lg:col-span-2 bg-white rounded-md p-5 flex flex-col">
-                    <div className="flex items-center justify-between mb-4 border-b border-gray-50 pb-3">
-                        <h3 className="text-base font-bold text-gray-900">Leave Balances</h3>
+                <div className="lg:col-span-2 bg-surface rounded-md p-5 flex flex-col border border-line shadow-xs">
+                    <div className="flex items-center justify-between mb-4 border-b border-line pb-3">
+                        <h3 className="text-[15px]  font-medium text-fg">Leave Balances</h3>
                         {isHR && (
-                            <Link href="/leaves/policies" className="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                            <Link href="/leaves/policies" className="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
                                 View All Policies <ArrowRight className="w-3.5 h-3.5" />
                             </Link>
                         )}
@@ -488,7 +488,7 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
 
                     <div className="space-y-4 flex-1 max-h-[220px] overflow-y-auto pr-1.5">
                         {activeBalances.length === 0 ? (
-                            <p className="text-xs text-gray-400 py-6 text-center">No leave balances allocated</p>
+                            <p className="text-xs text-fg-subtle py-6 text-center">No leave balances allocated</p>
                         ) : (
                             activeBalances.map((b, idx) => {
                                 const used = b.used || 0;
@@ -499,24 +499,24 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
                                 const IconComp = style.icon;
 
                                 return (
-                                    <div key={b.leaveType || idx} className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 py-2 border-b border-gray-50 last:border-none">
+                                    <div key={b.leaveType || idx} className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 py-2 border-b border-line last:border-none">
                                         <div className="flex items-center gap-3 min-w-0 flex-1">
                                             <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full ${style.bg} border flex items-center justify-center shrink-0`}>
                                                 <IconComp className="w-4 h-4" />
                                             </div>
                                             <div className="min-w-0 flex-1">
-                                                <h4 className="text-xs font-bold text-gray-900 truncate">{b.leaveType}</h4>
-                                                <p className="text-[11px] text-gray-500 sm:hidden font-medium">{remaining} / {total} days</p>
+                                                <h4 className="text-xs font-semibold text-fg truncate">{b.leaveType}</h4>
+                                                <p className="text-[11px] text-fg-muted sm:hidden font-medium">{remaining} / {total} days</p>
                                             </div>
                                         </div>
-                                        <div className="hidden sm:block text-xs font-semibold text-gray-600 shrink-0 w-28 text-left">
+                                        <div className="hidden sm:block text-xs font-semibold text-fg-2 shrink-0 w-28 text-left">
                                             {remaining} / {total} days
                                         </div>
                                         <div className="w-full sm:w-44 md:w-52 flex items-center gap-2.5">
-                                            <div className="flex-1 bg-gray-100 h-2 rounded-full overflow-hidden">
+                                            <div className="flex-1 bg-surface-3 h-2 rounded-full overflow-hidden">
                                                 <div className={`${style.bar} h-full rounded-full transition-all duration-300`} style={{ width: `${pct}%` }} />
                                             </div>
-                                            <span className="text-xs font-semibold text-gray-400 w-9 text-right shrink-0">{pct}%</span>
+                                            <span className="text-xs font-semibold text-fg-subtle w-9 text-right shrink-0">{pct}%</span>
                                         </div>
                                     </div>
                                 );
@@ -526,11 +526,11 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
                 </div>
 
                 {/* Right 1 Col: Upcoming Holidays */}
-                <div className="bg-white rounded-md p-5 flex flex-col">
-                    <div className="flex items-center justify-between mb-4 border-b border-gray-50 pb-3">
-                        <h3 className="text-base font-bold text-gray-900">Upcoming Holidays</h3>
+                <div className="bg-surface rounded-md p-5 flex flex-col border border-line shadow-xs">
+                    <div className="flex items-center justify-between mb-4 border-b border-line pb-3">
+                        <h3 className="text-[15px]  font-medium text-fg">Upcoming Holidays</h3>
                         {isHR && (
-                            <Link href="/leaves/holidays" className="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                            <Link href="/leaves/holidays" className="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
                                 View Calendar <ArrowRight className="w-3.5 h-3.5" />
                             </Link>
                         )}
@@ -538,21 +538,21 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
 
                     <div className="space-y-3.5 flex-1 max-h-[220px] overflow-y-auto pr-1.5">
                         {upcomingHolidays.length === 0 ? (
-                            <p className="text-xs text-gray-400 py-6 text-center">No upcoming holidays</p>
+                            <p className="text-xs text-fg-subtle py-6 text-center">No upcoming holidays</p>
                         ) : (
                             upcomingHolidays.map((h: any, i: number) => (
-                                <div key={i} className="flex items-center gap-3.5 p-2 rounded-lg hover:bg-gray-50/80 transition-colors">
+                                <div key={i} className="flex items-center gap-3.5 p-2 rounded-lg hover:bg-surface-2/80 transition-colors">
                                     <div className="bg-blue-50/70 border border-blue-100 rounded-lg px-3 py-1.5 text-center min-w-[50px] shrink-0">
-                                        <div className="text-[10px] font-bold text-blue-600 uppercase tracking-wider leading-none">
+                                        <div className="text-[10px] font-semibold text-blue-600 uppercase tracking-wider leading-none">
                                             {format(new Date(h.date), 'MMM')}
                                         </div>
-                                        <div className="text-sm font-bold text-blue-800 leading-none mt-1">
+                                        <div className="text-sm font-semibold text-blue-800 leading-none mt-1">
                                             {format(new Date(h.date), 'dd')}
                                         </div>
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="text-xs font-bold text-gray-900 truncate">{h.name}</p>
-                                        <p className="text-[11px] text-gray-400 font-medium mt-0.5">{format(new Date(h.date), 'EEEE')}</p>
+                                        <p className="text-xs font-semibold text-fg truncate">{h.name}</p>
+                                        <p className="text-[11px] text-fg-subtle font-medium mt-0.5">{format(new Date(h.date), 'EEEE')}</p>
                                     </div>
                                 </div>
                             ))
@@ -638,10 +638,10 @@ function MyRequests({ requests, policies, holidays }: { requests: any[], policie
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
             {/* Left 2 Cols: Table Card */}
-            <div className="lg:col-span-2 bg-white rounded-md border border-gray-100 overflow-hidden flex flex-col">
+            <div className="lg:col-span-2 bg-surface rounded-md border border-line overflow-hidden flex flex-col">
                 {/* Header Controls */}
-                <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
-                    <h3 className="text-base font-bold text-gray-900 shrink-0">My Leave Requests</h3>
+                <div className="p-4 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface">
+                    <h3 className="text-[15px]  font-medium text-fg shrink-0">My Leave Requests</h3>
 
                     <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                         <div className="flex-1 sm:flex-none sm:w-36 min-w-[130px]">
@@ -672,7 +672,7 @@ function MyRequests({ requests, policies, holidays }: { requests: any[], policie
                 <div className="overflow-x-auto flex-1 min-h-[200px]">
                     <table className="w-full text-left border-collapse">
                         <thead>
-                            <tr className="bg-gray-50/50 border-b border-gray-100 text-[11px] font-bold text-gray-600 uppercase tracking-wide">
+                            <tr className="bg-surface-2/50 border-b border-line text-[11px] font-semibold text-fg-2 uppercase tracking-wide">
                                 <th className="px-4 py-3">Leave Type</th>
                                 <th className="px-4 py-3">Dates Requested</th>
                                 <th className="px-4 py-3">Duration</th>
@@ -682,10 +682,10 @@ function MyRequests({ requests, policies, holidays }: { requests: any[], policie
                                 <th className="px-4 py-3 text-right">Action</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-50 text-xs font-medium text-gray-700">
+                        <tbody className="divide-y divide-line text-xs font-medium text-fg-2">
                             {paginatedRequests.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
+                                    <td colSpan={7} className="px-4 py-8 text-center text-fg-subtle">
                                         No leave requests found
                                     </td>
                                 </tr>
@@ -699,25 +699,25 @@ function MyRequests({ requests, policies, holidays }: { requests: any[], policie
                                     const isLastRow = idx > 0 && idx >= paginatedRequests.length - 2;
 
                                     return (
-                                        <tr key={r.id} className="hover:bg-gray-50/50 transition-colors">
+                                        <tr key={r.id} className="hover:bg-surface-2/50 transition-colors">
                                             <td className="px-4 py-3">
                                                 <div className="flex items-center gap-2.5">
                                                     <div className={`w-6 h-6 rounded-full ${style.bg} border flex items-center justify-center shrink-0`}>
                                                         <IconComp className="w-3 h-3" />
                                                     </div>
-                                                    <span className="font-bold text-gray-900">{r.leaveType}</span>
+                                                    <span className="font-semibold text-fg">{r.leaveType}</span>
                                                 </div>
                                             </td>
-                                            <td className="px-4 py-3 text-gray-700 font-semibold">
+                                            <td className="px-4 py-3 text-fg-2 font-semibold">
                                                 {r.fromDate === r.toDate
                                                     ? format(new Date(r.fromDate), 'MMM dd, yyyy')
                                                     : `${format(new Date(r.fromDate), 'MMM dd')} – ${format(new Date(r.toDate), 'MMM dd, yyyy')}`}
                                             </td>
-                                            <td className="px-4 py-3 text-gray-500">{durationText}</td>
-                                            <td className="px-4 py-3 text-gray-600 max-w-[150px] truncate">{r.reason || '—'}</td>
-                                            <td className="px-4 py-3 text-gray-500">{format(new Date(r.createdAt), 'MMM dd, yyyy')}</td>
+                                            <td className="px-4 py-3 text-fg-muted">{durationText}</td>
+                                            <td className="px-4 py-3 text-fg-2 max-w-[150px] truncate">{r.reason || '—'}</td>
+                                            <td className="px-4 py-3 text-fg-muted">{format(new Date(r.createdAt), 'MMM dd, yyyy')}</td>
                                             <td className="px-4 py-3">
-                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ${r.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
+                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${r.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
                                                     r.status === 'PENDING' ? 'bg-amber-50 text-amber-600 border border-amber-100' :
                                                         'bg-rose-50 text-rose-600 border border-rose-100'
                                                     }`}>
@@ -732,22 +732,22 @@ function MyRequests({ requests, policies, holidays }: { requests: any[], policie
                                                             const rect = (e.currentTarget as HTMLButtonElement).getBoundingClientRect();
                                                             setOpenMenu(openMenu.id === r.id ? { id: null, rect: null } : { id: r.id, rect });
                                                         }}
-                                                        className="p-1 hover:bg-gray-100 rounded-md text-gray-400 hover:text-gray-600 transition-colors"
+                                                        className="p-1 hover:bg-surface-3 rounded-md text-fg-subtle hover:text-fg-2 transition-colors"
                                                     >
                                                         <MoreVertical className="w-4 h-4" />
                                                     </button>
 
                                                     {openMenu.id === r.id && (
-                                                        <div className={`absolute right-0 ${isLastRow ? 'bottom-full mb-1' : 'top-full mt-1'} bg-white border border-gray-200 rounded-lg shadow-lg z-50 min-w-[140px] py-1 text-left`} onClick={(e) => e.stopPropagation()}>
+                                                        <div className={`absolute right-0 ${isLastRow ? 'bottom-full mb-1' : 'top-full mt-1'} bg-surface border border-line rounded-lg shadow-lg z-50 min-w-[140px] py-1 text-left`} onClick={(e) => e.stopPropagation()}>
                                                             <button
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
                                                                     setOpenMenu({ id: null, rect: null });
                                                                     setViewDetails({ isOpen: true, leave: r });
                                                                 }}
-                                                                className="w-full text-left px-3.5 py-2 text-xs text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                                                                className="w-full text-left px-3.5 py-2 text-xs text-fg-2 hover:bg-surface-2 flex items-center gap-2"
                                                             >
-                                                                <Eye className="w-3.5 h-3.5 text-gray-400" /> View Details
+                                                                <Eye className="w-3.5 h-3.5 text-fg-subtle" /> View Details
                                                             </button>
                                                             <button
                                                                 onClick={(e) => {
@@ -756,7 +756,7 @@ function MyRequests({ requests, policies, holidays }: { requests: any[], policie
                                                                     setConfirmWithdraw({ isOpen: true, id: r.id });
                                                                 }}
                                                                 disabled={r.status !== 'PENDING' || cancelMutation.isPending}
-                                                                className={`w-full text-left px-3.5 py-2 text-xs flex items-center gap-2 border-t border-gray-100 ${r.status === 'PENDING' ? 'text-rose-600 hover:bg-rose-50' : 'text-gray-400 cursor-not-allowed opacity-50'
+                                                                className={`w-full text-left px-3.5 py-2 text-xs flex items-center gap-2 border-t border-line ${r.status === 'PENDING' ? 'text-rose-600 hover:bg-rose-50' : 'text-fg-subtle cursor-not-allowed opacity-50'
                                                                     }`}
                                                             >
                                                                 <Trash2 className="w-3.5 h-3.5" /> Withdraw
@@ -785,29 +785,29 @@ function MyRequests({ requests, policies, holidays }: { requests: any[], policie
             </div>
 
             {/* Right 1 Col: Recent Activity */}
-            <div className="bg-white rounded-md border border-gray-100 p-5 shadow-2xs flex flex-col">
-                <div className="flex items-center justify-between mb-4 border-b border-gray-50 pb-3">
+            <div className="bg-surface rounded-md border border-line p-5 shadow-2xs flex flex-col">
+                <div className="flex items-center justify-between mb-4 border-b border-line pb-3">
                     <div className="flex items-center gap-2">
                         <Clock className="w-4 h-4 text-blue-600" />
-                        <h3 className="text-base font-bold text-gray-900">Recent Activity</h3>
+                        <h3 className="text-[15px]  font-medium text-fg">Recent Activity</h3>
                     </div>
                 </div>
 
                 <div className="space-y-4 flex-1">
                     {recentActivities.length === 0 ? (
-                        <p className="text-xs text-gray-400 py-6 text-center">No recent activity</p>
+                        <p className="text-xs text-fg-subtle py-6 text-center">No recent activity</p>
                     ) : (
                         recentActivities.map((act, idx) => {
                             const IconComponent = act.icon;
                             return (
-                                <div key={idx} className="flex items-start gap-3 p-1.5 rounded-lg hover:bg-gray-50/80 transition-colors">
+                                <div key={idx} className="flex items-start gap-3 p-1.5 rounded-lg hover:bg-surface-2/80 transition-colors">
                                     <div className={`w-8 h-8 rounded-full ${act.bg} flex items-center justify-center shrink-0 mt-0.5`}>
                                         <IconComponent className={`w-4 h-4 ${act.iconColor}`} />
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <p className="text-xs font-bold text-gray-900 leading-snug">{act.title}</p>
-                                        {act.subtext && <p className="text-[11px] text-gray-500 font-medium mt-0.5">{act.subtext}</p>}
-                                        <p className="text-[10px] text-gray-400 font-medium mt-1">{act.timeAgo}</p>
+                                        <p className="text-xs font-semibold text-fg leading-snug">{act.title}</p>
+                                        {act.subtext && <p className="text-[11px] text-fg-muted font-medium mt-0.5">{act.subtext}</p>}
+                                        <p className="text-[10px] text-fg-subtle font-medium mt-1">{act.timeAgo}</p>
                                     </div>
                                 </div>
                             );
@@ -886,14 +886,14 @@ export default function LeavesPage() {
         .filter(Boolean);
 
     return (
-        <div className="min-h-screen bg-gray-50/50">
+        <div className="min-h-screen bg-surface-2/50">
             <Topbar title="My Leaves" />
             <div className="p-4 sm:p-6 space-y-6 max-w-[1600px] mx-auto">
                 {/* Header Title & Actions */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">My Leaves</h1>
-                        <p className="text-xs text-gray-500 font-medium mt-1">Track your leave balances, raise new requests and manage your time off.</p>
+                        <h1 className="text-xl sm:text-2xl font-semibold text-fg tracking-tight">My Leaves</h1>
+                        <p className="text-xs text-fg-muted font-medium mt-1">Track your leave balances, raise new requests and manage your time off.</p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -901,15 +901,15 @@ export default function LeavesPage() {
                             <>
                                 <Link
                                     href="/leaves/policies"
-                                    className="flex items-center gap-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-lg transition-colors"
+                                    className="flex items-center gap-2 text-xs font-semibold text-fg-2 bg-surface border border-line hover:bg-surface-2 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-lg transition-colors"
                                 >
-                                    <ShieldCheck className="w-4 h-4 text-gray-500" /> Leave Policies
+                                    <ShieldCheck className="w-4 h-4 text-fg-muted" /> Leave Policies
                                 </Link>
                                 <Link
                                     href="/leaves/holidays"
-                                    className="flex items-center gap-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-lg transition-colors"
+                                    className="flex items-center gap-2 text-xs font-semibold text-fg-2 bg-surface border border-line hover:bg-surface-2 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-lg transition-colors"
                                 >
-                                    <Calendar className="w-4 h-4 text-gray-500" /> Holidays
+                                    <Calendar className="w-4 h-4 text-fg-muted" /> Holidays
                                 </Link>
                             </>
                         )}

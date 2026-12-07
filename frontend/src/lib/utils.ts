@@ -17,7 +17,7 @@ export const getInitials = (name: string) =>
   name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 
 export const getAvatarUrl = (name: string, id?: string) =>
-  `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=6366f1&color=fff&bold=true&size=128`;
+  `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=3b3834&color=f4eee4&bold=true&size=128`;
 
 export const employmentTypeLabel: Record<string, string> = {
   FULL_TIME: 'Full Time', PART_TIME: 'Part Time', CONTRACT: 'Contract', INTERN: 'Intern',
@@ -25,7 +25,7 @@ export const employmentTypeLabel: Record<string, string> = {
 
 export const statusConfig: Record<string, { label: string; color: string }> = {
   ACTIVE: { label: 'Active', color: 'bg-emerald-100 text-emerald-700' },
-  INACTIVE: { label: 'Inactive', color: 'bg-gray-100 text-gray-600' },
+  INACTIVE: { label: 'Inactive', color: 'bg-surface-3 text-fg-2' },
   ON_NOTICE: { label: 'On Notice', color: 'bg-amber-100 text-amber-700' },
   SEPARATED: { label: 'Separated', color: 'bg-red-100 text-red-700' },
 };

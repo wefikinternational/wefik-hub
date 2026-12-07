@@ -69,38 +69,38 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
           }
         }
       `}</style>
-      <div className="bg-white rounded-md w-full max-w-3xl flex flex-col max-h-[90vh] overflow-hidden" id="payslip-content">
+      <div className="bg-surface rounded-md w-full max-w-3xl flex flex-col max-h-[90vh] overflow-hidden border border-line shadow-xs" id="payslip-content">
 
         {/* Clean Header */}
-        <div className="px-5 sm:px-8 py-5 sm:py-6 border-b border-gray-100 flex flex-row flex-wrap sm:flex-nowrap items-start justify-between gap-4 bg-white shrink-0">
+        <div className="px-5 sm:px-8 py-5 sm:py-6 border-b border-line flex flex-row flex-wrap sm:flex-nowrap items-start justify-between gap-4 bg-surface shrink-0">
           <div className="flex items-center gap-4">
             {org.logoUrl ? (
               <img src={org.logoUrl} alt={org.name} className="h-10 w-10 object-contain rounded shrink-0" />
             ) : (
               <div className="w-10 h-10 bg-brand-50 text-brand-700 rounded flex items-center justify-center shrink-0">
-                <span className="font-bold text-xl">{(org.name || 'C').charAt(0)}</span>
+                <span className="font-semibold text-xl">{(org.name || 'C').charAt(0)}</span>
               </div>
             )}
             <div>
-              <h1 className="text-gray-900 font-bold text-lg leading-tight">{org.name || 'Company Name'}</h1>
+              <h1 className="text-fg font-semibold text-lg leading-tight">{org.name || 'Company Name'}</h1>
               {(org.address || org.city) && (
-                <p className="text-gray-500 text-xs mt-0.5">
+                <p className="text-fg-muted text-xs mt-0.5">
                   {[org.address, org.city, org.state, org.pincode].filter(Boolean).join(', ')}
                 </p>
               )}
               <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1">
-                {org.cinNumber && <span className="text-gray-400 text-[10px]">CIN: {org.cinNumber}</span>}
-                {org.panNumber && <span className="text-gray-400 text-[10px]">PAN: {org.panNumber}</span>}
-                {org.gstNumber && <span className="text-gray-400 text-[10px]">GST: {org.gstNumber}</span>}
-                {org.epfNumber && <span className="text-gray-400 text-[10px]">EPFO: {org.epfNumber}</span>}
-                {org.esiNumber && <span className="text-gray-400 text-[10px]">ESI: {org.esiNumber}</span>}
+                {org.cinNumber && <span className="text-fg-subtle text-[10px]">CIN: {org.cinNumber}</span>}
+                {org.panNumber && <span className="text-fg-subtle text-[10px]">PAN: {org.panNumber}</span>}
+                {org.gstNumber && <span className="text-fg-subtle text-[10px]">GST: {org.gstNumber}</span>}
+                {org.epfNumber && <span className="text-fg-subtle text-[10px]">EPFO: {org.epfNumber}</span>}
+                {org.esiNumber && <span className="text-fg-subtle text-[10px]">ESI: {org.esiNumber}</span>}
               </div>
             </div>
           </div>
           <div className="text-right flex flex-col items-end">
-            <h2 className="text-gray-900 font-bold tracking-widest uppercase text-sm">Payslip</h2>
-            <p className="text-gray-500 text-xs mt-0.5 mb-2">{MONTHS[record.month - 1]} {record.year}</p>
-            <span className={`inline-flex text-[10px] font-bold px-2.5 py-0.5 rounded-md ${STATUS[record.status]?.color || 'bg-gray-100 text-gray-700'}`}>
+            <h2 className="text-fg font-semibold text-sm">Payslip</h2>
+            <p className="text-fg-muted text-xs mt-0.5 mb-2">{MONTHS[record.month - 1]} {record.year}</p>
+            <span className={`inline-flex text-[10px] font-semibold px-2.5 py-0.5 rounded-md ${STATUS[record.status]?.color || 'bg-surface-3 text-fg-2'}`}>
               {STATUS[record.status]?.label || record.status}
             </span>
           </div>
@@ -110,8 +110,8 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
           {/* Highlighted Net Pay Section */}
           <div className="bg-brand-50 border border-brand-100/50 rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0 mb-6 sm:mb-8">
             <div>
-              <p className="text-brand-700 text-xs font-bold uppercase tracking-wider mb-1">Net Pay (In Hand)</p>
-              <p className="text-brand-900 text-4xl font-extrabold tracking-tight">{INR(record.netPay)}</p>
+              <p className="text-brand-700 text-xs font-semibold uppercase tracking-wider mb-1">Net Pay (In Hand)</p>
+              <p className="text-brand-900 text-4xl font-semibold tracking-tight">{INR(record.netPay)}</p>
             </div>
             <div className="text-left sm:text-right">
               <p className="text-brand-800 text-sm font-medium">For {MONTHS[record.month - 1]} {record.year}</p>
@@ -125,7 +125,7 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-10 mb-6 sm:mb-8">
             {/* Employee Details */}
             <div>
-              <h3 className="text-[10px] font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 mb-4">Employee Details</h3>
+              <h3 className="text-[10px] font-semibold text-fg-subtle uppercase tracking-widest border-b border-line pb-2 mb-4">Employee Details</h3>
               <div className="grid grid-cols-2 gap-y-4 gap-x-2 sm:gap-x-4">
                 {[
                   ['Name', `${emp?.firstName || ''} ${emp?.lastName || ''}`.trim()],
@@ -135,8 +135,8 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
                   ['Date of Joining', emp?.joiningDate ? format(new Date(emp.joiningDate), 'dd MMM yyyy') : '—']
                 ].map(([label, value]) => (
                   <div key={label as string}>
-                    <p className="text-xs text-gray-500 mb-1">{label as string}</p>
-                    <p className="text-sm font-medium text-gray-900 break-words">{value as string}</p>
+                    <p className="text-xs text-fg-muted mb-1">{label as string}</p>
+                    <p className="text-sm font-medium text-fg break-words">{value as string}</p>
                   </div>
                 ))}
               </div>
@@ -144,7 +144,7 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
 
             {/* Attendance Details */}
             <div>
-              <h3 className="text-[10px] font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 mb-4">Attendance & Time</h3>
+              <h3 className="text-[10px] font-semibold text-fg-subtle uppercase tracking-widest border-b border-line pb-2 mb-4">Attendance & Time</h3>
               <div className="grid grid-cols-2 gap-y-4 gap-x-2 sm:gap-x-4">
                 {[
                   ['Working Days', record.workingDays],
@@ -157,8 +157,8 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
                   })()
                 ].map(([label, value]) => (
                   <div key={label as string}>
-                    <p className="text-xs text-gray-500 mb-1">{label as string}</p>
-                    <p className={`text-sm font-medium break-words ${label === 'LOP Days' && (value as number) > 0 ? 'text-red-600' : 'text-gray-900'}`}>
+                    <p className="text-xs text-fg-muted mb-1">{label as string}</p>
+                    <p className={`text-sm font-medium break-words ${label === 'LOP Days' && (value as number) > 0 ? 'text-red-600' : 'text-fg'}`}>
                       {value as string}
                     </p>
                   </div>
@@ -168,21 +168,21 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
           </div>
 
           {/* Financials Table */}
-          <div className="border border-gray-200 rounded-xl overflow-x-auto mb-6">
+          <div className="border border-line rounded-xl overflow-x-auto mb-6">
             <div className="min-w-[500px]">
-              <div className="flex bg-gray-50/50 border-b border-gray-200">
-                <div className="flex-1 px-6 py-3 border-r border-gray-200 text-xs font-bold text-gray-500 uppercase tracking-wider">Earnings</div>
-                <div className="flex-1 px-6 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider">Deductions</div>
+              <div className="flex bg-surface-2/50 border-b border-line">
+                <div className="flex-1 px-6 py-3 border-r border-line text-xs font-semibold text-fg-muted uppercase tracking-wider">Earnings</div>
+                <div className="flex-1 px-6 py-3 text-xs font-semibold text-fg-muted uppercase tracking-wider">Deductions</div>
               </div>
 
-              <div className="flex bg-white min-h-[160px]">
+              <div className="flex bg-surface min-h-[160px]">
                 {/* Earnings */}
-                <div className="flex-1 px-6 py-5 border-r border-gray-200 space-y-3">
+                <div className="flex-1 px-6 py-5 border-r border-line space-y-3">
                   {record.componentSnapshot ? (
                     record.componentSnapshot.filter((c: any) => c.type === 'EARNING' && Number(c.amount) > 0).map((c: any, i: number) => (
                       <div key={`${c.code}-${i}`} className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">{c.name}</span>
-                        <span className="text-sm font-medium text-gray-900">{INR(c.amount)}</span>
+                        <span className="text-sm text-fg-2">{c.name}</span>
+                        <span className="text-sm font-medium text-fg">{INR(c.amount)}</span>
                       </div>
                     ))
                   ) : (
@@ -195,8 +195,8 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
                       ['Other Allowances', record.otherAllow],
                     ].filter(([, v]) => (v as number) > 0).map(([k, v]) => (
                       <div key={k as string} className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">{k as string}</span>
-                        <span className="text-sm font-medium text-gray-900">{INR(v as number)}</span>
+                        <span className="text-sm text-fg-2">{k as string}</span>
+                        <span className="text-sm font-medium text-fg">{INR(v as number)}</span>
                       </div>
                     ))
                   )}
@@ -224,8 +224,8 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
 
                     return allDeductions.map(([k, v], i) => (
                       <div key={i} className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">{k as string}</span>
-                        <span className="text-sm font-medium text-gray-900">{INR(v as number)}</span>
+                        <span className="text-sm text-fg-2">{k as string}</span>
+                        <span className="text-sm font-medium text-fg">{INR(v as number)}</span>
                       </div>
                     ));
                   })()}
@@ -233,14 +233,14 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
               </div>
 
               {/* Totals */}
-              <div className="flex bg-gray-50/50 border-t border-gray-200">
-                <div className="flex-1 px-6 py-4 border-r border-gray-200 flex justify-between items-center">
-                  <span className="text-sm font-bold text-gray-900">Gross Earnings</span>
-                  <span className="text-base font-bold text-gray-900">{INR(record.grossEarnings)}</span>
+              <div className="flex bg-surface-2/50 border-t border-line">
+                <div className="flex-1 px-6 py-4 border-r border-line flex justify-between items-center">
+                  <span className="text-sm font-semibold text-fg">Gross Earnings</span>
+                  <span className="text-base font-semibold text-fg">{INR(record.grossEarnings)}</span>
                 </div>
                 <div className="flex-1 px-6 py-4 flex justify-between items-center">
-                  <span className="text-sm font-bold text-gray-900">Total Deductions</span>
-                  <span className="text-base font-bold text-gray-900">{INR(record.totalDeductions)}</span>
+                  <span className="text-sm font-semibold text-fg">Total Deductions</span>
+                  <span className="text-base font-semibold text-fg">{INR(record.totalDeductions)}</span>
                 </div>
               </div>
 
@@ -252,24 +252,24 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
                 if (ctcLines.length === 0) return null;
                 const total = ctcLines.reduce((sum: number, c: any) => sum + Number(c.amount || 0), 0);
                 return (
-                  <div className="border-t border-gray-200 bg-white px-6 py-5">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  <div className="border-t border-line bg-surface px-6 py-5">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                       Deductions from CTC
                     </p>
-                    <p className="text-[11px] text-gray-400 mb-3">
+                    <p className="text-[11px] text-fg-subtle mb-3">
                       Paid by the company out of your CTC (PF, PT and similar). They are not part of your in-hand pay and are not deducted from the net pay above.
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-2">
                       {ctcLines.map((c: any, i: number) => (
                         <div key={`${c.code || c.name}-${i}`} className="flex justify-between items-center">
-                          <span className="text-sm text-gray-600">{c.name}</span>
-                          <span className="text-sm font-medium text-gray-900">{INR(c.amount)}</span>
+                          <span className="text-sm text-fg-2">{c.name}</span>
+                          <span className="text-sm font-medium text-fg">{INR(c.amount)}</span>
                         </div>
                       ))}
                     </div>
-                    <div className="flex justify-between items-center border-t border-gray-100 mt-3 pt-3">
-                      <span className="text-sm font-bold text-gray-900">Total CTC deductions</span>
-                      <span className="text-sm font-bold text-gray-900">{INR(total)}</span>
+                    <div className="flex justify-between items-center border-t border-line mt-3 pt-3">
+                      <span className="text-sm font-semibold text-fg">Total CTC deductions</span>
+                      <span className="text-sm font-semibold text-fg">{INR(total)}</span>
                     </div>
                   </div>
                 );
@@ -279,22 +279,22 @@ export function PayslipDetailModal({ record: initialRecord, onClose }: { record:
 
           {/* Statutory */}
           {(emp?.pfSettings?.uanNumber || org.epfNumber) && (
-            <div className="flex flex-wrap gap-x-8 gap-y-2 text-xs text-gray-500 border-t border-gray-100 pt-5 pb-2">
-              {emp?.pfSettings?.uanNumber && <span>UAN: <strong className="text-gray-900 font-medium">{emp.pfSettings.uanNumber}</strong></span>}
-              {emp?.pfSettings?.pfAccountNumber && <span>PF A/c: <strong className="text-gray-900 font-medium">{emp.pfSettings.pfAccountNumber}</strong></span>}
-              {emp?.pfSettings?.esiNumber && <span>ESI: <strong className="text-gray-900 font-medium">{emp.pfSettings.esiNumber}</strong></span>}
-              {org.epfNumber && <span>EPFO: <strong className="text-gray-900 font-medium">{org.epfNumber}</strong></span>}
+            <div className="flex flex-wrap gap-x-8 gap-y-2 text-xs text-fg-muted border-t border-line pt-5 pb-2">
+              {emp?.pfSettings?.uanNumber && <span>UAN: <strong className="text-fg font-medium">{emp.pfSettings.uanNumber}</strong></span>}
+              {emp?.pfSettings?.pfAccountNumber && <span>PF A/c: <strong className="text-fg font-medium">{emp.pfSettings.pfAccountNumber}</strong></span>}
+              {emp?.pfSettings?.esiNumber && <span>ESI: <strong className="text-fg font-medium">{emp.pfSettings.esiNumber}</strong></span>}
+              {org.epfNumber && <span>EPFO: <strong className="text-fg font-medium">{org.epfNumber}</strong></span>}
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="print:hidden px-5 sm:px-8 py-4 bg-gray-50/50 border-t border-gray-100 flex flex-col-reverse sm:flex-row items-center justify-between gap-4 sm:gap-0 mt-auto shrink-0">
-          <p className="text-[10px] text-gray-400 font-medium uppercase tracking-wider text-center sm:text-left">Computer Generated Document</p>
+        <div className="print:hidden px-5 sm:px-8 py-4 bg-surface-2/50 border-t border-line flex flex-col-reverse sm:flex-row items-center justify-between gap-4 sm:gap-0 mt-auto shrink-0">
+          <p className="text-[10px] text-fg-subtle font-medium uppercase tracking-wider text-center sm:text-left">Computer Generated Document</p>
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <button
               onClick={() => window.print()}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors shadow-sm whitespace-nowrap"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-fg-2 bg-surface border border-line-strong rounded-lg hover:bg-surface-2 transition-colors shadow-sm whitespace-nowrap"
             >
               <Download className="w-4 h-4" /> Download PDF
             </button>

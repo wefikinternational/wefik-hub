@@ -2,10 +2,10 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, Circle, ClipboardCheck, Clock, FileText, HelpCircle, Hourglass, Link2, Loader2, Lock, PlayCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Circle, ClipboardCheck, Clock, FileText, HelpCircle, Hourglass, Link2, Loader2, Lock, PlayCircle } from 'lucide-react';
 import Shell from '@/components/Shell';
 import { DownloadCertificateButton, useMyCertificates } from '@/components/Certificates';
-import { Progress, StatusPill, card } from '@/components/ui';
+import { Eyebrow, Progress, StatusPill } from '@/components/ui';
 import api, { errMsg, unwrap } from '@/lib/api';
 import { cn, fmtDate, fmtDuration } from '@/lib/format';
 
@@ -25,50 +25,64 @@ function CourseBody() {
   const q = useQuery({ queryKey: ['course', id], queryFn: async () => unwrap(await api.get(`/learning/me/courses/${id}`)) });
   const certs = useMyCertificates(q.data?.enrollment?.status === 'COMPLETED');
 
-  if (q.isLoading) return <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>;
-  if (q.isError) return <p className="text-center py-20 text-slate-600">{errMsg(q.error)}</p>;
+  if (q.isLoading) return <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-fg-subtle" /></div>;
+  if (q.isError) return <p className="text-center py-20 text-fg-2">{errMsg(q.error)}</p>;
   const d = q.data;
   const cert = certs.data?.find((c) => c.courseId === d.course.id);
   const quizzesFor = (lessonId: string | null) => d.quizzes.filter((x: any) => x.lessonId === lessonId);
 
   return (
     <>
-      <Link href="/" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft className="w-4 h-4" /> My learning</Link>
+      <Link href="/" className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-fg-muted hover:text-fg"><ArrowLeft className="w-3.5 h-3.5" /> My learning</Link>
 
-      <div className={`${card} p-6 mt-3`}>
-        <div className="flex flex-wrap items-start gap-3">
-          <div className="flex-1 min-w-[240px]">
-            {d.course.category && <p className="text-xs text-brand-600 font-semibold">{d.course.category}</p>}
-            <h1 className="text-2xl font-bold text-slate-900">{d.course.title}</h1>
-            {d.course.description && <p className="text-sm text-slate-600 mt-2 whitespace-pre-line">{d.course.description}</p>}
-          </div>
-          <div className="flex items-center gap-2">
-            {cert && <DownloadCertificateButton cert={cert} primary />}
-            <StatusPill status={d.enrollment.status} />
-          </div>
+      <div className="mt-5 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="min-w-0 max-w-3xl">
+          <Eyebrow>{d.course.category || 'Course'}</Eyebrow>
+          <h1 className="mt-2 text-[30px] sm:text-[38px] leading-[1.08] font-light tracking-[-0.03em] text-fg">{d.course.title}</h1>
+          {d.course.description && <p className="text-[15px] text-fg-muted mt-3 whitespace-pre-line">{d.course.description}</p>}
         </div>
-        <div className="flex items-center gap-3 mt-5"><Progress pct={d.totals.pct} /><span className="text-sm font-semibold text-slate-700 w-12 text-right">{d.totals.pct}%</span></div>
-        <p className="text-xs text-slate-500 mt-2 flex flex-wrap gap-x-4">
-          <span>{d.totals.done} of {d.totals.total} items done</span>
-          {d.enrollment.dueAt && d.enrollment.status !== 'COMPLETED' && <span className={cn('flex items-center gap-1', d.enrollment.status === 'OVERDUE' && 'text-red-600 font-semibold')}><Clock className="w-3 h-3" /> Due {fmtDate(d.enrollment.dueAt)}</span>}
-          {d.enrollment.completedAt && <span className="text-green-700">Completed {fmtDate(d.enrollment.completedAt)}</span>}
-          {d.course.sequential && <span>Lessons unlock in order</span>}
-        </p>
+        <div className="flex items-center gap-2 shrink-0">
+          <StatusPill status={d.enrollment.status} />
+          {cert && <DownloadCertificateButton cert={cert} primary />}
+        </div>
       </div>
 
-      <div className="mt-5 space-y-4">
+      {/* Progress strip */}
+      <div className="cf-frame bg-surface mt-7">
+        <span className="cf-corner-b" aria-hidden />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-line">
+          <Fact label="Progress" value={<span className="text-brand-600">{d.totals.pct}%</span>} />
+          <Fact label="Items done" value={<>{d.totals.done}<span className="text-fg-subtle"> / {d.totals.total}</span></>} />
+          <Fact
+            label={d.enrollment.completedAt ? 'Completed' : 'Due'}
+            value={d.enrollment.completedAt ? fmtDate(d.enrollment.completedAt) : d.enrollment.dueAt ? fmtDate(d.enrollment.dueAt) : '—'}
+            small
+            danger={d.enrollment.status === 'OVERDUE'}
+          />
+          <Fact label="Order" value={d.course.sequential ? 'Unlock in order' : 'Any order'} small />
+        </div>
+        <div className="px-5 py-4 bg-surface border-t border-line"><Progress pct={d.totals.pct} /></div>
+      </div>
+
+      <div className="mt-10 space-y-8">
         {d.course.modules.map((m: any, mi: number) => {
           const lessons = d.lessons.filter((l: any) => l.moduleId === m.id);
           if (!lessons.length) return null;
+          const done = lessons.filter((l: any) => l.status === 'COMPLETED').length;
           return (
-            <div key={m.id} className={card}>
-              <p className="px-5 py-3 border-b border-slate-100 text-sm font-semibold text-slate-800">
-                <span className="text-slate-400 mr-2">Module {mi + 1}</span>{m.title}
-              </p>
-              <ul className="divide-y divide-slate-50">
-                {lessons.map((l: any) => (
+            <section key={m.id}>
+              <div className="flex items-end justify-between gap-4 mb-3">
+                <div className="min-w-0">
+                  <Eyebrow>Module {String(mi + 1).padStart(2, '0')}</Eyebrow>
+                  <h2 className="mt-1.5 text-[20px] font-light tracking-[-0.015em] text-fg truncate">{m.title}</h2>
+                </div>
+                <span className="font-mono text-[11px] text-fg-subtle shrink-0">{done}/{lessons.length} done</span>
+              </div>
+              <ul className="border border-line bg-surface divide-y divide-line">
+                {lessons.map((l: any, li: number) => (
                   <li key={l.id}>
                     <Row
+                      n={`${mi + 1}.${li + 1}`}
                       href={l.locked ? null : `/lessons/${l.id}`}
                       icon={lessonIcon(l.type)}
                       title={l.title}
@@ -80,31 +94,48 @@ function CourseBody() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
           );
         })}
         {quizzesFor(null).length > 0 && (
-          <div className={card}>
-            <p className="px-5 py-3 border-b border-slate-100 text-sm font-semibold text-slate-800">Final assessment</p>
-            <ul className="divide-y divide-slate-50">{quizzesFor(null).map((qz: any) => <li key={qz.id}><QuizRow q={qz} /></li>)}</ul>
-          </div>
+          <section>
+            <div className="mb-3">
+              <Eyebrow>Final assessment</Eyebrow>
+              <h2 className="mt-1.5 text-[20px] font-light tracking-[-0.015em] text-fg">Check what you learned</h2>
+            </div>
+            <ul className="border border-line bg-surface divide-y divide-line">{quizzesFor(null).map((qz: any) => <li key={qz.id}><QuizRow q={qz} /></li>)}</ul>
+          </section>
         )}
       </div>
     </>
   );
 }
 
-function Row({ href, icon: Icon, title, meta, status, locked, indent }: { href: string | null; icon: any; title: string; meta?: string; status: string; locked?: boolean; indent?: boolean }) {
-  const StateIcon = locked ? Lock : status === 'COMPLETED' ? CheckCircle2 : status === 'PENDING_APPROVAL' ? Hourglass : Circle;
+function Fact({ label, value, small, danger }: { label: string; value: React.ReactNode; small?: boolean; danger?: boolean }) {
+  return (
+    <div className="bg-surface p-4 sm:p-5">
+      <p className="eyebrow flex items-center gap-1.5">{label === 'Due' && <Clock className="w-3 h-3" />}{label}</p>
+      <p className={cn('mt-2.5 leading-none font-light tracking-[-0.02em] tabular-nums', small ? 'text-[18px]' : 'text-[28px]', danger ? 'text-red-600' : 'text-fg')}>{value}</p>
+    </div>
+  );
+}
+
+function Row({ n, href, icon: Icon, title, meta, status, locked, indent }: { n?: string; href: string | null; icon: any; title: string; meta?: string; status: string; locked?: boolean; indent?: boolean }) {
+  const done = status === 'COMPLETED';
+  const StateIcon = locked ? Lock : done ? CheckCircle2 : status === 'PENDING_APPROVAL' ? Hourglass : Circle;
   const inner = (
-    <div className={cn('flex items-center gap-3 px-5 py-3', indent && 'pl-12 bg-slate-50/50', href ? 'hover:bg-slate-50' : 'opacity-60 cursor-not-allowed')}>
-      <Icon className="w-4 h-4 text-slate-400 shrink-0" />
+    <div className={cn('group flex items-center gap-4 px-5 py-3.5 transition-colors', indent && 'pl-14 bg-surface-2/60', href ? 'hover:bg-surface-2' : 'opacity-55 cursor-not-allowed')}>
+      <span className="w-8 font-mono text-[11px] text-fg-subtle shrink-0">{n ?? ''}</span>
+      <span className={cn('w-8 h-8 rounded-full border flex items-center justify-center shrink-0', done ? 'border-brand-500/40 text-brand-600 bg-brand-50' : 'border-line text-fg-muted')}>
+        <Icon className="w-4 h-4" strokeWidth={1.8} />
+      </span>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-slate-800 truncate">{title}</p>
-        {meta && <p className="text-xs text-slate-400">{meta}</p>}
+        <p className="text-[15px] text-fg truncate">{title}</p>
+        {meta && <p className="font-mono text-[11px] text-fg-subtle mt-0.5 truncate">{meta}</p>}
       </div>
       {status === 'PENDING_APPROVAL' || status === 'REJECTED' ? <StatusPill status={status} /> : null}
-      <StateIcon className={cn('w-5 h-5 shrink-0', status === 'COMPLETED' ? 'text-green-500' : 'text-slate-300')} />
+      <StateIcon className={cn('w-[18px] h-[18px] shrink-0', done ? 'text-green-600' : 'text-fg-subtle')} />
+      {href && <ArrowRight className="w-4 h-4 text-fg-subtle shrink-0 -ml-1 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />}
     </div>
   );
   return href ? <Link href={href}>{inner}</Link> : inner;

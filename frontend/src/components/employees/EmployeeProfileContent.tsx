@@ -24,12 +24,12 @@ import NoPermission from '@/components/ui/NoPermission';
 
 const InfoRow = ({ icon: Icon, label, value }: any) => (
 	<div className="flex items-start gap-3 py-0.5 sm:py-2 min-w-0">
-		<div className="w-7 h-7 bg-gray-100 rounded-lg flex items-center justify-center shrink-0 mt-0.5">
-			<Icon className="w-3.5 h-3.5 text-gray-500" />
+		<div className="w-7 h-7 bg-surface-3 rounded-lg flex items-center justify-center shrink-0 mt-0.5">
+			<Icon className="w-3.5 h-3.5 text-fg-muted" />
 		</div>
 		<div className="min-w-0 flex-1">
-			<p className="text-xs text-gray-400 truncate">{label}</p>
-			<p className="text-sm text-gray-800 font-medium break-words">{value || '—'}</p>
+			<p className="text-xs text-fg-subtle truncate">{label}</p>
+			<p className="text-sm text-fg font-medium break-words">{value || '—'}</p>
 		</div>
 	</div>
 );
@@ -115,17 +115,17 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 	}
 
 	if (isLoading) return (
-		<div className="p-6"><div className="h-64 bg-gray-100 rounded-xl animate-pulse" /></div>
+		<div className="p-6"><div className="h-64 bg-surface-3 rounded-xl animate-pulse" /></div>
 	);
 
 	if (isError) {
 		return (
-			<div className="p-12 text-center flex flex-col items-center justify-center bg-white rounded-xl shadow-sm border border-gray-100 min-h-[400px]">
-				<div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-					<User className="w-8 h-8 text-gray-400" />
+			<div className="p-12 text-center flex flex-col items-center justify-center bg-surface rounded-xl shadow-sm border border-line min-h-[400px]">
+				<div className="w-16 h-16 bg-surface-2 rounded-full flex items-center justify-center mb-4">
+					<User className="w-8 h-8 text-fg-subtle" />
 				</div>
-				<h3 className="text-xl font-bold text-gray-900 mb-2">Something went wrong</h3>
-				<p className="text-gray-500 max-w-sm">We could not fetch the employee details.</p>
+				<h3 className="text-xl font-semibold text-fg mb-2">Something went wrong</h3>
+				<p className="text-fg-muted max-w-sm">We could not fetch the employee details.</p>
 			</div>
 		);
 	}
@@ -133,12 +133,12 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 	const emp = data;
 
 	if (!emp) return (
-		<div className="p-12 text-center flex flex-col items-center justify-center bg-white rounded-xl shadow-sm border border-gray-100 min-h-[400px]">
-			<div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-				<User className="w-8 h-8 text-gray-400" />
+		<div className="p-12 text-center flex flex-col items-center justify-center bg-surface rounded-xl shadow-sm border border-line min-h-[400px]">
+			<div className="w-16 h-16 bg-surface-2 rounded-full flex items-center justify-center mb-4">
+				<User className="w-8 h-8 text-fg-subtle" />
 			</div>
-			<h3 className="text-xl font-bold text-gray-900 mb-2">Employee Not Found</h3>
-			<p className="text-gray-500 max-w-sm">The employee you are looking for does not exist or has been removed.</p>
+			<h3 className="text-xl font-semibold text-fg mb-2">Employee Not Found</h3>
+			<p className="text-fg-muted max-w-sm">The employee you are looking for does not exist or has been removed.</p>
 		</div>
 	);
 
@@ -157,13 +157,13 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 	];
 
 	return (
-		<div className="bg-gray-50 min-h-screen pb-10">
+		<div className="bg-surface-2 min-h-screen pb-10">
 			<Topbar title="Employee Details" />
 			{/* Top Header Section */}
-			<div className="bg-white border-b border-gray-200">
+			<div className="bg-surface border-b border-line">
 				<div className='px-4 pt-4'>
 					{!isProfileMode && (
-						<Link href="/employees" className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 px-4 py-2">
+						<Link href="/employees" className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-2 hover:text-fg px-4 py-2">
 							<ArrowLeft className="w-4 h-4" /> Back to List
 						</Link>
 					)}
@@ -176,7 +176,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 									className="relative w-[62px] h-[62px] rounded-full flex items-center justify-center"
 									style={{ background: `conic-gradient(${getProfileCompletionHexColor(calculateProfileCompletion(emp))} ${calculateProfileCompletion(emp)}%, #e5e7eb ${calculateProfileCompletion(emp)}%)` }}
 								>
-									<div className="w-14 h-14 rounded-full border-[3px] border-white overflow-hidden bg-white">
+									<div className="w-14 h-14 rounded-full border-[3px] border-white overflow-hidden bg-surface">
 										<img
 											src={emp.profilePhoto || getAvatarUrl(`${emp.firstName} ${emp.lastName}`)}
 											alt=""
@@ -184,16 +184,16 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 										/>
 									</div>
 								</div>
-								<span className="text-[10px] font-bold text-gray-500 uppercase tracking-wide">{calculateProfileCompletion(emp)}%</span>
+								<span className="text-[10px] font-semibold text-fg-muted uppercase tracking-wide">{calculateProfileCompletion(emp)}%</span>
 							</div>
 							<div>
-								<h1 className="text-xl font-bold text-gray-900 leading-tight">
+								<h1 className="text-xl font-semibold text-fg leading-tight">
 									{emp.firstName} {emp.lastName}
 									{emp.employeeCode && (
-										<span className="text-gray-500 font-normal ml-2 text-lg">({emp.employeeCode})</span>
+										<span className="text-fg-muted font-normal ml-2 text-lg">({emp.employeeCode})</span>
 									)}
 								</h1>
-								<p className="text-sm text-gray-500 mt-0.5">
+								<p className="text-sm text-fg-muted mt-0.5">
 									{emp.designation?.name || 'Employee'}
 								</p>
 							</div>
@@ -226,7 +226,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 								onClick={() => setActiveTab(tab.id)}
 								className={`shrink-0 pb-3 text-sm font-medium transition-colors border-b-2 whitespace-nowrap flex items-center gap-1.5 ${activeTab === tab.id
 									? 'border-brand-600 text-brand-600'
-									: 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-300'
+									: 'border-transparent text-fg-muted hover:text-fg hover:border-line-strong'
 									}`}
 							>
 								<tab.icon className="w-4 h-4 shrink-0" />
@@ -241,8 +241,8 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 			<div className="p-4 sm:p-8">
 				{activeTab === 'personal' && (
 					<>
-						<div className="bg-white rounded-2xl p-4 sm:p-6 animate-fade-in">
-							<h3 className="text-lg font-bold text-gray-900 mb-4 sm:mb-6">Personal Details</h3>
+						<div className="bg-surface rounded-2xl p-4 sm:p-6 animate-fade-in border border-line shadow-xs">
+							<h3 className="text-lg font-semibold text-fg mb-4 sm:mb-6">Personal Details</h3>
 							<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-y-4 sm:gap-y-6 gap-x-6 sm:gap-x-10">
 								<InfoRow icon={Mail} label="Work Email" value={emp.email} />
 								<InfoRow icon={Mail} label="Personal Email" value={emp.personalEmail || "-"} />
@@ -266,8 +266,8 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 				{activeTab === 'skills' && (
 					<div className="animate-fade-in">
 						{/* Skill & Qualification */}
-						<div className="bg-white rounded-2xl p-4 sm:p-6">
-							<h3 className="text-lg font-bold text-gray-900 mb-4 sm:mb-6">Skill & Qualification</h3>
+						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+							<h3 className="text-lg font-semibold text-fg mb-4 sm:mb-6">Skill & Qualification</h3>
 							<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-y-4 sm:gap-y-6 gap-x-6 sm:gap-x-10">
 								<InfoRow icon={Briefcase} label="Highest Education" value={emp.highestEducation || "-"} />
 								<InfoRow icon={Briefcase} label="College/University" value={emp.previousCollege || "-"} />
@@ -281,8 +281,8 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 
 				{activeTab === 'job' && (
 					<div className="space-y-4 sm:space-y-6 animate-fade-in">
-						<div className="bg-white rounded-2xl p-4 sm:p-6">
-							<h3 className="text-lg font-bold text-gray-900 mb-4 sm:mb-6">Job Information</h3>
+						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+							<h3 className="text-lg font-semibold text-fg mb-4 sm:mb-6">Job Information</h3>
 							<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-y-4 sm:gap-y-6 gap-x-6 sm:gap-x-10">
 								<InfoRow icon={Briefcase} label="Employment Type" value={{ 'FULL_TIME': 'Full Time', 'PART_TIME': 'Part Time', 'CONTRACT': 'Contract', 'INTERN': 'Intern' }[emp.employmentType as string] ?? emp.employmentType} />
 								<InfoRow icon={Calendar} label="Joining Date" value={formatDate(emp.joiningDate)} />
@@ -299,14 +299,14 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 
 						{/* Direct reports */}
 						{emp.reports?.length > 0 && (
-							<div className="bg-white rounded-2xl p-4 sm:p-6 mt-6">
-								<h3 className="text-sm font-semibold text-gray-900 mb-3">Direct Reports ({emp.reports.length})</h3>
+							<div className="bg-surface rounded-2xl p-4 sm:p-6 mt-6 border border-line shadow-xs">
+								<h3 className="text-[15px]  font-medium text-fg mb-3">Direct Reports ({emp.reports.length})</h3>
 								<div className="flex flex-wrap gap-2">
 									{emp.reports.map((r: any) => (
 										<Link key={r.id} href={`/employees/${r.id}`}
-											className="flex items-center gap-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 transition-colors">
+											className="flex items-center gap-2 bg-surface-2 hover:bg-surface-3 border border-line rounded-lg px-3 py-2 transition-colors">
 											<img src={r.profilePhoto || getAvatarUrl(`${r.firstName} ${r.lastName}`)} alt="" className="w-6 h-6 rounded-full object-cover" />
-											<span className="text-xs font-medium text-gray-700">{r.firstName} {r.lastName}</span>
+											<span className="text-xs font-medium text-fg-2">{r.firstName} {r.lastName}</span>
 										</Link>
 									))}
 								</div>
@@ -314,45 +314,45 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 						)}
 
 						{/* Job History */}
-						<div className="bg-white rounded-2xl p-4 sm:p-6">
+						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
 							<div className="flex items-center justify-between mb-6">
-								<h3 className="text-lg font-bold text-gray-900">Job History</h3>
+								<h3 className="text-lg font-semibold text-fg">Job History</h3>
 							</div>
 
-							<div className="relative border-l-2 border-gray-100 ml-3 md:ml-4 space-y-8">
+							<div className="relative border-l-2 border-line ml-3 md:ml-4 space-y-8">
 								{emp.assignments?.length ? emp.assignments.map((assignment: any, index: number) => (
 									<div key={assignment.id} className="relative pl-6 md:pl-8 group">
 										<div className="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full border-2 border-white bg-brand-500 shadow-sm" />
 
 										<div className="flex flex-col md:flex-row md:items-start justify-between gap-2 mb-2">
 											<div>
-												<span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 mr-2 uppercase tracking-wide">
+												<span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-surface-3 text-fg-2 mr-2 uppercase tracking-wide">
 													{assignment.reason?.replace(/_/g, ' ')}
 												</span>
-												<h4 className="text-sm md:text-base font-bold text-gray-900 inline-block">
+												<h4 className="text-sm md:text-base font-semibold text-fg inline-block">
 													{assignment.designation?.name || 'Employee'}
 												</h4>
 											</div>
-											<div className="text-xs text-gray-500 font-medium md:text-right shrink-0">
+											<div className="text-xs text-fg-muted font-medium md:text-right shrink-0">
 												{formatDate(assignment.effectiveFrom)}
 												{assignment.effectiveTo ? ` — ${formatDate(assignment.effectiveTo)}` : ' — Present'}
 											</div>
 										</div>
 
-										<div className="text-sm text-gray-600 grid grid-cols-1 md:grid-cols-2 gap-y-2 mt-3">
-											{assignment.department && <div><span className="text-gray-400 text-xs">Department:</span> {assignment.department.name}</div>}
-											{assignment.level && <div><span className="text-gray-400 text-xs">Level:</span> {assignment.level.code} - {assignment.level.name}</div>}
-											{assignment.reportsTo && <div><span className="text-gray-400 text-xs">Reports to:</span> {assignment.reportsTo.firstName} {assignment.reportsTo.lastName}</div>}
-											{assignment.employmentType && <div><span className="text-gray-400 text-xs">Type:</span> {assignment.employmentType}</div>}
+										<div className="text-sm text-fg-2 grid grid-cols-1 md:grid-cols-2 gap-y-2 mt-3">
+											{assignment.department && <div><span className="text-fg-subtle text-xs">Department:</span> {assignment.department.name}</div>}
+											{assignment.level && <div><span className="text-fg-subtle text-xs">Level:</span> {assignment.level.code} - {assignment.level.name}</div>}
+											{assignment.reportsTo && <div><span className="text-fg-subtle text-xs">Reports to:</span> {assignment.reportsTo.firstName} {assignment.reportsTo.lastName}</div>}
+											{assignment.employmentType && <div><span className="text-fg-subtle text-xs">Type:</span> {assignment.employmentType}</div>}
 										</div>
 										{assignment.notes && (
-											<div className="mt-3 text-sm text-gray-500 bg-gray-50 p-3 rounded-lg border border-gray-100">
+											<div className="mt-3 text-sm text-fg-muted bg-surface-2 p-3 rounded-lg border border-line">
 												{assignment.notes}
 											</div>
 										)}
 									</div>
 								)) : (
-									<div className="text-sm text-gray-500 pl-6">No historical job assignments recorded.</div>
+									<div className="text-sm text-fg-muted pl-6">No historical job assignments recorded.</div>
 								)}
 							</div>
 						</div>
@@ -361,8 +361,8 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 
 				{activeTab === 'finance' && (
 					<div className="animate-fade-in">
-						<div className="bg-white rounded-2xl p-4 sm:p-6">
-							<h3 className="text-lg font-bold text-gray-900 mb-4 sm:mb-6">Finance</h3>
+						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+							<h3 className="text-lg font-semibold text-fg mb-4 sm:mb-6">Finance</h3>
 							<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-y-4 sm:gap-y-6 gap-x-6 sm:gap-x-10">
 								<InfoRow icon={Briefcase} label="PAN No" value={emp.panNo || "-"} />
 								<InfoRow icon={Briefcase} label="Aadhar No" value={emp.aadharNo || "-"} />
@@ -380,12 +380,12 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 
 				{activeTab === 'emergency' && (
 					<div className="animate-fade-in">
-						<div className="bg-white rounded-2xl p-4 sm:p-6">
-							<h3 className="text-lg font-bold text-gray-900 mb-4 sm:mb-6">Emergency Contact</h3>
+						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+							<h3 className="text-lg font-semibold text-fg mb-4 sm:mb-6">Emergency Contact</h3>
 							{emp.emergencyContacts && emp.emergencyContacts.length > 0 ? (
 								<div className="space-y-4">
 									{emp.emergencyContacts.map((contact: any, index: number) => (
-										<div key={index} className="border border-gray-100 rounded-lg p-4 sm:p-6 bg-gray-50/30">
+										<div key={index} className="border border-line rounded-lg p-4 sm:p-6 bg-surface-2/30">
 											<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-y-4 sm:gap-y-6 gap-x-6 sm:gap-x-10">
 												<InfoRow icon={User} label="Contact Name" value={contact.name} />
 												<InfoRow icon={Phone} label="Relationship" value={contact.relation} />
@@ -396,7 +396,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 								</div>
 							) : (
 								<div className="text-center py-8">
-									<p className="text-gray-500">No emergency contact information added</p>
+									<p className="text-fg-muted">No emergency contact information added</p>
 								</div>
 							)}
 						</div>
@@ -408,29 +408,29 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 				)}
 
 				{activeTab === 'custom_fields' && (
-					<div className="bg-white rounded-2xl p-4 sm:p-6 animate-fade-in">
+					<div className="bg-surface rounded-2xl p-4 sm:p-6 animate-fade-in border border-line shadow-xs">
 						<CustomFieldsForm resource="Employee" entityId={employeeId} readOnly={true} />
 					</div>
 				)}
 
 				{activeTab === 'security' && (canManageEmployees || canEditEmployees) && (
-					<div className="bg-white rounded-2xl p-4 sm:p-6 animate-fade-in space-y-6">
-						<div className="flex items-center justify-between border-b border-gray-100 pb-4">
+					<div className="bg-surface rounded-2xl p-4 sm:p-6 animate-fade-in space-y-6 border border-line shadow-xs">
+						<div className="flex items-center justify-between border-b border-line pb-4">
 							<div>
-								<h3 className="text-lg font-bold text-gray-900">Security & Account Access</h3>
-								<p className="text-xs text-gray-500 mt-1">Manage user account credentials and password resets</p>
+								<h3 className="text-lg font-semibold text-fg">Security & Account Access</h3>
+								<p className="text-xs text-fg-muted mt-1">Manage user account credentials and password resets</p>
 							</div>
 						</div>
 
-						<div className="border border-gray-100 rounded-xl p-5 bg-gray-50/50 space-y-4">
+						<div className="border border-line rounded-xl p-5 bg-surface-2/50 space-y-4">
 							<div className="flex items-center justify-between">
 								<div className="flex items-center gap-3">
 									<div className="w-10 h-10 bg-brand-50 rounded-xl flex items-center justify-center text-brand-600">
 										<Key className="w-5 h-5" />
 									</div>
 									<div>
-										<h4 className="text-sm font-bold text-gray-900">Login Account</h4>
-										<p className="text-xs text-gray-500">
+										<h4 className="text-sm font-semibold text-fg">Login Account</h4>
+										<p className="text-xs text-fg-muted">
 											{emp.user ? `Account created (${emp.user.email})` : 'No login account created yet'}
 										</p>
 									</div>
@@ -447,16 +447,16 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 							</div>
 
 							{!emp.user ? (
-								<div className="pt-3 border-t border-gray-200/60 space-y-3">
+								<div className="pt-3 border-t border-line/60 space-y-3">
 									<div className="flex items-center gap-2">
 										<input
 											type="checkbox"
 											id="sendToPersonal"
 											checked={sendToPersonalEmail}
 											onChange={e => setSendToPersonalEmail(e.target.checked)}
-											className="rounded border-gray-300 text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer"
+											className="rounded border-line-strong text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer"
 										/>
-										<label htmlFor="sendToPersonal" className="text-xs text-gray-700 cursor-pointer">
+										<label htmlFor="sendToPersonal" className="text-xs text-fg-2 cursor-pointer">
 											Also send login credentials to personal email ({emp.personalEmail || 'N/A'})
 										</label>
 									</div>
@@ -469,17 +469,17 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 									/>
 								</div>
 							) : (
-								<div className="pt-3 border-t border-gray-200/60 flex items-center justify-between gap-4">
+								<div className="pt-3 border-t border-line/60 flex items-center justify-between gap-4">
 									<div>
-										<p className="text-xs font-medium text-gray-700">Reset Password</p>
-										<p className="text-xs text-gray-500">Create a new temporary password (shown to you once)</p>
+										<p className="text-xs font-medium text-fg-2">Reset Password</p>
+										<p className="text-xs text-fg-muted">Create a new temporary password (shown to you once)</p>
 									</div>
 									<Button
 										onClick={() => setShowResetConfirm(true)}
 										loading={resetPasswordMutation.isPending}
 										label={resetPasswordMutation.isPending ? 'Resetting…' : 'Reset Password'}
 										icon={<Lock className="w-3.5 h-3.5" />}
-										className="text-xs py-1.5 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300"
+										className="text-xs py-1.5 bg-surface hover:bg-surface-2 text-fg-2 border border-line-strong"
 									/>
 								</div>
 							)}
@@ -490,8 +490,8 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 				{activeTab === 'timeoff' && <EmployeeTimeOffTab employeeId={employeeId} />}
 
 				{activeTab === 'documents' && (
-					<div className="bg-white rounded-2xl p-4 sm:p-6 animate-fade-in">
-						<h3 className="text-lg font-bold text-gray-900 mb-4 sm:mb-6">Document</h3>
+					<div className="bg-surface rounded-2xl p-4 sm:p-6 animate-fade-in border border-line shadow-xs">
+						<h3 className="text-lg font-semibold text-fg mb-4 sm:mb-6">Document</h3>
 						<EmployeeDocuments employeeId={employeeId} canUpload={canEditEmployees || user?.employeeId === employeeId} />
 					</div>
 				)}
@@ -499,9 +499,9 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 				{activeTab === 'history' && <EmployeePayHistoryTab employeeId={employeeId} />}
 
 				{['salary', 'performance'].includes(activeTab) && (
-					<div className="bg-white rounded-xl border border-gray-100 p-8 sm:p-12 text-center animate-fade-in">
-						<h3 className="text-lg font-bold text-gray-900 mb-2">Coming Soon</h3>
-						<p className="text-gray-500">This section is currently under development.</p>
+					<div className="bg-surface rounded-xl border border-line p-8 sm:p-12 text-center animate-fade-in">
+						<h3 className="text-lg font-semibold text-fg mb-2">Coming Soon</h3>
+						<p className="text-fg-muted">This section is currently under development.</p>
 					</div>
 				)}
 
@@ -509,10 +509,10 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 
 				{showResetConfirm && (
 					<div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4" onClick={() => !resetPasswordMutation.isPending && setShowResetConfirm(false)}>
-						<div className="bg-white rounded-md w-full max-w-md p-6 animate-scale-up border border-slate-100 relative" onClick={e => e.stopPropagation()}>
+						<div className="bg-surface rounded-md w-full max-w-md p-6 animate-scale-up border border-line relative" onClick={e => e.stopPropagation()}>
 							<button
 								onClick={() => !resetPasswordMutation.isPending && setShowResetConfirm(false)}
-								className="absolute right-4 top-4 p-1 hover:bg-slate-50 rounded-lg text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+								className="absolute right-4 top-4 p-1 hover:bg-surface-2 rounded-lg text-fg-subtle hover:text-fg-2 transition-colors cursor-pointer"
 							>
 								<X className="w-4 h-4" />
 							</button>
@@ -521,15 +521,15 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 									<Key className="w-5 h-5" />
 								</div>
 								<div>
-									<h3 className="text-gray-900 font-bold text-base leading-snug">Reset Employee Password</h3>
-									<p className="text-gray-500 text-xs mt-0.5">New temporary password for {emp.firstName} {emp.lastName}; shown to you once, old sessions end</p>
+									<h3 className="text-fg font-semibold text-base leading-snug">Reset Employee Password</h3>
+									<p className="text-fg-muted text-xs mt-0.5">New temporary password for {emp.firstName} {emp.lastName}; shown to you once, old sessions end</p>
 								</div>
 							</div>
 
-							<div className="py-3 border-t border-b border-gray-100 space-y-3 my-4">
-								<label className="block text-xs font-semibold text-gray-700">If email is set up, also email it to:</label>
+							<div className="py-3 border-t border-b border-line space-y-3 my-4">
+								<label className="block text-xs font-semibold text-fg-2">If email is set up, also email it to:</label>
 								<div className="space-y-2">
-									<label className="flex items-center gap-2.5 cursor-pointer text-xs text-gray-700 bg-gray-50 p-2.5 rounded-lg border border-gray-200/60 hover:bg-gray-100/80 transition-colors">
+									<label className="flex items-center gap-2.5 cursor-pointer text-xs text-fg-2 bg-surface-2 p-2.5 rounded-lg border border-line/60 hover:bg-surface-3/80 transition-colors">
 										<input
 											type="radio"
 											name="resetSendTo"
@@ -539,12 +539,12 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 											className="text-brand-600 focus:ring-brand-500"
 										/>
 										<div>
-											<span className="font-medium text-gray-900">Work Email</span>
-											<span className="block text-[11px] text-gray-500">{emp.email || 'N/A'}</span>
+											<span className="font-medium text-fg">Work Email</span>
+											<span className="block text-[11px] text-fg-muted">{emp.email || 'N/A'}</span>
 										</div>
 									</label>
 									{emp.personalEmail && (
-										<label className="flex items-center gap-2.5 cursor-pointer text-xs text-gray-700 bg-gray-50 p-2.5 rounded-lg border border-gray-200/60 hover:bg-gray-100/80 transition-colors">
+										<label className="flex items-center gap-2.5 cursor-pointer text-xs text-fg-2 bg-surface-2 p-2.5 rounded-lg border border-line/60 hover:bg-surface-3/80 transition-colors">
 											<input
 												type="radio"
 												name="resetSendTo"
@@ -554,13 +554,13 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 												className="text-brand-600 focus:ring-brand-500"
 											/>
 											<div>
-												<span className="font-medium text-gray-900">Personal Email</span>
-												<span className="block text-[11px] text-gray-500">{emp.personalEmail}</span>
+												<span className="font-medium text-fg">Personal Email</span>
+												<span className="block text-[11px] text-fg-muted">{emp.personalEmail}</span>
 											</div>
 										</label>
 									)}
 									{emp.personalEmail && (
-										<label className="flex items-center gap-2.5 cursor-pointer text-xs text-gray-700 bg-gray-50 p-2.5 rounded-lg border border-gray-200/60 hover:bg-gray-100/80 transition-colors">
+										<label className="flex items-center gap-2.5 cursor-pointer text-xs text-fg-2 bg-surface-2 p-2.5 rounded-lg border border-line/60 hover:bg-surface-3/80 transition-colors">
 											<input
 												type="radio"
 												name="resetSendTo"
@@ -570,8 +570,8 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 												className="text-brand-600 focus:ring-brand-500"
 											/>
 											<div>
-												<span className="font-medium text-gray-900">Both Emails</span>
-												<span className="block text-[11px] text-gray-500">Work ({emp.email}) & Personal ({emp.personalEmail})</span>
+												<span className="font-medium text-fg">Both Emails</span>
+												<span className="block text-[11px] text-fg-muted">Work ({emp.email}) & Personal ({emp.personalEmail})</span>
 											</div>
 										</label>
 									)}
@@ -582,7 +582,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 								<button
 									onClick={() => setShowResetConfirm(false)}
 									disabled={resetPasswordMutation.isPending}
-									className="flex-1 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 py-2 font-medium disabled:opacity-50"
+									className="flex-1 border border-line-strong text-fg-2 text-sm rounded-lg hover:bg-surface-2 py-2 font-medium disabled:opacity-50"
 								>
 									Cancel
 								</button>

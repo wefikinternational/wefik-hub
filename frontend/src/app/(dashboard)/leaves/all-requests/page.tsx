@@ -25,7 +25,7 @@ const STATUS: Record<string, { label: string; color: string }> = {
     PENDING: { label: 'Pending', color: 'bg-amber-100 text-amber-700' },
     APPROVED: { label: 'Approved', color: 'bg-emerald-100 text-emerald-700' },
     REJECTED: { label: 'Rejected', color: 'bg-red-100 text-red-700' },
-    CANCELLED: { label: 'Cancelled', color: 'bg-gray-100 text-gray-500' },
+    CANCELLED: { label: 'Cancelled', color: 'bg-surface-3 text-fg-muted' },
 };
 
 function HRApprovalQueue() {
@@ -184,10 +184,10 @@ function HRApprovalQueue() {
     };
 
     return (
-        <div className="bg-white rounded-md overflow-hidden border border-gray-100">
-            <div className={`flex flex-col lg:flex-row lg:items-center justify-between px-4 py-3.5 border-b border-gray-100 gap-3 transition-colors ${canApproveLeaves && selectedIds.length > 0 ? 'bg-brand-50/40' : 'bg-white'}`}>
+        <div className="bg-surface rounded-md overflow-hidden border border-line">
+            <div className={`flex flex-col lg:flex-row lg:items-center justify-between px-4 py-3.5 border-b border-line gap-3 transition-colors ${canApproveLeaves && selectedIds.length > 0 ? 'bg-brand-50/40' : 'bg-surface'}`}>
                 <div className="flex items-center gap-2.5 flex-wrap">
-                    <h2 className="text-sm font-semibold text-gray-900 whitespace-nowrap">All Leave Requests</h2>
+                    <h2 className="text-[15px]  font-medium text-fg whitespace-nowrap">All Leave Requests</h2>
                     {pendingCount > 0 && (
                         <span className="text-xs bg-amber-100 text-amber-700 font-semibold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
                             {pendingCount} pending
@@ -195,7 +195,7 @@ function HRApprovalQueue() {
                     )}
                     {canApproveLeaves && selectedIds.length > 0 && (
                         <div className="flex items-center gap-2 ml-1 animate-in fade-in">
-                            <span className="text-xs font-bold text-brand-900 bg-brand-100 px-2.5 py-1 rounded-full whitespace-nowrap">
+                            <span className="text-xs font-semibold text-brand-900 bg-brand-100 px-2.5 py-1 rounded-full whitespace-nowrap">
                                 {selectedIds.length} {selectedIds.length === 1 ? 'request' : 'requests'} selected
                             </span>
                             <button
@@ -252,12 +252,12 @@ function HRApprovalQueue() {
             <div className="overflow-x-auto min-h-[350px] pb-10 scrollbar-thin">
                 <table className="w-full text-sm min-w-[900px]">
                     <thead>
-                        <tr className="bg-[#f5f6fb] border-b border-gray-200">
+                        <tr className="bg-surface-2 border-b border-line">
                             {canApproveLeaves && (
                                 <th className="px-4 py-4 w-10 text-center">
                                     <input
                                         type="checkbox"
-                                        className="w-4 h-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                        className="w-4 h-4 rounded border-line-strong text-brand-600 focus:ring-brand-500 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                                         checked={isAllPendingSelected}
                                         ref={el => {
                                             if (el) el.indeterminate = isSomePendingSelected;
@@ -268,31 +268,31 @@ function HRApprovalQueue() {
                                     />
                                 </th>
                             )}
-                            <th className="text-left px-5 py-4 text-[13px] font-bold text-gray-700 whitespace-nowrap">Employee</th>
-                            <th className="text-left px-5 py-4 text-[13px] font-bold text-gray-700 whitespace-nowrap">Leave Type</th>
-                            <th className="text-left px-5 py-4 text-[13px] font-bold text-gray-700 whitespace-nowrap">Dates Requested</th>
-                            <th className="text-center px-5 py-4 text-[13px] font-bold text-gray-700 whitespace-nowrap">Days</th>
-                            <th className="text-left px-5 py-4 text-[13px] font-bold text-gray-700 whitespace-nowrap">Reason</th>
-                            <th className="text-left px-5 py-4 text-[13px] font-bold text-gray-700 whitespace-nowrap">Submitted On</th>
-                            <th className="text-left px-5 py-4 text-[13px] font-bold text-gray-700 whitespace-nowrap">Status</th>
-                            <th className="text-center px-5 py-4 text-[13px] font-bold text-gray-700 whitespace-nowrap">Action</th>
+                            <th className="text-left px-5 py-4 text-[13px] font-semibold text-fg-2 whitespace-nowrap">Employee</th>
+                            <th className="text-left px-5 py-4 text-[13px] font-semibold text-fg-2 whitespace-nowrap">Leave Type</th>
+                            <th className="text-left px-5 py-4 text-[13px] font-semibold text-fg-2 whitespace-nowrap">Dates Requested</th>
+                            <th className="text-center px-5 py-4 text-[13px] font-semibold text-fg-2 whitespace-nowrap">Days</th>
+                            <th className="text-left px-5 py-4 text-[13px] font-semibold text-fg-2 whitespace-nowrap">Reason</th>
+                            <th className="text-left px-5 py-4 text-[13px] font-semibold text-fg-2 whitespace-nowrap">Submitted On</th>
+                            <th className="text-left px-5 py-4 text-[13px] font-semibold text-fg-2 whitespace-nowrap">Status</th>
+                            <th className="text-center px-5 py-4 text-[13px] font-semibold text-fg-2 whitespace-nowrap">Action</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-line">
                         {isLoading ? [...Array(5)].map((_, i) => (
-                            <tr key={i}><td colSpan={canApproveLeaves ? 9 : 8} className="px-4 py-3"><div className="h-7 bg-gray-100 rounded animate-pulse" /></td></tr>
+                            <tr key={i}><td colSpan={canApproveLeaves ? 9 : 8} className="px-4 py-3"><div className="h-7 bg-surface-3 rounded animate-pulse" /></td></tr>
                         )) : requests.map((r: any, idx: number) => {
                             const isLastRows = idx >= requests.length - 2 && requests.length > 3;
                             const isPending = r.status === 'PENDING';
                             const isChecked = selectedIds.includes(r.id);
 
                             return (
-                                <tr key={r.id} className={`hover:bg-gray-50/50 transition-colors group ${isChecked ? 'bg-brand-50/30' : ''}`}>
+                                <tr key={r.id} className={`hover:bg-surface-2/50 transition-colors group ${isChecked ? 'bg-brand-50/30' : ''}`}>
                                     {canApproveLeaves && (
                                         <td className="px-4 py-4 text-center">
                                             <input
                                                 type="checkbox"
-                                                className="w-4 h-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                                className="w-4 h-4 rounded border-line-strong text-brand-600 focus:ring-brand-500 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                                                 checked={isChecked && isPending}
                                                 disabled={!isPending}
                                                 onChange={() => isPending && toggleSelectRow(r.id)}
@@ -305,11 +305,11 @@ function HRApprovalQueue() {
                                             <img
                                                 src={r.employee?.profilePhoto || getAvatarUrl(`${r.employee?.firstName} ${r.employee?.lastName}`)}
                                                 alt={`${r.employee?.firstName}`}
-                                                className="w-9 h-9 rounded-full object-cover border border-gray-100"
+                                                className="w-9 h-9 rounded-full object-cover border border-line"
                                             />
                                             <div>
-                                                <div className="font-semibold text-gray-900">{r.employee?.firstName} {r.employee?.lastName}</div>
-                                                <div className="text-[12px] text-gray-500 mt-0.5">{r.employee?.department?.name || 'No Dept'}</div>
+                                                <div className="font-semibold text-fg">{r.employee?.firstName} {r.employee?.lastName}</div>
+                                                <div className="text-[12px] text-fg-muted mt-0.5">{r.employee?.department?.name || 'No Dept'}</div>
                                             </div>
                                         </div>
                                     </td>
@@ -324,18 +324,18 @@ function HRApprovalQueue() {
                                             {r.leaveType}
                                         </span>
                                     </td>
-                                    <td className="px-5 py-4 text-gray-600 whitespace-nowrap text-xs">
+                                    <td className="px-5 py-4 text-fg-2 whitespace-nowrap text-xs">
                                         {format(new Date(r.fromDate), 'dd MMM yyyy')} {r.fromDate !== r.toDate && `– ${format(new Date(r.toDate), 'dd MMM yyyy')}`}
                                     </td>
                                     <td className="px-5 py-4 text-center">
-                                        <span className="inline-flex items-center justify-center px-2.5 py-1 rounded bg-gray-100 text-gray-700 font-semibold text-xs border border-gray-200">
+                                        <span className="inline-flex items-center justify-center px-2.5 py-1 rounded bg-surface-3 text-fg-2 font-semibold text-xs border border-line">
                                             {r.days} {r.days === 1 ? 'day' : 'days'} {r.isHalfDay && <span className="ml-1 text-amber-600 bg-amber-50 px-1 rounded">Half</span>}
                                         </span>
                                     </td>
-                                    <td className="px-5 py-4 text-gray-500 max-w-[200px] truncate" title={r.reason}>
-                                        {r.reason || <span className="text-gray-400 italic">No reason provided</span>}
+                                    <td className="px-5 py-4 text-fg-muted max-w-[200px] truncate" title={r.reason}>
+                                        {r.reason || <span className="text-fg-subtle italic">No reason provided</span>}
                                     </td>
-                                    <td className="px-5 py-4 text-gray-500 whitespace-nowrap text-xs">
+                                    <td className="px-5 py-4 text-fg-muted whitespace-nowrap text-xs">
                                         {format(new Date(r.createdAt), 'dd MMM yyyy')}
                                     </td>
                                     <td className="px-5 py-4 whitespace-nowrap">
@@ -344,7 +344,7 @@ function HRApprovalQueue() {
                                                 {STATUS[r.status].label}
                                             </span>
                                         ) : (
-                                            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-semibold">
+                                            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-3 text-fg-2 text-xs font-semibold">
                                                 {r.status.charAt(0).toUpperCase() + r.status.slice(1).toLowerCase()}
                                             </span>
                                         )}
@@ -364,7 +364,7 @@ function HRApprovalQueue() {
                             )
                         })}
                         {!isLoading && requests.length === 0 && (
-                            <tr><td colSpan={canApproveLeaves ? 9 : 8} className="px-4 py-10 text-center text-gray-400 text-sm">No requests found</td></tr>
+                            <tr><td colSpan={canApproveLeaves ? 9 : 8} className="px-4 py-10 text-center text-fg-subtle text-sm">No requests found</td></tr>
                         )}
                     </tbody>
                 </table>
@@ -484,21 +484,21 @@ export default function AllLeaveRequestsPage() {
     const qc = useQueryClient();
 
     if (!isHR) {
-        return <div className="p-10 text-center text-gray-500">Access Denied</div>;
+        return <div className="p-10 text-center text-fg-muted">Access Denied</div>;
     }
 
     return (
         <div>
             <Topbar title="All Leave Requests" />
-            <div className="p-4 sm:p-6 bg-gray-50/30 min-h-screen space-y-4 sm:space-y-6">
+            <div className="p-4 sm:p-6 bg-surface-2/30 min-h-screen space-y-4 sm:space-y-6">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <h1 className="text-xl font-bold">All Requests</h1>
+                    <h1 className="text-xl font-semibold">All Requests</h1>
                     <div className="flex items-center gap-2.5 flex-wrap">
                         <Button
                             onClick={() => setShowImportModal(true)}
                             label="Import Requests"
                             icon={<FileSpreadsheet className="w-4 h-4" />}
-                            className="bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 font-semibold"
+                            className="bg-surface text-fg-2 border border-line-strong hover:bg-surface-2 font-semibold"
                         />
                         {canApplyLeaveOnBehalf && (
                             <Button

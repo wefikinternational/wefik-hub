@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { ArrowLeft, ArrowRight, CheckCircle2, Download, ExternalLink, Loader2, Upload } from 'lucide-react';
 import Shell from '@/components/Shell';
 import YouTubePlayer, { WatchReport } from '@/components/YouTubePlayer';
-import { Progress, StatusPill, btnGhost, btnPrimary, card, input } from '@/components/ui';
+import { Eyebrow, Panel, Progress, StatusPill, btnGhost, btnPrimary, input } from '@/components/ui';
 import api, { downloadFile, errMsg, unwrap } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 
@@ -35,6 +35,10 @@ function drivePreview(url: string | null, id: string | null) {
   }
   return id ? `https://drive.google.com/file/d/${id}/preview` : null;
 }
+
+const TYPE_LABEL: Record<string, string> = {
+  YOUTUBE: 'Video lesson', DRIVE: 'Document', TEXT: 'Reading', EXTERNAL_LINK: 'Link', FILE: 'File', UDEMY: 'Udemy course', ASSIGNMENT: 'Assignment',
+};
 
 function LessonBody() {
   const { id } = useParams<{ id: string }>();
@@ -95,10 +99,10 @@ function LessonBody() {
     api.post(`/learning/me/lessons/${id}/open`).then((r) => apply(unwrap(r))).catch(() => {});
   };
 
-  if (q.isLoading) return <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>;
+  if (q.isLoading) return <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-fg-subtle" /></div>;
   if (q.isError) return (
     <div className="text-center py-20">
-      <p className="text-slate-600">{errMsg(q.error)}</p>
+      <p className="text-fg-2">{errMsg(q.error)}</p>
       <Link href="/" className="text-sm text-brand-600 underline mt-3 inline-block">Back to my learning</Link>
     </div>
   );
@@ -122,11 +126,14 @@ function LessonBody() {
 
   return (
     <>
-      <Link href={`/courses/${lesson.courseId}`} className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
-        <ArrowLeft className="w-4 h-4" /> {course.data?.course?.title ?? 'Course'}
+      <Link href={`/courses/${lesson.courseId}`} className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-fg-muted hover:text-fg max-w-full">
+        <ArrowLeft className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{course.data?.course?.title ?? 'Course'}</span>
       </Link>
-      <div className="flex flex-wrap items-center gap-3 mt-3 mb-4">
-        <h1 className="text-xl font-bold text-slate-900 flex-1">{lesson.title}</h1>
+      <div className="flex flex-wrap items-end gap-4 mt-5 mb-6">
+        <div className="flex-1 min-w-0">
+          <Eyebrow>{TYPE_LABEL[lesson.type] ?? 'Lesson'}</Eyebrow>
+          <h1 className="mt-2 text-[28px] sm:text-[34px] leading-[1.1] font-light tracking-[-0.025em] text-fg">{lesson.title}</h1>
+        </div>
         <StatusPill status={current} />
       </div>
 
@@ -134,45 +141,43 @@ function LessonBody() {
         <>
           <YouTubePlayer videoId={ytId} startAt={startAt} onReport={report} />
           {lesson.completionRule === 'VIDEO_WATCHED_90' && current !== 'COMPLETED' && (
-            <div className="flex items-center gap-3 mt-3"><Progress pct={watchedPct} className="max-w-sm" /><span className="text-xs text-slate-500">{watchedPct}% watched · 90% needed</span></div>
+            <div className="flex items-center gap-3 mt-3"><Progress pct={watchedPct} className="max-w-sm" /><span className="font-mono text-[11px] text-fg-muted">{watchedPct}% watched · 90% needed</span></div>
           )}
         </>
       )}
 
       {preview && (
-        <div className="w-full aspect-[4/3] md:aspect-video bg-slate-100 rounded-xl overflow-hidden border border-slate-200">
+        <div className="w-full aspect-[4/3] md:aspect-video bg-surface-3 overflow-hidden border border-line">
           <iframe src={preview} className="w-full h-full" allow="autoplay" referrerPolicy="no-referrer" title={lesson.title} />
         </div>
       )}
       {preview && (
-        <p className="text-xs text-slate-500 mt-2">
+        <p className="text-xs text-fg-muted mt-2">
           Can’t see it? You may need to be signed in to the company Google account.{' '}
           {lesson.url && <a className="text-brand-600 underline" href={lesson.url} target="_blank" rel="noopener noreferrer">Open in Google Drive</a>}
         </p>
       )}
 
       {['EXTERNAL_LINK', 'FILE', 'UDEMY'].includes(lesson.type) && lesson.url && (
-        <div className={`${card} p-6 flex flex-wrap items-center gap-4`}>
-          <div className="flex-1 min-w-[220px]">
-            <p className="font-semibold text-slate-800">{lesson.type === 'UDEMY' ? 'This lesson is on Udemy' : 'This lesson opens in a new tab'}</p>
-            <p className="text-sm text-slate-500 mt-1 break-all">{new URL(lesson.url).hostname}</p>
-            {lesson.type === 'UDEMY' && <p className="text-xs text-slate-500 mt-2">Use your own Udemy account. When you finish, upload the certificate below.</p>}
+        <div className="relative overflow-hidden border border-line bg-surface p-6 sm:p-8 flex flex-wrap items-center gap-5">
+          <div aria-hidden className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 45% 120% at 100% 100%, color-mix(in oklab, var(--color-brand-500) 18%, transparent), transparent 70%)' }} />
+          <div className="relative flex-1 min-w-[220px]">
+            <p className="text-[18px] font-light text-fg">{lesson.type === 'UDEMY' ? 'This lesson is on Udemy' : 'This lesson opens in a new tab'}</p>
+            <p className="font-mono text-[12px] text-fg-muted mt-1 break-all">{new URL(lesson.url).hostname}</p>
+            {lesson.type === 'UDEMY' && <p className="text-xs text-fg-muted mt-2">Use your own Udemy account. When you finish, upload the certificate below.</p>}
           </div>
-          <a href={lesson.url} target="_blank" rel="noopener noreferrer" onClick={openExternal} className={btnPrimary}>
+          <a href={lesson.url} target="_blank" rel="noopener noreferrer" onClick={openExternal} className={`${btnPrimary} relative`}>
             Open <ExternalLink className="w-4 h-4" />
           </a>
         </div>
       )}
 
       {lesson.content && (
-        <div className={`${card} p-6 mt-4 prose-lesson text-[15px] text-slate-800`}>
-          {lesson.type === 'ASSIGNMENT' && (
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
-              Instructions{lesson.maxScore ? ` · scored out of ${lesson.maxScore}${lesson.passScore != null ? `, pass mark ${lesson.passScore}` : ''}` : ''}
-            </p>
-          )}
+        <Panel className="mt-4" title={lesson.type === 'ASSIGNMENT'
+          ? `Instructions${lesson.maxScore ? ` · scored out of ${lesson.maxScore}${lesson.passScore != null ? `, pass mark ${lesson.passScore}` : ''}` : ''}`
+          : 'Reading'} bodyClassName="p-6 sm:p-7 prose-lesson text-[15px] text-fg">
           {String(lesson.content).split(/\n{2,}/).map((p: string, i: number) => <p key={i} className="whitespace-pre-line">{p}</p>)}
-        </div>
+        </Panel>
       )}
 
       {lesson.type === 'ASSIGNMENT' && lesson.url && (
@@ -182,7 +187,7 @@ function LessonBody() {
         </p>
       )}
 
-      <p className="text-xs text-slate-500 mt-4">{RULE_HINT[lesson.completionRule]}</p>
+      <p className="text-[13px] text-fg-muted mt-4 flex items-start gap-2"><span className="w-1.5 h-1.5 bg-brand-500 mt-[7px] shrink-0" aria-hidden />{RULE_HINT[lesson.completionRule]}</p>
 
       {lesson.type === 'ASSIGNMENT' && (
         <AssignmentForm lessonId={id} status={current} lesson={lesson} submissions={q.data.submissions ?? []}
@@ -193,13 +198,13 @@ function LessonBody() {
         <ProofForm lessonId={id} status={current} progress={progress} onDone={apply} />
       )}
 
-      <div className="flex flex-wrap items-center gap-3 mt-6 pt-5 border-t border-slate-200">
+      <div className="flex flex-wrap items-center gap-3 mt-6 pt-5 border-t border-line">
         {['ACKNOWLEDGED', 'OPENED'].includes(lesson.completionRule) && current !== 'COMPLETED' && (
           <button className={btnPrimary} disabled={ack.isPending} onClick={() => ack.mutate()}>
             {ack.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} Mark as done
           </button>
         )}
-        {current === 'COMPLETED' && <span className="text-sm text-green-700 font-semibold flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> Completed</span>}
+        {current === 'COMPLETED' && <span className="text-sm text-green-700 font-medium flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> Completed</span>}
         <div className="flex-1" />
         {q.data.quizzes?.filter((x: any) => !x.locked && !x.passed).map((x: any) => (
           <Link key={x.id} href={`/quizzes/${x.id}`} className={btnGhost}>Take quiz: {x.title}</Link>
@@ -228,12 +233,11 @@ function ProofForm({ lessonId, status, progress, onDone }: { lessonId: string; s
 
   if (status === 'COMPLETED') return null;
   return (
-    <div className={`${card} p-5 mt-4`}>
-      <p className="font-semibold text-slate-800">Submit proof of completion</p>
-      {status === 'PENDING_APPROVAL' && <p className="text-sm text-amber-700 mt-1">Your proof is waiting for approval. You can replace it below.</p>}
-      {status === 'REJECTED' && progress?.reviewNote && <p className="text-sm text-red-600 mt-1">Trainer: {progress.reviewNote}</p>}
+    <Panel className="mt-4" title="Submit proof of completion">
+      {status === 'PENDING_APPROVAL' && <p className="text-sm text-amber-700">Your proof is waiting for approval. You can replace it below.</p>}
+      {status === 'REJECTED' && progress?.reviewNote && <p className="text-sm text-red-600">Trainer: {progress.reviewNote}</p>}
       <div className="grid gap-3 md:grid-cols-2 mt-3">
-        <label className={`${input} flex items-center gap-2 cursor-pointer text-slate-500`}>
+        <label className={`${input} flex items-center gap-2 cursor-pointer text-fg-muted`}>
           <Upload className="w-4 h-4" />
           <span className="truncate">{file ? file.name : 'Certificate (PDF / image, max 10 MB)'}</span>
           <input type="file" className="hidden" accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
@@ -244,14 +248,14 @@ function ProofForm({ lessonId, status, progress, onDone }: { lessonId: string; s
       <button className={`${btnPrimary} mt-3`} disabled={(!file && !url) || submit.isPending} onClick={() => submit.mutate()}>
         {submit.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Submit for approval
       </button>
-    </div>
+    </Panel>
   );
 }
 
 const SUB_LABEL: Record<string, { text: string; cls: string }> = {
-  SUBMITTED: { text: 'Waiting for review', cls: 'bg-amber-50 text-amber-700' },
-  PASSED: { text: 'Passed', cls: 'bg-green-50 text-green-700' },
-  NEEDS_REVISION: { text: 'Needs changes', cls: 'bg-red-50 text-red-700' },
+  SUBMITTED: { text: 'Waiting for review', cls: 'bg-amber-50 text-amber-700 ring-amber-600/20' },
+  PASSED: { text: 'Passed', cls: 'bg-green-50 text-green-700 ring-green-600/20' },
+  NEEDS_REVISION: { text: 'Needs changes', cls: 'bg-red-50 text-red-700 ring-red-600/20' },
 };
 
 function AssignmentForm({ lessonId, status, lesson, submissions, onDone }: {
@@ -287,17 +291,16 @@ function AssignmentForm({ lessonId, status, lesson, submissions, onDone }: {
   return (
     <>
       {status !== 'COMPLETED' && (
-        <div className={`${card} p-5 mt-4`}>
-          <p className="font-semibold text-slate-800">{pending ? 'Your submission (not reviewed yet)' : latest ? 'Hand in a new version' : 'Your submission'}</p>
-          {pending && <p className="text-sm text-amber-700 mt-1">Your trainer has not reviewed it yet. You can still change it.</p>}
+        <Panel className="mt-4" title={pending ? 'Your submission (not reviewed yet)' : latest ? 'Hand in a new version' : 'Your submission'}>
+          {pending && <p className="text-sm text-amber-700">Your trainer has not reviewed it yet. You can still change it.</p>}
           {latest?.status === 'NEEDS_REVISION' && (
-            <p className="text-sm text-red-600 mt-1">Your trainer asked for changes{latest.feedback ? `: ${latest.feedback}` : '.'}</p>
+            <p className="text-sm text-red-600">Your trainer asked for changes{latest.feedback ? `: ${latest.feedback}` : '.'}</p>
           )}
-          <label className="block text-sm text-slate-600 mt-3" htmlFor="asg-text">Answer</label>
+          <label className="block text-[13px] font-medium text-fg-2 mt-3" htmlFor="asg-text">Answer</label>
           <textarea id="asg-text" className={`${input} mt-1`} rows={6} maxLength={20000} placeholder="Write your answer here (optional if you add a file or link)"
             value={text} onChange={(e) => setText(e.target.value)} />
           <div className="grid gap-3 md:grid-cols-2 mt-3">
-            <label className={`${input} flex items-center gap-2 cursor-pointer text-slate-500`}>
+            <label className={`${input} flex items-center gap-2 cursor-pointer text-fg-muted`}>
               <Upload className="w-4 h-4 shrink-0" />
               <span className="truncate">{file ? file.name : keepsFile ? `Keep ${latest.fileName} (or choose another)` : 'File (PDF, image, Word, Excel, PowerPoint, ZIP, text; max 10 MB)'}</span>
               <input key={fileKey} type="file" className="hidden" accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx,.pptx,.zip,.txt"
@@ -308,22 +311,21 @@ function AssignmentForm({ lessonId, status, lesson, submissions, onDone }: {
           <button className={`${btnPrimary} mt-3`} disabled={!canSend || submit.isPending} onClick={() => submit.mutate()}>
             {submit.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {pending ? 'Update submission' : 'Submit for review'}
           </button>
-        </div>
+        </Panel>
       )}
 
       {submissions.length > 0 && (
-        <div className={`${card} p-5 mt-4`}>
-          <p className="font-semibold text-slate-800 mb-3">Your attempts</p>
-          <ul className="space-y-3">
+        <Panel className="mt-4" title="Your attempts" bodyClassName="p-0">
+          <ul className="divide-y divide-line">
             {submissions.map((s) => (
-              <li key={s.id} className="border border-slate-200 rounded-lg p-3">
+              <li key={s.id} className="px-5 py-4">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="font-semibold text-slate-700">Attempt {s.attempt}</span>
-                  <span className="text-slate-500">· sent {fmtDate(s.createdAt)}</span>
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${SUB_LABEL[s.status]?.cls}`}>{SUB_LABEL[s.status]?.text ?? s.status}</span>
-                  {s.score != null && <span className="text-slate-700">Score {s.score}{lesson.maxScore ? `/${lesson.maxScore}` : ''}</span>}
+                  <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-fg-2">Attempt {String(s.attempt).padStart(2, '0')}</span>
+                  <span className="font-mono text-[11px] text-fg-subtle">sent {fmtDate(s.createdAt)}</span>
+                  <span className={`px-2 h-5 inline-flex items-center rounded-full text-[11px] font-medium ring-1 ring-inset ${SUB_LABEL[s.status]?.cls}`}>{SUB_LABEL[s.status]?.text ?? s.status}</span>
+                  {s.score != null && <span className="text-fg-2">Score {s.score}{lesson.maxScore ? `/${lesson.maxScore}` : ''}</span>}
                 </div>
-                {s.text && <p className="text-sm text-slate-700 mt-2 whitespace-pre-line line-clamp-6">{s.text}</p>}
+                {s.text && <p className="text-sm text-fg-2 mt-2 whitespace-pre-line line-clamp-6">{s.text}</p>}
                 <div className="flex flex-wrap gap-3 mt-2 text-sm">
                   {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-brand-600 underline break-all">{s.url}</a>}
                   {s.fileName && (
@@ -333,11 +335,11 @@ function AssignmentForm({ lessonId, status, lesson, submissions, onDone }: {
                     </button>
                   )}
                 </div>
-                {s.feedback && <p className="text-sm mt-2 bg-slate-50 rounded p-2 text-slate-700"><span className="font-semibold">Trainer:</span> {s.feedback}</p>}
+                {s.feedback && <p className="text-sm mt-3 border-l-2 border-brand-500 bg-surface-2 px-3 py-2 text-fg-2"><span className="font-medium">Trainer:</span> {s.feedback}</p>}
               </li>
             ))}
           </ul>
-        </div>
+        </Panel>
       )}
     </>
   );

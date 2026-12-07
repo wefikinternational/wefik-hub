@@ -126,18 +126,18 @@ export default function Select({
 						: { top: 'calc(100% + 4px)', bottom: 'auto', width: '100%', zIndex: 40 }
 			}
 			className={`${usePortal ? '' : 'absolute left-0'
-				} scrollbar-none bg-white border border-gray-200 rounded-md overflow-hidden max-h-60 overflow-y-auto animate-fade-in origin-top shadow-xl`}
+				} scrollbar-thin bg-surface border border-line rounded-lg overflow-hidden max-h-64 overflow-y-auto animate-slide-down origin-top shadow-lg p-1`}
 		>
 			{options.length > 8 && (
-				<div className="p-2 border-b border-gray-100 sticky top-0 bg-white z-10">
+				<div className="p-1 pb-1.5 -mx-1 -mt-1 mb-1 border-b border-line sticky top-0 bg-surface z-10">
 					<div className="relative">
-						<Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+						<Search className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 top-1/2 -translate-y-1/2" />
 						<input
 							type="text"
 							placeholder="Search..."
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
-							className="w-full pl-8 pr-3 py-1.5 text-sm border border-gray-200 rounded-md focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/20"
+							className="w-full pl-8 pr-3 py-1.5 text-sm bg-transparent rounded-md focus:outline-none placeholder:text-fg-subtle"
 							onClick={(e) => e.stopPropagation()}
 						/>
 					</div>
@@ -146,22 +146,22 @@ export default function Select({
 			{!required && !searchQuery && (
 				<div
 					onClick={() => { onChange(''); setOpen(false); }}
-					className={`px-4 py-2.5 text-sm cursor-pointer transition-colors ${!value ? 'text-brand-600 font-semibold bg-white' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'
+					className={`px-2.5 py-2 rounded-md text-sm cursor-pointer transition-colors ${!value ? 'text-fg font-medium bg-surface-3' : 'text-fg-muted hover:bg-surface-3 hover:text-fg'
 						}`}
 				>
 					{placeholder}
 				</div>
 			)}
 			{filteredOptions.length === 0 ? (
-				<div className="px-4 py-3 text-sm text-gray-500 text-center">No results found</div>
+				<div className="px-4 py-3 text-sm text-fg-muted text-center">No results found</div>
 			) : (
 				filteredOptions.map(o => (
 					<div
 						key={o.value}
 						onClick={() => { onChange(o.value); setOpen(false); }}
-						className={`px-4 py-2.5 text-sm cursor-pointer transition-colors ${value === o.value
-							? 'text-brand-600 font-semibold bg-white'
-							: 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+						className={`px-2.5 py-2 rounded-md text-sm cursor-pointer transition-colors ${value === o.value
+							? 'text-brand-700 font-medium bg-brand-50'
+							: 'text-fg-2 hover:bg-surface-3 hover:text-fg'
 							}`}
 					>
 						{o.label}
@@ -174,17 +174,17 @@ export default function Select({
 	return (
 		<div className={`relative w-full ${className}`} ref={ref}>
 			<div
-				className={`flex items-center justify-between w-full h-[42px] px-3.5 bg-white border border-gray-200 rounded-md cursor-pointer hover:border-gray-300 transition-colors ${disabled ? 'opacity-50 cursor-not-allowed' : ''
-					} ${open ? 'border-brand-500 ring-4 ring-brand-500/10' : ''} ${triggerClassName || ''}`}
+				className={`flex items-center justify-between w-full h-[42px] px-3 bg-surface border border-line-strong rounded-md shadow-xs cursor-pointer hover:border-fg-subtle/60 transition-[border-color,box-shadow] ${disabled ? 'opacity-50 cursor-not-allowed' : ''
+					} ${open ? '!border-brand-500 ring-[3px] ring-brand-500/15' : ''} ${triggerClassName || ''}`}
 				onClick={handleOpen}
 			>
 				<div className="flex items-center gap-2 overflow-hidden w-full">
-					{icon && <span className="text-gray-400 shrink-0">{icon}</span>}
-					<span className={`truncate text-sm ${!selectedOption ? 'text-gray-400 font-medium' : 'text-gray-900 font-medium'}`}>
+					{icon && <span className="text-fg-subtle shrink-0">{icon}</span>}
+					<span className={`truncate text-sm ${!selectedOption ? 'text-fg-subtle' : 'text-fg'}`}>
 						{selectedOption ? selectedOption.label : placeholder}
 					</span>
 				</div>
-				<ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+				<ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
 			</div>
 
 			{open && (

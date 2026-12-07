@@ -80,28 +80,28 @@ export default function AddVariableModal({
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4" onClick={onClose}>
             <div
-                className="bg-white rounded-xl shadow-xl w-full max-w-xl max-h-[90vh] flex flex-col"
+                className="bg-surface rounded-xl shadow-xl w-full max-w-xl max-h-[90vh] flex flex-col border border-line shadow-xs"
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className="flex items-start justify-between px-6 pt-5 pb-3 border-b border-gray-100">
+                <div className="flex items-start justify-between px-6 pt-5 pb-3 border-b border-line">
                     <div>
-                        <h3 className="text-sm font-bold text-gray-900">{initial ? 'Edit variable' : 'Add variable'}</h3>
-                        <p className="text-xs text-gray-500 mt-0.5">One-time amount added to (or deducted from) this month&apos;s pay. It appears on the payslip with the cause.</p>
+                        <h3 className="text-[15px]  font-medium text-fg">{initial ? 'Edit variable' : 'Add variable'}</h3>
+                        <p className="text-xs text-fg-muted mt-0.5">One-time amount added to (or deducted from) this month&apos;s pay. It appears on the payslip with the cause.</p>
                     </div>
-                    <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-700 rounded">
+                    <button onClick={onClose} className="p-1 text-fg-subtle hover:text-fg-2 rounded">
                         <X className="w-4 h-4" />
                     </button>
                 </div>
 
                 <div className="px-6 py-4 space-y-4 overflow-y-auto">
                     {/* Type */}
-                    <div className="inline-flex rounded-md border border-gray-200 overflow-hidden text-xs font-semibold">
+                    <div className="inline-flex rounded-md border border-line overflow-hidden text-xs font-semibold">
                         {(['EARNING', 'DEDUCTION'] as const).map((t) => (
                             <button
                                 key={t}
                                 type="button"
                                 onClick={() => setType(t)}
-                                className={`px-4 py-1.5 ${type === t ? (t === 'EARNING' ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white') : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                                className={`px-4 py-1.5 ${type === t ? (t === 'EARNING' ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white') : 'bg-surface text-fg-2 hover:bg-surface-2'}`}
                             >
                                 {t === 'EARNING' ? 'Add to pay' : 'Deduct from pay'}
                             </button>
@@ -110,7 +110,7 @@ export default function AddVariableModal({
 
                     {/* Cause */}
                     <div>
-                        <label className="text-xs font-medium text-gray-600 mb-1.5 block">Cause (shown on payslip)</label>
+                        <label className="text-xs font-medium text-fg-2 mb-1.5 block">Cause (shown on payslip)</label>
                         <Input value={cause} onChange={(e) => setCause(e.target.value)} placeholder="e.g. Worked on Diwali holiday" />
                         <div className="flex flex-wrap gap-1.5 mt-2">
                             {causes.map((c) => (
@@ -118,7 +118,7 @@ export default function AddVariableModal({
                                     key={c}
                                     type="button"
                                     onClick={() => setCause(c)}
-                                    className="text-[11px] px-2 py-0.5 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50"
+                                    className="text-[11px] px-2 py-0.5 rounded-full border border-line text-fg-2 hover:bg-surface-2"
                                 >
                                     {c}
                                 </button>
@@ -129,12 +129,12 @@ export default function AddVariableModal({
                     {/* Employees */}
                     <div>
                         <div className="flex items-center justify-between mb-1.5">
-                            <label className="text-xs font-medium text-gray-600">Employees &amp; amount (₹)</label>
-                            <span className="text-[11px] text-gray-500">{checked.size} selected</span>
+                            <label className="text-xs font-medium text-fg-2">Employees &amp; amount (₹)</label>
+                            <span className="text-[11px] text-fg-muted">{checked.size} selected</span>
                         </div>
 
                         <div className="relative mb-2">
-                            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5 z-10" />
+                            <Search className="w-4 h-4 text-fg-subtle absolute left-3 top-2.5 z-10" />
                             <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search employees..." className="!pl-9 !py-2" />
                         </div>
 
@@ -153,21 +153,21 @@ export default function AddVariableModal({
                             <button
                                 type="button"
                                 onClick={() => setChecked(new Set(checked.size === visible.length ? [] : visible.map((e) => e.id)))}
-                                className="text-xs font-semibold text-gray-600 hover:underline whitespace-nowrap"
+                                className="text-xs font-semibold text-fg-2 hover:underline whitespace-nowrap"
                             >
                                 {checked.size === visible.length && visible.length > 0 ? 'Clear' : 'Tick all'}
                             </button>
                         </div>
 
-                        <div className="border border-gray-100 rounded-md max-h-64 overflow-y-auto divide-y divide-gray-100">
-                            {visible.length === 0 && <p className="text-xs text-gray-500 text-center py-6">No employees selected for this payroll run.</p>}
+                        <div className="border border-line rounded-md max-h-64 overflow-y-auto divide-y divide-line">
+                            {visible.length === 0 && <p className="text-xs text-fg-muted text-center py-6">No employees selected for this payroll run.</p>}
                             {visible.map((e) => (
                                 <div key={e.id} className="flex items-center gap-3 px-3 py-2">
                                     <input type="checkbox" checked={checked.has(e.id)} onChange={() => toggle(e.id)} className="w-4 h-4 cursor-pointer" />
-                                    <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center justify-center shrink-0">{e.initial}</div>
+                                    <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-[11px] font-semibold flex items-center justify-center shrink-0">{e.initial}</div>
                                     <div className="min-w-0 flex-1">
-                                        <p className="text-xs font-semibold text-gray-900 truncate">{e.name}</p>
-                                        <p className="text-[11px] text-gray-400">{e.code} · {e.dept}</p>
+                                        <p className="text-xs font-semibold text-fg truncate">{e.name}</p>
+                                        <p className="text-[11px] text-fg-subtle">{e.code} · {e.dept}</p>
                                     </div>
                                     <div className="w-28">
                                         <Input
@@ -188,8 +188,8 @@ export default function AddVariableModal({
                     {error && <p className="text-xs text-rose-600">{error}</p>}
                 </div>
 
-                <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-100">
-                    <Button label="Cancel" onClick={onClose} className="!bg-white !border !border-gray-200 !text-gray-700 hover:!bg-gray-50" />
+                <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-line">
+                    <Button label="Cancel" onClick={onClose} className="!bg-surface !border !border-line !text-fg-2 hover:!bg-surface-2" />
                     <Button label={initial ? 'Save changes' : 'Add variable'} onClick={save} className="text-white" />
                 </div>
             </div>

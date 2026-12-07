@@ -42,12 +42,12 @@ export default function LearningProgressPage() {
       <Topbar title="Progress & Grading" breadcrumb={['Learning']} />
       <div className="p-4 md:p-6">
         <LearningTabs />
-        <div className="inline-flex bg-gray-100 rounded-lg p-1 mb-5">
+        <div className="inline-flex bg-surface-3 rounded-lg p-1 mb-5">
           {views.filter((v) => v.show).map((v) => (
             <button
               key={v.key}
               onClick={() => setView(v.key)}
-              className={cn('px-3 py-1.5 text-sm rounded-md font-medium', current === v.key ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500')}
+              className={cn('px-3 py-1.5 text-sm rounded-md font-medium', current === v.key ? 'bg-surface shadow-sm text-fg' : 'text-fg-muted')}
             >
               {v.label}
             </button>
@@ -68,8 +68,8 @@ export default function LearningProgressPage() {
 function Stat({ label, value, tone }: { label: string; value: any; tone?: string }) {
   return (
     <div className={`${cardCls} p-4`}>
-      <p className="text-xs text-gray-500">{label}</p>
-      <p className={cn('text-2xl font-bold mt-1', tone ?? 'text-gray-900')}>{value ?? '—'}</p>
+      <p className="text-xs text-fg-muted">{label}</p>
+      <p className={cn('text-2xl font-semibold mt-1', tone ?? 'text-fg')}>{value ?? '—'}</p>
     </div>
   );
 }
@@ -83,7 +83,7 @@ function useDepartments() {
 
 function Overview({ onPick }: { onPick: () => void }) {
   const q = useQuery({ queryKey: ['learning', 'report-summary'], queryFn: async () => unwrap(await api.get('/learning/admin/reports/summary')) });
-  if (q.isLoading) return <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-400" /></div>;
+  if (q.isLoading) return <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-fg-subtle" /></div>;
   const t = q.data?.totals ?? {};
   return (
     <>
@@ -103,12 +103,12 @@ function Overview({ onPick }: { onPick: () => void }) {
         <p className="mb-4 text-sm bg-amber-50 text-amber-800 rounded-md px-3 py-2">{t.pendingProofs} proof(s) are waiting for review.</p>
       )}
       <div className={`${cardCls} overflow-x-auto`}>
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-          <h3 className="font-semibold text-gray-800">By department</h3>
+        <div className="flex items-center justify-between px-4 py-3 border-b border-line">
+          <h3 className="font-semibold text-fg">By department</h3>
           <button className="text-sm text-brand-600" onClick={onPick}>See all enrollments →</button>
         </div>
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+          <thead className="bg-surface-2 text-xs text-fg-muted uppercase">
             <tr>
               <th className="text-left px-4 py-2">Department</th><th className="text-right px-4 py-2">People</th>
               <th className="text-right px-4 py-2">Enrollments</th><th className="text-right px-4 py-2">Not started</th>
@@ -116,10 +116,10 @@ function Overview({ onPick }: { onPick: () => void }) {
               <th className="px-4 py-2 w-48">Avg progress</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-line">
             {(q.data?.byDepartment ?? []).map((d: any) => (
               <tr key={d.id ?? 'none'}>
-                <td className="px-4 py-2 font-medium text-gray-800">{d.name}</td>
+                <td className="px-4 py-2 font-medium text-fg">{d.name}</td>
                 <td className="px-4 py-2 text-right">{d.employees}</td>
                 <td className="px-4 py-2 text-right">{d.enrollments}</td>
                 <td className="px-4 py-2 text-right">{d.notStarted}</td>
@@ -128,7 +128,7 @@ function Overview({ onPick }: { onPick: () => void }) {
                 <td className="px-4 py-2"><div className="flex items-center gap-2"><ProgressBar pct={d.avgProgress} /><span className="text-xs w-9 text-right">{d.avgProgress}%</span></div></td>
               </tr>
             ))}
-            {!q.data?.byDepartment?.length && <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400">No enrollments yet</td></tr>}
+            {!q.data?.byDepartment?.length && <tr><td colSpan={7} className="px-4 py-8 text-center text-fg-subtle">No enrollments yet</td></tr>}
           </tbody>
         </table>
       </div>
@@ -156,7 +156,7 @@ function ByEmployee() {
   return (
     <>
       <div className="flex flex-wrap gap-2 mb-3">
-        <div className="relative w-64"><Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" /><input className={`${inputCls} pl-9`} placeholder="Search employee" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        <div className="relative w-64"><Search className="w-4 h-4 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" /><input className={`${inputCls} pl-9`} placeholder="Search employee" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
         <select className={`${inputCls} w-auto`} value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
           <option value="">All departments</option>
           {(deps.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
@@ -166,7 +166,7 @@ function ByEmployee() {
       </div>
       <div className={`${cardCls} overflow-x-auto`}>
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+          <thead className="bg-surface-2 text-xs text-fg-muted uppercase">
             <tr>
               <th className="text-left px-4 py-2">Employee</th><th className="text-left px-4 py-2">Department</th>
               <th className="text-right px-4 py-2">Assigned</th><th className="text-right px-4 py-2">Completed</th>
@@ -174,12 +174,12 @@ function ByEmployee() {
               <th className="text-right px-4 py-2">Overdue</th><th className="px-4 py-2 w-40">Avg progress</th><th className="text-right px-4 py-2">Avg score</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
-            {q.isLoading && <tr><td colSpan={9} className="py-10 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-gray-400" /></td></tr>}
+          <tbody className="divide-y divide-line">
+            {q.isLoading && <tr><td colSpan={9} className="py-10 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-fg-subtle" /></td></tr>}
             {(q.data ?? []).map((e) => (
               <tr key={e.id}>
-                <td className="px-4 py-2"><p className="font-medium text-gray-800">{e.name}</p><p className="text-xs text-gray-400">{e.employeeCode}{e.designation ? ` · ${e.designation}` : ''}</p></td>
-                <td className="px-4 py-2 text-gray-600">{e.department ?? '—'}</td>
+                <td className="px-4 py-2"><p className="font-medium text-fg">{e.name}</p><p className="text-xs text-fg-subtle">{e.employeeCode}{e.designation ? ` · ${e.designation}` : ''}</p></td>
+                <td className="px-4 py-2 text-fg-2">{e.department ?? '—'}</td>
                 <td className="px-4 py-2 text-right">{e.assigned}</td>
                 <td className="px-4 py-2 text-right text-green-700">{e.completed}</td>
                 <td className="px-4 py-2 text-right">{e.inProgress}</td>
@@ -225,7 +225,7 @@ function Enrollments({ canManage, canGrade }: { canManage: boolean; canGrade: bo
   return (
     <>
       <div className="flex flex-wrap gap-2 mb-3">
-        <div className="relative w-56"><Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" /><input className={`${inputCls} pl-9`} placeholder="Search employee" value={f.search} onChange={(e) => upd({ search: e.target.value })} /></div>
+        <div className="relative w-56"><Search className="w-4 h-4 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" /><input className={`${inputCls} pl-9`} placeholder="Search employee" value={f.search} onChange={(e) => upd({ search: e.target.value })} /></div>
         <select className={`${inputCls} w-auto`} value={f.status} onChange={(e) => upd({ status: e.target.value })}>
           <option value="">Active (all)</option><option value="NOT_STARTED">Not started</option><option value="IN_PROGRESS">In progress</option>
           <option value="OVERDUE">Overdue</option><option value="COMPLETED">Completed</option><option value="REVOKED">Revoked</option>
@@ -241,29 +241,29 @@ function Enrollments({ canManage, canGrade }: { canManage: boolean; canGrade: bo
       </div>
       <div className={`${cardCls} overflow-x-auto`}>
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+          <thead className="bg-surface-2 text-xs text-fg-muted uppercase">
             <tr>
               <th className="text-left px-4 py-2">Employee</th><th className="text-left px-4 py-2">Course</th>
               <th className="text-left px-4 py-2">Source</th><th className="text-left px-4 py-2">Due</th>
               <th className="px-4 py-2 w-36">Progress</th><th className="text-left px-4 py-2">Status</th><th />
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
-            {q.isLoading && <tr><td colSpan={7} className="py-10 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-gray-400" /></td></tr>}
-            {!q.isLoading && !q.data?.rows.length && <tr><td colSpan={7} className="py-10 text-center text-gray-400">No enrollments match</td></tr>}
+          <tbody className="divide-y divide-line">
+            {q.isLoading && <tr><td colSpan={7} className="py-10 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-fg-subtle" /></td></tr>}
+            {!q.isLoading && !q.data?.rows.length && <tr><td colSpan={7} className="py-10 text-center text-fg-subtle">No enrollments match</td></tr>}
             {(q.data?.rows ?? []).map((r) => (
               <tr key={r.id}>
                 <td className="px-4 py-2">
-                  <p className="font-medium text-gray-800">{r.employee.firstName} {r.employee.lastName}</p>
-                  <p className="text-xs text-gray-400">{r.employee.employeeCode}{r.employee.department ? ` · ${r.employee.department.name}` : ''}</p>
+                  <p className="font-medium text-fg">{r.employee.firstName} {r.employee.lastName}</p>
+                  <p className="text-xs text-fg-subtle">{r.employee.employeeCode}{r.employee.department ? ` · ${r.employee.department.name}` : ''}</p>
                 </td>
-                <td className="px-4 py-2 text-gray-700">{r.course.title}{!r.mandatory && <span className="text-xs text-gray-400"> (optional)</span>}</td>
-                <td className="px-4 py-2 text-xs text-gray-500">{r.source === 'RULE' ? `Rule${r.rule?.name ? `: ${r.rule.name}` : ''}` : 'Manual'}</td>
-                <td className="px-4 py-2 text-gray-600">{fmtDate(r.dueAt)}</td>
+                <td className="px-4 py-2 text-fg-2">{r.course.title}{!r.mandatory && <span className="text-xs text-fg-subtle"> (optional)</span>}</td>
+                <td className="px-4 py-2 text-xs text-fg-muted">{r.source === 'RULE' ? `Rule${r.rule?.name ? `: ${r.rule.name}` : ''}` : 'Manual'}</td>
+                <td className="px-4 py-2 text-fg-2">{fmtDate(r.dueAt)}</td>
                 <td className="px-4 py-2"><div className="flex items-center gap-2"><ProgressBar pct={r.progressPct} /><span className="text-xs w-9 text-right">{r.progressPct}%</span></div></td>
                 <td className="px-4 py-2"><StatusBadge status={r.effectiveStatus} /></td>
                 <td className="px-4 py-2 text-right whitespace-nowrap">
-                  <button className="p-1.5 rounded hover:bg-gray-100 text-gray-500" aria-label="Details" onClick={() => setDetail(r.id)}><Eye className="w-4 h-4" /></button>
+                  <button className="p-1.5 rounded hover:bg-surface-3 text-fg-muted" aria-label="Details" onClick={() => setDetail(r.id)}><Eye className="w-4 h-4" /></button>
                   {canManage && r.status !== 'REVOKED' && (
                     <button className="text-xs text-red-600 ml-1" onClick={() => confirm('Revoke this enrollment? Rules will not re-add it.') && act.mutate(() => api.post(`/learning/admin/enrollments/${r.id}/revoke`))}>Revoke</button>
                   )}
@@ -299,9 +299,9 @@ function ReminderInfo({ e, canRemind, onRemind, busy }: { e: any; canRemind: boo
     ? 'No due date, so no automatic reminders.'
     : parts.length ? parts.join(' · ') : 'No reminders sent yet. They go out 3 days before the due date, then weekly once overdue (up to 4).';
   return (
-    <div className="flex flex-wrap items-center gap-3 bg-gray-50 border border-gray-100 rounded-md px-3 py-2">
-      <Bell className="w-4 h-4 text-gray-400 shrink-0" />
-      <span className="text-xs text-gray-600 flex-1">{text}</span>
+    <div className="flex flex-wrap items-center gap-3 bg-surface-2 border border-line rounded-md px-3 py-2">
+      <Bell className="w-4 h-4 text-fg-subtle shrink-0" />
+      <span className="text-xs text-fg-2 flex-1">{text}</span>
       {canRemind && (
         <button className={btnGhost} disabled={busy} onClick={onRemind}>Send reminder now</button>
       )}
@@ -326,12 +326,12 @@ function EnrollmentDetail({ id, canManage, canGrade, onClose }: { id: string; ca
   const d = q.data;
   return (
     <Modal title={d ? `${d.employee.firstName} ${d.employee.lastName} — ${d.course.title}` : 'Enrollment'} onClose={onClose} wide>
-      {!d ? <Loader2 className="w-5 h-5 animate-spin text-gray-400" /> : (
+      {!d ? <Loader2 className="w-5 h-5 animate-spin text-fg-subtle" /> : (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <StatusBadge status={d.enrollment.effectiveStatus} />
-            <span className="text-sm text-gray-600">{d.totals.done}/{d.totals.total} items · {d.totals.pct}%</span>
-            <span className="text-sm text-gray-600">Due {fmtDate(d.enrollment.dueAt)}</span>
+            <span className="text-sm text-fg-2">{d.totals.done}/{d.totals.total} items · {d.totals.pct}%</span>
+            <span className="text-sm text-fg-2">Due {fmtDate(d.enrollment.dueAt)}</span>
             {canManage && (
               <div className="flex items-center gap-2 ml-auto">
                 <input type="date" className={`${inputCls} w-auto py-1`} value={due ?? (d.enrollment.dueAt ? d.enrollment.dueAt.slice(0, 10) : '')} onChange={(e) => setDue(e.target.value)} />
@@ -341,25 +341,25 @@ function EnrollmentDetail({ id, canManage, canGrade, onClose }: { id: string; ca
           </div>
           <ReminderInfo e={d.enrollment} canRemind={canManage || canGrade} onRemind={() => remind.mutate()} busy={remind.isPending} />
           <div>
-            <h4 className="text-xs font-semibold text-gray-500 uppercase mb-1.5">Lessons</h4>
-            <div className="border border-gray-100 rounded-md divide-y divide-gray-50">
+            <h4 className="text-xs font-semibold text-fg-muted uppercase mb-1.5">Lessons</h4>
+            <div className="border border-line rounded-md divide-y divide-line">
               {d.lessons.map((l: any) => (
                 <div key={l.id} className="flex items-center gap-2 px-3 py-2 text-sm">
-                  <span className="flex-1">{l.title}{l.locked && <span className="text-xs text-gray-400"> (locked)</span>}</span>
-                  {l.type === 'YOUTUBE' && <span className="text-xs text-gray-400">{l.watchedPct}% watched</span>}
+                  <span className="flex-1">{l.title}{l.locked && <span className="text-xs text-fg-subtle"> (locked)</span>}</span>
+                  {l.type === 'YOUTUBE' && <span className="text-xs text-fg-subtle">{l.watchedPct}% watched</span>}
                   <StatusBadge status={l.status} />
                 </div>
               ))}
-              {!d.lessons.length && <p className="px-3 py-2 text-sm text-gray-400">No lessons</p>}
+              {!d.lessons.length && <p className="px-3 py-2 text-sm text-fg-subtle">No lessons</p>}
             </div>
           </div>
           <div>
-            <h4 className="text-xs font-semibold text-gray-500 uppercase mb-1.5">Quizzes</h4>
-            <div className="border border-gray-100 rounded-md divide-y divide-gray-50">
+            <h4 className="text-xs font-semibold text-fg-muted uppercase mb-1.5">Quizzes</h4>
+            <div className="border border-line rounded-md divide-y divide-line">
               {d.quizzes.map((qz: any) => (
                 <div key={qz.id} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
-                  <span className="flex-1">{qz.title}{!qz.required && <span className="text-xs text-gray-400"> (optional)</span>}</span>
-                  <span className="text-xs text-gray-500">
+                  <span className="flex-1">{qz.title}{!qz.required && <span className="text-xs text-fg-subtle"> (optional)</span>}</span>
+                  <span className="text-xs text-fg-muted">
                     {qz.attemptsUsed}{qz.maxAttempts ? `/${qz.maxAttempts}` : ''} attempts · best {qz.bestScorePct ?? '—'}{qz.bestScorePct != null ? '%' : ''}
                   </span>
                   {qz.isExam && (() => {
@@ -370,7 +370,7 @@ function EnrollmentDetail({ id, canManage, canGrade, onClose }: { id: string; ca
                       </span>
                     ) : null;
                   })()}
-                  {qz.passed ? <StatusBadge status="COMPLETED" /> : qz.locked ? <span className="text-xs text-gray-400">{qz.lockReason}</span> : <StatusBadge status="NOT_STARTED" />}
+                  {qz.passed ? <StatusBadge status="COMPLETED" /> : qz.locked ? <span className="text-xs text-fg-subtle">{qz.lockReason}</span> : <StatusBadge status="NOT_STARTED" />}
                   {canGrade && qz.unlockMode === 'MANUAL' && qz.locked && (
                     <button className="text-xs text-brand-600 font-semibold" onClick={() => act.mutate(() => api.post(`/learning/admin/enrollments/${id}/quizzes/${qz.id}/unlock`))}>Unlock</button>
                   )}
@@ -379,12 +379,12 @@ function EnrollmentDetail({ id, canManage, canGrade, onClose }: { id: string; ca
                   )}
                 </div>
               ))}
-              {!d.quizzes.length && <p className="px-3 py-2 text-sm text-gray-400">No quizzes</p>}
+              {!d.quizzes.length && <p className="px-3 py-2 text-sm text-fg-subtle">No quizzes</p>}
             </div>
           </div>
           <div>
-            <h4 className="text-xs font-semibold text-gray-500 uppercase mb-1.5">Activity</h4>
-            <div className="max-h-64 overflow-y-auto border border-gray-100 rounded-md">
+            <h4 className="text-xs font-semibold text-fg-muted uppercase mb-1.5">Activity</h4>
+            <div className="max-h-64 overflow-y-auto border border-line rounded-md">
               <ActivityLog enrollmentId={id} />
             </div>
           </div>
@@ -421,17 +421,17 @@ function Proofs() {
       <select className={`${inputCls} w-auto mb-3`} value={status} onChange={(e) => setStatus(e.target.value)}>
         <option value="PENDING_APPROVAL">Waiting for review</option><option value="COMPLETED">Approved</option><option value="REJECTED">Sent back</option>
       </select>
-      <div className={`${cardCls} divide-y divide-gray-100`}>
-        {q.isLoading && <p className="p-6 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-gray-400" /></p>}
-        {!q.isLoading && !q.data?.length && <p className="p-8 text-center text-sm text-gray-400">Nothing here</p>}
+      <div className={`${cardCls} divide-y divide-line`}>
+        {q.isLoading && <p className="p-6 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-fg-subtle" /></p>}
+        {!q.isLoading && !q.data?.length && <p className="p-8 text-center text-sm text-fg-subtle">Nothing here</p>}
         {(q.data ?? []).map((p) => (
           <div key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <div className="flex-1 min-w-[220px]">
-              <p className="font-medium text-gray-800">{p.enrollment.employee.firstName} {p.enrollment.employee.lastName} <span className="text-xs text-gray-400">{p.enrollment.employee.employeeCode}</span></p>
-              <p className="text-sm text-gray-600">{p.lesson.course.title} → {p.lesson.title}</p>
-              {p.proofNote && <p className="text-xs text-gray-500 mt-0.5">“{p.proofNote}”</p>}
+              <p className="font-medium text-fg">{p.enrollment.employee.firstName} {p.enrollment.employee.lastName} <span className="text-xs text-fg-subtle">{p.enrollment.employee.employeeCode}</span></p>
+              <p className="text-sm text-fg-2">{p.lesson.course.title} → {p.lesson.title}</p>
+              {p.proofNote && <p className="text-xs text-fg-muted mt-0.5">“{p.proofNote}”</p>}
               {p.reviewNote && <p className="text-xs text-red-600 mt-0.5">Review: {p.reviewNote}</p>}
-              <p className="text-[11px] text-gray-400 mt-0.5">Submitted {fmtDate(p.updatedAt)}</p>
+              <p className="text-[11px] text-fg-subtle mt-0.5">Submitted {fmtDate(p.updatedAt)}</p>
             </div>
             {p.proofFileKey && <button className={btnGhost} onClick={() => openFile(p.id)}><Eye className="w-4 h-4" /> File</button>}
             {p.proofUrl && <a className={btnGhost} href={p.proofUrl} target="_blank" rel="noopener noreferrer"><ExternalLink className="w-4 h-4" /> Link</a>}
@@ -495,15 +495,15 @@ function Assignments() {
       <select className={`${inputCls} w-auto mb-3`} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Show">
         <option value="SUBMITTED">Waiting for grading</option><option value="PASSED">Passed</option><option value="NEEDS_REVISION">Sent back for changes</option>
       </select>
-      <div className={`${cardCls} divide-y divide-gray-100`}>
-        {q.isLoading && <p className="p-6 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-gray-400" /></p>}
-        {!q.isLoading && !q.data?.length && <p className="p-8 text-center text-sm text-gray-400">Nothing here</p>}
+      <div className={`${cardCls} divide-y divide-line`}>
+        {q.isLoading && <p className="p-6 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-fg-subtle" /></p>}
+        {!q.isLoading && !q.data?.length && <p className="p-8 text-center text-sm text-fg-subtle">Nothing here</p>}
         {(q.data ?? []).map((s) => (
           <div key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <div className="flex-1 min-w-[220px]">
-              <p className="font-medium text-gray-800">{s.enrollment.employee.firstName} {s.enrollment.employee.lastName} <span className="text-xs text-gray-400">{s.enrollment.employee.employeeCode}</span></p>
-              <p className="text-sm text-gray-600">{s.lesson.course.title} → {s.lesson.title}</p>
-              <p className="text-[11px] text-gray-400 mt-0.5">
+              <p className="font-medium text-fg">{s.enrollment.employee.firstName} {s.enrollment.employee.lastName} <span className="text-xs text-fg-subtle">{s.enrollment.employee.employeeCode}</span></p>
+              <p className="text-sm text-fg-2">{s.lesson.course.title} → {s.lesson.title}</p>
+              <p className="text-[11px] text-fg-subtle mt-0.5">
                 Attempt {s.attempt} · sent {fmtDate(s.createdAt)}
                 {s.gradedAt && ` · graded ${fmtDate(s.gradedAt)}`}
                 {s.score != null && ` · score ${s.score}${s.lesson.maxScore ? `/${s.lesson.maxScore}` : ''}`}
@@ -552,33 +552,33 @@ function GradeSubmission({ id, onClose }: { id: string; onClose: () => void }) {
         </button>
       </> : <button className={btnGhost} onClick={onClose}>Close</button>
     }>
-      {!s ? <p className="p-6 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-gray-400" /></p> : (
+      {!s ? <p className="p-6 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-fg-subtle" /></p> : (
         <div className="space-y-4">
-          <p className="text-sm text-gray-500">{lesson.course.title}{lesson.maxScore ? ` · scored out of ${lesson.maxScore}${lesson.passScore != null ? `, pass mark ${lesson.passScore}` : ''}` : ' · not scored'}</p>
+          <p className="text-sm text-fg-muted">{lesson.course.title}{lesson.maxScore ? ` · scored out of ${lesson.maxScore}${lesson.passScore != null ? `, pass mark ${lesson.passScore}` : ''}` : ' · not scored'}</p>
           <details className="text-sm">
-            <summary className="cursor-pointer text-gray-600">Instructions</summary>
-            <p className="whitespace-pre-line text-gray-700 mt-2 bg-gray-50 rounded-md p-3">{lesson.content}</p>
+            <summary className="cursor-pointer text-fg-2">Instructions</summary>
+            <p className="whitespace-pre-line text-fg-2 mt-2 bg-surface-2 rounded-md p-3">{lesson.content}</p>
           </details>
           <div className="space-y-3">
             {[...s.attempts].reverse().map((a: any) => (
-              <div key={a.id} className={cn('border rounded-lg p-3', a.id === s.id ? 'border-brand-300' : 'border-gray-200')}>
+              <div key={a.id} className={cn('border rounded-lg p-3', a.id === s.id ? 'border-brand-300' : 'border-line')}>
                 <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="font-semibold text-gray-800">Attempt {a.attempt}</span>
-                  <span className="text-gray-400">· {fmtDate(a.createdAt)}</span>
+                  <span className="font-semibold text-fg">Attempt {a.attempt}</span>
+                  <span className="text-fg-subtle">· {fmtDate(a.createdAt)}</span>
                   <span className={cn('px-2 py-0.5 rounded-full text-xs font-semibold', SUB_STATUS[a.status]?.cls)}>{SUB_STATUS[a.status]?.label ?? a.status}</span>
-                  {a.score != null && <span className="text-gray-700">Score {a.score}{lesson.maxScore ? `/${lesson.maxScore}` : ''}</span>}
+                  {a.score != null && <span className="text-fg-2">Score {a.score}{lesson.maxScore ? `/${lesson.maxScore}` : ''}</span>}
                 </div>
-                {a.text && <p className="text-sm text-gray-800 whitespace-pre-line mt-2 max-h-72 overflow-y-auto">{a.text}</p>}
+                {a.text && <p className="text-sm text-fg whitespace-pre-line mt-2 max-h-72 overflow-y-auto">{a.text}</p>}
                 <div className="flex flex-wrap gap-2 mt-2">
                   {a.fileName && <button className={btnGhost} onClick={() => openSubmissionFile(a.id, a.fileName)}><Eye className="w-4 h-4" /> {a.fileName}</button>}
                   {a.url && <a className={btnGhost} href={a.url} target="_blank" rel="noopener noreferrer"><ExternalLink className="w-4 h-4" /> Link</a>}
                 </div>
-                {a.feedback && <p className="text-sm mt-2 bg-gray-50 rounded-md p-2 text-gray-700"><span className="font-semibold">Feedback:</span> {a.feedback}</p>}
+                {a.feedback && <p className="text-sm mt-2 bg-surface-2 rounded-md p-2 text-fg-2"><span className="font-semibold">Feedback:</span> {a.feedback}</p>}
               </div>
             ))}
           </div>
           {canGrade && (
-            <div className="grid gap-3 md:grid-cols-[160px_1fr] border-t border-gray-100 pt-4">
+            <div className="grid gap-3 md:grid-cols-[160px_1fr] border-t border-line pt-4">
               {lesson.maxScore ? (
                 <div>
                   <label className={labelCls} htmlFor="asg-score">Score (0–{lesson.maxScore})</label>
@@ -586,7 +586,7 @@ function GradeSubmission({ id, onClose }: { id: string; onClose: () => void }) {
                 </div>
               ) : <div />}
               <div>
-                <label className={labelCls} htmlFor="asg-feedback">Feedback {canGrade && <span className="text-gray-400 font-normal">(needed when asking for changes)</span>}</label>
+                <label className={labelCls} htmlFor="asg-feedback">Feedback {canGrade && <span className="text-fg-subtle font-normal">(needed when asking for changes)</span>}</label>
                 <textarea id="asg-feedback" rows={3} className={inputCls} value={feedback} onChange={(e) => setFeedback(e.target.value)} />
               </div>
             </div>
@@ -629,30 +629,30 @@ function Certificates({ canManage }: { canManage: boolean }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2 mb-3">
-        <div className="relative w-72"><Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" /><input className={`${inputCls} pl-9`} placeholder="Search name, course or certificate ID" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
-        <p className="text-xs text-gray-500">Issued automatically when someone completes a course that gives certificates. Anyone can check an ID on the learning site at /verify.</p>
+        <div className="relative w-72"><Search className="w-4 h-4 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" /><input className={`${inputCls} pl-9`} placeholder="Search name, course or certificate ID" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        <p className="text-xs text-fg-muted">Issued automatically when someone completes a course that gives certificates. Anyone can check an ID on the learning site at /verify.</p>
       </div>
       <div className={`${cardCls} overflow-x-auto`}>
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+          <thead className="bg-surface-2 text-xs text-fg-muted uppercase">
             <tr>
               <th className="text-left px-4 py-2">Employee</th><th className="text-left px-4 py-2">Course</th>
               <th className="text-left px-4 py-2">Completed</th><th className="text-left px-4 py-2">Certificate ID</th><th className="px-4 py-2" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
-            {q.isLoading && <tr><td colSpan={5} className="py-10 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-gray-400" /></td></tr>}
-            {!q.isLoading && !(q.data ?? []).length && <tr><td colSpan={5} className="py-10 text-center text-gray-400">No certificates yet</td></tr>}
+          <tbody className="divide-y divide-line">
+            {q.isLoading && <tr><td colSpan={5} className="py-10 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-fg-subtle" /></td></tr>}
+            {!q.isLoading && !(q.data ?? []).length && <tr><td colSpan={5} className="py-10 text-center text-fg-subtle">No certificates yet</td></tr>}
             {(q.data ?? []).map((c) => (
               <tr key={c.id}>
                 <td className="px-4 py-2">
-                  <p className="font-medium text-gray-900">{c.employeeName}</p>
-                  <p className="text-xs text-gray-400">{[c.employee?.employeeCode, c.employee?.department?.name].filter(Boolean).join(' · ')}</p>
+                  <p className="font-medium text-fg">{c.employeeName}</p>
+                  <p className="text-xs text-fg-subtle">{[c.employee?.employeeCode, c.employee?.department?.name].filter(Boolean).join(' · ')}</p>
                 </td>
-                <td className="px-4 py-2 text-gray-700">{c.courseTitle}</td>
-                <td className="px-4 py-2 text-gray-700">{fmtDate(c.completedAt)}</td>
+                <td className="px-4 py-2 text-fg-2">{c.courseTitle}</td>
+                <td className="px-4 py-2 text-fg-2">{fmtDate(c.completedAt)}</td>
                 <td className="px-4 py-2">
-                  <p className={cn('font-mono', c.revokedAt ? 'text-gray-400 line-through' : 'text-gray-700')}>{c.code}</p>
+                  <p className={cn('font-mono', c.revokedAt ? 'text-fg-subtle line-through' : 'text-fg-2')}>{c.code}</p>
                   {c.revokedAt && (
                     <p className="text-xs text-red-600" title={c.revokeReason ?? undefined}>
                       Revoked {fmtDate(c.revokedAt)}{c.revokeReason ? `: ${c.revokeReason}` : ''}
@@ -679,7 +679,7 @@ function Certificates({ canManage }: { canManage: boolean }) {
             {act.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Revoke
           </button>
         </>}>
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-sm text-fg-2 mb-3">
             {revoking.employeeName} · {revoking.courseTitle}. After revoking, the ID shows as revoked on the verify page and {revoking.employeeName} can no longer download it. You can restore it later.
           </p>
           <label className={labelCls} htmlFor="revoke-reason">Reason (kept in the audit log, shown to HR only)</label>

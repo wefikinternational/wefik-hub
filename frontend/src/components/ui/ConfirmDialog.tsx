@@ -52,10 +52,10 @@ export default function ConfirmDialog({
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4" onClick={onCancel}>
-            <div className="bg-white rounded-md w-full max-w-sm p-6 text-center animate-scale-up border border-slate-100 relative" onClick={e => e.stopPropagation()}>
+            <div className="bg-surface rounded-xl w-full max-w-sm p-6 text-center animate-scale-up border border-line shadow-xl relative" onClick={e => e.stopPropagation()}>
                 <button
                     onClick={onCancel}
-                    className="absolute right-4 top-4 p-1 hover:bg-slate-50 rounded-lg text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                    className="absolute right-3 top-3 p-1.5 hover:bg-surface-3 rounded-md text-fg-subtle hover:text-fg-2 transition-colors cursor-pointer"
                 >
                     <X className="w-4 h-4" />
                 </button>
@@ -64,27 +64,27 @@ export default function ConfirmDialog({
                         {getTypeIcon(type)}
                     </div>
                     <div>
-                        <h3 className="text-gray-900 font-bold text-base leading-snug">{title}</h3>
-                        <p className="text-gray-500 text-xs mt-1.5 leading-relaxed px-2 font-medium">{message}</p>
+                        <h3 className="text-fg font-semibold text-base leading-snug">{title}</h3>
+                        <p className="text-fg-muted text-[13px] mt-1.5 leading-relaxed px-2">{message}</p>
                     </div>
                 </div>
                 {warning && (
-                    <div className="bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-[11px] text-slate-500 flex items-start gap-2 text-left leading-relaxed font-medium">
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-400" />
+                    <div className="bg-surface-2 border border-line rounded-lg px-3.5 py-3 text-xs text-fg-muted flex items-start gap-2 text-left leading-relaxed">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-fg-subtle" />
                         <span>{warning}</span>
                     </div>
                 )}
                 <div className="flex gap-2.5 mt-6 w-full">
                     <button
                         onClick={onCancel}
-                        className="flex-1 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50"
+                        className="flex-1 h-9 border border-line-strong bg-surface text-fg-2 text-sm font-medium rounded-md shadow-xs hover:bg-surface-3 transition-colors"
                     >
                         Cancel
                     </button>
                     <button
                         onClick={onConfirm}
                         disabled={loading}
-                        className={`flex-1 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold py-2.5 rounded-lg disabled:opacity-60 ${confirmColor}`}
+                        className={`flex-1 h-9 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-md shadow-sm transition-colors disabled:opacity-60 ${confirmColor}`}
                     >
                         {loading ? 'Processing…' : confirmLabel}
                     </button>

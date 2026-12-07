@@ -26,10 +26,10 @@ export function LeaveCustomFields({ values, onChange }: {
 
   return (
     <div className="space-y-3">
-      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Additional Information</p>
+      <p className="text-xs font-semibold text-fg-muted uppercase tracking-wide">Additional Information</p>
       {fields.map((field: any) => (
         <div key={field.id}>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
+          <label className="block text-sm font-medium text-fg-2 mb-1.5">
             {field.label}{field.isRequired && <span className="text-red-500 ml-0.5">*</span>}
           </label>
           {field.fieldType === 'text' && (
@@ -47,10 +47,10 @@ export function LeaveCustomFields({ values, onChange }: {
           {field.fieldType === 'boolean' && (
             <div className="flex items-center gap-3">
               <div onClick={() => set(field.fieldKey, !values[field.fieldKey])}
-                className={`w-10 h-5 rounded-full relative transition-colors cursor-pointer ${values[field.fieldKey] ? 'bg-brand-500' : 'bg-gray-300'}`}>
-                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${values[field.fieldKey] ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                className={`w-10 h-5 rounded-full relative transition-colors cursor-pointer ${values[field.fieldKey] ? 'bg-brand-500' : 'bg-line-strong'}`}>
+                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-surface shadow transition-transform ${values[field.fieldKey] ? 'translate-x-5' : 'translate-x-0.5'}`} />
               </div>
-              <span className="text-sm text-gray-600">{values[field.fieldKey] ? 'Yes' : 'No'}</span>
+              <span className="text-sm text-fg-2">{values[field.fieldKey] ? 'Yes' : 'No'}</span>
             </div>
           )}
           {field.fieldType === 'number' && (

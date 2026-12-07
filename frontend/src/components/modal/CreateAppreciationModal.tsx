@@ -49,10 +49,10 @@ export default function CreateAppreciationModal({ onClose, managerId }: { onClos
 
     return (
         <div className="fixed inset-0 z-[120] bg-black/50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-md animate-scale-up w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
-                <div className="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50/50">
-                    <h2 className="text-lg font-bold text-gray-900">Create Appreciation</h2>
-                    <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
+            <div className="bg-surface rounded-md animate-scale-up w-full max-w-md overflow-hidden flex flex-col max-h-[90vh] border border-line shadow-xs">
+                <div className="flex justify-between items-center p-4 border-b border-line bg-surface-2/50">
+                    <h2 className="text-lg font-semibold text-fg">Create Appreciation</h2>
+                    <button onClick={onClose} className="text-fg-subtle hover:text-fg-2 transition-colors">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
@@ -61,44 +61,44 @@ export default function CreateAppreciationModal({ onClose, managerId }: { onClos
 
                     {!selectedEmployee ? (
                         <div className="space-y-3">
-                            <label className="block text-sm font-semibold text-gray-700">Select Employee</label>
+                            <label className="block text-sm font-semibold text-fg-2">Select Employee</label>
                             <div className="relative">
-                                <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
+                                <Search className="w-4 h-4 absolute left-3 top-2.5 text-fg-subtle" />
                                 <input
                                     type="text"
                                     placeholder="Search by name or ID..."
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors"
+                                    className="w-full pl-9 pr-3 py-2 border border-line rounded-lg text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors"
                                 />
                             </div>
-                            <div className="max-h-[200px] overflow-y-auto border border-gray-100 rounded-lg divide-y divide-gray-50">
+                            <div className="max-h-[200px] overflow-y-auto border border-line rounded-lg divide-y divide-line">
                                 {filteredEmployees.slice(0, 10).map((emp: any) => (
                                     <div
                                         key={emp.id}
                                         onClick={() => setSelectedEmployee(emp)}
-                                        className="flex items-center gap-3 p-3 hover:bg-gray-50 cursor-pointer transition-colors"
+                                        className="flex items-center gap-3 p-3 hover:bg-surface-2 cursor-pointer transition-colors"
                                     >
                                         <img src={emp.profilePhoto || getAvatarUrl(`${emp.firstName} ${emp.lastName}`)} alt="" className="w-8 h-8 rounded-full object-cover" />
                                         <div>
-                                            <p className="text-sm font-semibold text-gray-900">{emp.firstName} {emp.lastName}</p>
-                                            <p className="text-xs text-gray-500">{emp.employeeCode} • {emp.department?.name}</p>
+                                            <p className="text-sm font-semibold text-fg">{emp.firstName} {emp.lastName}</p>
+                                            <p className="text-xs text-fg-muted">{emp.employeeCode} • {emp.department?.name}</p>
                                         </div>
                                     </div>
                                 ))}
                                 {filteredEmployees.length === 0 && (
-                                    <p className="text-sm text-gray-500 text-center py-4">No employees found.</p>
+                                    <p className="text-sm text-fg-muted text-center py-4">No employees found.</p>
                                 )}
                             </div>
                         </div>
                     ) : (
                         <div className="space-y-4">
-                            <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg bg-gray-50/50">
+                            <div className="flex items-center justify-between p-3 border border-line rounded-lg bg-surface-2/50">
                                 <div className="flex items-center gap-3">
                                     <img src={selectedEmployee.profilePhoto || getAvatarUrl(`${selectedEmployee.firstName} ${selectedEmployee.lastName}`)} alt="" className="w-10 h-10 rounded-full object-cover" />
                                     <div>
-                                        <p className="text-sm font-semibold text-gray-900">{selectedEmployee.firstName} {selectedEmployee.lastName}</p>
-                                        <p className="text-xs text-gray-500">{selectedEmployee.designation?.name || 'Employee'}</p>
+                                        <p className="text-sm font-semibold text-fg">{selectedEmployee.firstName} {selectedEmployee.lastName}</p>
+                                        <p className="text-xs text-fg-muted">{selectedEmployee.designation?.name || 'Employee'}</p>
                                     </div>
                                 </div>
                                 <button type="button" onClick={() => setSelectedEmployee(null)} className="text-xs text-blue-600 font-semibold hover:underline">
@@ -107,25 +107,25 @@ export default function CreateAppreciationModal({ onClose, managerId }: { onClos
                             </div>
 
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-1">Award Name</label>
+                                <label className="block text-sm font-semibold text-fg-2 mb-1">Award Name</label>
                                 <input
                                     type="text"
                                     required
                                     placeholder="e.g. Client's Choice Award"
                                     value={awardName}
                                     onChange={(e) => setAwardName(e.target.value)}
-                                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                                    className="w-full px-3 py-2 border border-line rounded-lg text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-1">Date</label>
+                                <label className="block text-sm font-semibold text-fg-2 mb-1">Date</label>
                                 <input
                                     type="date"
                                     required
                                     value={date}
                                     onChange={(e) => setDate(e.target.value)}
-                                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                                    className="w-full px-3 py-2 border border-line rounded-lg text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
                         </div>
@@ -133,11 +133,11 @@ export default function CreateAppreciationModal({ onClose, managerId }: { onClos
 
                 </form>
 
-                <div className="p-4 border-t border-gray-100 bg-gray-50/50 flex justify-end gap-3">
+                <div className="p-4 border-t border-line bg-surface-2/50 flex justify-end gap-3">
                     <Button
                         onClick={onClose}
                         label='Cancel'
-                        className='bg-gray-100 hover:bg-gray-200'
+                        className='bg-surface-3 hover:bg-surface-4'
                     />
 
                     <Button

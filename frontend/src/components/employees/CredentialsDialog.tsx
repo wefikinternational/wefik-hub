@@ -67,23 +67,23 @@ export default function CredentialsHost() {
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[130] p-4">
-            <div className="bg-white rounded-md w-full max-w-2xl border border-slate-100 relative max-h-[90vh] flex flex-col">
-                <div className="flex items-start gap-3 p-5 border-b border-slate-100">
+            <div className="bg-surface rounded-md w-full max-w-2xl border border-line relative max-h-[90vh] flex flex-col">
+                <div className="flex items-start gap-3 p-5 border-b border-line">
                     <div className="p-2 rounded-md bg-amber-50 text-amber-600"><KeyRound className="w-5 h-5" /></div>
                     <div className="flex-1">
-                        <h3 className="text-base font-semibold text-slate-900">{payload.title || (list.length > 1 ? 'Login details for new accounts' : 'Temporary password')}</h3>
-                        <p className="text-xs text-slate-500 mt-1">
+                        <h3 className="text-[15px]  font-medium text-fg">{payload.title || (list.length > 1 ? 'Login details for new accounts' : 'Temporary password')}</h3>
+                        <p className="text-xs text-fg-muted mt-1">
                             Shown only once. Give it to the employee privately; they must set their own password at first sign-in.
                             {emailed ? ' A copy was also emailed.' : ''}
                         </p>
                     </div>
-                    <button onClick={close} className="p-1 hover:bg-slate-50 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Close"><X className="w-4 h-4" /></button>
+                    <button onClick={close} className="p-1 hover:bg-surface-2 rounded-lg text-fg-subtle hover:text-fg-2 cursor-pointer" aria-label="Close"><X className="w-4 h-4" /></button>
                 </div>
 
                 <div className="overflow-auto p-5">
                     <table className="w-full text-sm">
                         <thead>
-                            <tr className="text-left text-xs text-slate-500">
+                            <tr className="text-left text-xs text-fg-muted">
                                 {list.some((c) => c.name) && <th className="pb-2 pr-3 font-medium">Name</th>}
                                 <th className="pb-2 pr-3 font-medium">Email</th>
                                 <th className="pb-2 pr-3 font-medium">Temporary password</th>
@@ -92,10 +92,10 @@ export default function CredentialsHost() {
                         </thead>
                         <tbody>
                             {list.map((c, i) => (
-                                <tr key={i} className="border-t border-slate-100">
-                                    {list.some((x) => x.name) && <td className="py-2 pr-3 text-slate-700">{c.name}</td>}
-                                    <td className="py-2 pr-3 text-slate-700 break-all">{c.email}</td>
-                                    <td className="py-2 pr-3"><code className="px-2 py-1 bg-slate-50 border border-slate-200 rounded font-mono text-slate-900 select-all">{c.tempPassword}</code></td>
+                                <tr key={i} className="border-t border-line">
+                                    {list.some((x) => x.name) && <td className="py-2 pr-3 text-fg-2">{c.name}</td>}
+                                    <td className="py-2 pr-3 text-fg-2 break-all">{c.email}</td>
+                                    <td className="py-2 pr-3"><code className="px-2 py-1 bg-surface-2 border border-line rounded font-mono text-fg select-all">{c.tempPassword}</code></td>
                                     <td className="py-2 text-right whitespace-nowrap">
                                         <button onClick={() => copy(c.tempPassword, 'Password copied')} className="inline-flex items-center gap-1 text-xs text-brand-700 hover:underline cursor-pointer mr-3"><Copy className="w-3.5 h-3.5" />Password</button>
                                         <button onClick={() => copy(asText(c), 'Login details copied')} className="inline-flex items-center gap-1 text-xs text-brand-700 hover:underline cursor-pointer"><Copy className="w-3.5 h-3.5" />All details</button>
@@ -104,12 +104,12 @@ export default function CredentialsHost() {
                             ))}
                         </tbody>
                     </table>
-                    <p className="text-xs text-slate-500 mt-3">Sign-in page: <span className="font-mono">{loginUrl}</span></p>
+                    <p className="text-xs text-fg-muted mt-3">Sign-in page: <span className="font-mono">{loginUrl}</span></p>
                 </div>
 
-                <div className="flex justify-end gap-2 p-4 border-t border-slate-100">
+                <div className="flex justify-end gap-2 p-4 border-t border-line">
                     {list.length > 1 && (
-                        <button onClick={downloadCsv} className="inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-md border border-slate-200 hover:bg-slate-50 cursor-pointer"><Download className="w-4 h-4" />Download CSV</button>
+                        <button onClick={downloadCsv} className="inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-md border border-line hover:bg-surface-2 cursor-pointer"><Download className="w-4 h-4" />Download CSV</button>
                     )}
                     <button onClick={close} className="px-4 py-2 text-sm rounded-md bg-brand-600 hover:bg-brand-700 text-white cursor-pointer">I have saved them — close</button>
                 </div>

@@ -50,7 +50,7 @@ export default function OrgStructureSettingsPage() {
 					<nav className="-mb-px flex flex-nowrap space-x-2 w-max">
 						{tabs.map(tab => (
 							<Button
-								className={`!rounded-full text-white flex-shrink-0 ${activeTab.id != tab.id ? "bg-white !text-gray-600 hover:!text-gray-900 hover:bg-white" : ""}`}
+								className={`!rounded-full text-white flex-shrink-0 ${activeTab.id != tab.id ? "bg-surface !text-fg-2 hover:!text-fg hover:bg-surface" : ""}`}
 								key={tab.id}
 								onClick={() => setActiveTab(tab)}
 								label={tab.label}

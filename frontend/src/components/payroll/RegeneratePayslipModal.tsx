@@ -165,65 +165,65 @@ export function RegeneratePayslipModal({
 
     return (
         <div className="fixed inset-0 bg-gray-900/40 flex items-center justify-center z-[120] p-4">
-            <div className="bg-white rounded-md w-full max-w-3xl flex flex-col max-h-[90vh] overflow-hidden shadow-2xl">
+            <div className="bg-surface rounded-md w-full max-w-3xl flex flex-col max-h-[90vh] overflow-hidden shadow-2xl border border-line shadow-xs">
 
                 {/* Header */}
-                <div className="px-6 py-5 flex items-start justify-between bg-white shrink-0">
+                <div className="px-6 py-5 flex items-start justify-between bg-surface shrink-0">
                     <div>
-                        <h2 className="text-xl font-bold text-gray-900 mb-3">Edit salary components</h2>
+                        <h2 className="text-xl font-semibold text-fg mb-3">Edit salary components</h2>
                         <div className="flex items-center gap-2 text-sm">
-                            <div className="w-6 h-6 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-xs">
+                            <div className="w-6 h-6 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-semibold text-xs">
                                 {avatarLetter}
                             </div>
-                            <span className="font-bold text-gray-900">{emp?.firstName} {emp?.lastName}</span>
-                            <span className="text-gray-400">•</span>
-                            <span className="text-gray-500">{emp?.department?.name || 'Department'}</span>
-                            <span className="px-2 py-0.5 rounded text-[10px] bg-brand-50 text-brand-600 font-bold ml-2 uppercase tracking-wider">
+                            <span className="font-semibold text-fg">{emp?.firstName} {emp?.lastName}</span>
+                            <span className="text-fg-subtle">•</span>
+                            <span className="text-fg-muted">{emp?.department?.name || 'Department'}</span>
+                            <span className="px-2 py-0.5 rounded text-[10px] bg-brand-50 text-brand-600 font-semibold ml-2 uppercase tracking-wider">
                                 {MONTHS[month - 1]} {year}
                             </span>
                         </div>
                     </div>
-                    <button onClick={onClose} className="p-1.5 hover:bg-gray-100 border border-gray-200 rounded-md text-gray-400 transition-colors">
+                    <button onClick={onClose} className="p-1.5 hover:bg-surface-3 border border-line rounded-md text-fg-subtle transition-colors">
                         <X className="w-4 h-4" />
                     </button>
                 </div>
 
                 {/* Summary Cards */}
-                <div className="grid grid-cols-3 border-y border-gray-100 bg-white shrink-0 divide-x divide-gray-100">
+                <div className="grid grid-cols-3 border-y border-line bg-surface shrink-0 divide-x divide-line">
                     <div className="p-5">
-                        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Gross Earnings</p>
-                        <p className="text-2xl font-bold text-emerald-500 mb-0.5">{INR(grossEarnings)}</p>
-                        <p className="text-[10px] text-gray-400 truncate">
+                        <p className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider mb-1">Gross Earnings</p>
+                        <p className="text-2xl font-semibold text-emerald-500 mb-0.5">{INR(grossEarnings)}</p>
+                        <p className="text-[10px] text-fg-subtle truncate">
                             {activeEarnings.map(c => c.name).filter(Boolean).join(' + ') || 'No earnings'}
                         </p>
                     </div>
                     <div className="p-5">
-                        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Total Deductions</p>
-                        <p className="text-2xl font-bold text-red-500 mb-0.5">{INR(totalDeductions)}</p>
-                        <p className="text-[10px] text-gray-400 truncate">
+                        <p className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider mb-1">Total Deductions</p>
+                        <p className="text-2xl font-semibold text-red-500 mb-0.5">{INR(totalDeductions)}</p>
+                        <p className="text-[10px] text-fg-subtle truncate">
                             {activeDeductions.map(c => c.name).filter(Boolean).join(' + ') || 'No deductions'}
                         </p>
                     </div>
                     <div className="p-5">
-                        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Net Pay</p>
-                        <p className="text-2xl font-bold text-brand-600 mb-0.5">{INR(netPay)}</p>
-                        <p className="text-[10px] text-gray-400">Payable for {MONTHS[month - 1].charAt(0) + MONTHS[month - 1].slice(1).toLowerCase()}</p>
+                        <p className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider mb-1">Net Pay</p>
+                        <p className="text-2xl font-semibold text-brand-600 mb-0.5">{INR(netPay)}</p>
+                        <p className="text-[10px] text-fg-subtle">Payable for {MONTHS[month - 1].charAt(0) + MONTHS[month - 1].slice(1).toLowerCase()}</p>
                     </div>
                 </div>
 
                 {/* Lists */}
-                <div className="p-6 overflow-y-auto flex-1 space-y-6 bg-white">
+                <div className="p-6 overflow-y-auto flex-1 space-y-6 bg-surface">
                     {/* Earnings */}
                     <div>
                         <div className="flex items-center gap-2 mb-3">
                             <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
-                            <h3 className="text-xs font-bold text-gray-700 uppercase tracking-wider">Earnings</h3>
+                            <h3 className="text-xs font-semibold text-fg-2 uppercase tracking-wider">Earnings</h3>
                         </div>
-                        <div className="border border-gray-100 rounded-xl divide-y divide-gray-100 bg-white">
+                        <div className="border border-line rounded-xl divide-y divide-line bg-surface">
                             {activeEarnings.map((c, i) => (
-                                <div key={`earn-${c.code || i}`} className="flex items-center gap-4 p-3.5 hover:bg-gray-50/50 transition-colors">
+                                <div key={`earn-${c.code || i}`} className="flex items-center gap-4 p-3.5 hover:bg-surface-2/50 transition-colors">
                                     {c.code && snapshot.includes(c) ? (
-                                        <div className="flex-1 font-semibold text-gray-900 text-sm">{c.name}</div>
+                                        <div className="flex-1 font-semibold text-fg text-sm">{c.name}</div>
                                     ) : (
                                         <div className="flex-1">
                                             <Input
@@ -234,15 +234,15 @@ export function RegeneratePayslipModal({
                                                     const customIdx = customComponents.findIndex(cc => cc === c);
                                                     if (customIdx !== -1) updateCustomComponent(customIdx, 'name', e.target.value);
                                                 }}
-                                                className="w-full !py-1.5 !text-sm bg-transparent border-gray-200 focus:bg-white"
+                                                className="w-full !py-1.5 !text-sm bg-transparent border-line focus:bg-surface"
                                             />
                                         </div>
                                     )}
-                                    <div className="px-2 py-0.5 bg-emerald-50 text-emerald-600 font-bold text-[10px] rounded uppercase tracking-widest shrink-0">
+                                    <div className="px-2 py-0.5 bg-emerald-50 text-emerald-600 font-semibold text-[10px] rounded uppercase tracking-widest shrink-0">
                                         Earning
                                     </div>
                                     <div className="flex items-center relative shrink-0">
-                                        <span className="absolute left-3 text-gray-400 text-sm z-10 pointer-events-none">₹</span>
+                                        <span className="absolute left-3 text-fg-subtle text-sm z-10 pointer-events-none">₹</span>
                                         <Input
                                             type="number"
                                             value={getAmount(c) || ''}
@@ -255,7 +255,7 @@ export function RegeneratePayslipModal({
                                                     if (customIdx !== -1) updateCustomComponent(customIdx, 'amount', val);
                                                 }
                                             }}
-                                            className="w-32 !pl-7 !py-1.5 !text-sm text-gray-900 font-semibold bg-transparent border-gray-200 focus:bg-white"
+                                            className="w-32 !pl-7 !py-1.5 !text-sm text-fg font-semibold bg-transparent border-line focus:bg-surface"
                                             min="0"
                                         />
                                     </div>
@@ -268,7 +268,7 @@ export function RegeneratePayslipModal({
                                                 if (customIdx !== -1) removeCustomComponent(customIdx);
                                             }
                                         }}
-                                        className="p-2 text-gray-400 hover:text-red-500 transition-colors shrink-0"
+                                        className="p-2 text-fg-subtle hover:text-red-500 transition-colors shrink-0"
                                     >
                                         <Trash2 className="w-4 h-4" />
                                     </button>
@@ -277,7 +277,7 @@ export function RegeneratePayslipModal({
                             <div className="p-2">
                                 <button
                                     onClick={() => setCustomComponents([...customComponents, { code: `custom_${Date.now()}`, name: '', type: 'EARNING', amount: 0 }])}
-                                    className="w-full py-2 border border-dashed border-gray-200 rounded-lg text-sm text-gray-500 font-semibold hover:bg-gray-50 hover:text-gray-900 transition-colors"
+                                    className="w-full py-2 border border-dashed border-line rounded-lg text-sm text-fg-muted font-semibold hover:bg-surface-2 hover:text-fg transition-colors"
                                 >
                                     + Add Earning
                                 </button>
@@ -289,13 +289,13 @@ export function RegeneratePayslipModal({
                     <div>
                         <div className="flex items-center gap-2 mb-3">
                             <div className="w-1.5 h-1.5 rounded-full bg-red-500"></div>
-                            <h3 className="text-xs font-bold text-gray-700 uppercase tracking-wider">Deductions</h3>
+                            <h3 className="text-xs font-semibold text-fg-2 uppercase tracking-wider">Deductions</h3>
                         </div>
-                        <div className="border border-gray-100 rounded-xl divide-y divide-gray-100 bg-white">
+                        <div className="border border-line rounded-xl divide-y divide-line bg-surface">
                             {activeDeductions.map((c, i) => (
-                                <div key={`ded-${c.code || i}`} className="flex items-center gap-4 p-3.5 hover:bg-gray-50/50 transition-colors">
+                                <div key={`ded-${c.code || i}`} className="flex items-center gap-4 p-3.5 hover:bg-surface-2/50 transition-colors">
                                     {c.code && snapshot.includes(c) ? (
-                                        <div className="flex-1 font-semibold text-gray-900 text-sm">{c.name}</div>
+                                        <div className="flex-1 font-semibold text-fg text-sm">{c.name}</div>
                                     ) : (
                                         <div className="flex-1">
                                             <Input
@@ -306,15 +306,15 @@ export function RegeneratePayslipModal({
                                                     const customIdx = customComponents.findIndex(cc => cc === c);
                                                     if (customIdx !== -1) updateCustomComponent(customIdx, 'name', e.target.value);
                                                 }}
-                                                className="w-full !py-1.5 !text-sm bg-transparent border-gray-200 focus:bg-white"
+                                                className="w-full !py-1.5 !text-sm bg-transparent border-line focus:bg-surface"
                                             />
                                         </div>
                                     )}
-                                    <div className="px-2 py-0.5 bg-red-50 text-red-600 font-bold text-[10px] rounded uppercase tracking-widest shrink-0">
+                                    <div className="px-2 py-0.5 bg-red-50 text-red-600 font-semibold text-[10px] rounded uppercase tracking-widest shrink-0">
                                         Deduction
                                     </div>
                                     <div className="flex items-center relative shrink-0">
-                                        <span className="absolute left-3 text-gray-400 text-sm z-10 pointer-events-none">₹</span>
+                                        <span className="absolute left-3 text-fg-subtle text-sm z-10 pointer-events-none">₹</span>
                                         <Input
                                             type="number"
                                             value={getAmount(c) || ''}
@@ -327,7 +327,7 @@ export function RegeneratePayslipModal({
                                                     if (customIdx !== -1) updateCustomComponent(customIdx, 'amount', val);
                                                 }
                                             }}
-                                            className="w-32 !pl-7 !py-1.5 !text-sm text-gray-900 font-semibold bg-transparent border-gray-200 focus:bg-white"
+                                            className="w-32 !pl-7 !py-1.5 !text-sm text-fg font-semibold bg-transparent border-line focus:bg-surface"
                                             min="0"
                                         />
                                     </div>
@@ -340,7 +340,7 @@ export function RegeneratePayslipModal({
                                                 if (customIdx !== -1) removeCustomComponent(customIdx);
                                             }
                                         }}
-                                        className="p-2 text-gray-400 hover:text-red-500 transition-colors shrink-0"
+                                        className="p-2 text-fg-subtle hover:text-red-500 transition-colors shrink-0"
                                     >
                                         <Trash2 className="w-4 h-4" />
                                     </button>
@@ -349,7 +349,7 @@ export function RegeneratePayslipModal({
                             <div className="p-2">
                                 <button
                                     onClick={() => setCustomComponents([...customComponents, { code: `custom_${Date.now()}`, name: '', type: 'DEDUCTION', amount: 0 }])}
-                                    className="w-full py-2 border border-dashed border-gray-200 rounded-lg text-sm text-gray-500 font-semibold hover:bg-gray-50 hover:text-gray-900 transition-colors"
+                                    className="w-full py-2 border border-dashed border-line rounded-lg text-sm text-fg-muted font-semibold hover:bg-surface-2 hover:text-fg transition-colors"
                                 >
                                     + Add Deduction
                                 </button>
@@ -359,49 +359,49 @@ export function RegeneratePayslipModal({
                 </div>
 
                 {/* Exemptions Block */}
-                <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between shrink-0 flex-wrap gap-4">
-                    <span className="text-sm font-bold text-gray-700">Exempt from Attendance Deductions:</span>
+                <div className="px-6 py-4 bg-surface-2 border-t border-line flex items-center justify-between shrink-0 flex-wrap gap-4">
+                    <span className="text-sm font-semibold text-fg-2">Exempt from Attendance Deductions:</span>
                     <div className="flex gap-4">
                         <label className="flex items-center gap-2 cursor-pointer">
                             <input
                                 type="checkbox"
                                 checked={deletedComponents.includes('late_deduction')}
                                 onChange={() => toggleExempt('late_deduction')}
-                                className="rounded border-gray-300 text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer"
+                                className="rounded border-line-strong text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer"
                             />
-                            <span className="text-sm font-medium text-gray-700">Late</span>
+                            <span className="text-sm font-medium text-fg-2">Late</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                             <input
                                 type="checkbox"
                                 checked={deletedComponents.includes('min_hours_deduction')}
                                 onChange={() => toggleExempt('min_hours_deduction')}
-                                className="rounded border-gray-300 text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer"
+                                className="rounded border-line-strong text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer"
                             />
-                            <span className="text-sm font-medium text-gray-700">Min Hour</span>
+                            <span className="text-sm font-medium text-fg-2">Min Hour</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                             <input
                                 type="checkbox"
                                 checked={deletedComponents.includes('unapproved_leave_deduction')}
                                 onChange={() => toggleExempt('unapproved_leave_deduction')}
-                                className="rounded border-gray-300 text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer"
+                                className="rounded border-line-strong text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer"
                             />
-                            <span className="text-sm font-medium text-gray-700">Absent</span>
+                            <span className="text-sm font-medium text-fg-2">Absent</span>
                         </label>
                     </div>
                 </div>
 
                 {/* Footer */}
-                <div className="px-6 py-5 border-t border-gray-200 flex items-center justify-between shrink-0 bg-white">
-                    <span className="text-xs text-gray-400 font-medium">
+                <div className="px-6 py-5 border-t border-line flex items-center justify-between shrink-0 bg-surface">
+                    <span className="text-xs text-fg-subtle font-medium">
                         Changes apply to {MONTHS[month - 1].charAt(0) + MONTHS[month - 1].slice(1).toLowerCase()} {year} only
                     </span>
                     <div className="flex gap-3">
                         <Button
                             onClick={onClose}
                             label="Cancel"
-                            className='!bg-white !text-gray-700 !border !border-gray-200 hover:!bg-gray-50 font-semibold px-5'
+                            className='!bg-surface !text-fg-2 !border !border-line hover:!bg-surface-2 font-semibold px-5'
                         />
                         <Button
                             onClick={() => regenerateMutation.mutate()}

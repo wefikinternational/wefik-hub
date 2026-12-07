@@ -41,13 +41,13 @@ export default function OpenLmsPage() {
         </div>
         {error ? (
           <>
-            <p className="font-semibold text-gray-800">{error}</p>
+            <p className="font-semibold text-fg">{error}</p>
             <button className="mt-4 px-4 py-2 rounded-md bg-brand-600 text-white text-sm font-semibold" onClick={go}>Try again</button>
           </>
         ) : (
           <>
-            <p className="font-semibold text-gray-800 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Opening WEFIK Learning…</p>
-            {lmsUrl && <p className="text-xs text-gray-400 mt-2">If nothing happens, open <a className="text-brand-600 underline" href={lmsUrl}>{lmsUrl}</a> and sign in.</p>}
+            <p className="font-semibold text-fg flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Opening WEFIK Learning…</p>
+            {lmsUrl && <p className="text-xs text-fg-subtle mt-2">If nothing happens, open <a className="text-brand-600 underline" href={lmsUrl}>{lmsUrl}</a> and sign in.</p>}
           </>
         )}
       </div>

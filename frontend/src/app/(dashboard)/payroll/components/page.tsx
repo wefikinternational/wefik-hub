@@ -173,22 +173,22 @@ export default function SalaryComponentsPage() {
   const statutoryCount = components.filter((c) => c.calcType === 'STATUTORY').length;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="min-h-screen bg-surface-2 flex flex-col font-sans">
       <Topbar title="Salary Component Master Library" />
 
       <main className="flex-1 w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* Header Navigation & Banner */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-md ">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface p-5 rounded-md border border-line shadow-xs">
           <div className="flex items-center gap-4">
 
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold text-slate-900">Salary Component Library</h1>
+                <h1 className="text-xl font-semibold text-fg">Salary Component Library</h1>
                 <span className="bg-indigo-50 text-indigo-700 text-xs px-2.5 py-0.5 rounded-full font-semibold border border-indigo-100">
                   Versioned Master
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-fg-muted mt-0.5">
                 Define master earning, deduction, and statutory components used across template builders and revisions.
               </p>
             </div>
@@ -201,7 +201,7 @@ export default function SalaryComponentsPage() {
               loading={clearAllMutation.isPending}
               disabled={clearAllMutation.isPending || components.length === 0}
               onClick={() => setIsClearAllModalOpen(true)}
-              className="bg-white border border-rose-200 text-rose-600 hover:bg-rose-50"
+              className="bg-surface border border-rose-200 text-rose-600 hover:bg-rose-50"
             />
 
             <Button
@@ -210,7 +210,7 @@ export default function SalaryComponentsPage() {
               loading={resetDefaultsMutation.isPending}
               disabled={resetDefaultsMutation.isPending}
               onClick={() => setIsResetDefaultsModalOpen(true)}
-              className="bg-white hover:bg-gray-50 border border-slate-200 text-slate-700"
+              className="bg-surface hover:bg-surface-2 border border-line text-fg-2"
             />
 
             <Button
@@ -220,37 +220,37 @@ export default function SalaryComponentsPage() {
                 resetForm();
                 setIsModalOpen(true);
               }}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white"
+              className="bg-brand-600 hover:bg-brand-700 text-white"
             />
           </div>
         </div>
 
         {/* Stats overview cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div className="bg-surface p-4 rounded-xl border border-line shadow-sm flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-slate-500">Earnings Components</p>
-              <p className="text-2xl font-bold text-slate-900 mt-1">{earningsCount}</p>
+              <p className="text-xs font-medium text-fg-muted">Earnings Components</p>
+              <p className="text-2xl font-semibold text-fg mt-1">{earningsCount}</p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-semibold">
               +
             </div>
           </div>
 
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div className="bg-surface p-4 rounded-xl border border-line shadow-sm flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-slate-500">Deduction Components</p>
-              <p className="text-2xl font-bold text-slate-900 mt-1">{deductionsCount}</p>
+              <p className="text-xs font-medium text-fg-muted">Deduction Components</p>
+              <p className="text-2xl font-semibold text-fg mt-1">{deductionsCount}</p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-semibold">
               -
             </div>
           </div>
 
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div className="bg-surface p-4 rounded-xl border border-line shadow-sm flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-slate-500">Statutory & Formula Rules</p>
-              <p className="text-2xl font-bold text-slate-900 mt-1">{statutoryCount}</p>
+              <p className="text-xs font-medium text-fg-muted">Statutory & Formula Rules</p>
+              <p className="text-2xl font-semibold text-fg mt-1">{statutoryCount}</p>
             </div>
             <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" />
@@ -259,16 +259,16 @@ export default function SalaryComponentsPage() {
         </div>
 
         {/* Filters and List */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row gap-3 sm:items-center justify-between bg-slate-50/50">
+        <div className="bg-surface rounded-2xl border border-line shadow-sm overflow-hidden">
+          <div className="p-4 border-b border-line flex flex-col sm:flex-row gap-3 sm:items-center justify-between bg-surface-2/50">
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+              <Search className="w-4 h-4 absolute left-3 top-3 text-fg-subtle" />
               <input
                 type="text"
                 placeholder="Search component code or name..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-9 pr-4 py-2 bg-surface border border-line rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
@@ -279,7 +279,7 @@ export default function SalaryComponentsPage() {
                   onClick={() => setTypeFilter(t)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${typeFilter === t
                     ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                    : 'bg-surface border border-line text-fg-2 hover:bg-surface-2'
                     }`}
                 >
                   {t === 'ALL'
@@ -297,13 +297,13 @@ export default function SalaryComponentsPage() {
           </div>
 
           {isLoading ? (
-            <div className="p-12 text-center text-slate-400">Loading components library...</div>
+            <div className="p-12 text-center text-fg-subtle">Loading components library...</div>
           ) : filteredComponents.length === 0 ? (
-            <div className="p-12 text-center text-slate-400">No salary components found matching your criteria.</div>
+            <div className="p-12 text-center text-fg-subtle">No salary components found matching your criteria.</div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-600">
-                <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200 text-xs uppercase tracking-wider">
+              <table className="w-full text-left text-sm text-fg-2">
+                <thead className="bg-surface-2 text-fg-muted font-semibold border-b border-line text-xs uppercase tracking-wider">
                   <tr>
                     <th className="px-5 py-3.5">Component</th>
                     <th className="px-5 py-3.5">Type</th>
@@ -313,13 +313,13 @@ export default function SalaryComponentsPage() {
                     <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {filteredComponents.map((comp) => (
-                    <tr key={comp.id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={comp.id} className="hover:bg-surface-2/70 transition-colors">
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
                           <div
-                            className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${comp.type === 'EARNING'
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center font-semibold text-xs ${comp.type === 'EARNING'
                               ? 'bg-emerald-100 text-emerald-700'
                               : comp.type === 'EMPLOYEE_DEDUCTION'
                                 ? 'bg-rose-100 text-rose-700'
@@ -329,8 +329,8 @@ export default function SalaryComponentsPage() {
                             {comp.code.slice(0, 3).toUpperCase()}
                           </div>
                           <div>
-                            <p className="font-semibold text-slate-900">{comp.name}</p>
-                            <p className="text-xs text-slate-400 font-mono">code: {comp.code}</p>
+                            <p className="font-semibold text-fg">{comp.name}</p>
+                            <p className="text-xs text-fg-subtle font-mono">code: {comp.code}</p>
                           </div>
                         </div>
                       </td>
@@ -348,18 +348,18 @@ export default function SalaryComponentsPage() {
                       </td>
                       <td className="px-5 py-4">
                         <div className="space-y-0.5">
-                          <p className="text-xs font-semibold text-slate-800">{comp.calcType}</p>
+                          <p className="text-xs font-semibold text-fg">{comp.calcType}</p>
                           {comp.calcType === 'PERCENT_OF_BASIC' && (
-                            <p className="text-xs text-slate-400">{comp.defaultFormulaValue}% of Basic</p>
+                            <p className="text-xs text-fg-subtle">{comp.defaultFormulaValue}% of Basic</p>
                           )}
                           {comp.calcType === 'PERCENT_OF_GROSS' && (
-                            <p className="text-xs text-slate-400">{comp.defaultFormulaValue}% of In-hand (gross)</p>
+                            <p className="text-xs text-fg-subtle">{comp.defaultFormulaValue}% of In-hand (gross)</p>
                           )}
                           {comp.calcType === 'REMAINDER' && (
-                            <p className="text-xs text-slate-400">Balance of in-hand after other earnings</p>
+                            <p className="text-xs text-fg-subtle">Balance of in-hand after other earnings</p>
                           )}
                           {comp.calcType === 'PERCENT_OF_CTC' && (
-                            <p className="text-xs text-slate-400">{comp.defaultFormulaValue}% of CTC</p>
+                            <p className="text-xs text-fg-subtle">{comp.defaultFormulaValue}% of CTC</p>
                           )}
                           {comp.calcType === 'FORMULA' && comp.formula && (
                             <p className="text-xs text-indigo-600 font-mono">{comp.formula}</p>
@@ -369,7 +369,7 @@ export default function SalaryComponentsPage() {
                       <td className="px-5 py-4">
                         <div className="flex flex-wrap gap-1">
                           {comp.taxable && (
-                            <span className="bg-slate-100 text-slate-600 text-[10px] px-1.5 py-0.5 rounded">
+                            <span className="bg-surface-3 text-fg-2 text-[10px] px-1.5 py-0.5 rounded">
                               Taxable
                             </span>
                           )}
@@ -385,17 +385,17 @@ export default function SalaryComponentsPage() {
                           )}
                         </div>
                       </td>
-                      <td className="px-5 py-4 text-xs font-mono text-slate-500">{comp.sortOrder}</td>
+                      <td className="px-5 py-4 text-xs font-mono text-fg-muted">{comp.sortOrder}</td>
                       <td className="px-5 py-4 text-right space-x-2">
                         <button
                           onClick={() => handleOpenEdit(comp)}
-                          className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-colors"
+                          className="p-1.5 text-fg-subtle hover:text-indigo-600 hover:bg-surface-3 rounded-lg transition-colors"
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => setDeletingItem(comp)}
-                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                          className="p-1.5 text-fg-subtle hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -412,14 +412,14 @@ export default function SalaryComponentsPage() {
       {/* Modal for Creating / Editing Component */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-lg">
+          <div className="bg-surface rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-line animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-4 border-b border-line">
+              <h3 className="font-semibold text-fg text-lg">
                 {editingItem ? 'Edit Salary Component' : 'Create Salary Component'}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100"
+                className="text-fg-subtle hover:text-fg-2 p-1 rounded-lg hover:bg-surface-3"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -428,7 +428,7 @@ export default function SalaryComponentsPage() {
             <form onSubmit={handleSubmit} className="space-y-4 mt-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Code</label>
+                  <label className="block text-xs font-semibold text-fg-2 mb-1">Code</label>
                   <Input
                     placeholder="e.g. hra, special"
                     value={formData.code}
@@ -438,7 +438,7 @@ export default function SalaryComponentsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Name</label>
+                  <label className="block text-xs font-semibold text-fg-2 mb-1">Name</label>
                   <Input
                     placeholder="e.g. Special Allowance"
                     value={formData.name}
@@ -450,11 +450,11 @@ export default function SalaryComponentsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Type</label>
+                  <label className="block text-xs font-semibold text-fg-2 mb-1">Type</label>
                   <select
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
-                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   >
                     <option value="EARNING">Earning</option>
                     <option value="CTC_DEDUCTION">CTC Deduction (Company Expense)</option>
@@ -464,11 +464,11 @@ export default function SalaryComponentsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Calculation Type</label>
+                  <label className="block text-xs font-semibold text-fg-2 mb-1">Calculation Type</label>
                   <select
                     value={formData.calcType}
                     onChange={(e) => setFormData({ ...formData, calcType: e.target.value as any })}
-                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   >
                     <option value="FIXED">Fixed Amount</option>
                     <option value="PERCENT_OF_CTC">% of Monthly CTC</option>
@@ -483,11 +483,11 @@ export default function SalaryComponentsPage() {
 
               {formData.calcType === 'STATUTORY' && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Select Statutory Rule <span className="text-red-500">*</span></label>
+                  <label className="block text-xs font-semibold text-fg-2 mb-1">Select Statutory Rule <span className="text-red-500">*</span></label>
                   <select
                     value={(formData as any).statutoryType || 'PF'}
                     onChange={(e) => setFormData({ ...formData, statutoryType: e.target.value } as any)}
-                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   >
                     <option value="PF">Provident Fund (PF)</option>
                     <option value="ESI">Employee State Insurance (ESI)</option>
@@ -499,7 +499,7 @@ export default function SalaryComponentsPage() {
 
               {formData.calcType.startsWith('PERCENT') && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Percentage (%)</label>
+                  <label className="block text-xs font-semibold text-fg-2 mb-1">Percentage (%)</label>
                   <Input
                     type="number"
                     placeholder="e.g. 50"
@@ -511,11 +511,11 @@ export default function SalaryComponentsPage() {
 
               {formData.type === 'EARNING' && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Round to</label>
+                  <label className="block text-xs font-semibold text-fg-2 mb-1">Round to</label>
                   <select
                     value={formData.roundTo === null ? '' : String(formData.roundTo)}
                     onChange={(e) => setFormData({ ...formData, roundTo: e.target.value === '' ? null : parseInt(e.target.value, 10) })}
-                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   >
                     <option value="">Paise (no rounding)</option>
                     <option value="0">Whole rupee</option>
@@ -525,7 +525,7 @@ export default function SalaryComponentsPage() {
 
               {formData.calcType === 'FIXED' && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Default Fixed Amount (₹)</label>
+                  <label className="block text-xs font-semibold text-fg-2 mb-1">Default Fixed Amount (₹)</label>
                   <Input
                     type="number"
                     placeholder="e.g. 1600"
@@ -537,14 +537,14 @@ export default function SalaryComponentsPage() {
 
               {formData.calcType === 'FORMULA' && (
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Formula Expression</label>
+                  <label className="block text-xs font-semibold text-fg-2 mb-1">Formula Expression</label>
                   <Input
                     placeholder="gross - (basic + hra)"
                     value={formData.formula}
                     onChange={(e) => setFormData({ ...formData, formula: e.target.value })}
                   />
                   <div className="flex flex-wrap items-center gap-1 pt-1">
-                    <span className="text-[10px] text-slate-400 font-medium">System variables:</span>
+                    <span className="text-[10px] text-fg-subtle font-medium">System variables:</span>
                     {['gross', 'monthlyCtc', 'annualCtc'].map((vKey) => (
                       <button
                         key={vKey}
@@ -564,7 +564,7 @@ export default function SalaryComponentsPage() {
               )}
 
               <div className="grid grid-cols-2 gap-3 pt-2">
-                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-fg-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.taxable}
@@ -574,7 +574,7 @@ export default function SalaryComponentsPage() {
                   Subject to Tax
                 </label>
 
-                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-fg-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.includeInPFWage}
@@ -584,7 +584,7 @@ export default function SalaryComponentsPage() {
                   Include in PF Wage
                 </label>
 
-                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-fg-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.includeInESIWage}
@@ -594,7 +594,7 @@ export default function SalaryComponentsPage() {
                   Include in ESI Wage
                 </label>
 
-                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-fg-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.showInPayslip}
@@ -605,18 +605,18 @@ export default function SalaryComponentsPage() {
                 </label>
               </div>
 
-              <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
+              <div className="pt-4 flex items-center justify-end gap-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  className="px-4 py-2 border border-line rounded-xl text-xs font-semibold text-fg-2 hover:bg-surface-2"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saveMutation.isPending}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm"
+                  className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold shadow-sm"
                 >
                   {saveMutation.isPending ? 'Saving...' : 'Save Component'}
                 </button>

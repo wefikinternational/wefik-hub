@@ -10,14 +10,14 @@ import Input from '@/components/ui/Input';
 import { useEffectiveRole } from '@/lib/useEffectiveRole';
 import NoPermission from '@/components/ui/NoPermission';
 
-const ic = " bg-white";
+const ic = " bg-surface";
 
 function Section({ title, icon: Icon, children }: any) {
   return (
-    <div className="bg-white rounded-lg border border-gray-200">
-      <div className="px-5 py-3 border-b border-gray-100 bg-gray-50 flex items-center gap-2 rounded-t-lg">
-        <Icon className="w-4 h-4 text-gray-500" />
-        <p className="text-xs font-semibold text-gray-700 uppercase tracking-wide">{title}</p>
+    <div className="bg-surface rounded-lg border border-line">
+      <div className="px-5 py-3 border-b border-line bg-surface-2 flex items-center gap-2 rounded-t-lg">
+        <Icon className="w-4 h-4 text-fg-muted" />
+        <p className="text-xs font-semibold text-fg-2 uppercase tracking-wide">{title}</p>
       </div>
       <div className="p-5">{children}</div>
     </div>
@@ -27,11 +27,11 @@ function Section({ title, icon: Icon, children }: any) {
 function Field({ label, required, hint, children }: any) {
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-700 mb-1.5">
+      <label className="block text-xs font-medium text-fg-2 mb-1.5">
         {label}{required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
       {children}
-      {hint && <p className="text-[10px] text-gray-400 mt-1">{hint}</p>}
+      {hint && <p className="text-[10px] text-fg-subtle mt-1">{hint}</p>}
     </div>
   );
 }
@@ -93,7 +93,7 @@ export default function CompanyProfilePage() {
 
   if (isLoading) return (
     <div className="p-5 space-y-4">
-      {[...Array(3)].map((_, i) => <div key={i} className="h-48 bg-gray-100 rounded-xl animate-pulse" />)}
+      {[...Array(3)].map((_, i) => <div key={i} className="h-48 bg-surface-3 rounded-xl animate-pulse" />)}
     </div>
   );
 
@@ -123,7 +123,7 @@ export default function CompanyProfilePage() {
                   className={`${ic} flex-1`} placeholder="https://company.com/logo.png" />
                 {form.logoUrl && (
                   <img src={form.logoUrl} alt="Preview"
-                    className="w-9 h-9 rounded-lg object-contain border border-gray-200 bg-gray-50 shrink-0"
+                    className="w-9 h-9 rounded-lg object-contain border border-line bg-surface-2 shrink-0"
                     onError={(e: any) => { e.target.style.display = 'none'; }} />
                 )}
               </div>
@@ -155,7 +155,7 @@ export default function CompanyProfilePage() {
         </Section>
 
         <Section title="Statutory & Compliance Numbers" icon={FileText}>
-          <p className="text-xs text-gray-500 mb-4">These numbers appear on payslips and compliance filings.</p>
+          <p className="text-xs text-fg-muted mb-4">These numbers appear on payslips and compliance filings.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               { key: 'cinNumber', label: 'CIN Number', ph: 'U12345KA2020PTC123456', hint: 'Corporate Identification Number' },
@@ -181,35 +181,35 @@ export default function CompanyProfilePage() {
               <div className="flex items-start gap-4 w-full sm:w-auto min-w-0">
                 {form.logoUrl ? (
                   <img src={form.logoUrl} alt="Logo"
-                    className="w-12 h-12 rounded-lg object-contain bg-white p-1 shrink-0"
+                    className="w-12 h-12 rounded-lg object-contain bg-surface p-1 shrink-0"
                     onError={(e: any) => { e.target.style.display = 'none'; }} />
                 ) : (
                   <div className="w-12 h-12 bg-brand-600 rounded-lg flex items-center justify-center shrink-0">
-                    <span className="text-white font-bold text-xl">{(form.name || 'C').charAt(0)}</span>
+                    <span className="text-white font-semibold text-xl">{(form.name || 'C').charAt(0)}</span>
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className="text-white font-bold text-lg leading-tight truncate">{form.name || 'Company Name'}</p>
-                  <p className="text-gray-400 text-xs mt-0.5 truncate">
+                  <p className="text-white font-semibold text-lg leading-tight truncate">{form.name || 'Company Name'}</p>
+                  <p className="text-fg-subtle text-xs mt-0.5 truncate">
                     {[form.address, form.city, form.state, form.pincode].filter(Boolean).join(', ') || 'Registered Address'}
                   </p>
                   <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
-                    {form.cinNumber && <span className="text-gray-400 text-[10px]">CIN: {form.cinNumber}</span>}
-                    {form.panNumber && <span className="text-gray-400 text-[10px]">PAN: {form.panNumber}</span>}
-                    {form.gstNumber && <span className="text-gray-400 text-[10px]">GST: {form.gstNumber}</span>}
+                    {form.cinNumber && <span className="text-fg-subtle text-[10px]">CIN: {form.cinNumber}</span>}
+                    {form.panNumber && <span className="text-fg-subtle text-[10px]">PAN: {form.panNumber}</span>}
+                    {form.gstNumber && <span className="text-fg-subtle text-[10px]">GST: {form.gstNumber}</span>}
                   </div>
                 </div>
               </div>
               <div className="text-left sm:text-right shrink-0 w-full sm:w-auto flex flex-row sm:flex-col justify-between items-center sm:items-end border-t border-gray-800 sm:border-0 pt-3 sm:pt-0">
-                <p className="text-gray-300 text-sm font-bold">PAYSLIP</p>
+                <p className="text-fg-subtle text-sm font-semibold">PAYSLIP</p>
                 <div className="flex items-center sm:items-end gap-2 mt-0 sm:mt-0.5">
-                  <p className="text-gray-400 text-xs">June 2026</p>
+                  <p className="text-fg-subtle text-xs">June 2026</p>
                   <span className="text-[10px] bg-emerald-900 text-emerald-300 px-2 py-0.5 rounded-full">Paid</span>
                 </div>
               </div>
             </div>
           </div>
-          <p className="text-xs text-gray-400">Live preview of your payslip header. Updates as you type.</p>
+          <p className="text-xs text-fg-subtle">Live preview of your payslip header. Updates as you type.</p>
         </Section>
 
         {/* Save */}
@@ -256,7 +256,7 @@ function EmployeeCodeSection() {
           <Save className="w-4 h-4" /> {save.isPending ? 'Saving…' : 'Save prefix'}
         </button>
       </div>
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-fg-muted">
         New employees get codes like <span className="font-mono">{example}</span> (prefix, type, location, joining month and year, number).
         Existing codes are not changed. A code given in an import file is used as it is.
       </p>

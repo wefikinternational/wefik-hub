@@ -85,13 +85,13 @@ export default function BulkAttendanceModal({
 
     return (
         <div className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-md w-full max-w-md flex flex-col max-h-[90vh]">
-                <div className="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50/50 rounded-t-md">
+            <div className="bg-surface rounded-md w-full max-w-md flex flex-col max-h-[90vh] border border-line shadow-xs">
+                <div className="flex justify-between items-center p-4 border-b border-line bg-surface-2/50 rounded-t-md">
                     <div>
-                        <h2 className="text-lg font-bold text-gray-900">Bulk Edit Attendance</h2>
-                        <p className="text-xs text-gray-500 mt-0.5">Mark attendance for multiple employees at once.</p>
+                        <h2 className="text-lg font-semibold text-fg">Bulk Edit Attendance</h2>
+                        <p className="text-xs text-fg-muted mt-0.5">Mark attendance for multiple employees at once.</p>
                     </div>
-                    <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
+                    <button onClick={onClose} className="text-fg-subtle hover:text-fg-2 transition-colors">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
@@ -99,31 +99,31 @@ export default function BulkAttendanceModal({
                 <div className="flex-1 overflow-visible p-5 space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-1">Start Date</label>
+                            <label className="block text-sm font-semibold text-fg-2 mb-1">Start Date</label>
                             <input
                                 type="date"
                                 required
                                 max={todayStr}
                                 value={startDate}
                                 onChange={(e) => setStartDate(e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                                className="w-full px-3 py-2 border border-line rounded-lg text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-1">End Date</label>
+                            <label className="block text-sm font-semibold text-fg-2 mb-1">End Date</label>
                             <input
                                 type="date"
                                 required
                                 max={todayStr}
                                 value={endDate}
                                 onChange={(e) => setEndDate(e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                                className="w-full px-3 py-2 border border-line rounded-lg text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                             />
                         </div>
                     </div>
 
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-1">Status</label>
+                        <label className="block text-sm font-semibold text-fg-2 mb-1">Status</label>
                         <Select
                             value={status}
                             onChange={setStatus}
@@ -133,7 +133,7 @@ export default function BulkAttendanceModal({
 
                     {status !== 'ABSENT' && status !== 'ON_LEAVE' && status !== 'HOLIDAY' && (
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-1">Shift</label>
+                            <label className="block text-sm font-semibold text-fg-2 mb-1">Shift</label>
                             <Select
                                 value={shiftId}
                                 onChange={setShiftId}
@@ -143,22 +143,22 @@ export default function BulkAttendanceModal({
                     )}
 
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-1">Note (Optional)</label>
+                        <label className="block text-sm font-semibold text-fg-2 mb-1">Note (Optional)</label>
                         <textarea
                             placeholder="e.g. Company holiday"
                             value={note}
                             onChange={(e) => setNote(e.target.value)}
                             rows={3}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                            className="w-full px-3 py-2 border border-line rounded-lg text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         />
                     </div>
                 </div>
 
-                <div className="p-4 border-t border-gray-100 bg-gray-50/50 flex justify-end gap-3 rounded-b-md">
+                <div className="p-4 border-t border-line bg-surface-2/50 flex justify-end gap-3 rounded-b-md">
                     <Button
                         onClick={onClose}
                         label='Cancel'
-                        className='bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                        className='bg-surface text-fg-2 border border-line-strong hover:bg-surface-2'
                     />
 
                     <Button

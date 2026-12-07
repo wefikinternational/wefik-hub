@@ -115,20 +115,20 @@ function AssignPopover({
     };
 
     return createPortal(
-        <div ref={popoverRef} className="bg-white border border-gray-200 rounded-md w-52 overflow-hidden shadow-xl" style={style}>
-            <div className="px-3 py-2 border-b border-gray-100 flex items-center justify-between">
-                <span className="text-xs font-semibold text-gray-700">Assign Shift</span>
-                <button onClick={onClose} className="p-0.5 hover:bg-gray-100 rounded"><X className="w-3 h-3" /></button>
+        <div ref={popoverRef} className="bg-surface border border-line rounded-md w-52 overflow-hidden shadow-xl" style={style}>
+            <div className="px-3 py-2 border-b border-line flex items-center justify-between">
+                <span className="text-xs font-semibold text-fg-2">Assign Shift</span>
+                <button onClick={onClose} className="p-0.5 hover:bg-surface-3 rounded"><X className="w-3 h-3" /></button>
             </div>
             <div className="">
-                <label className="flex items-center gap-2 px-1 py-1 cursor-pointer hover:bg-gray-50 rounded mb-1 border-b border-gray-100 pb-2">
+                <label className="flex items-center gap-2 px-1 py-1 cursor-pointer hover:bg-surface-2 rounded mb-1 border-b border-line pb-2">
                     <Input
                         type="checkbox"
                         checked={wholeWeek}
                         onChange={(e) => setWholeWeek(e.target.checked)}
-                        className="w-3.5 h-3.5 rounded text-brand-600 border-gray-300 focus:ring-brand-500"
+                        className="w-3.5 h-3.5 rounded text-brand-600 border-line-strong focus:ring-brand-500"
                     />
-                    <span className="text-[11px] font-semibold text-gray-700">Apply to whole week</span>
+                    <span className="text-[11px] font-semibold text-fg-2">Apply to whole week</span>
                 </label>
                 {shifts.map(s => {
                     const colorIdx = colorMap[s.id] ?? 0;
@@ -138,12 +138,12 @@ function AssignPopover({
                         <button key={s.id}
                             onClick={() => assignMutation.mutate(s.id)}
                             disabled={assignMutation.isPending}
-                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 text-left transition-colors ${isActive ? `${color.bg} ${color.text}` : 'hover:bg-gray-50'
+                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 text-left transition-colors ${isActive ? `${color.bg} ${color.text}` : 'hover:bg-surface-2'
                                 }`}>
-                            <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? 'bg-white/60' : color.dot.replace('bg-', 'bg-')}`} />
+                            <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? 'bg-surface/60' : color.dot.replace('bg-', 'bg-')}`} />
                             <div className="flex-1 min-w-0">
-                                <p className={`text-xs font-semibold truncate ${isActive ? 'text-white' : 'text-gray-800'}`}>{s.name}</p>
-                                <p className={`text-[10px] ${isActive ? 'text-white/70' : 'text-gray-400'}`}>{s.startTime} – {s.endTime}</p>
+                                <p className={`text-xs font-semibold truncate ${isActive ? 'text-white' : 'text-fg'}`}>{s.name}</p>
+                                <p className={`text-[10px] ${isActive ? 'text-white/70' : 'text-fg-subtle'}`}>{s.startTime} – {s.endTime}</p>
                             </div>
                             {isActive && <Check className="w-3 h-3 text-white shrink-0" />}
                         </button>
@@ -151,7 +151,7 @@ function AssignPopover({
                 })}
                 {currentShiftId && (
                     <button onClick={() => assignMutation.mutate(null)} disabled={assignMutation.isPending}
-                        className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-left hover:bg-red-50 text-red-500 transition-colors mt-1 border-t border-gray-100 pt-1">
+                        className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-left hover:bg-red-50 text-red-500 transition-colors mt-1 border-t border-line pt-1">
                         <X className="w-3 h-3" /> <span className="text-xs font-medium">Remove Shift</span>
                     </button>
                 )}
@@ -201,10 +201,10 @@ function DayCell({
 
     if (isWeekend) {
         return (
-            <td className="border-l border-gray-100 bg-gray-50/60 align-middle" style={{ width: 130, minWidth: 110 }}>
+            <td className="border-l border-line bg-surface-2/60 align-middle" style={{ width: 130, minWidth: 110 }}>
                 <div className="flex items-center justify-center gap-1 py-3">
-                    <Star className="w-3 h-3 text-gray-300" />
-                    <span className="text-[10px] text-gray-300 font-medium">Weekend</span>
+                    <Star className="w-3 h-3 text-fg-subtle" />
+                    <span className="text-[10px] text-fg-subtle font-medium">Weekend</span>
                 </div>
             </td>
         );
@@ -214,21 +214,21 @@ function DayCell({
     const color = SHIFT_COLORS[colorIdx % SHIFT_COLORS.length];
 
     return (
-        <td ref={ref} className={`border-l border-gray-100 align-top p-1 relative ${isToday ? 'bg-brand-50/40' : ''}`}
+        <td ref={ref} className={`border-l border-line align-top p-1 relative ${isToday ? 'bg-brand-50/40' : ''}`}
             style={{ width: 130, minWidth: 110 }}>
             {shift ? (
                 <div
                     onClick={handleOpen}
                     className={`rounded-lg px-2.5 py-2 ${color.bg} ${canEdit ? 'cursor-pointer hover:opacity-90' : ''} transition-opacity`}>
-                    <p className="text-[11px] font-bold text-white leading-tight">{shift.shiftName}</p>
+                    <p className="text-[11px] font-semibold text-white leading-tight">{shift.shiftName}</p>
                     <p className="text-[10px] text-white/70 mt-0.5">{shift.startTime} – {shift.endTime}</p>
                 </div>
             ) : (
                 canEdit ? (
                     <button
                         onClick={handleOpen}
-                        className="w-full h-full min-h-[44px] flex items-center justify-center rounded-lg border-2 border-dashed border-gray-200 hover:border-brand-400 hover:bg-brand-50 transition-all group">
-                        <Plus className="w-3.5 h-3.5 text-gray-300 group-hover:text-brand-500 transition-colors" />
+                        className="w-full h-full min-h-[44px] flex items-center justify-center rounded-lg border-2 border-dashed border-line hover:border-brand-400 hover:bg-brand-50 transition-all group">
+                        <Plus className="w-3.5 h-3.5 text-fg-subtle group-hover:text-brand-500 transition-colors" />
                     </button>
                 ) : (
                     <div className="min-h-[44px]" />
@@ -307,10 +307,10 @@ function BulkAssignModal({ isOpen, onClose, selectedIds, employees, shifts, week
             <div className="fixed inset-0 bg-black/50" onClick={onClose} />
 
             {/* Modal Content */}
-            <div className="bg-white rounded-md border border-gray-100 w-full max-w-md relative z-10 animate-in fade-in zoom-in-95 duration-150">
-                <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-                    <h3 className="text-base font-bold text-gray-800">Bulk Assign Shift</h3>
-                    <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded-lg transition-colors text-gray-400">
+            <div className="bg-surface rounded-md border border-line w-full max-w-md relative z-10 animate-in fade-in zoom-in-95 duration-150">
+                <div className="px-6 py-4 border-b border-line flex items-center justify-between">
+                    <h3 className="text-[15px]  font-medium text-fg">Bulk Assign Shift</h3>
+                    <button onClick={onClose} className="p-1 hover:bg-surface-3 rounded-lg transition-colors text-fg-subtle">
                         <X className="w-4 h-4" />
                     </button>
                 </div>
@@ -318,14 +318,14 @@ function BulkAssignModal({ isOpen, onClose, selectedIds, employees, shifts, week
                 <form onSubmit={handleSubmit}>
                     <div className="p-6 space-y-4">
                         <div>
-                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Selected Employees ({selectedIds.length})</p>
-                            <div className="max-h-20 overflow-y-auto bg-gray-50 rounded-lg p-2.5 text-xs text-gray-600 border border-gray-200">
+                            <p className="text-xs font-semibold text-fg-muted uppercase tracking-wider mb-1">Selected Employees ({selectedIds.length})</p>
+                            <div className="max-h-20 overflow-y-auto bg-surface-2 rounded-lg p-2.5 text-xs text-fg-2 border border-line">
                                 {employeeNames || 'None selected'}
                             </div>
                         </div>
 
                         <div>
-                            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Select Shift *</label>
+                            <label className="block text-xs font-semibold text-fg-muted uppercase tracking-wider mb-1.5">Select Shift *</label>
                             <Select
                                 value={shiftId}
                                 onChange={setShiftId}
@@ -340,33 +340,33 @@ function BulkAssignModal({ isOpen, onClose, selectedIds, employees, shifts, week
 
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Effective From *</label>
+                                <label className="block text-xs font-semibold text-fg-muted uppercase tracking-wider mb-1.5">Effective From *</label>
                                 <Input
                                     type="date"
                                     value={effectiveFrom}
                                     onChange={e => setEffectiveFrom(e.target.value)}
                                     required
-                                    className="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                                    className="w-full text-sm border border-line-strong rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Effective To (Optional)</label>
+                                <label className="block text-xs font-semibold text-fg-muted uppercase tracking-wider mb-1.5">Effective To (Optional)</label>
                                 <Input
                                     type="date"
                                     value={effectiveTo}
                                     onChange={e => setEffectiveTo(e.target.value)}
-                                    className="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                                    className="w-full text-sm border border-line-strong rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500"
                                 />
                             </div>
                         </div>
                     </div>
 
-                    <div className="flex justify-end gap-2 px-6 py-4 bg-gray-50 border-t border-gray-100">
+                    <div className="flex justify-end gap-2 px-6 py-4 bg-surface-2 border-t border-line">
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-100 transition-colors"
+                            className="px-4 py-2 border border-line-strong text-fg-2 rounded-lg text-sm font-semibold hover:bg-surface-3 transition-colors"
                         >
                             Cancel
                         </button>
@@ -510,7 +510,7 @@ export default function ShiftRosterPage() {
                 <div className="flex flex-col xl:flex-row justify-between gap-4 mb-3">
                     <div className="flex flex-col sm:flex-row gap-3">
                         <div className="relative w-full sm:w-56">
-                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-fg-subtle" />
                             <Input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
                                 placeholder="Search employee…"
                                 className="pl-8 pr-3 py-1.5 text-sm  focus:outline-none focus:ring-2 focus:ring-brand-500 w-full" />
@@ -541,7 +541,7 @@ export default function ShiftRosterPage() {
                             />
                         </div>
 
-                        <label className="flex items-center gap-2 cursor-pointer bg-white border border-gray-200 px-3 py-1.5 rounded-md hover:bg-gray-50 transition-colors whitespace-nowrap">
+                        <label className="flex items-center gap-2 cursor-pointer bg-surface border border-line px-3 py-1.5 rounded-md hover:bg-surface-2 transition-colors whitespace-nowrap">
                             <Input
                                 type="checkbox"
                                 checked={noShiftFilter}
@@ -550,9 +550,9 @@ export default function ShiftRosterPage() {
                                     setPage(1);
                                     if (e.target.checked) setSelectedShiftFilter(null);
                                 }}
-                                className="w-4 h-4 text-brand-600 rounded border-gray-300 focus:ring-brand-500 bg-gray-50"
+                                className="w-4 h-4 text-brand-600 rounded border-line-strong focus:ring-brand-500 bg-surface-2"
                             />
-                            <span className="font-semibold text-[11px] text-gray-500 uppercase tracking-wider mt-0.5">Unassigned Only</span>
+                            <span className="font-semibold text-[11px] text-fg-muted uppercase tracking-wider mt-0.5">Unassigned Only</span>
                         </label>
 
                         {canEdit && selectedEmployeeIds.length > 0 && (
@@ -569,14 +569,14 @@ export default function ShiftRosterPage() {
                             className="text-xs font-medium text-brand-600 hover:text-brand-700 border border-brand-300 hover:bg-brand-50 px-3 py-2 sm:py-1.5 rounded-lg transition-colors whitespace-nowrap">
                             Today
                         </button>
-                        <div className="flex items-center bg-white border border-gray-200 rounded-lg overflow-hidden flex-1 sm:flex-none">
+                        <div className="flex items-center bg-surface border border-line rounded-lg overflow-hidden flex-1 sm:flex-none">
                             <button onClick={() => setWeekStart(w => subWeeks(w, 1))}
-                                className="p-2 hover:bg-gray-50 text-gray-400 transition-colors">
+                                className="p-2 hover:bg-surface-2 text-fg-subtle transition-colors">
                                 <ChevronLeft className="w-4 h-4" />
                             </button>
-                            <span className="px-3 text-sm font-semibold text-gray-700 whitespace-nowrap flex-1 text-center min-w-[140px]">{weekLabel}</span>
+                            <span className="px-3 text-sm font-semibold text-fg-2 whitespace-nowrap flex-1 text-center min-w-[140px]">{weekLabel}</span>
                             <button onClick={() => setWeekStart(w => addWeeks(w, 1))}
-                                className="p-2 hover:bg-gray-50 text-gray-400 transition-colors">
+                                className="p-2 hover:bg-surface-2 text-fg-subtle transition-colors">
                                 <ChevronRight className="w-4 h-4" />
                             </button>
                         </div>
@@ -585,7 +585,7 @@ export default function ShiftRosterPage() {
 
                 {/* Shift legend with interactive click-to-filter */}
                 <div className="flex items-center gap-2 flex-wrap mb-2">
-                    <span className="text-xs font-semibold text-gray-500 mr-2 uppercase tracking-wider">Legend:</span>
+                    <span className="text-xs font-semibold text-fg-muted mr-2 uppercase tracking-wider">Legend:</span>
                     {shifts.map((s, i) => {
                         const color = SHIFT_COLORS[i % SHIFT_COLORS.length];
                         const isSelected = selectedShiftFilter === s.id;
@@ -605,14 +605,14 @@ export default function ShiftRosterPage() {
                                 }`}
                                 title={`Click to filter employees assigned to ${s.name} today`}
                             >
-                                <div className="w-1.5 h-1.5 rounded-full bg-white/80 shrink-0" />
+                                <div className="w-1.5 h-1.5 rounded-full bg-surface/80 shrink-0" />
                                 <span>{s.name}</span>
                                 {isSelected && <Check className="w-3.5 h-3.5 text-white ml-0.5 shrink-0" />}
                             </button>
                         );
                     })}
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-gray-100 text-gray-600 border border-gray-200 shadow-sm">
-                        <Star className="w-3 h-3 text-gray-400" /> Weekend
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-surface-3 text-fg-2 border border-line shadow-sm">
+                        <Star className="w-3 h-3 text-fg-subtle" /> Weekend
                     </div>
                     {selectedShiftFilter && (
                         <button
@@ -629,9 +629,9 @@ export default function ShiftRosterPage() {
                 </div>
 
                 {/* Roster grid */}
-                <div className="bg-white rounded-md border border-gray-200 overflow-hidden relative">
+                <div className="bg-surface rounded-md border border-line overflow-hidden relative">
                     {isFilteringOrFetching && (
-                        <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] z-30 flex items-center justify-center transition-opacity pointer-events-none">
+                        <div className="absolute inset-0 bg-surface/50 backdrop-blur-[1px] z-30 flex items-center justify-center transition-opacity pointer-events-none">
                             <div className="flex items-center gap-2 bg-gray-900/90 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-xl">
                                 <Loader2 className="w-4 h-4 animate-spin text-brand-400" />
                                 <span>Updating roster…</span>
@@ -670,10 +670,10 @@ export default function ShiftRosterPage() {
                                             <th key={day.toISOString()}
                                                 className={`text-center py-2 border-l border-gray-700 ${isWknd ? 'bg-gray-800' : isToday ? 'bg-brand-700' : 'bg-gray-900'}`}
                                                 style={{ width: 130, minWidth: 110 }}>
-                                                <p className={`text-lg font-bold leading-none ${isToday ? 'text-white' : isWknd ? 'text-gray-500' : 'text-gray-200'}`}>
+                                                <p className={`text-lg font-semibold leading-none ${isToday ? 'text-white' : isWknd ? 'text-fg-muted' : 'text-gray-200'}`}>
                                                     {format(day, 'd')}
                                                 </p>
-                                                <p className={`text-[10px] uppercase tracking-wider mt-0.5 ${isWknd ? 'text-gray-600' : isToday ? 'text-brand-200' : 'text-gray-500'}`}>
+                                                <p className={`text-[10px] uppercase tracking-wider mt-0.5 ${isWknd ? 'text-fg-2' : isToday ? 'text-brand-200' : 'text-fg-muted'}`}>
                                                     {format(day, 'EEE')} · {format(day, 'MMM')}
                                                 </p>
                                             </th>
@@ -684,16 +684,16 @@ export default function ShiftRosterPage() {
                             <tbody>
                                 {displayEmployees.length === 0 ? (
                                     <tr>
-                                        <td colSpan={8} className="text-center py-16 text-sm text-gray-400">
+                                        <td colSpan={8} className="text-center py-16 text-sm text-fg-subtle">
                                             No employees found
                                         </td>
                                     </tr>
                                 ) : displayEmployees.map((emp: any, ri: number) => {
                                     const isYou = emp.id === user?.employeeId;
                                     return (
-                                        <tr key={emp.id} className={`border-b border-gray-100 last:border-0 ${ri % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
+                                        <tr key={emp.id} className={`border-b border-line last:border-0 ${ri % 2 === 0 ? 'bg-surface' : 'bg-surface-2'}`}>
                                             {/* Employee cell - sticky */}
-                                            <td className="sticky left-0 z-10 bg-inherit border-r border-gray-100 px-2 sm:px-3 py-2.5 w-[150px] sm:w-[240px] min-w-[150px] sm:min-w-[220px] max-w-[150px] sm:max-w-none">
+                                            <td className="sticky left-0 z-10 bg-inherit border-r border-line px-2 sm:px-3 py-2.5 w-[150px] sm:w-[240px] min-w-[150px] sm:min-w-[220px] max-w-[150px] sm:max-w-none">
                                                 <div className="flex items-center gap-1 sm:gap-2 min-w-0">
                                                     {canEdit && (
                                                         <Input
@@ -706,7 +706,7 @@ export default function ShiftRosterPage() {
                                                                     setSelectedEmployeeIds(prev => prev.filter(id => id !== emp.id));
                                                                 }
                                                             }}
-                                                            className="w-4 h-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500 cursor-pointer"
+                                                            className="w-4 h-4 rounded border-line-strong text-brand-600 focus:ring-brand-500 cursor-pointer"
                                                         />
                                                     )}
                                                     <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 ml-0 sm:ml-1">
@@ -714,12 +714,12 @@ export default function ShiftRosterPage() {
                                                             className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover shrink-0 hidden sm:block" />
                                                         <div className="min-w-0 flex-1">
                                                             <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
-                                                                <p className="text-[11px] sm:text-xs font-semibold text-gray-800 truncate leading-tight flex-1">{emp.firstName} {emp.lastName}</p>
+                                                                <p className="text-[11px] sm:text-xs font-semibold text-fg truncate leading-tight flex-1">{emp.firstName} {emp.lastName}</p>
                                                                 {isYou && (
                                                                     <span className="text-[9px] bg-brand-100 text-brand-700 px-1.5 py-0.5 rounded-full font-semibold shrink-0">You</span>
                                                                 )}
                                                             </div>
-                                                            <p className="text-[10px] text-gray-400 truncate leading-tight">
+                                                            <p className="text-[10px] text-fg-subtle truncate leading-tight">
                                                                 {emp.designation?.name || emp.department?.name || emp.employeeCode}
                                                             </p>
                                                         </div>
@@ -775,7 +775,7 @@ export default function ShiftRosterPage() {
                 </div>
 
                 {!canEdit && (
-                    <p className="text-xs text-gray-400 text-center">View only — contact HR to modify shift assignments</p>
+                    <p className="text-xs text-fg-subtle text-center">View only — contact HR to modify shift assignments</p>
                 )}
             </div>
             <BulkAssignModal

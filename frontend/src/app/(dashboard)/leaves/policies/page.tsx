@@ -65,16 +65,16 @@ function PolicyModal({ policy, onClose }: any) {
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-4 sm:p-6 max-h-[95vh] overflow-y-auto flex flex-col">
+      <div className="bg-surface rounded-xl shadow-xl w-full max-w-lg p-4 sm:p-6 max-h-[95vh] overflow-y-auto flex flex-col border border-line shadow-xs">
         <div className="flex items-center justify-between mb-5 shrink-0">
           <h2 className="text-base font-semibold">{policy?.id ? 'Edit' : 'New'} Leave Policy</h2>
-          <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded-lg"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className="p-1 hover:bg-surface-3 rounded-lg"><X className="w-4 h-4" /></button>
         </div>
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Leave Type *</label>
+            <label className="block text-sm font-medium text-fg-2 mb-1.5">Leave Type *</label>
             {policy?.id ? (
-              <Input value={form.leaveType} disabled className={`${ic} bg-gray-50 text-gray-500`} />
+              <Input value={form.leaveType} disabled className={`${ic} bg-surface-2 text-fg-muted`} />
             ) : (
               <>
                 <Select
@@ -112,7 +112,7 @@ function PolicyModal({ policy, onClose }: any) {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Annual Days *</label>
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">Annual Days *</label>
               <Input
                 type="number" min={0} max={365} step={0.5}
                 value={form.leaveType === 'Compensatory Leave' ? '0' : (form.annualDays === 0 ? '0' : (form.annualDays || ''))}
@@ -126,7 +126,7 @@ function PolicyModal({ policy, onClose }: any) {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Accrual</label>
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">Accrual</label>
               <Select
                 value={form.accrualType}
                 disabled={form.leaveType === 'Compensatory Leave'}
@@ -156,9 +156,9 @@ function PolicyModal({ policy, onClose }: any) {
                   onClick={() => !disabled && set(key, !(form as any)[key])}
                   className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-all ${checked
                     ? 'border-brand-500 bg-brand-50 text-brand-700'
-                    : 'border-gray-200 text-gray-500 hover:border-gray-300'
+                    : 'border-line text-fg-muted hover:border-line-strong'
                     } ${disabled ? 'opacity-60 cursor-not-allowed' : ''}`}>
-                  <div className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${checked ? 'bg-brand-500' : 'bg-gray-200'}`}>
+                  <div className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${checked ? 'bg-brand-500' : 'bg-surface-4'}`}>
                     {checked && <Check className="w-3 h-3 text-white" />}
                   </div>
                   {label}
@@ -169,7 +169,7 @@ function PolicyModal({ policy, onClose }: any) {
 
           {form.carryForward && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Max Carry Forward Days</label>
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">Max Carry Forward Days</label>
               <Input type="number" min={0} max={365} step={0.5}
                 value={form.maxCarry === 0 ? '0' : (form.maxCarry || '')}
                 onChange={e => { const v = e.target.value; set('maxCarry', v === '' ? 0 : parseFloat(v) || 0); }}
@@ -188,7 +188,7 @@ function PolicyModal({ policy, onClose }: any) {
             className="flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white text-sm font-medium px-4 py-2.5 rounded-lg w-full sm:w-auto flex-1">
             <Save className="w-4 h-4 shrink-0" />{mutation.isPending ? 'Saving…' : 'Save Policy'}
           </button>
-          <button onClick={onClose} className="px-4 py-2.5 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 w-full sm:w-auto flex-1 text-center">Cancel</button>
+          <button onClick={onClose} className="px-4 py-2.5 border border-line-strong text-fg-2 text-sm rounded-lg hover:bg-surface-2 w-full sm:w-auto flex-1 text-center">Cancel</button>
         </div>
       </div>
     </div>
@@ -352,27 +352,27 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-start justify-center z-50 p-3 sm:p-4 overflow-y-auto pt-6 sm:pt-10" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="bg-white rounded-md w-full max-w-5xl flex flex-col max-h-[95vh] sm:max-h-[90vh] overflow-hidden " onClick={e => e.stopPropagation()}>
+      <div className="bg-surface rounded-md w-full max-w-5xl flex flex-col max-h-[95vh] sm:max-h-[90vh] overflow-hidden border border-line shadow-xs" onClick={e => e.stopPropagation()}>
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-white shrink-0">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-line bg-surface shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-brand-50 text-brand-600 rounded-md flex items-center justify-center shrink-0">
               <Users className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-gray-900">Allocate Leave Policies</h2>
-              <p className="text-xs text-gray-500 mt-0.5">Select employees and choose which leave policies to allocate.</p>
+              <h2 className="text-[15px]  font-medium text-fg">Allocate Leave Policies</h2>
+              <p className="text-xs text-fg-muted mt-0.5">Select employees and choose which leave policies to allocate.</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-600 transition-colors"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1.5 hover:bg-surface-3 rounded-lg text-fg-subtle hover:text-fg-2 transition-colors"><X className="w-5 h-5" /></button>
         </div>
 
         {/* Body */}
-        <div className="p-5 overflow-y-auto flex-1 bg-white flex flex-col gap-5">
+        <div className="p-5 overflow-y-auto flex-1 bg-surface flex flex-col gap-5">
           {/* Top Controls */}
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="w-full sm:w-48 shrink-0">
-              <label className="block text-xs font-semibold text-gray-700 mb-1.5">Year</label>
+              <label className="block text-xs font-semibold text-fg-2 mb-1.5">Year</label>
               <Select value={String(year)} onChange={v => setYear(+v)}
                 options={Array.from({ length: 5 }, (_, i) => {
                   const y = new Date().getFullYear() - 1 + i;
@@ -386,47 +386,47 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full min-h-[400px]">
             {/* Left Column: Select Employees */}
-            <div className="flex flex-col border border-gray-100 rounded-xl bg-gray-50/50 p-4">
+            <div className="flex flex-col border border-line rounded-xl bg-surface-2/50 p-4">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-gray-900">1. Select Employees</h3>
+                  <h3 className="text-[15px]  font-medium text-fg">1. Select Employees</h3>
                   {selectedEmployees.length > 0 && (
-                    <span className="text-[10px] font-bold bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full">{selectedEmployees.length} Selected</span>
+                    <span className="text-[10px] font-semibold bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full">{selectedEmployees.length} Selected</span>
                   )}
                 </div>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:bg-gray-100 px-2 py-1 rounded-md transition-colors">
-                  <Input type="checkbox" checked={employees.length > 0 && employees.every(e => selectedEmployees.find(s => s.id === e.id))} onChange={(e) => toggleSelectAll(e.target.checked)} className="w-3.5 h-3.5 text-brand-600 rounded border-gray-300" />
-                  <span className="text-xs font-bold text-brand-600">Select All</span>
+                <label className="flex items-center gap-1.5 cursor-pointer hover:bg-surface-3 px-2 py-1 rounded-md transition-colors">
+                  <Input type="checkbox" checked={employees.length > 0 && employees.every(e => selectedEmployees.find(s => s.id === e.id))} onChange={(e) => toggleSelectAll(e.target.checked)} className="w-3.5 h-3.5 text-brand-600 rounded border-line-strong" />
+                  <span className="text-xs font-semibold text-brand-600">Select All</span>
                 </label>
               </div>
-              <p className="text-xs text-gray-500 mb-3">Choose employees to allocate policies</p>
+              <p className="text-xs text-fg-muted mb-3">Choose employees to allocate policies</p>
 
               <div className="relative mb-3">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle" />
                 <Input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
                   placeholder="Search employees..."
-                  className="!pl-9 !bg-white !h-10 text-sm w-full" />
-                <Filter className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  className="!pl-9 !bg-surface !h-10 text-sm w-full" />
+                <Filter className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle" />
               </div>
 
-              <div className="flex-1 bg-white border border-gray-100 rounded-lg overflow-hidden flex flex-col">
+              <div className="flex-1 bg-surface border border-line rounded-lg overflow-hidden flex flex-col">
                 <div className="flex-1 overflow-y-auto min-h-[250px]">
                   {paginatedEmployees.length === 0 ? (
-                    <div className="flex items-center justify-center h-full p-4 text-sm text-gray-400">No employees found.</div>
+                    <div className="flex items-center justify-center h-full p-4 text-sm text-fg-subtle">No employees found.</div>
                   ) : (
                     paginatedEmployees.map((e: any) => {
                       const isSelected = !!selectedEmployees.find(s => s.id === e.id);
                       return (
                         <button key={e.id}
                           onClick={() => toggleEmployee(e)}
-                          className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-0 text-left">
-                          <Input type="checkbox" checked={isSelected} readOnly className="w-4 h-4 text-brand-600 rounded border-gray-300 pointer-events-none shrink-0" />
-                          <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden">
+                          className="w-full flex items-center gap-3 px-4 py-3 hover:bg-surface-2 transition-colors border-b border-line last:border-0 text-left">
+                          <Input type="checkbox" checked={isSelected} readOnly className="w-4 h-4 text-brand-600 rounded border-line-strong pointer-events-none shrink-0" />
+                          <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center font-semibold text-xs shrink-0 overflow-hidden">
                             {e.profilePhoto ? <img src={e.profilePhoto} className="w-full h-full object-cover" /> : `${e.firstName[0]}${e.lastName[0]}`}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-semibold text-gray-800 truncate">{e.firstName} {e.lastName}</p>
-                            <p className="text-xs text-gray-400 truncate">{e.employeeCode} · Joined {format(new Date(e.joiningDate), 'dd MMM yyyy')}</p>
+                            <p className="text-sm font-semibold text-fg truncate">{e.firstName} {e.lastName}</p>
+                            <p className="text-xs text-fg-subtle truncate">{e.employeeCode} · Joined {format(new Date(e.joiningDate), 'dd MMM yyyy')}</p>
                           </div>
                         </button>
                       );
@@ -435,33 +435,33 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
                 </div>
 
                 {/* Pagination */}
-                <div className="flex items-center justify-between px-4 py-2 border-t border-gray-100 bg-gray-50/50 shrink-0">
-                  <span className="text-[11px] font-medium text-gray-500">
+                <div className="flex items-center justify-between px-4 py-2 border-t border-line bg-surface-2/50 shrink-0">
+                  <span className="text-[11px] font-medium text-fg-muted">
                     Showing {employees.length === 0 ? 0 : (page - 1) * itemsPerPage + 1} to {Math.min(page * itemsPerPage, employees.length)} of {employees.length} employees
                   </span>
                   <div className="flex items-center gap-1">
-                    <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="w-6 h-6 flex items-center justify-center rounded hover:bg-gray-200 disabled:opacity-50 text-gray-500"><ChevronLeft className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="w-6 h-6 flex items-center justify-center rounded hover:bg-surface-4 disabled:opacity-50 text-fg-muted"><ChevronLeft className="w-3.5 h-3.5" /></button>
                     {Array.from({ length: Math.min(3, totalPages) }, (_, i) => {
                       const p = i + 1;
                       return (
-                        <button key={p} onClick={() => setPage(p)} className={`w-6 h-6 flex items-center justify-center rounded text-xs font-medium ${page === p ? 'bg-brand-600 text-white' : 'hover:bg-gray-200 text-gray-600'}`}>{p}</button>
+                        <button key={p} onClick={() => setPage(p)} className={`w-6 h-6 flex items-center justify-center rounded text-xs font-medium ${page === p ? 'bg-brand-600 text-white' : 'hover:bg-surface-4 text-fg-2'}`}>{p}</button>
                       )
                     })}
-                    {totalPages > 3 && <span className="text-gray-400 text-xs px-1">...</span>}
+                    {totalPages > 3 && <span className="text-fg-subtle text-xs px-1">...</span>}
                     {totalPages > 3 && page > 3 && <button className="w-6 h-6 flex items-center justify-center rounded text-xs font-medium bg-brand-600 text-white">{page}</button>}
-                    <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="w-6 h-6 flex items-center justify-center rounded hover:bg-gray-200 disabled:opacity-50 text-gray-500"><ChevronRight className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="w-6 h-6 flex items-center justify-center rounded hover:bg-surface-4 disabled:opacity-50 text-fg-muted"><ChevronRight className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Right Column: Choose Policies */}
-            <div className="flex flex-col border border-gray-100 rounded-xl bg-gray-50/50 p-4">
+            <div className="flex flex-col border border-line rounded-xl bg-surface-2/50 p-4">
               <div className="flex items-center gap-2 mb-3">
-                <h3 className="text-sm font-bold text-gray-900">2. Choose Leave Policies</h3>
-                <span className="text-[10px] font-bold bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full">{selectedPoliciesCount} Selected</span>
+                <h3 className="text-[15px]  font-medium text-fg">2. Choose Leave Policies</h3>
+                <span className="text-[10px] font-semibold bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full">{selectedPoliciesCount} Selected</span>
               </div>
-              <p className="text-xs text-gray-500 mb-4">Select leave types and set entitlements</p>
+              <p className="text-xs text-fg-muted mb-4">Select leave types and set entitlements</p>
 
               <div className="flex-1 overflow-y-auto space-y-3 pr-1">
                 {displayPolicies.map((p: any) => {
@@ -470,25 +470,25 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
                   const isChecked = !!selectedPolicies[p.id];
 
                   return (
-                    <div key={p.id} className={`flex items-center gap-3 p-3 border rounded-xl transition-all ${isChecked ? 'border-brand-500 bg-brand-50/20 ' : 'border-gray-200 bg-white opacity-70 hover:opacity-100'}`}>
+                    <div key={p.id} className={`flex items-center gap-3 p-3 border rounded-xl transition-all ${isChecked ? 'border-brand-500 bg-brand-50/20 ' : 'border-line bg-surface opacity-70 hover:opacity-100'}`}>
                       <Input
                         type="checkbox"
                         checked={isChecked}
                         onChange={(e) => setSelectedPolicies(prev => ({ ...prev, [p.id]: e.target.checked }))}
-                        className="w-4 h-4 text-brand-600 rounded border-gray-300 focus:ring-brand-500 shrink-0 cursor-pointer"
+                        className="w-4 h-4 text-brand-600 rounded border-line-strong focus:ring-brand-500 shrink-0 cursor-pointer"
                       />
                       <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${getPolicyBg(p.leaveType)}`}>
                         {getPolicyIcon(p.leaveType)}
                       </div>
                       <div className="flex-1 min-w-0 pr-2">
-                        <p className="text-sm font-bold text-gray-900 truncate">{p.leaveType}</p>
-                        <p className="text-[11px] text-gray-500 mt-0.5 leading-tight line-clamp-2">
+                        <p className="text-sm font-semibold text-fg truncate">{p.leaveType}</p>
+                        <p className="text-[11px] text-fg-muted mt-0.5 leading-tight line-clamp-2">
                           {p.description || 'For short-term personal needs'} <br />
-                          <span className="text-gray-400">{p.annualDays} days/year • Auto pro-rated for new joiners</span>
+                          <span className="text-fg-subtle">{p.annualDays} days/year • Auto pro-rated for new joiners</span>
                         </p>
                       </div>
                       <div className="shrink-0 flex flex-col items-end">
-                        <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Entitlement</label>
+                        <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider mb-1">Entitlement</label>
                         <div className="flex items-center gap-1.5">
                           <Input
                             type="number" min={0} max={365} step={0.1}
@@ -496,9 +496,9 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
                             placeholder={p.annualDays}
                             disabled={!isChecked}
                             onChange={e => setOverrides(prev => ({ ...prev, [overrideKey]: e.target.value }))}
-                            className={`!w-16 !h-8 !px-2 text-center text-sm font-semibold shadow-sm ${!isChecked ? 'bg-gray-50' : 'bg-white border-brand-200 focus:border-brand-500 focus:ring-brand-500'}`}
+                            className={`!w-16 !h-8 !px-2 text-center text-sm font-semibold shadow-sm ${!isChecked ? 'bg-surface-2' : 'bg-surface border-brand-200 focus:border-brand-500 focus:ring-brand-500'}`}
                           />
-                          <span className="text-xs text-gray-500 font-medium w-12">days/year</span>
+                          <span className="text-xs text-fg-muted font-medium w-12">days/year</span>
                         </div>
                       </div>
                     </div>
@@ -517,7 +517,7 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
                 <Users className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-sm font-bold text-brand-900">You are about to allocate {selectedPoliciesCount} leave policies to {selectedEmployees.length} employee{selectedEmployees.length !== 1 ? 's' : ''}</p>
+                <p className="text-sm font-semibold text-brand-900">You are about to allocate {selectedPoliciesCount} leave policies to {selectedEmployees.length} employee{selectedEmployees.length !== 1 ? 's' : ''}</p>
                 <p className="text-xs text-brand-600 mt-0.5 font-medium truncate max-w-[300px] sm:max-w-[400px]">
                   Selected: {selectedEmployees.slice(0, 3).map(e => `${e.firstName} ${e.lastName}`).join(', ')}
                   {selectedEmployees.length > 3 ? ` and ${selectedEmployees.length - 3} others` : ''}
@@ -525,21 +525,21 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
               </div>
             </div>
             {hasOverrides && (
-              <label className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-md border border-brand-200 cursor-pointer shrink-0">
+              <label className="flex items-center gap-2 bg-surface px-3 py-1.5 rounded-md border border-brand-200 cursor-pointer shrink-0">
                 <Input type="checkbox" checked={isManualHRAllocation} onChange={e => setIsManualHRAllocation(e.target.checked)} className="w-3.5 h-3.5 text-brand-600 rounded border-brand-300" />
-                <span className="text-xs font-bold text-brand-800">Declare HR Override</span>
+                <span className="text-xs font-semibold text-brand-800">Declare HR Override</span>
               </label>
             )}
           </div>
         )}
 
         {/* Footer Actions */}
-        <div className="px-5 py-4 border-t border-gray-100 bg-gray-50 shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <button onClick={onClose} className="w-full sm:w-auto px-4 py-2 border border-gray-200 bg-white text-gray-700 text-sm font-bold rounded-lg hover:bg-gray-50 transition-colors">
+        <div className="px-5 py-4 border-t border-line bg-surface-2 shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <button onClick={onClose} className="w-full sm:w-auto px-4 py-2 border border-line bg-surface text-fg-2 text-sm font-semibold rounded-lg hover:bg-surface-2 transition-colors">
             Cancel
           </button>
           <button onClick={() => allocateMutation.mutate()} disabled={allocateMutation.isPending || selectedEmployees.length === 0 || selectedPoliciesCount === 0 || (hasOverrides && !isManualHRAllocation)}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold px-6 py-2 rounded-lg transition-colors">
+            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold px-6 py-2 rounded-lg transition-colors">
             <Users className="w-4 h-4 shrink-0" />
             {allocateMutation.isPending ? 'Allocating…' : `Allocate Policies to ${selectedEmployees.length} Employee${selectedEmployees.length === 1 ? '' : 's'}`}
           </button>
@@ -604,15 +604,15 @@ export default function LeavePoliciesPage() {
     <div>
       <Topbar title="Leave Policies" subtitle={`${policies.length} types configured`} />
       <div className="p-4 sm:p-6 mx-auto space-y-5">
-        <Link href="/leaves" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 transition-colors">
+        <Link href="/leaves" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg-2 transition-colors">
           <ArrowLeft className="w-4 h-4" /> Back to Leaves
         </Link>
 
         {/* Policy list header */}
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-bold text-gray-900">Leave Types & Allocations</h2>
-            <p className="text-xs text-gray-500 mt-0.5">Manage leave entitlements and view allocated employees for each policy.</p>
+            <h2 className="text-[15px]  font-medium text-fg">Leave Types & Allocations</h2>
+            <p className="text-xs text-fg-muted mt-0.5">Manage leave entitlements and view allocated employees for each policy.</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
             <Button
@@ -620,14 +620,14 @@ export default function LeavePoliciesPage() {
               disabled={!policies.length}
               label="Import"
               icon={<FileSpreadsheet className="w-4 h-4 shrink-0 text-emerald-600" />}
-              className="bg-white hover:bg-zinc-200"
+              className="bg-surface hover:bg-surface-4"
             />
             <Button
               onClick={() => setAllocatorModal(true)}
               disabled={!policies.length}
               label="Allocate Policies"
               icon={<UserPlus className="w-4 h-4 shrink-0" />}
-              className="bg-white hover:bg-zinc-200"
+              className="bg-surface hover:bg-surface-4"
             />
             <Button
               onClick={() => setModal({})}
@@ -640,7 +640,7 @@ export default function LeavePoliciesPage() {
 
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {[...Array(6)].map((_, i) => <div key={i} className="h-52 bg-gray-100 rounded-xl animate-pulse" />)}
+            {[...Array(6)].map((_, i) => <div key={i} className="h-52 bg-surface-3 rounded-xl animate-pulse" />)}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -650,7 +650,7 @@ export default function LeavePoliciesPage() {
               const leaveBg = getPolicyBg(p.leaveType);
 
               return (
-                <div key={p.id} className="bg-white rounded-md p-5 hover:shadow-lg transition-all flex flex-col justify-between group relative">
+                <div key={p.id} className="bg-surface rounded-md p-5 hover:shadow-md hover:border-line-strong transition-all flex flex-col justify-between group relative border border-line shadow-xs">
                   <div>
                     {/* Card Header */}
                     <div className="flex items-start justify-between gap-3 mb-3">
@@ -659,17 +659,17 @@ export default function LeavePoliciesPage() {
                           {leaveIcon}
                         </div>
                         <div>
-                          <h3 className="font-bold text-gray-900 text-base leading-snug">{p.leaveType}</h3>
-                          <p className="text-xs text-gray-400 capitalize">{p.accrualType} Accrual</p>
+                          <h3 className="font-semibold text-fg text-base leading-snug">{p.leaveType}</h3>
+                          <p className="text-xs text-fg-subtle capitalize">{p.accrualType} Accrual</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
                         <button onClick={() => setModal(p)} title="Edit Policy"
-                          className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-600 transition-colors">
+                          className="p-1.5 hover:bg-surface-3 rounded-lg text-fg-subtle hover:text-fg-2 transition-colors">
                           <Pencil className="w-4 h-4" />
                         </button>
                         <button onClick={() => setConfirmDelete(p.id)} title="Delete Policy"
-                          className="p-1.5 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-500 transition-colors">
+                          className="p-1.5 hover:bg-red-50 rounded-lg text-fg-subtle hover:text-red-500 transition-colors">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -677,7 +677,7 @@ export default function LeavePoliciesPage() {
 
                     {/* Badges */}
                     <div className="flex flex-wrap items-center gap-1.5 mb-4">
-                      <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${p.isPaid ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-gray-100 text-gray-600 border border-gray-200'}`}>
+                      <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${p.isPaid ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-surface-3 text-fg-2 border border-line'}`}>
                         {p.isPaid ? 'Paid' : 'Unpaid'}
                       </span>
                       {p.carryForward && (
@@ -693,29 +693,29 @@ export default function LeavePoliciesPage() {
                     </div>
 
                     {/* Details Box */}
-                    <div className="bg-gray-50/80 rounded-lg p-3 space-y-1.5 border border-gray-100 text-xs">
-                      <div className="flex items-center justify-between text-gray-600">
+                    <div className="bg-surface-2/80 rounded-lg p-3 space-y-1.5 border border-line text-xs">
+                      <div className="flex items-center justify-between text-fg-2">
                         <span>Annual Entitlement:</span>
-                        <span className="font-bold text-gray-900 text-sm">{p.annualDays} days/yr</span>
+                        <span className="font-semibold text-fg text-sm">{p.annualDays} days/yr</span>
                       </div>
                       {p.carryForward && (
-                        <div className="flex items-center justify-between text-gray-600">
+                        <div className="flex items-center justify-between text-fg-2">
                           <span>Max Carry Forward:</span>
-                          <span className="font-semibold text-gray-800">{p.maxCarry > 0 ? `${p.maxCarry} days` : 'Unlimited'}</span>
+                          <span className="font-semibold text-fg">{p.maxCarry > 0 ? `${p.maxCarry} days` : 'Unlimited'}</span>
                         </div>
                       )}
                     </div>
                   </div>
 
                   {/* Card Footer */}
-                  <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-600">
+                  <div className="mt-4 pt-3 border-t border-line flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-fg-2">
                       <Users className="w-3.5 h-3.5 text-brand-600 shrink-0" />
                       <span>{allocatedCount} {allocatedCount === 1 ? 'Employee' : 'Employees'}</span>
                     </div>
                     <button
                       onClick={() => router.push(`/employees?leaveType=${encodeURIComponent(p.leaveType)}`)}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100/80 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100/80 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
                     >
                       <span>Employees</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -725,9 +725,9 @@ export default function LeavePoliciesPage() {
               );
             })}
             {policies.length === 0 && (
-              <div className="col-span-full text-center py-12 text-gray-400 bg-white rounded-xl border border-gray-200">
-                <p className="font-medium text-gray-700">No leave policies yet</p>
-                <p className="text-sm mt-1 text-gray-400">Add your first leave type above</p>
+              <div className="col-span-full text-center py-12 text-fg-subtle bg-surface rounded-xl border border-line">
+                <p className="font-medium text-fg-2">No leave policies yet</p>
+                <p className="text-sm mt-1 text-fg-subtle">Add your first leave type above</p>
               </div>
             )}
           </div>

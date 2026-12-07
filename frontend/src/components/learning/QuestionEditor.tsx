@@ -87,7 +87,7 @@ export default function QuestionEditor({
       footer={
         readOnly ? <button className={btnGhost} onClick={onClose}>Close</button> : (
           <>
-            <span className="mr-auto text-xs text-gray-500 self-center">Saving replaces all questions. Past attempts keep their score.</span>
+            <span className="mr-auto text-xs text-fg-muted self-center">Saving replaces all questions. Past attempts keep their score.</span>
             <button className={btnGhost} onClick={onClose}>Cancel</button>
             <button className={btnPrimary} disabled={save.isPending} onClick={() => save.mutate()}>
               {save.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Save {qs.length} questions
@@ -98,18 +98,18 @@ export default function QuestionEditor({
     >
       <fieldset disabled={readOnly} className="space-y-4">
         {qs.map((q, i) => (
-          <div key={i} className="border border-gray-200 rounded-lg p-3">
+          <div key={i} className="border border-line rounded-lg p-3">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-bold text-gray-400">Q{i + 1}</span>
+              <span className="text-xs font-semibold text-fg-subtle">Q{i + 1}</span>
               <select className={`${inputCls} w-auto text-xs py-1`} value={q.type} onChange={(e) => changeType(i, e.target.value)}>
                 {QTYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
               </select>
-              <label className="text-xs text-gray-500 ml-auto">Points</label>
+              <label className="text-xs text-fg-muted ml-auto">Points</label>
               <input type="number" min={0} max={100} className={`${inputCls} w-16 text-xs py-1`} value={q.points} onChange={(e) => set(i, { points: Number(e.target.value) })} />
               {!readOnly && (
                 <>
-                  <button type="button" className="p-1 text-gray-400 hover:text-gray-700" onClick={() => moveQ(i, -1)} aria-label="Move up"><ArrowUp className="w-3.5 h-3.5" /></button>
-                  <button type="button" className="p-1 text-gray-400 hover:text-gray-700" onClick={() => moveQ(i, 1)} aria-label="Move down"><ArrowDown className="w-3.5 h-3.5" /></button>
+                  <button type="button" className="p-1 text-fg-subtle hover:text-fg-2" onClick={() => moveQ(i, -1)} aria-label="Move up"><ArrowUp className="w-3.5 h-3.5" /></button>
+                  <button type="button" className="p-1 text-fg-subtle hover:text-fg-2" onClick={() => moveQ(i, 1)} aria-label="Move down"><ArrowDown className="w-3.5 h-3.5" /></button>
                   <button type="button" className="p-1 text-red-400 hover:text-red-600" onClick={() => setQs(qs.filter((_, j) => j !== i))} aria-label="Delete question"><Trash2 className="w-3.5 h-3.5" /></button>
                 </>
               )}
@@ -118,7 +118,7 @@ export default function QuestionEditor({
 
             {(q.type === 'MCQ_SINGLE' || q.type === 'MCQ_MULTI') && (
               <div className="mt-2 space-y-1.5">
-                <p className="text-[11px] text-gray-500">Tick the correct {q.type === 'MCQ_SINGLE' ? 'option' : 'options'}.</p>
+                <p className="text-[11px] text-fg-muted">Tick the correct {q.type === 'MCQ_SINGLE' ? 'option' : 'options'}.</p>
                 {q.options.map((o, oi) => (
                   <div key={o.id} className="flex items-center gap-2">
                     <input
@@ -138,7 +138,7 @@ export default function QuestionEditor({
                       onChange={(e) => set(i, { options: q.options.map((x) => (x.id === o.id ? { ...x, text: e.target.value } : x)) })}
                     />
                     {!readOnly && q.options.length > 2 && (
-                      <button type="button" className="p-1 text-gray-400 hover:text-red-500" onClick={() => set(i, { options: q.options.filter((x) => x.id !== o.id), correct: q.correct.filter((c) => c !== o.id) })} aria-label="Remove option">
+                      <button type="button" className="p-1 text-fg-subtle hover:text-red-500" onClick={() => set(i, { options: q.options.filter((x) => x.id !== o.id), correct: q.correct.filter((c) => c !== o.id) })} aria-label="Remove option">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     )}

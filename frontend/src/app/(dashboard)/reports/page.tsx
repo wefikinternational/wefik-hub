@@ -45,14 +45,14 @@ function BarChart({ data, valueKey, labelKey, color = 'bg-brand-500', fmt = (v: 
 									{d[labelKey]}: {fmt(d[valueKey] || 0)}
 								</div>
 								{(d[valueKey] || 0) > 0 && (
-									<span className="absolute bottom-full mb-0.5 text-[9px] font-semibold text-gray-500 truncate max-w-full">
+									<span className="absolute bottom-full mb-0.5 text-[9px] font-semibold text-fg-muted truncate max-w-full">
 										{formatCompactNumber(d[valueKey])}
 									</span>
 								)}
 								<div className={`w-full h-full rounded-t-sm ${color} transition-all`} />
 							</div>
 						</div>
-						<p className="text-[9px] text-gray-400 leading-none mt-2 shrink-0">{d[labelKey]}</p>
+						<p className="text-[9px] text-fg-subtle leading-none mt-2 shrink-0">{d[labelKey]}</p>
 					</div>
 				);
 			})}
@@ -63,17 +63,17 @@ function BarChart({ data, valueKey, labelKey, color = 'bg-brand-500', fmt = (v: 
 // ── Stat card ─────────────────────────────────────────────────────────────────
 function StatCard({ label, value, sub, icon: Icon, color, trend }: any) {
 	return (
-		<div className="bg-white rounded-xl p-3 sm:px-5 sm:py-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 hover:shadow-lg hover:border-gray-300 transition-all duration-300 group h-full">
+		<div className="bg-surface rounded-xl p-3 sm:px-5 sm:py-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 hover:shadow-md hover:border-line-strong hover:border-line-strong transition-all duration-300 group h-full border border-line shadow-xs">
 			<div className={`w-8 h-8 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 ${color} shadow-sm sm:shadow-lg`}>
 				<Icon className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
 			</div>
 			<div className="flex-1 min-w-0 w-full flex flex-col justify-center">
-				<p className="text-[9px] sm:text-xs text-gray-500 font-bold uppercase tracking-wide leading-tight line-clamp-2">{label}</p>
-				<p className="text-base sm:text-2xl font-black text-gray-900 mt-0.5 sm:mt-1.5 leading-tight truncate">{value ?? '—'}</p>
-				{sub && <p className="text-[9px] sm:text-[12px] text-gray-400 mt-0.5 sm:mt-1 truncate">{sub}</p>}
+				<p className="text-[9px] sm:text-xs text-fg-muted font-semibold uppercase tracking-wide leading-tight line-clamp-2">{label}</p>
+				<p className="text-base sm:text-2xl font-semibold text-fg mt-0.5 sm:mt-1.5 leading-tight truncate">{value ?? '—'}</p>
+				{sub && <p className="text-[9px] sm:text-[12px] text-fg-subtle mt-0.5 sm:mt-1 truncate">{sub}</p>}
 			</div>
 			{trend !== undefined && (
-				<div className={`flex items-center gap-1 text-[9px] sm:text-xs font-bold px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full mt-1 sm:mt-0 ${trend >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'}`}>
+				<div className={`flex items-center gap-1 text-[9px] sm:text-xs font-semibold px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full mt-1 sm:mt-0 ${trend >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'}`}>
 					{trend >= 0 ? <TrendingUp className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" /> : <TrendingDown className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />}
 					{Math.abs(trend)}%
 				</div>
@@ -183,17 +183,17 @@ function EmployeeReport({ canExportReports }: { canExportReports?: boolean }) {
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 				{/* By department */}
 				{hc?.byDepartment?.length > 0 && (
-					<div className="bg-white rounded-xl p-4 sm:p-6 transition-shadow">
-						<p className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-4 sm:mb-5 border-b border-gray-100 pb-2 sm:pb-3">By Department</p>
+					<div className="bg-surface rounded-xl p-4 sm:p-6 transition-shadow border border-line shadow-xs">
+						<p className="text-sm font-semibold text-fg mb-4 sm:mb-5 border-b border-line pb-2 sm:pb-3">By Department</p>
 						<div className="space-y-2">
 							{hc.byDepartment.slice(0, 6).map((d: any) => (
 								<div key={d.name} className="flex items-center gap-3">
-									<span className="text-xs text-gray-600 w-32 truncate">{d.name}</span>
-									<div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+									<span className="text-xs text-fg-2 w-32 truncate">{d.name}</span>
+									<div className="flex-1 h-2 bg-surface-3 rounded-full overflow-hidden">
 										<div className="h-2 bg-brand-500 rounded-full"
 											style={{ width: `${Math.round(d.count / hc.summary.active * 100)}%` }} />
 									</div>
-									<span className="text-xs font-semibold text-gray-700 w-6 text-right">{d.count}</span>
+									<span className="text-xs font-semibold text-fg-2 w-6 text-right">{d.count}</span>
 								</div>
 							))}
 						</div>
@@ -202,17 +202,17 @@ function EmployeeReport({ canExportReports }: { canExportReports?: boolean }) {
 
 				{/* Joining trend */}
 				{hc?.joiningTrend?.length > 0 && (
-					<div className="bg-white rounded-2xl p-4 sm:p-6">
-						<p className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-4 sm:mb-5 border-b border-gray-100 pb-2 sm:pb-3">Joinings (Last 12 Months)</p>
+					<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+						<p className="text-sm font-semibold text-fg mb-4 sm:mb-5 border-b border-line pb-2 sm:pb-3">Joinings (Last 12 Months)</p>
 						<BarChart data={hc.joiningTrend} valueKey="count" labelKey="month" color="bg-brand-500" height={200} />
 					</div>
 				)}
 			</div>
 
 			{/* Employee list */}
-			<div className="bg-white rounded-2xl overflow-hidden ">
+			<div className="bg-surface rounded-2xl overflow-hidden border border-line shadow-xs">
 				<div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 px-4 sm:px-6 py-4 flex-wrap">
-					<p className="text-sm font-bold text-gray-900 uppercase tracking-wide flex-1 w-full sm:w-auto">Employee Directory</p>
+					<p className="text-sm font-semibold text-fg flex-1 w-full sm:w-auto">Employee Directory</p>
 					<div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
 						<div className="flex gap-2 w-full sm:w-auto">
 							<div className="flex-1 sm:w-28 shrink-0">
@@ -238,7 +238,7 @@ function EmployeeReport({ canExportReports }: { canExportReports?: boolean }) {
 									<Download className="w-3.5 h-3.5" /> <span>Directory</span>
 								</button>
 								<button onClick={doStatutoryExport} title="Export Statutory"
-									className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 text-xs font-medium text-violet-700 border border-violet-200 hover:bg-violet-50 bg-white px-3 py-2 sm:py-1.5 rounded-md transition-colors ">
+									className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 text-xs font-medium text-violet-700 border border-violet-200 hover:bg-violet-50 bg-surface px-3 py-2 sm:py-1.5 rounded-md transition-colors ">
 									<Download className="w-3.5 h-3.5" /> <span>Statutory</span>
 								</button>
 							</div>
@@ -248,38 +248,38 @@ function EmployeeReport({ canExportReports }: { canExportReports?: boolean }) {
 				<div className="overflow-x-auto">
 					<table className="w-full text-sm min-w-[700px]">
 						<thead>
-							<tr className="border-b border-gray-100 bg-gray-50/50">
+							<tr className="border-b border-line bg-surface-2/50">
 								{['Employee', 'Code', 'Department', 'Designation', 'Status', 'Joining Date', 'Gross'].map(h => (
-									<th key={h} className="text-left px-6 py-3 text-[11px] font-bold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+									<th key={h} className="text-left px-6 py-3 text-[11px] font-semibold text-fg-muted uppercase tracking-wider whitespace-nowrap">{h}</th>
 								))}
 							</tr>
 						</thead>
-						<tbody className="divide-y divide-gray-100">
+						<tbody className="divide-y divide-line">
 							{isLoading ? [...Array(5)].map((_, i) => (
-								<tr key={i}><td colSpan={7} className="px-3 py-2"><div className="h-6 bg-gray-100 rounded animate-pulse" /></td></tr>
+								<tr key={i}><td colSpan={7} className="px-3 py-2"><div className="h-6 bg-surface-3 rounded animate-pulse" /></td></tr>
 							)) : paginatedEmployees.map((e: any) => (
-								<tr key={e.id} className="hover:bg-gray-50/80 transition-colors group">
+								<tr key={e.id} className="hover:bg-surface-2/80 transition-colors group">
 									<td className="px-6 py-3">
 										<div className="flex items-center gap-2">
 											<img src={e.profilePhoto || getAvatarUrl(`${e.firstName} ${e.lastName}`)} alt=""
 												className="w-6 h-6 rounded-full object-cover shrink-0" />
-											<span className="text-[13px] font-semibold text-gray-900">{e.firstName} {e.lastName}</span>
+											<span className="text-[13px] font-semibold text-fg">{e.firstName} {e.lastName}</span>
 										</div>
 									</td>
-									<td className="px-6 py-3 text-xs text-gray-500 font-mono">{e.employeeCode}</td>
-									<td className="px-6 py-3 text-xs text-gray-600">{e.department?.name ?? '—'}</td>
-									<td className="px-6 py-3 text-xs text-gray-600">{e.designation?.name ?? '—'}</td>
+									<td className="px-6 py-3 text-xs text-fg-muted font-mono">{e.employeeCode}</td>
+									<td className="px-6 py-3 text-xs text-fg-2">{e.department?.name ?? '—'}</td>
+									<td className="px-6 py-3 text-xs text-fg-2">{e.designation?.name ?? '—'}</td>
 									<td className="px-6 py-3">
-										<span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full ${e.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+										<span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full ${e.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-surface-3 text-fg-muted'}`}>
 											{e.status}
 										</span>
 									</td>
-									<td className="px-6 py-3 text-xs text-gray-500">{e.joiningDate ? format(new Date(e.joiningDate), 'dd MMM yyyy') : '—'}</td>
-									<td className="px-6 py-3 text-xs font-medium text-gray-700">{e.salaryStructure ? INR(e.salaryStructure.grossSalary) : '—'}</td>
+									<td className="px-6 py-3 text-xs text-fg-muted">{e.joiningDate ? format(new Date(e.joiningDate), 'dd MMM yyyy') : '—'}</td>
+									<td className="px-6 py-3 text-xs font-medium text-fg-2">{e.salaryStructure ? INR(e.salaryStructure.grossSalary) : '—'}</td>
 								</tr>
 							))}
 							{!isLoading && employees.length === 0 && (
-								<tr><td colSpan={7} className="px-3 py-8 text-center text-sm text-gray-400">No employees found</td></tr>
+								<tr><td colSpan={7} className="px-3 py-8 text-center text-sm text-fg-subtle">No employees found</td></tr>
 							)}
 						</tbody>
 					</table>
@@ -349,7 +349,7 @@ function AttendanceReport({ canExportReports }: { canExportReports?: boolean }) 
 				</div>
 				{canExportReports && (
 					<div className="ml-auto">
-						<button onClick={doExport} className="flex items-center gap-1.5 text-xs font-medium text-gray-600 border border-gray-300 hover:bg-gray-50 px-2.5 py-1.5 rounded-lg transition-colors">
+						<button onClick={doExport} className="flex items-center gap-1.5 text-xs font-medium text-fg-2 border border-line-strong hover:bg-surface-2 px-2.5 py-1.5 rounded-lg transition-colors">
 							<Download className="w-3.5 h-3.5" /> CSV
 						</button>
 					</div>
@@ -368,8 +368,8 @@ function AttendanceReport({ canExportReports }: { canExportReports?: boolean }) 
 
 			{/* Yearly trend */}
 			{trend?.length > 0 && (
-				<div className="bg-white rounded-2xl p-4 sm:p-6">
-					<p className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-4 sm:mb-5 border-b border-gray-100 pb-2 sm:pb-3">Monthly Present Days — {year}</p>
+				<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+					<p className="text-sm font-semibold text-fg mb-4 sm:mb-5 border-b border-line pb-2 sm:pb-3">Monthly Present Days — {year}</p>
 					<BarChart data={trend.map((t: any) => ({ ...t, label: MONTHS[t.month - 1] }))}
 						valueKey="present" labelKey="label" color="bg-emerald-400" height={200}
 						fmt={(v: number) => `${v} days`} />
@@ -377,13 +377,13 @@ function AttendanceReport({ canExportReports }: { canExportReports?: boolean }) 
 			)}
 
 			{/* Table */}
-			<div className="bg-white mt-6 rounded-2xl overflow-hidden">
-				<div className="flex items-center p-4 sm:p-6 border-b border-gray-100 bg-white">
-					<p className="text-sm font-bold text-gray-900 uppercase tracking-wide flex-1">
+			<div className="bg-surface mt-6 rounded-2xl overflow-hidden border border-line shadow-xs">
+				<div className="flex items-center p-4 sm:p-6 border-b border-line bg-surface">
+					<p className="text-sm font-semibold text-fg flex-1">
 						Attendance Detail — {MONTHS_F[month - 1]} {year}
 					</p>
 					{canExportReports && (
-						<button onClick={doExport} className="flex items-center gap-1.5 text-xs font-medium text-gray-600 border border-gray-300 hover:bg-gray-50 px-2.5 py-1.5 rounded-lg ml-2">
+						<button onClick={doExport} className="flex items-center gap-1.5 text-xs font-medium text-fg-2 border border-line-strong hover:bg-surface-2 px-2.5 py-1.5 rounded-lg ml-2">
 							<Download className="w-3.5 h-3.5" /> Export
 						</button>
 					)}
@@ -391,38 +391,38 @@ function AttendanceReport({ canExportReports }: { canExportReports?: boolean }) 
 				<div className="overflow-x-auto">
 					<table className="w-full text-sm min-w-[750px]">
 						<thead>
-							<tr className="border-b border-gray-100 bg-gray-50/50">
+							<tr className="border-b border-line bg-surface-2/50">
 								{['Employee', 'Dept', 'Working', 'Present', 'Absent', 'Half-Day', 'Late', 'Avg Hrs', 'OT Hrs', 'Att%'].map(h => (
-									<th key={h} className="text-left px-6 py-3 text-[11px] font-bold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+									<th key={h} className="text-left px-6 py-3 text-[11px] font-semibold text-fg-muted uppercase tracking-wider whitespace-nowrap">{h}</th>
 								))}
 							</tr>
 						</thead>
-						<tbody className="divide-y divide-gray-100">
+						<tbody className="divide-y divide-line">
 							{isLoading ? [...Array(5)].map((_, i) => (
-								<tr key={i}><td colSpan={10}><div className="h-6 bg-gray-100 rounded m-3 animate-pulse" /></td></tr>
+								<tr key={i}><td colSpan={10}><div className="h-6 bg-surface-3 rounded m-3 animate-pulse" /></td></tr>
 							)) : paginatedRows.map((r: any) => (
-								<tr key={r.employee.id} className="hover:bg-gray-50/80 transition-colors group">
+								<tr key={r.employee.id} className="hover:bg-surface-2/80 transition-colors group">
 									<td className="px-6 py-3">
 										<div className="flex items-center gap-2">
 											<img src={getAvatarUrl(`${r.employee.firstName} ${r.employee.lastName}`)} alt="" className="w-6 h-6 rounded-full shrink-0" />
-											<span className="text-[13px] font-semibold text-gray-900">{r.employee.firstName} {r.employee.lastName}</span>
+											<span className="text-[13px] font-semibold text-fg">{r.employee.firstName} {r.employee.lastName}</span>
 										</div>
 									</td>
-									<td className="px-6 py-3 text-xs text-gray-500">{r.employee.department?.name ?? '—'}</td>
-									<td className="px-6 py-3 text-xs text-gray-600 text-center">{r.workingDays}</td>
+									<td className="px-6 py-3 text-xs text-fg-muted">{r.employee.department?.name ?? '—'}</td>
+									<td className="px-6 py-3 text-xs text-fg-2 text-center">{r.workingDays}</td>
 									<td className="px-6 py-3 text-xs text-emerald-600 font-medium text-center">{r.present}</td>
 									<td className="px-6 py-3 text-xs text-red-500 text-center">{r.absent || '—'}</td>
-									<td className="px-6 py-3 text-xs text-gray-500 text-center">{r.halfDay || '—'}</td>
+									<td className="px-6 py-3 text-xs text-fg-muted text-center">{r.halfDay || '—'}</td>
 									<td className="px-6 py-3 text-xs text-center">
-										{r.late > 0 ? <span className="text-amber-600 font-medium">{r.late}</span> : <span className="text-gray-300">—</span>}
+										{r.late > 0 ? <span className="text-amber-600 font-medium">{r.late}</span> : <span className="text-fg-subtle">—</span>}
 									</td>
-									<td className="px-6 py-3 text-xs text-gray-600 text-center">{r.avgHours}h</td>
+									<td className="px-6 py-3 text-xs text-fg-2 text-center">{r.avgHours}h</td>
 									<td className="px-6 py-3 text-xs text-center">
-										{r.overtimeHours > 0 ? <span className="text-violet-600 font-medium">{r.overtimeHours}h</span> : <span className="text-gray-300">—</span>}
+										{r.overtimeHours > 0 ? <span className="text-violet-600 font-medium">{r.overtimeHours}h</span> : <span className="text-fg-subtle">—</span>}
 									</td>
 									<td className="px-6 py-3">
 										<div className="flex items-center gap-1.5">
-											<div className="w-14 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+											<div className="w-14 h-1.5 bg-surface-3 rounded-full overflow-hidden">
 												<div className={`h-1.5 rounded-full ${r.attendancePct >= 90 ? 'bg-emerald-500' : r.attendancePct >= 75 ? 'bg-amber-400' : 'bg-red-400'}`}
 													style={{ width: `${r.attendancePct}%` }} />
 											</div>
@@ -434,7 +434,7 @@ function AttendanceReport({ canExportReports }: { canExportReports?: boolean }) 
 								</tr>
 							))}
 							{!isLoading && rows.length === 0 && (
-								<tr><td colSpan={10} className="px-3 py-8 text-center text-sm text-gray-400">No attendance data for {MONTHS_F[month - 1]} {year}</td></tr>
+								<tr><td colSpan={10} className="px-3 py-8 text-center text-sm text-fg-subtle">No attendance data for {MONTHS_F[month - 1]} {year}</td></tr>
 							)}
 						</tbody>
 					</table>
@@ -493,7 +493,7 @@ function LeaveReport({ canExportReports }: { canExportReports?: boolean }) {
 					/>
 				</div>
 				{canExportReports && (
-					<button onClick={doExport} className="ml-auto flex items-center gap-1.5 text-xs font-medium text-gray-600 border border-gray-300 hover:bg-gray-50 px-2.5 py-1.5 rounded-lg">
+					<button onClick={doExport} className="ml-auto flex items-center gap-1.5 text-xs font-medium text-fg-2 border border-line-strong hover:bg-surface-2 px-2.5 py-1.5 rounded-lg">
 						<Download className="w-3.5 h-3.5" /> Export
 					</button>
 				)}
@@ -510,22 +510,22 @@ function LeaveReport({ canExportReports }: { canExportReports?: boolean }) {
 
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 						{/* By type */}
-						<div className="bg-white rounded-2xl p-4 sm:p-6">
-							<p className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-4 sm:mb-5 border-b border-gray-100 pb-2 sm:pb-3">By Leave Type</p>
+						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+							<p className="text-sm font-semibold text-fg mb-4 sm:mb-5 border-b border-line pb-2 sm:pb-3">By Leave Type</p>
 							<div className="space-y-2">
 								{data.byType.map((t: any) => (
 									<div key={t.type} className="flex items-center gap-3">
-										<span className="text-xs text-gray-600 w-28 truncate">{t.type}</span>
+										<span className="text-xs text-fg-2 w-28 truncate">{t.type}</span>
 										<div className="flex-1 flex gap-1 items-center">
-											<div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+											<div className="flex-1 h-2 bg-surface-3 rounded-full overflow-hidden">
 												<div className="h-2 bg-emerald-500 rounded-full"
 													style={{ width: `${data.approved > 0 ? Math.round(t.approved / (data.approved || 1) * 100) : 0}%` }} />
 											</div>
 										</div>
 										<div className="flex gap-2 text-[10px]">
 											<span className="text-emerald-600 font-medium">{t.approved} approved</span>
-											<span className="text-gray-300">·</span>
-											<span className="text-gray-500">{t.totalDays} days</span>
+											<span className="text-fg-subtle">·</span>
+											<span className="text-fg-muted">{t.totalDays} days</span>
 										</div>
 									</div>
 								))}
@@ -533,8 +533,8 @@ function LeaveReport({ canExportReports }: { canExportReports?: boolean }) {
 						</div>
 
 						{/* Monthly trend */}
-						<div className="bg-white rounded-2xl p-4 sm:p-6">
-							<p className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-4 sm:mb-5 border-b border-gray-100 pb-2 sm:pb-3">Monthly Leave Days Approved — {year}</p>
+						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+							<p className="text-sm font-semibold text-fg mb-4 sm:mb-5 border-b border-line pb-2 sm:pb-3">Monthly Leave Days Approved — {year}</p>
 							<BarChart
 								data={data.monthlyTrend.map((t: any) => ({ ...t, label: MONTHS[t.month - 1] }))}
 								valueKey="days" labelKey="label" color="bg-emerald-400" height={200}
@@ -544,14 +544,14 @@ function LeaveReport({ canExportReports }: { canExportReports?: boolean }) {
 
 					{/* Top consumers */}
 					{data.topEmployees?.length > 0 && (
-						<div className="bg-white rounded-2xl p-4 sm:p-6">
-							<p className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-4 sm:mb-5 border-b border-gray-100 pb-2 sm:pb-3">Top Leave Consumers — {year}</p>
+						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+							<p className="text-sm font-semibold text-fg mb-4 sm:mb-5 border-b border-line pb-2 sm:pb-3">Top Leave Consumers — {year}</p>
 							<div className="grid grid-cols-2 md:grid-cols-5 gap-2">
 								{data.topEmployees.map((e: any, i: number) => (
-									<div key={i} className="text-center bg-gray-50 rounded-lg px-3 py-2.5">
-										<p className="text-lg font-bold text-gray-800">{e.days}</p>
-										<p className="text-xs font-medium text-gray-700 mt-0.5 truncate">{e.name}</p>
-										<p className="text-[10px] text-gray-400">{e.dept}</p>
+									<div key={i} className="text-center bg-surface-2 rounded-lg px-3 py-2.5">
+										<p className="text-lg font-semibold text-fg">{e.days}</p>
+										<p className="text-xs font-medium text-fg-2 mt-0.5 truncate">{e.name}</p>
+										<p className="text-[10px] text-fg-subtle">{e.dept}</p>
 									</div>
 								))}
 							</div>
@@ -559,38 +559,38 @@ function LeaveReport({ canExportReports }: { canExportReports?: boolean }) {
 					)}
 
 					{/* Recent requests */}
-					<div className="bg-white rounded-2xl">
-						<div className="flex items-center p-4 sm:p-6 border-b border-gray-100">
-							<p className="text-sm font-bold text-gray-900 uppercase tracking-wide flex-1">Leave Requests — {year}</p>
+					<div className="bg-surface rounded-2xl border border-line shadow-xs">
+						<div className="flex items-center p-4 sm:p-6 border-b border-line">
+							<p className="text-sm font-semibold text-fg flex-1">Leave Requests — {year}</p>
 						</div>
 						<div className="overflow-x-auto">
 							<table className="w-full text-sm min-w-[650px]">
 								<thead>
-									<tr className="border-b border-gray-100 bg-gray-50/50">
+									<tr className="border-b border-line bg-surface-2/50">
 										{['Employee', 'Leave Type', 'From', 'To', 'Days', 'Status', 'Action By', 'Half Day'].map(h => (
-											<th key={h} className="text-left px-6 py-3 text-[11px] font-bold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+											<th key={h} className="text-left px-6 py-3 text-[11px] font-semibold text-fg-muted uppercase tracking-wider whitespace-nowrap">{h}</th>
 										))}
 									</tr>
 								</thead>
-								<tbody className="divide-y divide-gray-100">
+								<tbody className="divide-y divide-line">
 									{isLoading ? [...Array(5)].map((_, i) => (
-										<tr key={i}><td colSpan={7}><div className="h-6 bg-gray-100 rounded m-3 animate-pulse" /></td></tr>
+										<tr key={i}><td colSpan={7}><div className="h-6 bg-surface-3 rounded m-3 animate-pulse" /></td></tr>
 									)) : paginatedRows.map((r: any) => (
-										<tr key={r.id} className="hover:bg-gray-50/80 transition-colors group">
+										<tr key={r.id} className="hover:bg-surface-2/80 transition-colors group">
 											<td className="px-6 py-3">
-												<p className="text-[13px] font-semibold text-gray-900">{r.employee.firstName} {r.employee.lastName}</p>
-												<p className="text-[10px] text-gray-400">{r.employee.department?.name}</p>
+												<p className="text-[13px] font-semibold text-fg">{r.employee.firstName} {r.employee.lastName}</p>
+												<p className="text-[10px] text-fg-subtle">{r.employee.department?.name}</p>
 											</td>
-											<td className="px-6 py-3 text-xs text-gray-600">{r.leaveType}</td>
-											<td className="px-6 py-3 text-xs text-gray-500">{format(new Date(r.fromDate), 'dd MMM')}</td>
-											<td className="px-6 py-3 text-xs text-gray-500">{r.isHalfDay ? '—' : format(new Date(r.toDate), 'dd MMM')}</td>
-											<td className="px-6 py-3 text-xs font-medium text-gray-700 text-center">{r.days}</td>
+											<td className="px-6 py-3 text-xs text-fg-2">{r.leaveType}</td>
+											<td className="px-6 py-3 text-xs text-fg-muted">{format(new Date(r.fromDate), 'dd MMM')}</td>
+											<td className="px-6 py-3 text-xs text-fg-muted">{r.isHalfDay ? '—' : format(new Date(r.toDate), 'dd MMM')}</td>
+											<td className="px-6 py-3 text-xs font-medium text-fg-2 text-center">{r.days}</td>
 											<td className="px-6 py-3">
-												<span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full ${STATUS_COLOR[r.status] ?? 'bg-gray-100 text-gray-500'}`}>
+												<span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full ${STATUS_COLOR[r.status] ?? 'bg-surface-3 text-fg-muted'}`}>
 													{r.status}
 												</span>
 											</td>
-											<td className="px-6 py-3 text-xs text-gray-600">
+											<td className="px-6 py-3 text-xs text-fg-2">
 												{r.reviewerName || '—'}
 											</td>
 											<td className="px-6 py-3 text-xs text-center">
@@ -666,7 +666,7 @@ function PayrollReport({ canExportReports }: { canExportReports?: boolean }) {
 					/>
 				</div>
 				{canExportReports && (
-					<button onClick={doExport} className="ml-auto flex items-center gap-1.5 text-xs font-medium text-gray-600 border border-gray-300 hover:bg-gray-50 px-2.5 py-1.5 rounded-lg">
+					<button onClick={doExport} className="ml-auto flex items-center gap-1.5 text-xs font-medium text-fg-2 border border-line-strong hover:bg-surface-2 px-2.5 py-1.5 rounded-lg">
 						<Download className="w-3.5 h-3.5" /> Export
 					</button>
 				)}
@@ -684,13 +684,13 @@ function PayrollReport({ canExportReports }: { canExportReports?: boolean }) {
 			{/* Monthly trend chart */}
 			{data?.monthlyTrend && (
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-					<div className="bg-white rounded-2xl">
-						<p className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-5 border-b border-gray-100 p-6">Monthly Net Pay — {year}</p>
+					<div className="bg-surface rounded-2xl border border-line shadow-xs">
+						<p className="text-sm font-semibold text-fg mb-5 border-b border-line p-6">Monthly Net Pay — {year}</p>
 						<BarChart data={data.monthlyTrend.map((t: any) => ({ ...t, label: MONTHS[t.month - 1] }))}
 							valueKey="net" labelKey="label" color="bg-emerald-400" height={200} fmt={INR} />
 					</div>
-					<div className="bg-white rounded-2xl">
-						<p className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-5 border-b border-gray-100 p-6">Monthly Deductions — {year}</p>
+					<div className="bg-surface rounded-2xl border border-line shadow-xs">
+						<p className="text-sm font-semibold text-fg mb-5 border-b border-line p-6">Monthly Deductions — {year}</p>
 						<BarChart data={data.monthlyTrend.map((t: any) => ({ ...t, label: MONTHS[t.month - 1] }))}
 							valueKey="deductions" labelKey="label" color="bg-red-400" height={200} fmt={INR} />
 					</div>
@@ -699,9 +699,9 @@ function PayrollReport({ canExportReports }: { canExportReports?: boolean }) {
 
 			{/* Late + MinHours deductions trend */}
 			{data?.monthlyTrend?.some((t: any) => t.lateDeductions > 0 || t.minHoursDeductions > 0) && (
-				<div className="bg-white rounded-2xl">
-					<p className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-5 border-b border-gray-100 p-6">Policy Deductions (Late + Min Hours) — {year}</p>
-					<div className="flex px-6 gap-4 text-xs text-gray-500 mb-2">
+				<div className="bg-surface rounded-2xl border border-line shadow-xs">
+					<p className="text-sm font-semibold text-fg mb-5 border-b border-line p-6">Policy Deductions (Late + Min Hours) — {year}</p>
+					<div className="flex px-6 gap-4 text-xs text-fg-muted mb-2">
 						<span className="flex items-center gap-1"><span className="w-2.5 h-2.5 bg-amber-400 rounded-sm inline-block" /> Late Deductions</span>
 						<span className="flex items-center gap-1"><span className="w-2.5 h-2.5 bg-violet-400 rounded-sm inline-block" /> Min Hours Deductions</span>
 					</div>
@@ -722,7 +722,7 @@ function PayrollReport({ canExportReports }: { canExportReports?: boolean }) {
 												{MONTHS[t.month - 1]}: {INR(totalValue)}
 											</div>
 											{totalValue > 0 && (
-												<span className="absolute bottom-full mb-0.5 text-[9px] font-semibold text-gray-500 truncate max-w-full">
+												<span className="absolute bottom-full mb-0.5 text-[9px] font-semibold text-fg-muted truncate max-w-full">
 													{formatCompactNumber(totalValue)}
 												</span>
 											)}
@@ -733,11 +733,11 @@ function PayrollReport({ canExportReports }: { canExportReports?: boolean }) {
 													{latePct > 0 && <div className="w-full bg-amber-400 shrink-0" style={{ height: `${(latePct / totalPct) * 100}%` }} />}
 												</div>
 											) : (
-												<div className="w-full h-full bg-gray-100 rounded-t-sm" />
+												<div className="w-full h-full bg-surface-3 rounded-t-sm" />
 											)}
 										</div>
 									</div>
-									<p className="text-[9px] text-gray-400 leading-none mt-2 shrink-0">{MONTHS[t.month - 1]}</p>
+									<p className="text-[9px] text-fg-subtle leading-none mt-2 shrink-0">{MONTHS[t.month - 1]}</p>
 								</div>
 							);
 						})}
@@ -747,20 +747,20 @@ function PayrollReport({ canExportReports }: { canExportReports?: boolean }) {
 
 			{/* By department */}
 			{data?.byDepartment?.length > 0 && (
-				<div className="bg-white rounded-2xl overflow-hidden p-6 mb-6 shadow-sm border border-gray-100">
-					<p className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-5 border-b border-gray-100 pb-4">Net Pay by Department — YTD {year}</p>
+				<div className="bg-surface rounded-2xl overflow-hidden p-6 mb-6 shadow-sm border border-line">
+					<p className="text-sm font-semibold text-fg mb-5 border-b border-line pb-4">Net Pay by Department — YTD {year}</p>
 					<div className="space-y-3">
 						{data.byDepartment.map((d: any, index: number, arr: any[]) => {
 							const maxNet = Math.max(...arr.map(item => item.net || 0), 1);
 							const percentage = Math.round((d.net / maxNet) * 100);
 							return (
 								<div key={d.dept} className="flex items-center gap-3">
-									<span className="text-xs text-gray-600 w-28 truncate">{d.dept}</span>
-									<div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+									<span className="text-xs text-fg-2 w-28 truncate">{d.dept}</span>
+									<div className="flex-1 h-2 bg-surface-3 rounded-full overflow-hidden">
 										<div className="h-2 bg-brand-500 rounded-full" style={{ width: `${percentage}%` }} />
 									</div>
-									<span className="text-xs font-semibold text-gray-700 w-24 text-right">{INR(d.net)}</span>
-									<span className="text-[10px] text-gray-400 w-20 text-right">avg {INR(d.avgNet)}</span>
+									<span className="text-xs font-semibold text-fg-2 w-24 text-right">{INR(d.net)}</span>
+									<span className="text-[10px] text-fg-subtle w-20 text-right">avg {INR(d.avgNet)}</span>
 								</div>
 							);
 						})}
@@ -769,17 +769,17 @@ function PayrollReport({ canExportReports }: { canExportReports?: boolean }) {
 			)}
 
 			{/* Records table */}
-			<div className="bg-white rounded-2xl ">
-				<div className="flex items-center p-6 border-b border-gray-100 ">
-					<p className="text-sm font-bold text-gray-900 uppercase tracking-wide flex-1">
+			<div className="bg-surface rounded-2xl border border-line shadow-xs">
+				<div className="flex items-center p-6 border-b border-line ">
+					<p className="text-sm font-semibold text-fg flex-1">
 						Payroll Records — {viewMonth ? `${MONTHS_F[viewMonth - 1]} ` : ''}{year}
-						<span className="text-gray-400 font-normal ml-1">({filteredRecords.length} records)</span>
+						<span className="text-fg-subtle font-normal ml-1">({filteredRecords.length} records)</span>
 					</p>
 				</div>
 				<div className="overflow-x-auto">
 					<table className="w-full text-sm min-w-[900px]">
 						<thead>
-							<tr className="border-b border-gray-100 bg-gray-50/50">
+							<tr className="border-b border-line bg-surface-2/50">
 								{[
 									{ name: 'Employee', align: 'left' },
 									{ name: 'Dept', align: 'left' },
@@ -794,35 +794,35 @@ function PayrollReport({ canExportReports }: { canExportReports?: boolean }) {
 									{ name: 'LOP', align: 'center' },
 									{ name: 'Status', align: 'center' }
 								].map(h => (
-									<th key={h.name} className={`px-6 py-3 text-[11px] font-bold text-gray-500 uppercase tracking-wider whitespace-nowrap text-${h.align}`}>{h.name}</th>
+									<th key={h.name} className={`px-6 py-3 text-[11px] font-semibold text-fg-muted uppercase tracking-wider whitespace-nowrap text-${h.align}`}>{h.name}</th>
 								))}
 							</tr>
 						</thead>
-						<tbody className="divide-y divide-gray-100">
+						<tbody className="divide-y divide-line">
 							{isLoading ? [...Array(6)].map((_, i) => (
-								<tr key={i}><td colSpan={12}><div className="h-6 bg-gray-100 rounded m-3 animate-pulse" /></td></tr>
+								<tr key={i}><td colSpan={12}><div className="h-6 bg-surface-3 rounded m-3 animate-pulse" /></td></tr>
 							)) : paginatedRecords.map((r: any) => (
-								<tr key={r.id} className="hover:bg-gray-50/80 transition-colors group">
-									<td className="px-6 py-3 text-[13px] font-semibold text-gray-900">{r.employeeName}</td>
-									<td className="px-6 py-3 text-xs text-gray-500">{r.department}</td>
-									<td className="px-6 py-3 text-xs text-gray-500">{MONTHS[r.month - 1]}</td>
-									<td className="px-6 py-3 text-[13px] font-semibold text-gray-900 text-right">{INR(r.grossEarnings)}</td>
-									<td className="px-6 py-3 text-xs text-gray-500 text-right">{r.pfDeduction > 0 ? INR(r.pfDeduction) : <span className="text-gray-300">—</span>}</td>
-									<td className="px-6 py-3 text-xs text-gray-500 text-right">{r.esiDeduction > 0 ? INR(r.esiDeduction) : <span className="text-gray-300">—</span>}</td>
-									<td className="px-6 py-3 text-xs text-gray-500 text-right">{r.profTax > 0 ? INR(r.profTax) : <span className="text-gray-300">—</span>}</td>
-									<td className="px-6 py-3 text-xs text-right">{(r.lateDeduction ?? 0) > 0 ? <span className="text-amber-600 font-medium">{INR(r.lateDeduction)}</span> : <span className="text-gray-300">—</span>}</td>
-									<td className="px-6 py-3 text-xs text-right">{(r.minHoursDeduction ?? 0) > 0 ? <span className="text-violet-600 font-medium">{INR(r.minHoursDeduction)}</span> : <span className="text-gray-300">—</span>}</td>
-									<td className="px-6 py-3 text-[13px] font-bold text-gray-900 text-right">{INR(r.netPay)}</td>
-									<td className="px-6 py-3 text-xs text-center">{r.lopDays > 0 ? <span className="text-red-500 font-bold">{r.lopDays}</span> : <span className="text-gray-300">—</span>}</td>
+								<tr key={r.id} className="hover:bg-surface-2/80 transition-colors group">
+									<td className="px-6 py-3 text-[13px] font-semibold text-fg">{r.employeeName}</td>
+									<td className="px-6 py-3 text-xs text-fg-muted">{r.department}</td>
+									<td className="px-6 py-3 text-xs text-fg-muted">{MONTHS[r.month - 1]}</td>
+									<td className="px-6 py-3 text-[13px] font-semibold text-fg text-right">{INR(r.grossEarnings)}</td>
+									<td className="px-6 py-3 text-xs text-fg-muted text-right">{r.pfDeduction > 0 ? INR(r.pfDeduction) : <span className="text-fg-subtle">—</span>}</td>
+									<td className="px-6 py-3 text-xs text-fg-muted text-right">{r.esiDeduction > 0 ? INR(r.esiDeduction) : <span className="text-fg-subtle">—</span>}</td>
+									<td className="px-6 py-3 text-xs text-fg-muted text-right">{r.profTax > 0 ? INR(r.profTax) : <span className="text-fg-subtle">—</span>}</td>
+									<td className="px-6 py-3 text-xs text-right">{(r.lateDeduction ?? 0) > 0 ? <span className="text-amber-600 font-medium">{INR(r.lateDeduction)}</span> : <span className="text-fg-subtle">—</span>}</td>
+									<td className="px-6 py-3 text-xs text-right">{(r.minHoursDeduction ?? 0) > 0 ? <span className="text-violet-600 font-medium">{INR(r.minHoursDeduction)}</span> : <span className="text-fg-subtle">—</span>}</td>
+									<td className="px-6 py-3 text-[13px] font-semibold text-fg text-right">{INR(r.netPay)}</td>
+									<td className="px-6 py-3 text-xs text-center">{r.lopDays > 0 ? <span className="text-red-500 font-semibold">{r.lopDays}</span> : <span className="text-fg-subtle">—</span>}</td>
 									<td className="px-6 py-3 text-center">
 										<span className={`text-[10px] font-medium px-2 py-0.5 rounded-md ${r.status === 'PAID' ? 'bg-emerald-100 text-emerald-700' :
-											r.status === 'PROCESSED' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-500'
+											r.status === 'PROCESSED' ? 'bg-amber-100 text-amber-700' : 'bg-surface-3 text-fg-muted'
 											}`}>{r.status}</span>
 									</td>
 								</tr>
 							))}
 							{!isLoading && filteredRecords.length === 0 && (
-								<tr><td colSpan={12} className="px-3 py-8 text-center text-sm text-gray-400">No payroll records for {viewMonth ? MONTHS_F[viewMonth - 1] + ' ' : ''}{year}</td></tr>
+								<tr><td colSpan={12} className="px-3 py-8 text-center text-sm text-fg-subtle">No payroll records for {viewMonth ? MONTHS_F[viewMonth - 1] + ' ' : ''}{year}</td></tr>
 							)}
 						</tbody>
 					</table>
@@ -860,16 +860,16 @@ export default function ReportsPage() {
 	}
 
 	return (
-		<div className="min-h-screen bg-gray-50/30">
+		<div className="min-h-screen bg-surface-2/30">
 			<Topbar title="Reports" breadcrumb={['Finance']} />
-			<div className="px-5 py-6 space-y-6 bg-gradient-to-b from-gray-50/50 to-white min-h-[calc(100vh-64px)]">
+			<div className="px-5 py-6 space-y-6 bg-gradient-to-b from-surface-2/50 to-surface min-h-[calc(100vh-64px)]">
 				{/* Tabs */}
-				<div className="flex border-b border-gray-200 mb-6 overflow-x-auto hide-scrollbar">
+				<div className="flex border-b border-line mb-6 overflow-x-auto hide-scrollbar">
 					{availableTabs.map(t => (
 						<button
 							key={t.id}
 							onClick={() => setTab(t.id)}
-							className={`px-4 py-3 text-sm font-semibold border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap ${tab === t.id ? 'border-brand-600 text-brand-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
+							className={`px-4 py-3 text-sm font-semibold border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap ${tab === t.id ? 'border-brand-600 text-brand-600' : 'border-transparent text-fg-muted hover:text-fg-2 hover:border-line-strong'}`}
 						>
 							<t.icon className="w-4 h-4 shrink-0" />
 							{t.label}

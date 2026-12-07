@@ -69,7 +69,7 @@ export default function LearningCoursesPage() {
         <LearningTabs />
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <div className="relative flex-1 min-w-[200px] max-w-sm">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
             <input className={`${inputCls} pl-9`} placeholder="Search courses" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           <select className={`${inputCls} w-auto`} value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -87,29 +87,29 @@ export default function LearningCoursesPage() {
         </div>
 
         {courses.isLoading ? (
-          <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-400" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-fg-subtle" /></div>
         ) : !courses.data?.length ? (
           <div className={`${cardCls} py-16 text-center`}>
-            <BookOpen className="w-10 h-10 mx-auto text-gray-300 mb-3" />
-            <p className="font-semibold text-gray-700">No courses yet</p>
-            <p className="text-sm text-gray-500 mt-1">Create a course, add YouTube / Drive / Udemy lessons and quizzes, then publish it.</p>
+            <BookOpen className="w-10 h-10 mx-auto text-fg-subtle mb-3" />
+            <p className="font-semibold text-fg-2">No courses yet</p>
+            <p className="text-sm text-fg-muted mt-1">Create a course, add YouTube / Drive / Udemy lessons and quizzes, then publish it.</p>
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {courses.data.map((c) => (
               <Link key={c.id} href={`/learning/courses/${c.id}`} className={`${cardCls} p-4 hover:shadow-md transition-shadow flex flex-col`}>
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-semibold text-gray-900 line-clamp-2">{c.title}</h3>
+                  <h3 className="font-semibold text-fg line-clamp-2">{c.title}</h3>
                   <StatusBadge status={c.status} />
                 </div>
                 {c.category && <p className="text-xs text-brand-600 font-medium mt-1">{c.category}</p>}
-                {c.description && <p className="text-sm text-gray-500 mt-2 line-clamp-2">{c.description}</p>}
+                {c.description && <p className="text-sm text-fg-muted mt-2 line-clamp-2">{c.description}</p>}
                 <div className="flex-1" />
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 mt-4 pt-3 border-t border-gray-100">
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg-muted mt-4 pt-3 border-t border-line">
                   <span>{c._count.modules} modules</span>
                   <span>{c._count.lessons} lessons</span>
                   <span>{c._count.quizzes} quizzes</span>
-                  <span className="ml-auto font-medium text-gray-700">
+                  <span className="ml-auto font-medium text-fg-2">
                     {c.stats.completed}/{c.stats.enrolled} completed
                   </span>
                 </div>
@@ -151,13 +151,13 @@ export default function LearningCoursesPage() {
                 <input type="number" min={0} className={inputCls} value={form.estimatedMinutes} onChange={(e) => setForm({ ...form, estimatedMinutes: e.target.value })} />
               </div>
             </div>
-            <label className="flex items-start gap-2 text-sm text-gray-700">
+            <label className="flex items-start gap-2 text-sm text-fg-2">
               <input type="checkbox" className="mt-0.5" checked={form.sequential} onChange={(e) => setForm({ ...form, sequential: e.target.checked })} />
               <span>
                 <strong>Sequential</strong> — learners must finish each lesson (and its required quiz) before the next one unlocks.
               </span>
             </label>
-            <label className="flex items-start gap-2 text-sm text-gray-700">
+            <label className="flex items-start gap-2 text-sm text-fg-2">
               <input type="checkbox" className="mt-0.5" checked={form.certificateEnabled} onChange={(e) => setForm({ ...form, certificateEnabled: e.target.checked })} />
               <span><strong>Certificate</strong> — give a PDF certificate when someone completes the course.</span>
             </label>

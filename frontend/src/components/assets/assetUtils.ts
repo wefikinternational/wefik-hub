@@ -43,14 +43,14 @@ export const STATUS_STYLE: Record<AssetStatus, string> = {
   IN_STOCK: "bg-emerald-50 text-emerald-700",
   ASSIGNED: "bg-indigo-50 text-indigo-700",
   IN_REPAIR: "bg-amber-50 text-amber-700",
-  RETIRED: "bg-gray-100 text-gray-500",
+  RETIRED: "bg-surface-3 text-fg-muted",
 };
 
 export const CONDITIONS = ["New", "Good", "Fair", "Needs repair", "Damaged"];
 
 /** Same field styling as the rest of the app. */
 export const ic =
-  "w-full px-3 py-2.5 bg-white border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 transition-all placeholder-gray-400 text-gray-900 disabled:bg-gray-50 disabled:text-gray-400";
+  "w-full px-3 py-2.5 bg-surface border border-line rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 transition-all placeholder-fg-subtle text-fg disabled:bg-surface-2 disabled:text-fg-subtle";
 
 export const unwrap = (res: any) => res?.data?.data ?? res?.data;
 

@@ -61,25 +61,25 @@ export default function AccountSettingsPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50/50">
+        <div className="min-h-screen bg-surface-2/50">
             <Topbar title="Account Settings" />
             <div className="p-6 max-w-5xl mx-auto animate-fade-in">
-                <h1 className="text-2xl font-bold text-gray-900 mb-2">Account Settings</h1>
-                <p className="text-gray-500 mb-8">Manage your password and notification preferences.</p>
+                <h1 className="text-2xl font-semibold text-fg mb-2">Account Settings</h1>
+                <p className="text-fg-muted mb-8">Manage your password and notification preferences.</p>
 
-                <div className="bg-white rounded-md overflow-hidden mb-6">
-                    <div className="px-6 py-5 border-b border-gray-100 bg-gray-50 flex items-center gap-3">
-                        <KeyRound className="w-5 h-5 text-gray-500" />
+                <div className="bg-surface rounded-md overflow-hidden mb-6 border border-line shadow-xs">
+                    <div className="px-6 py-5 border-b border-line bg-surface-2 flex items-center gap-3">
+                        <KeyRound className="w-5 h-5 text-fg-muted" />
                         <div>
-                            <h2 className="text-base font-semibold text-gray-900">Password</h2>
-                            <p className="text-xs text-gray-500">Signed in as {user?.email}</p>
+                            <h2 className="text-[15px]  font-medium text-fg">Password</h2>
+                            <p className="text-xs text-fg-muted">Signed in as {user?.email}</p>
                         </div>
                     </div>
                     <div className="px-6 py-5 max-w-md">
                         <ChangePasswordForm onDone={() => toast.success('Password changed. Use your new password next time you sign in.')} />
                     </div>
                     {userData && !userData.employeeId && (
-                        <div className="px-6 py-5 border-t border-gray-100 max-w-md">
+                        <div className="px-6 py-5 border-t border-line max-w-md">
                             <ChangeEmailForm currentEmail={user?.email ?? userData.email} onDone={async () => {
                                 await refreshUser();
                                 queryClient.invalidateQueries({ queryKey: ['me'] });
@@ -89,17 +89,17 @@ export default function AccountSettingsPage() {
                 </div>
 
                 {user?.orgId && (
-                <div className="bg-white rounded-md overflow-hidden ">
-                    <div className="px-6 py-5 border-b border-gray-100 bg-gray-50 flex items-center gap-3">
-                        <Mail className="w-5 h-5 text-gray-500" />
-                        <h2 className="text-base font-semibold text-gray-900">Email Notifications</h2>
+                <div className="bg-surface rounded-md overflow-hidden border border-line shadow-xs">
+                    <div className="px-6 py-5 border-b border-line bg-surface-2 flex items-center gap-3">
+                        <Mail className="w-5 h-5 text-fg-muted" />
+                        <h2 className="text-[15px]  font-medium text-fg">Email Notifications</h2>
                     </div>
 
-                    <div className="divide-y divide-gray-100">
-                        <div className="px-6 py-5 flex items-center justify-between gap-4 hover:bg-gray-50/50 transition-colors">
+                    <div className="divide-y divide-line">
+                        <div className="px-6 py-5 flex items-center justify-between gap-4 hover:bg-surface-2/50 transition-colors">
                             <div>
-                                <p className="text-sm font-semibold text-gray-900">Preferred Email Address</p>
-                                <p className="text-xs text-gray-500 mt-1">Choose where you want to receive these notifications.</p>
+                                <p className="text-sm font-semibold text-fg">Preferred Email Address</p>
+                                <p className="text-xs text-fg-muted mt-1">Choose where you want to receive these notifications.</p>
                             </div>
                             <div className="w-48">
                                 <Select
@@ -153,10 +153,10 @@ export default function AccountSettingsPage() {
 
 function PreferenceRow({ title, description, checked, onChange, disabled }: any) {
     return (
-        <div className="px-6 py-5 flex items-center justify-between gap-4 hover:bg-gray-50/50 transition-colors">
+        <div className="px-6 py-5 flex items-center justify-between gap-4 hover:bg-surface-2/50 transition-colors">
             <div>
-                <p className="text-sm font-semibold text-gray-900">{title}</p>
-                <p className="text-xs text-gray-500 mt-1">{description}</p>
+                <p className="text-sm font-semibold text-fg">{title}</p>
+                <p className="text-xs text-fg-muted mt-1">{description}</p>
             </div>
             <button
                 type="button"
@@ -164,11 +164,11 @@ function PreferenceRow({ title, description, checked, onChange, disabled }: any)
                 aria-checked={checked}
                 onClick={onChange}
                 disabled={disabled}
-                className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2 ${checked ? 'bg-brand-600' : 'bg-gray-200'} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2 ${checked ? 'bg-brand-600' : 'bg-surface-4'} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
                 <span
                     aria-hidden="true"
-                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white ring-0 transition duration-200 ease-in-out ${checked ? 'translate-x-5' : 'translate-x-0'}`}
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface ring-0 transition duration-200 ease-in-out ${checked ? 'translate-x-5' : 'translate-x-0'}`}
                 />
             </button>
         </div>
@@ -193,18 +193,18 @@ function ChangeEmailForm({ currentEmail, onDone }: { currentEmail?: string; onDo
     return (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
             <div>
-                <h3 className="text-sm font-semibold text-gray-900">Sign-in email</h3>
-                <p className="text-xs text-gray-500">Currently {currentEmail}. You will sign in with the new address from now on.</p>
+                <h3 className="text-[15px]  font-medium text-fg">Sign-in email</h3>
+                <p className="text-xs text-fg-muted">Currently {currentEmail}. You will sign in with the new address from now on.</p>
             </div>
             <div>
-                <label htmlFor="new-email" className="block text-xs font-medium text-gray-600 mb-1">New email</label>
+                <label htmlFor="new-email" className="block text-xs font-medium text-fg-2 mb-1">New email</label>
                 <input id="new-email" type="email" required autoComplete="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+                    className="w-full px-3 py-2 border border-line rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
             </div>
             <div>
-                <label htmlFor="email-pass" className="block text-xs font-medium text-gray-600 mb-1">Current password</label>
+                <label htmlFor="email-pass" className="block text-xs font-medium text-fg-2 mb-1">Current password</label>
                 <input id="email-pass" type="password" required autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+                    className="w-full px-3 py-2 border border-line rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
             </div>
             <button type="submit" disabled={save.isPending || !newEmail.trim() || !currentPassword}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-brand-600 text-white text-sm font-medium hover:bg-brand-700 disabled:opacity-50">

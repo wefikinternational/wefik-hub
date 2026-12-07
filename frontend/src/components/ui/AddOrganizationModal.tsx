@@ -8,10 +8,10 @@ import Input from '@/components/ui/Input';
 import { Button } from '@/components/common/Button';
 import { toast } from 'sonner';
 
-const inputClass = "w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 transition-all placeholder-gray-400 text-gray-900";
-const selectClass = "w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 cursor-pointer transition-all text-gray-900";
+const inputClass = "w-full px-3.5 py-2.5 bg-surface border border-line rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 transition-all placeholder-fg-subtle text-fg";
+const selectClass = "w-full px-3.5 py-2.5 bg-surface border border-line rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 cursor-pointer transition-all text-fg";
 
-const labelClass = "block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5";
+const labelClass = "block text-xs font-semibold text-fg-2 uppercase tracking-wider mb-1.5";
 
 function Field({ label, error, required, children }: { label: string; error?: string; required?: boolean; children: React.ReactNode }) {
   return (
@@ -178,14 +178,14 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[100] p-4 sm:p-6 overflow-y-auto" onClick={onClose}>
-      <div className="bg-gray-50 rounded-md h-[calc(100vh-4rem)] w-full max-w-4xl flex flex-col relative" onClick={e => e.stopPropagation()}>
+      <div className="bg-surface-2 rounded-md h-[calc(100vh-4rem)] w-full max-w-4xl flex flex-col relative" onClick={e => e.stopPropagation()}>
         {/* Header */}
-        <div className="px-6 py-4 bg-white border-b border-gray-100 flex items-center justify-between rounded-t-2xl">
+        <div className="px-6 py-4 bg-surface border-b border-line flex items-center justify-between rounded-t-2xl">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">New Organization</h2>
-            <p className="text-xs text-gray-500">Create a new tenant organization</p>
+            <h2 className="text-lg font-semibold text-fg">New Organization</h2>
+            <p className="text-xs text-fg-muted">Create a new tenant organization</p>
           </div>
-          <button onClick={onClose} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors">
+          <button onClick={onClose} className="p-2 text-fg-subtle hover:text-fg-2 hover:bg-surface-3 rounded-full transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -195,20 +195,20 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
           <form id="add-org-form" onSubmit={handleSubmit} className="space-y-6 max-w-3xl mx-auto">
             {errors._form && (
               <div className="bg-red-50 text-red-600 p-4 rounded-xl text-sm font-medium border border-red-100 flex gap-2">
-                <span className="w-5 h-5 flex-shrink-0 flex items-center justify-center bg-red-100 rounded-full text-red-500 font-bold">!</span>
+                <span className="w-5 h-5 flex-shrink-0 flex items-center justify-center bg-red-100 rounded-full text-red-500 font-semibold">!</span>
                 {errors._form}
               </div>
             )}
 
             {/* Organization Details */}
-            <div className="bg-white rounded-lg p-6">
-              <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
+            <div className="bg-surface rounded-lg p-6">
+              <div className="flex items-center gap-3 mb-6 border-b border-line pb-4">
                 <div className="p-2 bg-brand-50 rounded-xl text-brand-600">
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-gray-900">Organization Details</h2>
-                  <p className="text-[11px] text-gray-400">Basic organization information</p>
+                  <h2 className="text-[15px]  font-medium text-fg">Organization Details</h2>
+                  <p className="text-[11px] text-fg-subtle">Basic organization information</p>
                 </div>
               </div>
 
@@ -226,8 +226,8 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
 
                 <div className="md:col-span-2">
                   <Field label="URL Slug" required error={errors.slug}>
-                    <div className="flex items-stretch rounded-md overflow-hidden bg-gray-50 border border-gray-200 focus-within:ring-2 focus-within:ring-brand-500/20 focus-within:border-brand-500/30 transition-all">
-                      <div className="px-3.5 py-2.5 text-sm text-gray-500 border-r border-gray-200 font-medium">
+                    <div className="flex items-stretch rounded-md overflow-hidden bg-surface-2 border border-line focus-within:ring-2 focus-within:ring-brand-500/20 focus-within:border-brand-500/30 transition-all">
+                      <div className="px-3.5 py-2.5 text-sm text-fg-muted border-r border-line font-medium">
                         hr.wefik.in/
                       </div>
                       <input
@@ -238,7 +238,7 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
                           let val = e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+/, '');
                           set('slug', val);
                         }}
-                        className="flex-1 px-3.5 py-2.5 bg-transparent text-sm text-gray-900 focus:outline-none"
+                        className="flex-1 px-3.5 py-2.5 bg-transparent text-sm text-fg focus:outline-none"
                         placeholder="acme-corporation"
                       />
                       <div className="flex items-center justify-center pr-3.5">
@@ -247,7 +247,7 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
                         {!checkingSlug && slugAvailable === false && form.slug.length > 0 && <AlertCircle className="w-4 h-4 text-red-500" />}
                       </div>
                     </div>
-                    <p className="text-[11px] text-gray-400 mt-1">Lowercase letters, numbers, and hyphens only. Cannot be changed later.</p>
+                    <p className="text-[11px] text-fg-subtle mt-1">Lowercase letters, numbers, and hyphens only. Cannot be changed later.</p>
                   </Field>
                 </div>
 
@@ -300,14 +300,14 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
             </div>
 
             {/* Admin Account */}
-            <div className="bg-white rounded-lg p-6">
-              <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
+            <div className="bg-surface rounded-lg p-6">
+              <div className="flex items-center gap-3 mb-6 border-b border-line pb-4">
                 <div className="p-2 bg-emerald-50 rounded-xl text-emerald-600">
                   <User className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-gray-900">Organization Admin Account</h2>
-                  <p className="text-[11px] text-gray-400">This person will manage the organization and can invite HR managers.</p>
+                  <h2 className="text-[15px]  font-medium text-fg">Organization Admin Account</h2>
+                  <p className="text-[11px] text-fg-subtle">This person will manage the organization and can invite HR managers.</p>
                 </div>
               </div>
 
@@ -322,7 +322,7 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
                       className={`${inputClass} pl-10`}
                       autoComplete="new-email"
                     />
-                    <User className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
+                    <User className="w-4 h-4 text-fg-subtle absolute left-3.5 top-3" />
                   </div>
                 </Field>
 
@@ -337,11 +337,11 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
                         className={`${inputClass} pl-10 pr-10`}
                         autoComplete="new-password"
                       />
-                      <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
+                      <Lock className="w-4 h-4 text-fg-subtle absolute left-3.5 top-3" />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3.5 top-3 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors"
+                        className="absolute right-3.5 top-3 text-fg-subtle hover:text-fg-2 focus:outline-none transition-colors"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -357,11 +357,11 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
                         className={`${inputClass} pl-10 pr-10`}
                         autoComplete="new-password"
                       />
-                      <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
+                      <Lock className="w-4 h-4 text-fg-subtle absolute left-3.5 top-3" />
                       <button
                         type="button"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3.5 top-3 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors"
+                        className="absolute right-3.5 top-3 text-fg-subtle hover:text-fg-2 focus:outline-none transition-colors"
                       >
                         {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -374,9 +374,9 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-end gap-3 rounded-b-2xl">
+        <div className="px-6 py-4 bg-surface-2 border-t border-line flex items-center justify-end gap-3 rounded-b-2xl">
           <Button
-            className='bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900'
+            className='bg-surface-3 hover:bg-surface-4 text-fg-2 hover:text-fg'
             label='Cancel'
             onClick={onClose}
           />

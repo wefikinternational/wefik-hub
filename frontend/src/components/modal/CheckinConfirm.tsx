@@ -47,13 +47,13 @@ export const CheckinConfirm = ({
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4">
-            <div className="bg-white animate-scale-up rounded-md max-w-2xl w-full text-left animate-in fade-in zoom-in-95">
+            <div className="bg-surface animate-scale-up rounded-md max-w-2xl w-full text-left animate-in fade-in zoom-in-95 border border-line shadow-xs">
                 {/* Header */}
-                <div className="flex justify-between items-center px-6 py-4 border-b border-gray-100">
-                    <h2 className="text-lg font-bold text-gray-900">
+                <div className="flex justify-between items-center px-6 py-4 border-b border-line">
+                    <h2 className="text-lg font-semibold text-fg">
                         Clock In
                     </h2>
-                    <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer">
+                    <button onClick={onClose} className="text-fg-subtle hover:text-fg-2 transition-colors cursor-pointer">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
@@ -61,11 +61,11 @@ export const CheckinConfirm = ({
                 <div className="p-6">
                     {/* Time & Shift Row */}
                     <div className="flex justify-between items-center mb-8">
-                        <div className="flex items-center gap-2 text-gray-900 font-bold text-lg">
+                        <div className="flex items-center gap-2 text-fg font-semibold text-lg">
                             <Clock className="w-5 h-5" />
                             {format(currentTime, "EEE dd MMM yyyy hh:mm a")}
                         </div>
-                        <div className="bg-red-700 text-white text-xs font-bold px-3 py-1 rounded">
+                        <div className="bg-red-700 text-white text-xs font-semibold px-3 py-1 rounded">
                             {shiftName}
                         </div>
                     </div>
@@ -73,7 +73,7 @@ export const CheckinConfirm = ({
                     {/* Inputs Row */}
                     <div className="grid grid-cols-2 gap-6 mb-8">
                         <div>
-                            <label className="block text-sm font-medium text-gray-500 mb-1.5">
+                            <label className="block text-sm font-medium text-fg-muted mb-1.5">
                                 Location
                             </label>
                             <Select
@@ -84,7 +84,7 @@ export const CheckinConfirm = ({
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-500 mb-1.5">
+                            <label className="block text-sm font-medium text-fg-muted mb-1.5">
                                 Working From <span className="text-red-500">*</span>
                             </label>
                             <Select
@@ -98,11 +98,11 @@ export const CheckinConfirm = ({
                 </div>
 
                 {/* Footer */}
-                <div className="flex justify-end gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50 rounded-b-lg">
+                <div className="flex justify-end gap-3 px-6 py-4 border-t border-line bg-surface-2 rounded-b-lg">
                     <Button
                         onClick={onClose}
                         label="Cancel"
-                        className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-md font-semibold text-sm transition-all cursor-pointer"
+                        className="px-6 py-2 bg-surface-4 hover:bg-line-strong text-fg rounded-md font-semibold text-sm transition-all cursor-pointer"
                     />
 
                     <Button

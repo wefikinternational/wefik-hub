@@ -245,26 +245,26 @@ export default function RunPayrollPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-gray-900 pb-16">
+    <div className="min-h-screen bg-surface-2 text-fg pb-16">
       {/* Top Header Bar */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10 px-6 py-4">
+      <div className="bg-surface border-b border-line sticky top-14 z-10 px-6 py-4">
         <div className=" mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={() => router.push('/payroll')}
-              className="p-1.5 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors"
+              className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-3 transition-colors"
               title="Back to Payroll"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <h1 className="text-xl font-bold text-gray-900">Run Payroll</h1>
-              <p className="text-xs text-gray-500">Calculate salaries for selected employees</p>
+              <h1 className="text-xl font-semibold text-fg">Run Payroll</h1>
+              <p className="text-xs text-fg-muted">Calculate salaries for selected employees</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-gray-200 bg-white text-xs font-semibold text-gray-700">
-            <Calendar className="w-4 h-4 text-gray-500" />
+          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-line bg-surface text-xs font-semibold text-fg-2">
+            <Calendar className="w-4 h-4 text-fg-muted" />
             <span>{selectedMonth} {selectedYear}</span>
           </div>
         </div>
@@ -276,14 +276,14 @@ export default function RunPayrollPage() {
           {/* Left Column (Span 7) */}
           <div className="lg:col-span-7 space-y-6">
             {/* Card 1: Payroll Period */}
-            <div className="bg-white rounded-md border border-gray-200 p-6">
+            <div className="bg-surface rounded-md border border-line p-6">
               <div className="flex items-start gap-3">
-                <div className="w-7 h-7 rounded-full bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-7 h-7 rounded-full bg-blue-50 text-blue-600 font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">
                   1
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-gray-900">Payroll Period</h2>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <h2 className="text-[15px]  font-medium text-fg">Payroll Period</h2>
+                  <p className="text-xs text-fg-muted mt-0.5">
                     Select the month and year for the payroll calculation.
                   </p>
                 </div>
@@ -291,7 +291,7 @@ export default function RunPayrollPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
                 <div>
-                  <label className="text-xs font-medium text-gray-600 mb-1.5 block">Month</label>
+                  <label className="text-xs font-medium text-fg-2 mb-1.5 block">Month</label>
                   <Select
                     value={selectedMonth}
                     onChange={(val) => setSelectedMonth(val)}
@@ -301,7 +301,7 @@ export default function RunPayrollPage() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-gray-600 mb-1.5 block">Year</label>
+                  <label className="text-xs font-medium text-fg-2 mb-1.5 block">Year</label>
                   <Select
                     value={selectedYear}
                     onChange={(val) => setSelectedYear(val)}
@@ -311,26 +311,26 @@ export default function RunPayrollPage() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-gray-600 mb-1.5 block">Salary basis</label>
+                  <label className="text-xs font-medium text-fg-2 mb-1.5 block">Salary basis</label>
                   <Select value={payrollMode} onChange={(val) => setPayrollMode(val)} options={MODE_OPTIONS} />
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-gray-600 mb-1.5 block">Attendance source</label>
+                  <label className="text-xs font-medium text-fg-2 mb-1.5 block">Attendance source</label>
                   <Select value={attendanceSource} onChange={(val) => setAttendanceSource(val)} options={SOURCE_OPTIONS} />
                 </div>
               </div>
             </div>
 
             {/* Card 2: Select Employees */}
-            <div className="bg-white rounded-md border border-gray-200 p-6">
+            <div className="bg-surface rounded-md border border-line p-6">
               <div className="flex items-start gap-3">
-                <div className="w-7 h-7 rounded-full bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-7 h-7 rounded-full bg-blue-50 text-blue-600 font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">
                   2
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-gray-900">Select Employees</h2>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <h2 className="text-[15px]  font-medium text-fg">Select Employees</h2>
+                  <p className="text-xs text-fg-muted mt-0.5">
                     Choose the employees you want to include in this payroll run.
                   </p>
                 </div>
@@ -339,26 +339,26 @@ export default function RunPayrollPage() {
               {/* Search and Counts toolbar */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mt-5 mb-3">
                 <div className="relative flex-1 max-w-sm">
-                  <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5 z-10" />
+                  <Search className="w-4 h-4 text-fg-subtle absolute left-3 top-2.5 z-10" />
                   <Input
                     type="text"
                     placeholder="Search employees..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="!pl-9 !pr-3.5 !py-2 !bg-white"
+                    className="!pl-9 !pr-3.5 !py-2 !bg-surface"
                   />
                 </div>
 
                 <div className="flex items-center justify-between sm:justify-end gap-4 text-xs">
-                  <span className="text-gray-500">
-                    <strong className="text-gray-900 font-semibold">{selectedEmpIds.size} selected</strong> / {employees.length} total
+                  <span className="text-fg-muted">
+                    <strong className="text-fg font-semibold">{selectedEmpIds.size} selected</strong> / {employees.length} total
                   </span>
-                  <label className="flex items-center gap-2 cursor-pointer font-semibold text-gray-800 select-none">
+                  <label className="flex items-center gap-2 cursor-pointer font-semibold text-fg select-none">
                     <Input
                       type="checkbox"
                       checked={isAllSelected}
                       onChange={toggleSelectAll}
-                      className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      className="w-4 h-4 rounded border-line-strong text-blue-600 focus:ring-blue-500 cursor-pointer"
                     />
                     <span>Select All</span>
                   </label>
@@ -366,10 +366,10 @@ export default function RunPayrollPage() {
               </div>
 
               {/* Employee Table */}
-              <div className="overflow-x-auto overflow-y-auto max-h-[400px] rounded-md border border-gray-100">
+              <div className="overflow-x-auto overflow-y-auto max-h-[400px] rounded-md border border-line">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="sticky top-0 z-10 bg-slate-50">
-                    <tr className="bg-slate-50 text-gray-500 uppercase tracking-wider text-[11px] font-semibold border-b border-gray-100">
+                  <thead className="sticky top-0 z-10 bg-surface-2">
+                    <tr className="bg-surface-2 text-fg-muted uppercase tracking-wider text-[11px] font-semibold border-b border-line">
                       <th className="py-3 px-3.5 w-10"></th>
                       <th className="py-3 px-3.5">Employee</th>
                       <th className="py-3 px-3.5">Department</th>
@@ -377,10 +377,10 @@ export default function RunPayrollPage() {
                       <th className="py-3 px-3.5">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-line">
                     {filteredEmployees.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="py-8 text-center text-gray-500 text-xs">
+                        <td colSpan={5} className="py-8 text-center text-fg-muted text-xs">
                           No Employee
                         </td>
                       </tr>
@@ -391,7 +391,7 @@ export default function RunPayrollPage() {
                           <tr
                             key={emp.id}
                             onClick={() => toggleEmployee(emp.id)}
-                            className={`hover:bg-slate-50/70 transition-colors cursor-pointer ${isSelected ? 'bg-blue-50/20' : ''
+                            className={`hover:bg-surface-2/70 transition-colors cursor-pointer ${isSelected ? 'bg-blue-50/20' : ''
                               }`}
                           >
                             <td className="py-3 px-3.5" onClick={(e) => e.stopPropagation()}>
@@ -399,22 +399,22 @@ export default function RunPayrollPage() {
                                 type="checkbox"
                                 checked={isSelected}
                                 onChange={() => toggleEmployee(emp.id)}
-                                className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                className="w-4 h-4 rounded border-line-strong text-blue-600 focus:ring-blue-500 cursor-pointer"
                               />
                             </td>
                             <td className="py-3 px-3.5">
                               <div className="flex items-center gap-2.5">
-                                <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs shrink-0">
+                                <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-semibold flex items-center justify-center text-xs shrink-0">
                                   {emp.initial}
                                 </div>
                                 <div>
-                                  <p className="font-semibold text-gray-900 leading-tight">{emp.name}</p>
-                                  <p className="text-[11px] text-gray-400 mt-0.5">{emp.code}</p>
+                                  <p className="font-semibold text-fg leading-tight">{emp.name}</p>
+                                  <p className="text-[11px] text-fg-subtle mt-0.5">{emp.code}</p>
                                 </div>
                               </div>
                             </td>
-                            <td className="py-3 px-3.5 text-gray-600">{emp.dept}</td>
-                            <td className="py-3 px-3.5 font-medium text-gray-900">
+                            <td className="py-3 px-3.5 text-fg-2">{emp.dept}</td>
+                            <td className="py-3 px-3.5 font-medium text-fg">
                               ₹{emp.grossSalary.toLocaleString('en-IN')}
                             </td>
                             <td className="py-3 px-3.5">
@@ -434,16 +434,16 @@ export default function RunPayrollPage() {
 
           {/* Right Column (Span 5) - Card 3: Payroll Variables */}
           <div className="lg:col-span-5">
-            <div className="bg-white rounded-md border border-gray-200 p-6 flex flex-col justify-between">
+            <div className="bg-surface rounded-md border border-line p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-start gap-3">
-                    <div className="w-7 h-7 rounded-full bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-7 h-7 rounded-full bg-blue-50 text-blue-600 font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">
                       3
                     </div>
                     <div>
-                      <h2 className="text-sm font-bold text-gray-900">Payroll Variables</h2>
-                      <p className="text-xs text-gray-500 mt-0.5">
+                      <h2 className="text-[15px]  font-medium text-fg">Payroll Variables</h2>
+                      <p className="text-xs text-fg-muted mt-0.5">
                         Add one-time earnings or adjustments to selected employees.
                       </p>
                     </div>
@@ -460,7 +460,7 @@ export default function RunPayrollPage() {
                 {/* Variable Cards List */}
                 <div className="space-y-3 mt-6">
                   {variables.length === 0 && (
-                    <div className="p-5 rounded-lg border border-dashed border-gray-200 text-center text-xs text-gray-500">
+                    <div className="p-5 rounded-lg border border-dashed border-line text-center text-xs text-fg-muted">
                       No variables yet. Use <strong>Add Variable</strong> to add holiday work, extra hours, a bonus or a deduction for chosen employees.
                     </div>
                   )}
@@ -470,19 +470,19 @@ export default function RunPayrollPage() {
                     const sameAmount = entries.length > 0 && entries.every(([, a]) => a === entries[0][1]);
                     const isEarning = v.type === 'EARNING';
                     return (
-                      <div key={v.id} className="p-3.5 rounded-lg border border-gray-200 bg-white flex items-center justify-between hover:border-gray-300 transition-colors">
+                      <div key={v.id} className="p-3.5 rounded-lg border border-line bg-surface flex items-center justify-between hover:border-line-strong transition-colors">
                         <div className="flex items-center gap-3 min-w-0">
                           <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isEarning ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
                             <Gift className="w-5 h-5" />
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <p className="text-xs font-bold text-gray-900 truncate">{v.cause}</p>
-                              <span className={`text-[10px] font-bold px-1.5 rounded uppercase ${isEarning ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                              <p className="text-xs font-semibold text-fg truncate">{v.cause}</p>
+                              <span className={`text-[10px] font-semibold px-1.5 rounded uppercase ${isEarning ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
                                 {isEarning ? 'Earning' : 'Deduction'}
                               </span>
                             </div>
-                            <p className="text-[11px] text-gray-500 mt-0.5">
+                            <p className="text-[11px] text-fg-muted mt-0.5">
                               {entries.length} employee{entries.length === 1 ? '' : 's'} •{' '}
                               {sameAmount ? `${inr(entries[0][1])} each` : `${inr(total)} total`}
                             </p>
@@ -493,7 +493,7 @@ export default function RunPayrollPage() {
                             type="button"
                             title="Edit"
                             onClick={() => setVariableModal({ open: true, editing: v })}
-                            className="text-gray-400 hover:text-gray-700 p-1.5 rounded"
+                            className="text-fg-subtle hover:text-fg-2 p-1.5 rounded"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
@@ -501,7 +501,7 @@ export default function RunPayrollPage() {
                             type="button"
                             title="Remove"
                             onClick={() => removeVariable(v.id)}
-                            className="text-gray-400 hover:text-rose-600 p-1.5 rounded"
+                            className="text-fg-subtle hover:text-rose-600 p-1.5 rounded"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -517,7 +517,7 @@ export default function RunPayrollPage() {
                     <Info className="w-3.5 h-3.5" />
                   </div>
                   <div className="text-xs">
-                    <strong className="font-bold text-blue-900 block">Note</strong>
+                    <strong className="font-semibold text-blue-900 block">Note</strong>
                     <p className="text-blue-700/80 mt-0.5 leading-relaxed">
                       Overtime and reimbursements are automatically added from approved requests for the selected month. You don&apos;t need to add them manually.
                     </p>
@@ -529,11 +529,11 @@ export default function RunPayrollPage() {
 
             </div>
 
-            <div className="flex items-center justify-end gap-3 mt-8 pt-4 border-t border-gray-100">
+            <div className="flex items-center justify-end gap-3 mt-8 pt-4 border-t border-line">
               <Button
                 label="Cancel"
                 onClick={() => router.push('/payroll')}
-                className="!bg-white !border !border-gray-200 !text-gray-700 hover:!bg-gray-50 transition-colors"
+                className="!bg-surface !border !border-line !text-fg-2 hover:!bg-surface-2 transition-colors"
               />
               <Button
                 label="Calculate Payroll"
@@ -548,15 +548,15 @@ export default function RunPayrollPage() {
 
         {/* Card 4: Payroll Results */}
         {result && (
-          <div className="bg-white rounded-2xl border border-gray-200 p-6">
+          <div className="bg-surface rounded-2xl border border-line p-6">
             <div className="flex items-start justify-between">
               <div className="flex items-start gap-3">
-                <div className="w-7 h-7 rounded-full bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-7 h-7 rounded-full bg-blue-50 text-blue-600 font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">
                   4
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-gray-900">Payroll Results</h2>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <h2 className="text-[15px]  font-medium text-fg">Payroll Results</h2>
+                  <p className="text-xs text-fg-muted mt-0.5">
                     View the calculated salary details for the selected employees.
                   </p>
                 </div>
@@ -571,13 +571,13 @@ export default function RunPayrollPage() {
             {/* 4 Summary Stat Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
               {/* Stat 1: Employees */}
-              <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center gap-3.5">
+              <div className="p-4 rounded-2xl bg-surface-2/80 border border-line flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-xl bg-blue-100/70 text-blue-600 flex items-center justify-center shrink-0">
                   <Users className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Employees</p>
-                  <p className="text-xl font-bold text-gray-900 mt-0.5">{result.processedCount ?? 0}</p>
+                  <p className="text-xs font-medium text-fg-muted">Employees</p>
+                  <p className="text-xl font-semibold text-fg mt-0.5">{result.processedCount ?? 0}</p>
                 </div>
               </div>
 
@@ -587,8 +587,8 @@ export default function RunPayrollPage() {
                   <IndianRupee className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Total Gross</p>
-                  <p className="text-xl font-bold text-gray-900 mt-0.5">{inr(result.totals?.totalGross)}</p>
+                  <p className="text-xs font-medium text-fg-muted">Total Gross</p>
+                  <p className="text-xl font-semibold text-fg mt-0.5">{inr(result.totals?.totalGross)}</p>
                 </div>
               </div>
 
@@ -598,8 +598,8 @@ export default function RunPayrollPage() {
                   <MinusCircle className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Total Deductions</p>
-                  <p className="text-xl font-bold text-gray-900 mt-0.5">{inr(result.totals?.totalDeductions)}</p>
+                  <p className="text-xs font-medium text-fg-muted">Total Deductions</p>
+                  <p className="text-xl font-semibold text-fg mt-0.5">{inr(result.totals?.totalDeductions)}</p>
                 </div>
               </div>
 
@@ -609,22 +609,22 @@ export default function RunPayrollPage() {
                   <Wallet className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Total Net Pay</p>
-                  <p className="text-xl font-bold text-gray-900 mt-0.5">{inr(result.totals?.totalNetPay)}</p>
+                  <p className="text-xs font-medium text-fg-muted">Total Net Pay</p>
+                  <p className="text-xl font-semibold text-fg mt-0.5">{inr(result.totals?.totalNetPay)}</p>
                 </div>
               </div>
             </div>
 
             {/* Subheader: Employee Payroll */}
             <div className="mt-8 mb-3">
-              <h3 className="text-xs font-bold text-gray-900">Employee Payroll</h3>
+              <h3 className="text-xs font-semibold text-fg">Employee Payroll</h3>
             </div>
 
             {/* Results Table */}
-            <div className="overflow-x-auto rounded-xl border border-gray-100">
+            <div className="overflow-x-auto rounded-xl border border-line">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-slate-50/80 text-gray-500 uppercase tracking-wider text-[11px] font-semibold border-b border-gray-100">
+                  <tr className="bg-surface-2/80 text-fg-muted uppercase tracking-wider text-[11px] font-semibold border-b border-line">
                     <th className="py-3 px-3.5">Employee</th>
                     <th className="py-3 px-3.5">Department</th>
                     <th className="py-3 px-3.5">Gross Earnings</th>
@@ -633,34 +633,34 @@ export default function RunPayrollPage() {
                     <th className="py-3 px-3.5">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-line">
                   {(result.results || []).map((row: any) => (
-                    <tr key={row.id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={row.id} className="hover:bg-surface-2/70 transition-colors">
                       <td className="py-3 px-3.5">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-semibold flex items-center justify-center text-xs shrink-0">
                             {(row.name || 'E').split(' ').map((p: string) => p[0]).slice(0, 2).join('').toUpperCase()}
                           </div>
                           <div>
-                            <p className="font-semibold text-gray-900 leading-tight">{row.name}</p>
-                            <p className="text-[11px] text-gray-400 mt-0.5">{row.code}</p>
+                            <p className="font-semibold text-fg leading-tight">{row.name}</p>
+                            <p className="text-[11px] text-fg-subtle mt-0.5">{row.code}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-3.5 text-gray-600">{row.department || '-'}</td>
-                      <td className="py-3 px-3.5 font-medium text-gray-900">
+                      <td className="py-3 px-3.5 text-fg-2">{row.department || '-'}</td>
+                      <td className="py-3 px-3.5 font-medium text-fg">
                         {inr(row.grossEarnings)}
                         {row.customEarnings > 0 && (
                           <span className="block text-[10px] text-emerald-600 font-semibold">incl. {inr(row.customEarnings)} variable</span>
                         )}
                       </td>
-                      <td className="py-3 px-3.5 text-gray-600">
+                      <td className="py-3 px-3.5 text-fg-2">
                         {inr(row.totalDeductions)}
                         {row.customDeductions > 0 && (
                           <span className="block text-[10px] text-rose-600 font-semibold">incl. {inr(row.customDeductions)} variable</span>
                         )}
                       </td>
-                      <td className="py-3 px-3.5 font-bold text-gray-900">{inr(row.netPay)}</td>
+                      <td className="py-3 px-3.5 font-semibold text-fg">{inr(row.netPay)}</td>
                       <td className="py-3 px-3.5">
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-600 border border-emerald-100">
                           <span className="w-1 h-1 rounded-full bg-emerald-500"></span>
@@ -671,7 +671,7 @@ export default function RunPayrollPage() {
                   ))}
                   {(result.results || []).length === 0 && (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-xs text-gray-500">
+                      <td colSpan={6} className="py-8 text-center text-xs text-fg-muted">
                         No employees were processed.
                         {(result.skippedList || []).length > 0 && ` Skipped: ${(result.skippedList || []).map((x: any) => `${x.name} (${x.reason})`).join(', ')}`}
                       </td>
@@ -682,7 +682,7 @@ export default function RunPayrollPage() {
             </div>
 
             {/* Bottom Generate Payslips Button */}
-            <div className="flex items-center justify-end mt-6 pt-4 border-t border-gray-100">
+            <div className="flex items-center justify-end mt-6 pt-4 border-t border-line">
               <Button
                 label={result?.estimateOnly === false ? 'Payslips generated' : 'Generate Payslips'}
                 icon={<FileText className="w-4 h-4" />}
@@ -880,29 +880,29 @@ export default function RunPayrollPage() {
 //     });
 //
 //     return (
-//         <div className="min-h-screen bg-gray-50 pb-24">
+//         <div className="min-h-screen bg-surface-2 pb-24">
 //             <Topbar title="Run Payroll" breadcrumb={['Finance']} />
 //             <div className="px-4 sm:px-6 lg:px-8 py-8">
 //                 <div className="flex flex-col lg:flex-row gap-8">
 //                     <div className="flex-1 space-y-8 min-w-0">
 //                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 //                             <div className="flex items-center gap-4">
-//                                 <button onClick={() => router.push('/payroll')} className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-200 bg-gray-100 text-gray-600 transition-colors">
+//                                 <button onClick={() => router.push('/payroll')} className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-surface-4 bg-surface-3 text-fg-2 transition-colors">
 //                                     <ArrowLeft className="w-4 h-4" />
 //                                 </button>
 //                                 <div>
-//                                     <h1 className="text-2xl font-bold text-gray-900">Run Payroll</h1>
-//                                     <p className="text-sm text-gray-500 mt-1">Configure parameters for {MONTHS_FULL[month - 1]} {year}</p>
+//                                     <h1 className="text-2xl font-semibold text-fg">Run Payroll</h1>
+//                                     <p className="text-sm text-fg-muted mt-1">Configure parameters for {MONTHS_FULL[month - 1]} {year}</p>
 //                                 </div>
 //                             </div>
 //                         </div>
 //                         <div className='flex flex-col lg:flex-row gap-8 justify-between'>
 //                             <div className='w-full lg:w-[70%] flex flex-col gap-8'>
-//                                 <div className="bg-white rounded-md  p-6">
-//                                     <h2 className="text-base font-bold text-gray-900 mb-4">Period Selection</h2>
+//                                 <div className="bg-surface rounded-md  p-6">
+//                                     <h2 className="text-[15px]  font-medium text-fg mb-4">Period Selection</h2>
 //                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-lg">
 //                                         <div>
-//                                             <label className="block text-sm font-medium text-gray-700 mb-1.5">Month</label>
+//                                             <label className="block text-sm font-medium text-fg-2 mb-1.5">Month</label>
 //                                             <Select
 //                                                 value={String(month)}
 //                                                 onChange={val => setMonth(+val)}
@@ -910,7 +910,7 @@ export default function RunPayrollPage() {
 //                                             />
 //                                         </div>
 //                                         <div>
-//                                             <label className="block text-sm font-medium text-gray-700 mb-1.5">Year</label>
+//                                             <label className="block text-sm font-medium text-fg-2 mb-1.5">Year</label>
 //                                             <Select
 //                                                 value={String(year)}
 //                                                 onChange={val => setYear(+val)}
@@ -922,87 +922,87 @@ export default function RunPayrollPage() {
 //                                         </div>
 //                                     </div>
 //                                 </div>
-//                                 <div className="bg-white rounded-md  p-6">
-//                                     <h2 className="text-base font-bold text-gray-900 mb-4">Attendance Mode</h2>
+//                                 <div className="bg-surface rounded-md  p-6">
+//                                     <h2 className="text-[15px]  font-medium text-fg mb-4">Attendance Mode</h2>
 //                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
 //                                         {PAYROLL_MODES.map(m => (
-//                                             <label key={m.id} className={`relative flex flex-col p-4 rounded-xl border cursor-pointer transition-all ${mode === m.id ? 'border-brand-600 bg-brand-50 shadow-sm' : 'border-gray-200 hover:border-gray-300 bg-white hover:bg-gray-50'}`}>
+//                                             <label key={m.id} className={`relative flex flex-col p-4 rounded-xl border cursor-pointer transition-all ${mode === m.id ? 'border-brand-600 bg-brand-50 shadow-sm' : 'border-line hover:border-line-strong bg-surface hover:bg-surface-2'}`}>
 //                                                 <div className="flex items-center justify-between mb-2">
-//                                                     <span className={`text-sm font-bold ${mode === m.id ? 'text-brand-900' : 'text-gray-900'}`}>{m.label.split('—')[0]}</span>
-//                                                     <Input type="radio" name="mode" value={m.id} checked={mode === m.id} onChange={() => setMode(m.id as any)} className="w-4 h-4 text-brand-600 border-gray-300 focus:ring-brand-600" />
+//                                                     <span className={`text-sm font-semibold ${mode === m.id ? 'text-brand-900' : 'text-fg'}`}>{m.label.split('—')[0]}</span>
+//                                                     <Input type="radio" name="mode" value={m.id} checked={mode === m.id} onChange={() => setMode(m.id as any)} className="w-4 h-4 text-brand-600 border-line-strong focus:ring-brand-600" />
 //                                                 </div>
-//                                                 <p className={`text-xs ${mode === m.id ? 'text-brand-700' : 'text-gray-500'}`}>{m.desc}</p>
+//                                                 <p className={`text-xs ${mode === m.id ? 'text-brand-700' : 'text-fg-muted'}`}>{m.desc}</p>
 //                                             </label>
 //                                         ))}
 //                                     </div>
 //                                 </div>
-//                                 <div className="bg-white rounded-md p-6">
-//                                     <h2 className="text-base font-bold text-gray-900 mb-4">Attendance Data Source</h2>
+//                                 <div className="bg-surface rounded-md p-6">
+//                                     <h2 className="text-[15px]  font-medium text-fg mb-4">Attendance Data Source</h2>
 //                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
 //                                         {[
 //                                             { id: 'SYSTEM', label: 'System Attendance', icon: <Calendar className="w-5 h-5" />, desc: 'Use check-in/check-out records from the HR system' },
 //                                             { id: 'TRACKER', label: 'Watchme Tracker', icon: <Clock className="w-5 h-5" />, desc: 'Use work time data from Watchme tracker integration' }
 //                                         ].map((src: any) => (
-//                                             <label key={src.id} className={`relative flex gap-4 p-4 rounded-xl border cursor-pointer transition-all ${attendanceSource === src.id ? 'border-brand-600 bg-brand-50 shadow-sm' : 'border-gray-200 hover:border-gray-300 bg-white hover:bg-gray-50'}`}>
-//                                                 <Input type="radio" name="source" value={src.id} checked={attendanceSource === src.id} onChange={() => setAttendanceSource(src.id)} className="mt-1 w-4 h-4 text-brand-600 border-gray-300 focus:ring-brand-600" />
+//                                             <label key={src.id} className={`relative flex gap-4 p-4 rounded-xl border cursor-pointer transition-all ${attendanceSource === src.id ? 'border-brand-600 bg-brand-50 shadow-sm' : 'border-line hover:border-line-strong bg-surface hover:bg-surface-2'}`}>
+//                                                 <Input type="radio" name="source" value={src.id} checked={attendanceSource === src.id} onChange={() => setAttendanceSource(src.id)} className="mt-1 w-4 h-4 text-brand-600 border-line-strong focus:ring-brand-600" />
 //                                                 <div>
 //                                                     <div className="flex items-center gap-2 mb-1">
-//                                                         <div className={`${attendanceSource === src.id ? 'text-brand-600' : 'text-gray-400'}`}>{src.icon}</div>
-//                                                         <span className={`text-sm font-bold ${attendanceSource === src.id ? 'text-brand-900' : 'text-gray-900'}`}>{src.label}</span>
+//                                                         <div className={`${attendanceSource === src.id ? 'text-brand-600' : 'text-fg-subtle'}`}>{src.icon}</div>
+//                                                         <span className={`text-sm font-semibold ${attendanceSource === src.id ? 'text-brand-900' : 'text-fg'}`}>{src.label}</span>
 //                                                     </div>
-//                                                     <p className={`text-xs ${attendanceSource === src.id ? 'text-brand-700' : 'text-gray-500'}`}>{src.desc}</p>
+//                                                     <p className={`text-xs ${attendanceSource === src.id ? 'text-brand-700' : 'text-fg-muted'}`}>{src.desc}</p>
 //                                                 </div>
 //                                             </label>
 //                                         ))}
 //                                     </div>
 //                                 </div>
-//                                 <div className="bg-white rounded-md border border-gray-100 overflow-hidden flex flex-col">
-//                                     <div className="p-6 border-b border-gray-200">
+//                                 <div className="bg-surface rounded-md border border-line overflow-hidden flex flex-col">
+//                                     <div className="p-6 border-b border-line">
 //                                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 //                                             <div>
-//                                                 <h2 className="text-base font-bold text-gray-900">Employee Selection</h2>
-//                                                 <p className="text-xs text-gray-500 mt-1">Select the employees to include in this payroll run.</p>
+//                                                 <h2 className="text-[15px]  font-medium text-fg">Employee Selection</h2>
+//                                                 <p className="text-xs text-fg-muted mt-1">Select the employees to include in this payroll run.</p>
 //                                             </div>
 //                                             <div className="relative w-full sm:w-72">
-//                                                 <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+//                                                 <Search className="w-4 h-4 text-fg-subtle absolute left-3 top-2.5" />
 //                                                 <input
 //                                                     type="text"
 //                                                     placeholder="Search Name, Dept, ID..."
-//                                                     className="pl-9 text-sm py-2 w-full bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600 outline-none transition-shadow"
+//                                                     className="pl-9 text-sm py-2 w-full bg-surface border border-line-strong rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600 outline-none transition-shadow"
 //                                                     value={searchQuery}
 //                                                     onChange={e => setSearchQuery(e.target.value)}
 //                                                 />
 //                                             </div>
 //                                         </div>
 //                                     </div>
-//                                     <div className="max-h-[400px] overflow-auto relative border-b border-gray-200">
+//                                     <div className="max-h-[400px] overflow-auto relative border-b border-line">
 //                                         <table className="w-full min-w-[700px] text-left border-collapse">
-//                                             <thead className="sticky top-0 z-10 bg-gray-50 shadow-sm">
+//                                             <thead className="sticky top-0 z-10 bg-surface-2 shadow-sm">
 //                                                 <tr>
 //                                                     <th className="p-4 w-12 text-center">
 //                                                         <Input
 //                                                             type="checkbox"
 //                                                             checked={isAllSelected && filteredEmployees.length > 0}
 //                                                             onChange={toggleAll}
-//                                                             className="w-4 h-4 rounded text-brand-600 focus:ring-brand-600 border-gray-300"
+//                                                             className="w-4 h-4 rounded text-brand-600 focus:ring-brand-600 border-line-strong"
 //                                                         />
 //                                                     </th>
-//                                                     <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Employee</th>
-//                                                     <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">ID</th>
-//                                                     <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Department</th>
-//                                                     <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+//                                                     <th className="p-4 text-xs font-semibold text-fg-muted uppercase tracking-wider">Employee</th>
+//                                                     <th className="p-4 text-xs font-semibold text-fg-muted uppercase tracking-wider">ID</th>
+//                                                     <th className="p-4 text-xs font-semibold text-fg-muted uppercase tracking-wider">Department</th>
+//                                                     <th className="p-4 text-xs font-semibold text-fg-muted uppercase tracking-wider">Status</th>
 //                                                 </tr>
 //                                             </thead>
-//                                             <tbody className="divide-y divide-gray-100">
+//                                             <tbody className="divide-y divide-line">
 //                                                 {filteredEmployees.length === 0 ? (
-//                                                     <tr><td colSpan={5} className="p-8 text-center text-gray-500 text-sm">No employees found matching "{searchQuery}"</td></tr>
+//                                                     <tr><td colSpan={5} className="p-8 text-center text-fg-muted text-sm">No employees found matching "{searchQuery}"</td></tr>
 //                                                 ) : (
 //                                                     filteredEmployees.map((emp: any) => {
 //                                                         const isSelected = selectedEmployeeIds.has(emp.id);
 //                                                         return (
 //                                                             <tr
 //                                                                 key={emp.id}
-//                                                                 className={`hover:bg-gray-50 transition-colors cursor-pointer ${isSelected ? 'bg-brand-50/30' : ''}`}
+//                                                                 className={`hover:bg-surface-2 transition-colors cursor-pointer ${isSelected ? 'bg-brand-50/30' : ''}`}
 //                                                                 onClick={() => toggleEmployee(emp.id)}
 //                                                             >
 //                                                                 <td className="p-4 text-center">
@@ -1010,25 +1010,25 @@ export default function RunPayrollPage() {
 //                                                                         type="checkbox"
 //                                                                         checked={isSelected}
 //                                                                         onChange={() => { }}
-//                                                                         className="w-4 h-4 rounded text-brand-600 focus:ring-brand-600 border-gray-300 pointer-events-none"
+//                                                                         className="w-4 h-4 rounded text-brand-600 focus:ring-brand-600 border-line-strong pointer-events-none"
 //                                                                     />
 //                                                                 </td>
 //                                                                 <td className="p-4">
 //                                                                     <div className="flex items-center gap-3">
-//                                                                         <img src={emp.profilePhoto || `https://ui-avatars.com/api/?name=${emp.firstName}+${emp.lastName}&background=f3f4f6&color=4b5563`} className="w-8 h-8 rounded-full border border-gray-200 object-cover" alt="" />
+//                                                                         <img src={emp.profilePhoto || `https://ui-avatars.com/api/?name=${emp.firstName}+${emp.lastName}&background=f3f4f6&color=4b5563`} className="w-8 h-8 rounded-full border border-line object-cover" alt="" />
 //                                                                         <div>
-//                                                                             <p className="text-sm font-semibold text-gray-900">{emp.firstName} {emp.lastName}</p>
-//                                                                             <p className="text-xs text-gray-500">{emp.employmentType}</p>
+//                                                                             <p className="text-sm font-semibold text-fg">{emp.firstName} {emp.lastName}</p>
+//                                                                             <p className="text-xs text-fg-muted">{emp.employmentType}</p>
 //                                                                         </div>
 //                                                                     </div>
 //                                                                 </td>
-//                                                                 <td className="p-4 text-sm text-gray-600 font-mono">{emp.employeeCode || emp.employeeId || '-'}</td>
-//                                                                 <td className="p-4 text-sm text-gray-600">{emp.department?.name || '-'}</td>
+//                                                                 <td className="p-4 text-sm text-fg-2 font-mono">{emp.employeeCode || emp.employeeId || '-'}</td>
+//                                                                 <td className="p-4 text-sm text-fg-2">{emp.department?.name || '-'}</td>
 //                                                                 <td className="p-4">
 //                                                                     {isSelected ? (
 //                                                                         <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-emerald-100 text-emerald-700">Included</span>
 //                                                                     ) : (
-//                                                                         <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-600">Excluded</span>
+//                                                                         <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-surface-3 text-fg-2">Excluded</span>
 //                                                                     )}
 //                                                                 </td>
 //                                                             </tr>
@@ -1038,27 +1038,27 @@ export default function RunPayrollPage() {
 //                                             </tbody>
 //                                         </table>
 //                                     </div>
-//                                     <div className="p-4 border-t border-gray-200 bg-gray-50 flex items-center justify-between text-sm">
-//                                         <span className="text-gray-500 font-medium">Selected <span className="text-gray-900 font-bold">{selectedEmployeeIds.size}</span> out of {employees.length} employees</span>
+//                                     <div className="p-4 border-t border-line bg-surface-2 flex items-center justify-between text-sm">
+//                                         <span className="text-fg-muted font-medium">Selected <span className="text-fg font-semibold">{selectedEmployeeIds.size}</span> out of {employees.length} employees</span>
 //                                     </div>
 //                                 </div>
-//                                 <div className="bg-white rounded-md p-6">
-//                                     <h2 className="text-base font-bold text-gray-900 mb-6">Overrides & Exceptions</h2>
+//                                 <div className="bg-surface rounded-md p-6">
+//                                     <h2 className="text-[15px]  font-medium text-fg mb-6">Overrides & Exceptions</h2>
 //                                     <div className="space-y-4 max-w-3xl">
-//                                         <div className="flex items-center justify-between py-3 border-b border-gray-100">
+//                                         <div className="flex items-center justify-between py-3 border-b border-line">
 //                                             <div>
-//                                                 <h3 className="text-sm font-semibold text-gray-900">Exempt from Late Arrival Deduction</h3>
-//                                                 <p className="text-xs text-gray-500 mt-1">Select employees who should not face deductions for arriving late.</p>
+//                                                 <h3 className="text-[15px]  font-medium text-fg">Exempt from Late Arrival Deduction</h3>
+//                                                 <p className="text-xs text-fg-muted mt-1">Select employees who should not face deductions for arriving late.</p>
 //                                             </div>
 //                                             <label className="relative inline-flex items-center cursor-pointer">
 //                                                 <input type="checkbox" className="sr-only peer" checked={showLateArrivalToggle} onChange={e => setShowLateArrivalToggle(e.target.checked)} />
-//                                                 <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+//                                                 <div className="w-11 h-6 bg-surface-4 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
 //                                             </label>
 //                                         </div>
 //                                         {showLateArrivalToggle && (
 //                                             <div className="pl-4 border-l-2 border-brand-100 py-2 flex items-center justify-between">
 //                                                 <div className="text-sm">
-//                                                     <span className="font-bold text-gray-900">{exemptLateArrivalIds.length}</span> <span className="text-gray-500">employees selected</span>
+//                                                     <span className="font-semibold text-fg">{exemptLateArrivalIds.length}</span> <span className="text-fg-muted">employees selected</span>
 //                                                 </div>
 //                                                 <button
 //                                                     onClick={() => setActiveModal('late')}
@@ -1068,20 +1068,20 @@ export default function RunPayrollPage() {
 //                                                 </button>
 //                                             </div>
 //                                         )}
-//                                         <div className="flex items-center justify-between py-3 border-b border-gray-100">
+//                                         <div className="flex items-center justify-between py-3 border-b border-line">
 //                                             <div>
-//                                                 <h3 className="text-sm font-semibold text-gray-900">Exempt from Min-hours Deduction</h3>
-//                                                 <p className="text-xs text-gray-500 mt-1">Select employees who should not face deductions for short working hours.</p>
+//                                                 <h3 className="text-[15px]  font-medium text-fg">Exempt from Min-hours Deduction</h3>
+//                                                 <p className="text-xs text-fg-muted mt-1">Select employees who should not face deductions for short working hours.</p>
 //                                             </div>
 //                                             <label className="relative inline-flex items-center cursor-pointer">
 //                                                 <input type="checkbox" className="sr-only peer" checked={showMinHoursToggle} onChange={e => setShowMinHoursToggle(e.target.checked)} />
-//                                                 <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+//                                                 <div className="w-11 h-6 bg-surface-4 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
 //                                             </label>
 //                                         </div>
 //                                         {showMinHoursToggle && (
 //                                             <div className="pl-4 border-l-2 border-brand-100 py-2 flex items-center justify-between">
 //                                                 <div className="text-sm">
-//                                                     <span className="font-bold text-gray-900">{exemptMinHoursIds.length}</span> <span className="text-gray-500">employees selected</span>
+//                                                     <span className="font-semibold text-fg">{exemptMinHoursIds.length}</span> <span className="text-fg-muted">employees selected</span>
 //                                                 </div>
 //                                                 <button
 //                                                     onClick={() => setActiveModal('minHours')}
@@ -1095,9 +1095,9 @@ export default function RunPayrollPage() {
 //                                 </div>
 //                             </div>
 //                             <div className="w-full lg:w-[30%] flex flex-col gap-8">
-//                                 <div className="bg-white rounded-md p-6">
-//                                     <h2 className="text-base font-bold text-gray-900 mb-2">Pre-Payroll Checklist</h2>
-//                                     <p className="text-sm text-gray-500 mb-6">Run the automated pre-check to verify all modules before payroll.</p>
+//                                 <div className="bg-surface rounded-md p-6">
+//                                     <h2 className="text-[15px]  font-medium text-fg mb-2">Pre-Payroll Checklist</h2>
+//                                     <p className="text-sm text-fg-muted mb-6">Run the automated pre-check to verify all modules before payroll.</p>
 //                                     <Button
 //                                         label={(preCheckMutation.isPending || isChecking) ? 'Running Checks...' : 'Run Global Pre-Check'}
 //                                         onClick={() => preCheckMutation.mutate()}
@@ -1125,14 +1125,14 @@ export default function RunPayrollPage() {
 //                                                         )}
 //                                                     </div>
 //                                                     <div>
-//                                                         <span className={`text-sm font-medium ${status === 'WAITING' ? 'text-gray-400' :
+//                                                         <span className={`text-sm font-medium ${status === 'WAITING' ? 'text-fg-subtle' :
 //                                                             status === 'CHECKING' ? 'text-brand-700' :
-//                                                                 result?.status === 'SUCCESS' ? 'text-gray-900' :
+//                                                                 result?.status === 'SUCCESS' ? 'text-fg' :
 //                                                                     result?.status === 'WARNING' ? 'text-amber-700' : 'text-red-700'
 //                                                             }`}>
 //                                                             {key.charAt(0).toUpperCase() + key.slice(1)} Check
 //                                                         </span>
-//                                                         <p className="text-xs text-gray-500 mt-0.5">
+//                                                         <p className="text-xs text-fg-muted mt-0.5">
 //                                                             {status === 'WAITING' ? 'Pending verification' :
 //                                                                 status === 'CHECKING' ? 'Verifying records...' :
 //                                                                     result?.message}
@@ -1169,8 +1169,8 @@ export default function RunPayrollPage() {
 //                                 </div>
 //                             </div>
 //                         </div>
-//                         <div className="mt-8 pt-8 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-end gap-4">
-//                             <button onClick={() => router.push('/payroll')} className="w-full sm:w-auto text-center text-sm font-medium text-gray-700 hover:text-gray-900 px-6 py-2.5 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 transition-colors">
+//                         <div className="mt-8 pt-8 border-t border-line flex flex-col sm:flex-row items-center justify-end gap-4">
+//                             <button onClick={() => router.push('/payroll')} className="w-full sm:w-auto text-center text-sm font-medium text-fg-2 hover:text-fg px-6 py-2.5 bg-surface border border-line-strong rounded-lg shadow-sm hover:bg-surface-2 transition-colors">
 //                                 Cancel
 //                             </button>
 //                             <button

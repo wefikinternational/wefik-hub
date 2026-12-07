@@ -105,17 +105,17 @@ export default function LeaveStatsOverview() {
             {/* Top 4 Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* Total Requests Card */}
-                <div className="bg-[#f5f7ff] rounded-md p-4 border border-indigo-100/60 flex items-center justify-between">
+                <div className="bg-brand-50 rounded-md p-4 border border-indigo-100/60 flex items-center justify-between">
                     <div>
-                        <span className="text-xs font-semibold text-gray-500">Total Requests</span>
+                        <span className="text-xs font-semibold text-fg-muted">Total Requests</span>
                         <div className="flex items-baseline gap-2 mt-1">
-                            <span className="text-2xl font-extrabold text-gray-900">{totalRequests}</span>
-                            <span className={`inline-flex items-center text-xs font-bold ${totalTrend.isUp ? 'text-emerald-600' : 'text-red-600'}`}>
+                            <span className="text-2xl font-semibold text-fg">{totalRequests}</span>
+                            <span className={`inline-flex items-center text-xs font-semibold ${totalTrend.isUp ? 'text-emerald-600' : 'text-red-600'}`}>
                                 {totalTrend.isUp ? <TrendingUp className="w-3 h-3 mr-0.5" /> : <TrendingDown className="w-3 h-3 mr-0.5" />}
                                 {totalTrend.text}
                             </span>
                         </div>
-                        <span className="text-[11px] text-gray-400 mt-1 block">vs. last month</span>
+                        <span className="text-[11px] text-fg-subtle mt-1 block">vs. last month</span>
                     </div>
                     <div className="w-11 h-11 rounded-lg bg-indigo-100/80 text-indigo-600 flex items-center justify-center shrink-0">
                         <Calendar className="w-5 h-5" />
@@ -123,17 +123,17 @@ export default function LeaveStatsOverview() {
                 </div>
 
                 {/* Approved Card */}
-                <div className="bg-[#f0faf5] rounded-md p-4 border border-emerald-100/60 flex items-center justify-between">
+                <div className="bg-emerald-50 rounded-md p-4 border border-emerald-100/60 flex items-center justify-between">
                     <div>
-                        <span className="text-xs font-semibold text-gray-500">Approved</span>
+                        <span className="text-xs font-semibold text-fg-muted">Approved</span>
                         <div className="flex items-baseline gap-2 mt-1">
-                            <span className="text-2xl font-extrabold text-gray-900">{approvedCount}</span>
-                            <span className={`inline-flex items-center text-xs font-bold ${approvedTrend.isUp ? 'text-emerald-600' : 'text-red-600'}`}>
+                            <span className="text-2xl font-semibold text-fg">{approvedCount}</span>
+                            <span className={`inline-flex items-center text-xs font-semibold ${approvedTrend.isUp ? 'text-emerald-600' : 'text-red-600'}`}>
                                 {approvedTrend.isUp ? <TrendingUp className="w-3 h-3 mr-0.5" /> : <TrendingDown className="w-3 h-3 mr-0.5" />}
                                 {approvedTrend.text}
                             </span>
                         </div>
-                        <span className="text-[11px] text-gray-400 mt-1 block">{approvedPct}% of total</span>
+                        <span className="text-[11px] text-fg-subtle mt-1 block">{approvedPct}% of total</span>
                     </div>
                     <div className="w-11 h-11 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
                         <Check className="w-5 h-5 stroke-[2.5]" />
@@ -141,17 +141,17 @@ export default function LeaveStatsOverview() {
                 </div>
 
                 {/* Pending Card */}
-                <div className="bg-[#fffbf0] rounded-md p-4 border border-amber-100/60 flex items-center justify-between">
+                <div className="bg-amber-50 rounded-md p-4 border border-amber-100/60 flex items-center justify-between">
                     <div>
-                        <span className="text-xs font-semibold text-gray-500">Pending</span>
+                        <span className="text-xs font-semibold text-fg-muted">Pending</span>
                         <div className="flex items-baseline gap-2 mt-1">
-                            <span className="text-2xl font-extrabold text-gray-900">{pendingCount}</span>
-                            <span className={`inline-flex items-center text-xs font-bold ${pendingTrend.isUp ? 'text-emerald-600' : 'text-red-600'}`}>
+                            <span className="text-2xl font-semibold text-fg">{pendingCount}</span>
+                            <span className={`inline-flex items-center text-xs font-semibold ${pendingTrend.isUp ? 'text-emerald-600' : 'text-red-600'}`}>
                                 {pendingTrend.isUp ? <TrendingUp className="w-3 h-3 mr-0.5" /> : <TrendingDown className="w-3 h-3 mr-0.5" />}
                                 {pendingTrend.text}
                             </span>
                         </div>
-                        <span className="text-[11px] text-gray-400 mt-1 block">{pendingPct}% of total</span>
+                        <span className="text-[11px] text-fg-subtle mt-1 block">{pendingPct}% of total</span>
                     </div>
                     <div className="w-11 h-11 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
                         <Clock className="w-5 h-5" />
@@ -159,17 +159,17 @@ export default function LeaveStatsOverview() {
                 </div>
 
                 {/* Rejected Card */}
-                <div className="bg-[#fff5f5] rounded-md p-4 border border-red-100/60 flex items-center justify-between">
+                <div className="bg-red-50 rounded-md p-4 border border-red-100/60 flex items-center justify-between">
                     <div>
-                        <span className="text-xs font-semibold text-gray-500">Rejected</span>
+                        <span className="text-xs font-semibold text-fg-muted">Rejected</span>
                         <div className="flex items-baseline gap-2 mt-1">
-                            <span className="text-2xl font-extrabold text-gray-900">{rejectedCount}</span>
-                            <span className={`inline-flex items-center text-xs font-bold ${rejectedTrend.isUp ? 'text-emerald-600' : 'text-red-600'}`}>
+                            <span className="text-2xl font-semibold text-fg">{rejectedCount}</span>
+                            <span className={`inline-flex items-center text-xs font-semibold ${rejectedTrend.isUp ? 'text-emerald-600' : 'text-red-600'}`}>
                                 {rejectedTrend.isUp ? <TrendingUp className="w-3 h-3 mr-0.5" /> : <TrendingDown className="w-3 h-3 mr-0.5" />}
                                 {rejectedTrend.text}
                             </span>
                         </div>
-                        <span className="text-[11px] text-gray-400 mt-1 block">{rejectedPct}% of total</span>
+                        <span className="text-[11px] text-fg-subtle mt-1 block">{rejectedPct}% of total</span>
                     </div>
                     <div className="w-11 h-11 rounded-full bg-red-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
                         <X className="w-5 h-5 stroke-[2.5]" />
@@ -180,19 +180,19 @@ export default function LeaveStatsOverview() {
             {/* Bottom 3 Analytics Cards */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 {/* Donut Chart Card - Leave Type */}
-                <div className="lg:col-span-5 bg-white rounded-md p-5 border border-gray-100 flex flex-col justify-between">
+                <div className="lg:col-span-5 bg-surface rounded-md p-5 border border-line flex flex-col justify-between">
                     <div>
                         <div className="flex items-center gap-2 mb-3">
                             <span className="w-1.5 h-4 bg-brand-600 rounded-full" />
-                            <h3 className="text-sm font-bold text-gray-900">Leave Type</h3>
+                            <h3 className="text-[15px]  font-medium text-fg">Leave Type</h3>
                         </div>
 
                         <div className="flex items-center justify-between gap-4">
                             {/* Donut Ring */}
                             <div className="w-32 h-32 relative shrink-0">
                                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                                    <span className="text-xl font-extrabold text-gray-900 leading-none">{totalRequests}</span>
-                                    <span className="text-[10px] text-gray-400 font-medium mt-0.5">Total Requests</span>
+                                    <span className="text-xl font-semibold text-fg leading-none">{totalRequests}</span>
+                                    <span className="text-[10px] text-fg-subtle font-medium mt-0.5">Total Requests</span>
                                 </div>
                                 <ResponsiveContainer width="100%" height="100%">
                                     <PieChart>
@@ -221,11 +221,11 @@ export default function LeaveStatsOverview() {
                                     <div key={idx} className="flex items-center justify-between text-xs">
                                         <div className="flex items-center gap-2 truncate max-w-[120px]">
                                             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-                                            <span className="text-gray-700 font-medium truncate" title={item.name}>{item.name}</span>
+                                            <span className="text-fg-2 font-medium truncate" title={item.name}>{item.name}</span>
                                         </div>
                                         <div className="flex items-center gap-3 shrink-0">
-                                            <span className="font-bold text-gray-900">{item.value}</span>
-                                            <span className="text-gray-400 w-7 text-right text-[11px]">{item.pct}%</span>
+                                            <span className="font-semibold text-fg">{item.value}</span>
+                                            <span className="text-fg-subtle w-7 text-right text-[11px]">{item.pct}%</span>
                                         </div>
                                     </div>
                                 ))}
@@ -234,7 +234,7 @@ export default function LeaveStatsOverview() {
                     </div>
 
                     {extraTypesCount > 0 && (
-                        <div className="mt-3 pt-2 border-t border-gray-50">
+                        <div className="mt-3 pt-2 border-t border-line">
                             <Link
                                 href="/leaves/policies"
                                 className="text-xs font-semibold text-brand-600 hover:text-brand-800 cursor-pointer"
@@ -246,26 +246,26 @@ export default function LeaveStatsOverview() {
                 </div>
 
                 {/* Top 5 Leave Types List */}
-                <div className="lg:col-span-4 bg-white rounded-md p-5 border border-gray-100 flex flex-col justify-between">
+                <div className="lg:col-span-4 bg-surface rounded-md p-5 border border-line flex flex-col justify-between">
                     <div>
-                        <h3 className="text-sm font-bold text-gray-900 mb-3">Top 5 Leave Types</h3>
+                        <h3 className="text-[15px]  font-medium text-fg mb-3">Top 5 Leave Types</h3>
                         <div className="space-y-2.5">
                             {top5Types.map((item, idx) => (
                                 <div key={idx} className="flex items-center justify-between text-xs">
                                     <div className="flex items-center gap-2 truncate max-w-[130px]">
                                         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-                                        <span className="text-gray-700 font-medium truncate" title={item.name}>{item.name}</span>
+                                        <span className="text-fg-2 font-medium truncate" title={item.name}>{item.name}</span>
                                     </div>
                                     <div className="flex items-center gap-4 shrink-0">
-                                        <span className="font-bold text-gray-900">{item.value}</span>
-                                        <span className="text-gray-400 w-8 text-right text-[11px]">{item.pct}%</span>
+                                        <span className="font-semibold text-fg">{item.value}</span>
+                                        <span className="text-fg-subtle w-8 text-right text-[11px]">{item.pct}%</span>
                                     </div>
                                 </div>
                             ))}
                         </div>
                     </div>
 
-                    <div className="mt-3 pt-2 border-t border-gray-50">
+                    <div className="mt-3 pt-2 border-t border-line">
                         <Link
                             href="/leaves/policies"
                             className="text-xs font-semibold text-brand-600 hover:text-brand-800 inline-flex items-center gap-1 cursor-pointer"
@@ -276,12 +276,12 @@ export default function LeaveStatsOverview() {
                 </div>
 
                 {/* All Leave Types Promo Card */}
-                <div className="lg:col-span-3 bg-[#f5f6ff] border border-indigo-100/90 rounded-md p-5 relative overflow-hidden flex flex-col justify-between">
+                <div className="lg:col-span-3 bg-brand-50 border border-indigo-100/90 rounded-md p-5 relative overflow-hidden flex flex-col justify-between">
                     <div>
                         <div className="w-10 h-10 rounded-md bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3">
                             <List className="w-5 h-5" />
                         </div>
-                        <h3 className="text-sm font-bold text-indigo-900">All Leave Types</h3>
+                        <h3 className="text-sm font-semibold text-indigo-900">All Leave Types</h3>
                         <p className="text-xs text-indigo-700/80 mt-1.5 leading-relaxed">
                             View complete breakdown of leave types with request counts and percentage.
                         </p>
@@ -290,7 +290,7 @@ export default function LeaveStatsOverview() {
                     <div className="mt-4 z-10">
                         <Link
                             href="/leaves/policies"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-indigo-200 text-indigo-600 rounded-lg text-xs font-bold hover:bg-indigo-50 transition-colors shadow-2xs cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface border border-indigo-200 text-indigo-600 rounded-lg text-xs font-semibold hover:bg-indigo-50 transition-colors shadow-2xs cursor-pointer"
                         >
                             View All <ArrowRight className="w-3 h-3" />
                         </Link>

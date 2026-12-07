@@ -41,16 +41,16 @@ export default function InventoryAssignedSection({ items }: { items?: any[] }) {
     if (!items || items.length === 0) return null;
     return (
         <div className="mt-6">
-            <div className="flex items-center gap-2 border-b border-gray-100 pb-2 mb-3">
-                <Package className="w-4 h-4 text-gray-400" />
-                <h4 className="text-xs font-bold text-gray-500 uppercase tracking-widest">From the asset inventory</h4>
+            <div className="flex items-center gap-2 border-b border-line pb-2 mb-3">
+                <Package className="w-4 h-4 text-fg-subtle" />
+                <h4 className="text-xs font-semibold text-fg-muted uppercase tracking-widest">From the asset inventory</h4>
             </div>
             <div className="space-y-3">
                 {items.map((a) => (
-                    <div key={a.key} className="border border-gray-100 rounded-lg p-4 bg-gray-50/30">
+                    <div key={a.key} className="border border-line rounded-lg p-4 bg-surface-2/30">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                            <p className="font-semibold text-gray-900">
-                                {a.name} {a.tagNo && <span className="text-xs font-normal text-gray-400 ml-1">{a.tagNo}</span>}
+                            <p className="font-semibold text-fg">
+                                {a.name} {a.tagNo && <span className="text-xs font-normal text-fg-subtle ml-1">{a.tagNo}</span>}
                             </p>
                             {a.returnedOn ? (
                                 <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
@@ -61,10 +61,10 @@ export default function InventoryAssignedSection({ items }: { items?: any[] }) {
                             )}
                         </div>
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-2 text-sm">
-                            <div><p className="text-xs text-gray-500">Category</p><p className="text-gray-900">{a.category || '—'}</p></div>
-                            <div><p className="text-xs text-gray-500">Serial / ID no.</p><p className="text-gray-900">{a.serialNo || '—'}</p></div>
-                            <div><p className="text-xs text-gray-500">Issued on</p><p className="text-gray-900">{showDate(a.issuedOn)}</p></div>
-                            <div><p className="text-xs text-gray-500">Condition</p><p className="text-gray-900">{a.condition || '—'}</p></div>
+                            <div><p className="text-xs text-fg-muted">Category</p><p className="text-fg">{a.category || '—'}</p></div>
+                            <div><p className="text-xs text-fg-muted">Serial / ID no.</p><p className="text-fg">{a.serialNo || '—'}</p></div>
+                            <div><p className="text-xs text-fg-muted">Issued on</p><p className="text-fg">{showDate(a.issuedOn)}</p></div>
+                            <div><p className="text-xs text-fg-muted">Condition</p><p className="text-fg">{a.condition || '—'}</p></div>
                         </div>
                     </div>
                 ))}

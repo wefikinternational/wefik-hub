@@ -1,9 +1,11 @@
 import { Loader2 } from "lucide-react"
+import { buttonClasses, ButtonVariant, ButtonSize } from "@/components/ui/primitives"
 
-export const Button = ({ type = "button", form, loading = false, disabled = false, onClick, label, icon, className, ...props }: { type?: "button" | "submit" | "reset", form?: string, loading?: boolean, disabled?: boolean, onClick?: () => void, label: string, icon?: any, className?: string, }) => {
+/** Labelled button used across the app. `variant` defaults to the primary (accent) style. */
+export const Button = ({ type = "button", form, loading = false, disabled = false, onClick, label, icon, className, variant = 'primary', size = 'md' }: { type?: "button" | "submit" | "reset", form?: string, loading?: boolean, disabled?: boolean, onClick?: () => void, label: string, icon?: any, className?: string, variant?: ButtonVariant, size?: ButtonSize }) => {
     return (
         <button type={type} form={form} disabled={disabled || loading} onClick={onClick}
-            className={`flex items-center justify-center cursor-pointer gap-2 bg-brand-600 hover:bg-brand-700 text-sm font-semibold px-4 py-2 rounded-md transition-colors ${className} ${loading ? "cursor-not-allowed" : ""}`}>
+            className={`${buttonClasses(variant, size)} ${className ?? ''} ${loading ? "cursor-wait" : ""}`}>
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>
                 {icon}
             </>}

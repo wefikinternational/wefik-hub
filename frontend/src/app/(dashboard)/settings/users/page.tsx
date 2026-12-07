@@ -15,7 +15,7 @@ const SYSTEM_ROLE_COLORS: Record<string, string> = {
     ORG_ADMIN: 'bg-violet-100 text-violet-700 border-violet-200',
     HR_MANAGER: 'bg-blue-100 text-blue-700 border-blue-200',
     REPORTING_MANAGER: 'bg-amber-100 text-amber-700 border-amber-200',
-    EMPLOYEE: 'bg-gray-100 text-gray-600 border-gray-200',
+    EMPLOYEE: 'bg-surface-3 text-fg-2 border-line',
 };
 
 function RoleSelector({ user, onAssign, isSaving, options }: { user: any; onAssign: (userId: string, role: string) => void; isSaving?: boolean; options: any[] }) {
@@ -104,7 +104,7 @@ export default function UsersAccessPage() {
     });
 
     return (
-        <div className="min-h-screen bg-gray-50/50 pb-10">
+        <div className="min-h-screen bg-surface-2/50 pb-10">
             <Topbar title="Users & Access" breadcrumb={['Settings']} />
 
             <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
@@ -112,35 +112,35 @@ export default function UsersAccessPage() {
                 {/* Header Section */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-2xl font-black text-gray-900 tracking-tight">Access Management</h1>
-                        <p className="text-sm text-gray-500 mt-1">
+                        <h1 className="text-2xl font-semibold text-fg tracking-tight">Access Management</h1>
+                        <p className="text-sm text-fg-muted mt-1">
                             Assign System Roles to users to define their core access permissions.
                         </p>
                     </div>
                     <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
                         <div className="relative w-full sm:w-64">
-                            <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
+                            <Search className="w-4 h-4 absolute left-3 top-2.5 text-fg-subtle" />
                             <input
                                 type="text"
                                 placeholder="Search users..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-md text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 bg-white"
+                                className="w-full pl-9 pr-3 py-2 border border-line rounded-md text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 bg-surface"
                             />
                         </div>
                     </div>
                 </div>
 
                 {isPlanError ? (
-                    <div className="bg-white rounded-xl border border-gray-200 p-2">
+                    <div className="bg-surface rounded-xl border border-line p-2">
                         <UpgradeGate message={planErrorMsg} feature="Users & Access (RBAC)" requiredPlan="ENTERPRISE" />
                     </div>
                 ) : isLoading ? (
-                    <div className="space-y-3">{[...Array(5)].map((_, i) => <div key={i} className="h-16 bg-gray-200 rounded-xl animate-pulse" />)}</div>
+                    <div className="space-y-3">{[...Array(5)].map((_, i) => <div key={i} className="h-16 bg-surface-4 rounded-xl animate-pulse" />)}</div>
                 ) : (
-                    <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto lg:overflow-visible">
+                    <div className="bg-surface rounded-xl border border-line overflow-x-auto lg:overflow-visible">
                         <div className="min-w-[950px]">
-                            <div className="grid grid-cols-[40px_350px_150px_250px_1fr] gap-x-6 px-6 py-4 bg-gray-50/80 border-b border-gray-100 text-[11px] font-bold text-gray-500 uppercase tracking-wider rounded-t-xl">
+                            <div className="grid grid-cols-[40px_350px_150px_250px_1fr] gap-x-6 px-6 py-4 bg-surface-2/80 border-b border-line text-[11px] font-semibold text-fg-muted uppercase tracking-wider rounded-t-xl">
                                 <span>User</span>
                                 <span></span>
                                 <span>Role</span>
@@ -149,18 +149,18 @@ export default function UsersAccessPage() {
                             </div>
 
                             {sortedGroups.map(([role, groupUsers]: any, idx) => (
-                                <div key={role} className={`${idx > 0 ? 'border-t-4 border-gray-50' : ''}`}>
-                                    <div className="px-6 py-3 bg-white border-b border-gray-100 flex items-center gap-2 sticky top-0 z-10 backdrop-blur-sm bg-white/90">
-                                        <Key className="w-4 h-4 text-gray-400" />
-                                        <span className="text-xs font-black text-gray-700 tracking-wide">
+                                <div key={role} className={`${idx > 0 ? 'border-t-4 border-line' : ''}`}>
+                                    <div className="px-6 py-3 bg-surface border-b border-line flex items-center gap-2 sticky top-0 z-10 backdrop-blur-sm bg-surface/90">
+                                        <Key className="w-4 h-4 text-fg-subtle" />
+                                        <span className="text-xs font-semibold text-fg-2 tracking-wide">
                                             {role.replace('_', ' ')}
                                         </span>
-                                        <span className="bg-gray-100 text-gray-500 text-[10px] font-bold px-2 py-0.5 rounded-full ml-2">
+                                        <span className="bg-surface-3 text-fg-muted text-[10px] font-semibold px-2 py-0.5 rounded-full ml-2">
                                             {groupUsers.length}
                                         </span>
                                     </div>
 
-                                    <div className="divide-y divide-gray-50">
+                                    <div className="divide-y divide-line">
                                         {groupUsers.map((user: any) => (
                                             <div key={user.id} className="grid grid-cols-[40px_350px_150px_250px_1fr] gap-x-6 items-center px-6 py-4 hover:bg-brand-50/30 transition-colors group">
                                                 <div className="relative">
@@ -169,12 +169,12 @@ export default function UsersAccessPage() {
                                                 </div>
 
                                                 <div className="min-w-0 pr-4">
-                                                    <p className="text-sm font-bold text-gray-900 truncate group-hover:text-brand-700 transition-colors">{user.name}</p>
-                                                    <p className="text-xs text-gray-500 truncate mt-0.5">{user.email}</p>
+                                                    <p className="text-sm font-semibold text-fg truncate group-hover:text-brand-700 transition-colors">{user.name}</p>
+                                                    <p className="text-xs text-fg-muted truncate mt-0.5">{user.email}</p>
                                                 </div>
 
                                                 <div className="flex items-center">
-                                                    <span className={`text-[10px] font-bold px-2.5 py-1 rounded-md border whitespace-nowrap ${SYSTEM_ROLE_COLORS[user.role] ?? 'bg-gray-100 text-gray-500 border-gray-200'}`}>
+                                                    <span className={`text-[10px] font-semibold px-2.5 py-1 rounded-md border whitespace-nowrap ${SYSTEM_ROLE_COLORS[user.role] ?? 'bg-surface-3 text-fg-muted border-line'}`}>
                                                         {user.role.replace('_', ' ')}
                                                     </span>
                                                 </div>
@@ -187,7 +187,7 @@ export default function UsersAccessPage() {
                                                 </div>
 
                                                 <div className="text-right">
-                                                    <span className="text-xs font-medium text-gray-500 whitespace-nowrap">
+                                                    <span className="text-xs font-medium text-fg-muted whitespace-nowrap">
                                                         {user.lastLoginAt ? format(new Date(user.lastLoginAt), 'dd MMM yyyy') : 'Never'}
                                                     </span>
                                                 </div>
@@ -198,12 +198,12 @@ export default function UsersAccessPage() {
                             ))}
 
                             {users.length === 0 && (
-                                <div className="py-16 text-center bg-gray-50/50">
-                                    <div className="w-16 h-16 bg-white rounded-2xl shadow-sm border border-gray-100 flex items-center justify-center mx-auto mb-4">
-                                        <Shield className="w-8 h-8 text-gray-300" />
+                                <div className="py-16 text-center bg-surface-2/50">
+                                    <div className="w-16 h-16 bg-surface rounded-2xl shadow-sm border border-line flex items-center justify-center mx-auto mb-4">
+                                        <Shield className="w-8 h-8 text-fg-subtle" />
                                     </div>
-                                    <h3 className="text-base font-bold text-gray-900 mb-1">No users found</h3>
-                                    <p className="text-sm text-gray-500">There are no users in this organization yet.</p>
+                                    <h3 className="text-[15px]  font-medium text-fg mb-1">No users found</h3>
+                                    <p className="text-sm text-fg-muted">There are no users in this organization yet.</p>
                                 </div>
                             )}
                         </div>
@@ -215,7 +215,7 @@ export default function UsersAccessPage() {
                         <Shield className="w-5 h-5" />
                     </div>
                     <div>
-                        <h4 className="text-sm font-bold text-brand-900">How Roles Work</h4>
+                        <h4 className="text-sm font-semibold text-brand-900">How Roles Work</h4>
                         <p className="text-xs text-brand-700/80 mt-1 leading-relaxed">
                             <strong>Custom Roles</strong> provide granular access rules. You can create roles in the Roles & Permissions tab and assign them here. By default, users without a custom role act as an <strong>Employee</strong>. <br/>Note: <strong>ORG ADMIN</strong> and <strong>SUPER ADMIN</strong> users cannot be assigned custom roles to prevent accidental lockouts.
                         </p>

@@ -91,26 +91,26 @@ export default function NotificationDropdown() {
         <div className="relative" ref={dropdownRef}>
             <button
                 onClick={handleToggle}
-                className="relative p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
+                className="relative w-9 h-9 flex items-center justify-center border border-line text-fg-muted hover:text-fg hover:border-line-strong rounded-full transition-colors"
             >
-                <Bell className="w-5 h-5" />
+                <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
-                    <span className="absolute top-0 right-0 min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 border-2 border-white flex items-center justify-center rounded-full leading-none">
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 text-[10px] font-semibold text-white bg-brand-600 border-2 border-canvas flex items-center justify-center rounded-full leading-none">
                         {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                 )}
             </button>
 
             {isOpen && (
-                <div className="absolute right-0 mt-2 w-md bg-white rounded-md border border-gray-100 z-[120] animate-in fade-in zoom-in-95 origin-top-right overflow-hidden flex flex-col max-h-[500px]">
-                    <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
-                        <h3 className="font-bold text-gray-900">New notifications</h3>
+                <div className="absolute right-0 mt-2 w-md bg-surface rounded-xl border border-line shadow-lg z-[120] animate-scale-up origin-top-right overflow-hidden flex flex-col max-h-[500px]">
+                    <div className="px-4 py-3 border-b border-line flex items-center justify-between bg-surface shrink-0">
+                        <h3 className="font-semibold text-fg">New notifications</h3>
                         <div className="flex items-center gap-3 text-xs">
                             {unreadCount > 0 && (
                                 <button
                                     onClick={() => markAllAsRead.mutate()}
                                     disabled={markAllAsRead.isPending}
-                                    className="text-gray-500 hover:text-blue-600 transition-colors disabled:opacity-50"
+                                    className="text-fg-muted hover:text-blue-600 transition-colors disabled:opacity-50"
                                 >
                                     Mark all as read
                                 </button>
@@ -123,7 +123,7 @@ export default function NotificationDropdown() {
                                         }
                                     }}
                                     disabled={clearAllNotifications.isPending}
-                                    className="text-gray-500 hover:text-red-600 transition-colors disabled:opacity-50"
+                                    className="text-fg-muted hover:text-red-600 transition-colors disabled:opacity-50"
                                 >
                                     Clear all
                                 </button>
@@ -133,7 +133,7 @@ export default function NotificationDropdown() {
                                     setIsOpen(false);
                                     router.push('/notifications');
                                 }}
-                                className="text-gray-500 hover:text-blue-600 transition-colors font-medium"
+                                className="text-fg-muted hover:text-blue-600 transition-colors font-medium"
                             >
                                 Show All
                             </button>
@@ -142,7 +142,7 @@ export default function NotificationDropdown() {
 
                     <div className="overflow-y-auto max-h-80 scrollbar-none flex-1">
                         {notifications.length === 0 ? (
-                            <div className="px-4 py-8 text-center text-sm text-gray-500">
+                            <div className="px-4 py-8 text-center text-sm text-fg-muted">
                                 No notifications yet.
                             </div>
                         ) : (
@@ -151,7 +151,7 @@ export default function NotificationDropdown() {
                                     <div
                                         key={notif.id}
                                         onClick={() => handleNotificationClick(notif)}
-                                        className={`px-4 py-3 border-b border-gray-50 cursor-pointer transition-colors flex gap-3 ${notif.isRead ? 'bg-white hover:bg-gray-50' : 'bg-blue-50/50 hover:bg-blue-50'}`}
+                                        className={`px-4 py-3 border-b border-line cursor-pointer transition-colors flex gap-3 ${notif.isRead ? 'bg-surface hover:bg-surface-2' : 'bg-blue-50/50 hover:bg-blue-50'}`}
                                     >
                                         {/* Render a default avatar for the notification. In a real app, this might be the sender's avatar. */}
                                         <div className="shrink-0 pt-1">
@@ -168,11 +168,11 @@ export default function NotificationDropdown() {
                                             )}
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <p className={`text-sm ${notif.isRead ? 'text-gray-600' : 'text-gray-900 font-medium'} truncate`}>
+                                            <p className={`text-sm ${notif.isRead ? 'text-fg-2' : 'text-fg font-medium'} truncate`}>
                                                 {notif.title}
                                             </p>
-                                            <p className="text-xs text-gray-500 line-clamp-1 mt-0.5">{notif.message}</p>
-                                            <p className="text-[10px] text-gray-400 mt-1 uppercase tracking-wider font-medium">
+                                            <p className="text-xs text-fg-muted line-clamp-1 mt-0.5">{notif.message}</p>
+                                            <p className="text-[10px] text-fg-subtle mt-1 uppercase tracking-wider font-medium">
                                                 {formatDistanceToNow(new Date(notif.createdAt), { addSuffix: true })}
                                             </p>
                                         </div>
@@ -185,7 +185,7 @@ export default function NotificationDropdown() {
                                                     e.stopPropagation();
                                                     deleteNotification.mutate(notif.id);
                                                 }}
-                                                className="p-1 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors"
+                                                className="p-1 text-fg-subtle hover:text-red-500 hover:bg-red-50 rounded-md transition-colors"
                                                 title="Delete notification"
                                             >
                                                 <Trash2 className="w-3.5 h-3.5" />
@@ -196,13 +196,13 @@ export default function NotificationDropdown() {
                             </div>
                         )}
                     </div>
-                    <div className="px-4 py-2 bg-gray-50 border-t border-gray-100 text-center shrink-0">
+                    <div className="px-4 py-2 bg-surface-2 border-t border-line text-center shrink-0">
                         <button
                             onClick={() => {
                                 setIsOpen(false);
                                 router.push('/notifications');
                             }}
-                            className="text-xs font-medium text-gray-500 hover:text-gray-700"
+                            className="text-xs font-medium text-fg-muted hover:text-fg-2"
                         >
                             Show All
                         </button>

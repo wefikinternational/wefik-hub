@@ -12,6 +12,8 @@ import { LayoutProvider } from '@/lib/LayoutContext';
 import { SocketProvider } from '@/providers/SocketProvider';
 import CredentialsHost from '@/components/employees/CredentialsDialog';
 import ChangePasswordModal from '@/components/auth/ChangePasswordModal';
+import CommandPalette from '@/components/layout/CommandPalette';
+import AppHeader from '@/components/layout/AppHeader';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
 	const { isAuthenticated, loading, user } = useAuth();
@@ -42,8 +44,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
 	if (loading) {
 		return (
-			<div className="min-h-screen bg-gray-100 flex items-center justify-center">
-				<div className="animate-spin rounded-full h-7 w-7 border-2 border-brand-600 border-t-transparent" />
+			<div className="min-h-screen bg-canvas flex items-center justify-center">
+				<div className="animate-spin rounded-full h-6 w-6 border-2 border-brand-500 border-t-transparent" />
 			</div>
 		);
 	}
@@ -52,15 +54,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 	return (
 		<SocketProvider>
 			<LayoutProvider>
-				<div className="flex min-h-screen bg-gray-100">
+				<div className="flex min-h-screen bg-canvas">
 					<ModalScrollLock />
 					<CredentialsHost />
 					<ChangePasswordModal />
+					<CommandPalette />
+					<AppHeader />
 					<Sidebar />
-					<main className="flex-1 lg:ml-[240px] min-h-screen min-w-0 transition-all">
+					<main className="flex-1 lg:ml-[240px] pt-14 min-h-screen min-w-0">
 						<PlanBanner />
 
-						{children}
+						{/* Re-keyed per route so each page fades in (disabled by prefers-reduced-motion). */}
+						<div key={pathname} className="animate-page-in">
+							{children}
+						</div>
 					</main>
 				</div>
 			</LayoutProvider>

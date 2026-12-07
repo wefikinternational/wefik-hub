@@ -119,23 +119,23 @@ export default function OvertimeApprovalsPage() {
 	return (
 		<div>
 			<Topbar title="Overtime Approvals" breadcrumb={['Attendance', 'Overtime']} />
-			<div className="p-4 sm:p-6 space-y-6 sm:space-y-8 bg-gray-50/30 min-h-screen">
+			<div className="p-4 sm:p-6 space-y-6 sm:space-y-8 bg-surface-2/30 min-h-screen">
 
 				<div>
-					<h1 className="text-xl font-bold text-gray-900 tracking-tight">Overtime Requests</h1>
-					<p className="text-sm text-gray-500 mt-1">Review and approve overtime submitted by your team.</p>
+					<h1 className="text-xl font-semibold text-fg tracking-tight">Overtime Requests</h1>
+					<p className="text-sm text-fg-muted mt-1">Review and approve overtime submitted by your team.</p>
 				</div>
 
 				<div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-					<div className="bg-white rounded-md p-6">
+					<div className="bg-surface rounded-md p-6 border border-line shadow-xs">
 						<div className="flex items-center gap-2 mb-6">
-							<div className="w-1 h-4 bg-indigo-600 rounded-full"></div>
-							<h3 className="font-bold text-gray-900 text-sm">Approval Status</h3>
+							<div className="w-1 h-4 bg-brand-600 rounded-full"></div>
+							<h3 className="font-semibold text-fg text-sm">Approval Status</h3>
 						</div>
 						<div className="flex flex-col lg:flex-row items-center">
 							<div className="w-32 h-32 relative shrink-0">
 								<div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
-									<span className="text-xl font-bold text-gray-800 leading-none">{totalCount}</span>
+									<span className="text-xl font-semibold text-fg leading-none">{totalCount}</span>
 								</div>
 								{isMounted && (
 									<ResponsiveContainer width="100%" height="100%" className="relative z-10">
@@ -162,29 +162,29 @@ export default function OvertimeApprovalsPage() {
 							<div className="flex-1 ml-0 lg:ml-4 mt-4 lg:mt-0 w-full space-y-2">
 								<div className="flex justify-between items-center text-sm">
 									<div className="flex items-center gap-1.5">
-										<span className="w-2.5 h-2.5 rounded-full bg-gray-200"></span>
-										<span className="text-gray-600">Total</span>
+										<span className="w-2.5 h-2.5 rounded-full bg-surface-4"></span>
+										<span className="text-fg-2">Total</span>
 									</div>
 									<span className="font-semibold">{totalCount}</span>
 								</div>
 								<div className="flex justify-between items-center text-sm">
 									<div className="flex items-center gap-1.5">
 										<span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-										<span className="text-gray-600">Approved</span>
+										<span className="text-fg-2">Approved</span>
 									</div>
 									<span className="font-semibold">{approvedCount}</span>
 								</div>
 								<div className="flex justify-between items-center text-sm">
 									<div className="flex items-center gap-1.5">
 										<span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-										<span className="text-gray-600">Pending</span>
+										<span className="text-fg-2">Pending</span>
 									</div>
 									<span className="font-semibold">{pendingCount}</span>
 								</div>
 								<div className="flex justify-between items-center text-sm">
 									<div className="flex items-center gap-1.5">
 										<span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-										<span className="text-gray-600">Rejected</span>
+										<span className="text-fg-2">Rejected</span>
 									</div>
 									<span className="font-semibold">{rejectedCount}</span>
 								</div>
@@ -192,15 +192,15 @@ export default function OvertimeApprovalsPage() {
 						</div>
 					</div>
 
-					<div className="bg-white rounded-md p-6">
+					<div className="bg-surface rounded-md p-6 border border-line shadow-xs">
 						<div className="flex items-center gap-2 mb-6">
-							<div className="w-1 h-4 bg-indigo-600 rounded-full"></div>
-							<h3 className="font-bold text-gray-900 text-sm">Overtime Hours</h3>
+							<div className="w-1 h-4 bg-brand-600 rounded-full"></div>
+							<h3 className="font-semibold text-fg text-sm">Overtime Hours</h3>
 						</div>
 						<div className="flex flex-col lg:flex-row items-center">
 							<div className="w-32 h-32 relative shrink-0">
 								<div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
-									<span className="text-xl font-bold text-gray-800 leading-none">{totalHours.toFixed(1)}</span>
+									<span className="text-xl font-semibold text-fg leading-none">{totalHours.toFixed(1)}</span>
 								</div>
 								{isMounted && (
 									<ResponsiveContainer width="100%" height="100%" className="relative z-10">
@@ -228,21 +228,21 @@ export default function OvertimeApprovalsPage() {
 								<div className="flex justify-between items-center text-sm">
 									<div className="flex items-center gap-1.5">
 										<span className="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
-										<span className="text-gray-600">Total Hours</span>
+										<span className="text-fg-2">Total Hours</span>
 									</div>
 									<span className="font-semibold">{totalHours.toFixed(1)}</span>
 								</div>
 								<div className="flex justify-between items-center text-sm">
 									<div className="flex items-center gap-1.5">
 										<span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-										<span className="text-gray-600">Approved</span>
+										<span className="text-fg-2">Approved</span>
 									</div>
 									<span className="font-semibold">{approvedHours.toFixed(1)}</span>
 								</div>
 								<div className="flex justify-between items-center text-sm">
 									<div className="flex items-center gap-1.5">
 										<span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-										<span className="text-gray-600">Pending</span>
+										<span className="text-fg-2">Pending</span>
 									</div>
 									<span className="font-semibold">{pendingHours.toFixed(1)}</span>
 								</div>
@@ -250,10 +250,10 @@ export default function OvertimeApprovalsPage() {
 						</div>
 					</div>
 
-					<div className="bg-white rounded-md p-6">
+					<div className="bg-surface rounded-md p-6 border border-line shadow-xs">
 						<div className="flex items-center gap-2 mb-6">
-							<div className="w-1 h-4 bg-indigo-600 rounded-full"></div>
-							<h3 className="font-bold text-gray-900 text-sm">Top Overtime</h3>
+							<div className="w-1 h-4 bg-brand-600 rounded-full"></div>
+							<h3 className="font-semibold text-fg text-sm">Top Overtime</h3>
 						</div>
 						{topEmployees.length > 0 ? (
 							<div className="space-y-4">
@@ -264,18 +264,18 @@ export default function OvertimeApprovalsPage() {
 												{emp.firstName.charAt(0)}{emp.lastName.charAt(0)}
 											</div>
 											<div className="truncate">
-												<p className="text-sm font-semibold text-gray-900 truncate">{emp.firstName} {emp.lastName}</p>
-												<p className="text-xs text-gray-500 truncate">{emp.employeeCode}</p>
+												<p className="text-sm font-semibold text-fg truncate">{emp.firstName} {emp.lastName}</p>
+												<p className="text-xs text-fg-muted truncate">{emp.employeeCode}</p>
 											</div>
 										</div>
-										<div className="text-sm font-bold text-gray-900 bg-gray-50 px-2.5 py-1 rounded-lg">
-											{emp.totalHours.toFixed(1)}<span className="text-xs font-medium text-gray-500 ml-1">hrs</span>
+										<div className="text-sm font-semibold text-fg bg-surface-2 px-2.5 py-1 rounded-lg">
+											{emp.totalHours.toFixed(1)}<span className="text-xs font-medium text-fg-muted ml-1">hrs</span>
 										</div>
 									</div>
 								))}
 							</div>
 						) : (
-							<div className="flex items-center justify-center h-32 text-sm text-gray-400">
+							<div className="flex items-center justify-center h-32 text-sm text-fg-subtle">
 								No overtime recorded
 							</div>
 						)}
@@ -306,22 +306,22 @@ export default function OvertimeApprovalsPage() {
 							/>
 						</div>
 						<div className="relative w-full sm:w-64">
-							<Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+							<Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle" />
 							<input
 								type="text"
 								placeholder="Search employee or ID..."
 								value={search}
 								onChange={e => setSearch(e.target.value)}
-								className="w-full pl-10 pr-4 py-2.5 text-sm text-gray-700 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+								className="w-full pl-10 pr-4 py-2.5 text-sm text-fg-2 bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
 							/>
 						</div>
 					</div>
 				</div>
 
-				<div className="bg-white rounded-md border border-gray-100 overflow-x-auto scrollbar-thin">
+				<div className="bg-surface rounded-md border border-line overflow-x-auto scrollbar-thin">
 					<table className="w-full text-left border-collapse min-w-[800px]">
 						<thead>
-							<tr className="border-b border-gray-100 text-[11px] font-bold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+							<tr className="border-b border-line text-[11px] font-semibold text-fg-muted uppercase tracking-wider whitespace-nowrap">
 								<th className="px-6 py-4">Employee</th>
 								<th className="px-6 py-4">Date</th>
 								<th className="px-6 py-4">Notes</th>
@@ -331,24 +331,24 @@ export default function OvertimeApprovalsPage() {
 								<th className="px-6 py-4 text-right">Actions</th>
 							</tr>
 						</thead>
-						<tbody className="divide-y divide-gray-100">
+						<tbody className="divide-y divide-line">
 							{isLoading ? (
 								[...Array(3)].map((_, i) => (
 									<tr key={i} className="animate-pulse">
-										<td className="px-6 py-4"><div className="h-10 bg-gray-100 rounded-lg w-48"></div></td>
-										<td className="px-6 py-4"><div className="h-6 bg-gray-100 rounded w-32"></div></td>
-										<td className="px-6 py-4"><div className="h-10 bg-gray-100 rounded-lg w-48"></div></td>
-										<td className="px-6 py-4"><div className="h-6 bg-gray-100 rounded-full w-24"></div></td>
-										<td className="px-6 py-4"><div className="h-6 bg-gray-100 rounded-full w-24"></div></td>
-										<td className="px-6 py-4"><div className="h-6 bg-gray-100 rounded-full w-24"></div></td>
-										<td className="px-6 py-4"><div className="h-8 bg-gray-100 rounded-lg w-16 float-right"></div></td>
+										<td className="px-6 py-4"><div className="h-10 bg-surface-3 rounded-lg w-48"></div></td>
+										<td className="px-6 py-4"><div className="h-6 bg-surface-3 rounded w-32"></div></td>
+										<td className="px-6 py-4"><div className="h-10 bg-surface-3 rounded-lg w-48"></div></td>
+										<td className="px-6 py-4"><div className="h-6 bg-surface-3 rounded-full w-24"></div></td>
+										<td className="px-6 py-4"><div className="h-6 bg-surface-3 rounded-full w-24"></div></td>
+										<td className="px-6 py-4"><div className="h-6 bg-surface-3 rounded-full w-24"></div></td>
+										<td className="px-6 py-4"><div className="h-8 bg-surface-3 rounded-lg w-16 float-right"></div></td>
 									</tr>
 								))
 							) : filteredRequests.length === 0 ? (
 								<tr>
-									<td colSpan={7} className="px-6 py-16 text-center text-gray-500">
-										<Clock className="w-12 h-12 mx-auto text-gray-300 mb-4" />
-										<p className="text-lg font-semibold text-gray-800">No requests found</p>
+									<td colSpan={7} className="px-6 py-16 text-center text-fg-muted">
+										<Clock className="w-12 h-12 mx-auto text-fg-subtle mb-4" />
+										<p className="text-lg font-semibold text-fg">No requests found</p>
 										<div className="max-w-xs mx-auto">
 											<p className="text-sm mt-1 whitespace-normal">There are no overtime requests matching your criteria.</p>
 										</div>
@@ -356,35 +356,35 @@ export default function OvertimeApprovalsPage() {
 								</tr>
 							) : (
 								filteredRequests.map((req: any) => (
-									<tr key={req.id} className="hover:bg-gray-50/50 transition-colors">
+									<tr key={req.id} className="hover:bg-surface-2/50 transition-colors">
 										<td className="px-6 py-4">
 											<div className="flex items-center gap-3">
 												{req.employee.profilePhoto ? (
 													<img src={req.employee.profilePhoto} alt="" className="w-10 h-10 rounded-full object-cover" />
 												) : (
-													<div className={`w-10 h-10 rounded-full ${getAvatarColor(req.employee.firstName)} text-white flex items-center justify-center font-bold text-sm`}>
+													<div className={`w-10 h-10 rounded-full ${getAvatarColor(req.employee.firstName)} text-white flex items-center justify-center font-semibold text-sm`}>
 														{req.employee.firstName[0]}{req.employee.lastName[0]}
 													</div>
 												)}
 												<div>
-													<p className="text-sm font-bold text-gray-900">{req.employee.firstName} {req.employee.lastName}</p>
-													<p className="text-xs text-gray-500 font-medium">{req.employee.employeeCode}</p>
+													<p className="text-sm font-semibold text-fg">{req.employee.firstName} {req.employee.lastName}</p>
+													<p className="text-xs text-fg-muted font-medium">{req.employee.employeeCode}</p>
 												</div>
 											</div>
 										</td>
 										<td className="px-6 py-4">
-											<div className="flex items-center gap-1.5 text-sm font-medium text-gray-700 whitespace-nowrap">
-												<CalendarIcon className="w-4 h-4 text-gray-400" />
+											<div className="flex items-center gap-1.5 text-sm font-medium text-fg-2 whitespace-nowrap">
+												<CalendarIcon className="w-4 h-4 text-fg-subtle" />
 												{new Date(req.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
 											</div>
 										</td>
 										<td className="px-6 py-4 max-w-[240px]">
 											{!req.note && !req.managerNotes && (
-												<span className="text-xs text-gray-400 italic">No notes</span>
+												<span className="text-xs text-fg-subtle italic">No notes</span>
 											)}
 
 											{req.managerNotes && (
-												<div className="bg-gray-50 rounded-lg border border-gray-100">
+												<div className="bg-surface-2 rounded-lg border border-line">
 
 													<div className="px-2 pb-2">
 														<ExpandableNote text={req.managerNotes} />
@@ -409,21 +409,21 @@ export default function OvertimeApprovalsPage() {
 																setEditedHours({ ...editedHours, [req.id]: valStr });
 															}
 														}}
-														className="w-14 h-6 px-1 text-xs font-bold text-indigo-600 bg-white border border-indigo-200 rounded outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400"
+														className="w-14 h-6 px-1 text-xs font-semibold text-indigo-600 bg-surface border border-indigo-200 rounded outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400"
 													/>
 												) : (
-													<span className="text-xs font-bold text-indigo-600">{req.hours || req.overtimeHours}</span>
+													<span className="text-xs font-semibold text-indigo-600">{req.hours || req.overtimeHours}</span>
 												)}
-												<span className="text-xs font-bold text-indigo-600">hrs</span>
+												<span className="text-xs font-semibold text-indigo-600">hrs</span>
 												<div className="w-12 h-1.5 bg-indigo-200 rounded-full overflow-hidden">
 													<div className="h-full bg-indigo-500 rounded-full" style={{ width: `${Math.min(100, (Number(editedHours[req.id] ?? (req.hours || req.overtimeHours || 0))) / 4 * 100)}%` }}></div>
 												</div>
 											</div>
 										</td>
 										<td className="px-6 py-4">
-											<span className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold tracking-wide uppercase ${req.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-700' :
+											<span className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase ${req.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-700' :
 												req.status === 'REJECTED' ? 'bg-rose-50 text-rose-700' :
-													(req.status === 'CANCELLED' || req.status === 'EXPIRED') ? 'bg-gray-100 text-gray-600' :
+													(req.status === 'CANCELLED' || req.status === 'EXPIRED') ? 'bg-surface-3 text-fg-2' :
 														'bg-amber-50 text-amber-700'
 												}`}>
 												<span className={`w-1.5 h-1.5 rounded-full ${req.status === 'APPROVED' ? 'bg-emerald-500' :
@@ -437,10 +437,10 @@ export default function OvertimeApprovalsPage() {
 										<td className="px-6 py-4">
 											{req.manager && (req.status === 'APPROVED' || req.status === 'REJECTED') ? (
 												<div className="flex flex-col">
-													<span className="text-sm font-bold text-gray-900">{req.manager.firstName} {req.manager.lastName}</span>
+													<span className="text-sm font-semibold text-fg">{req.manager.firstName} {req.manager.lastName}</span>
 												</div>
 											) : (
-												<span className="text-sm text-gray-400 italic">-</span>
+												<span className="text-sm text-fg-subtle italic">-</span>
 											)}
 										</td>
 										<td className="px-6 py-4 text-right">
@@ -459,15 +459,15 @@ export default function OvertimeApprovalsPage() {
 												<div className="flex items-center justify-end h-8">
 													{!req.payrollMonth && (req.status === 'APPROVED' || req.status === 'REJECTED') ? (
 														<button onClick={() => mutation.mutate({ id: req.id, status: 'PENDING' })} disabled={mutation.isPending}
-															className="w-8 h-8 flex items-center justify-center bg-gray-50 text-gray-500 hover:bg-gray-200 hover:text-gray-700 rounded-lg transition-colors" title="Undo (Revert to Pending)">
+															className="w-8 h-8 flex items-center justify-center bg-surface-2 text-fg-muted hover:bg-surface-4 hover:text-fg-2 rounded-lg transition-colors" title="Undo (Revert to Pending)">
 															<Undo2 className="w-4 h-4 stroke-[3]" />
 														</button>
 													) : (
 														<div className="flex items-center justify-end gap-2">
-															<button disabled className="w-8 h-8 flex items-center justify-center bg-gray-50 text-gray-300 cursor-not-allowed rounded-lg" title={req.status === 'EXPIRED' ? 'Expired' : req.status === 'REJECTED' ? 'Rejected (Locked)' : 'Approved (Locked)'}>
+															<button disabled className="w-8 h-8 flex items-center justify-center bg-surface-2 text-fg-subtle cursor-not-allowed rounded-lg" title={req.status === 'EXPIRED' ? 'Expired' : req.status === 'REJECTED' ? 'Rejected (Locked)' : 'Approved (Locked)'}>
 																<Check className="w-4 h-4 stroke-[3]" />
 															</button>
-															<button disabled className="w-8 h-8 flex items-center justify-center bg-gray-50 text-gray-300 cursor-not-allowed rounded-lg" title={req.status === 'EXPIRED' ? 'Expired' : req.status === 'REJECTED' ? 'Rejected (Locked)' : 'Approved (Locked)'}>
+															<button disabled className="w-8 h-8 flex items-center justify-center bg-surface-2 text-fg-subtle cursor-not-allowed rounded-lg" title={req.status === 'EXPIRED' ? 'Expired' : req.status === 'REJECTED' ? 'Rejected (Locked)' : 'Approved (Locked)'}>
 																<XIcon className="w-4 h-4 stroke-[3]" />
 															</button>
 														</div>
@@ -483,30 +483,30 @@ export default function OvertimeApprovalsPage() {
 				</div>
 
 				<div className="text-center mt-6">
-					<p className="text-[11px] font-medium text-gray-400">
+					<p className="text-[11px] font-medium text-fg-subtle">
 						Showing {filteredRequests.length} of {totalCount} overtime requests · Updated {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}, {new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
 					</p>
 				</div>
 
 				{actionModal.isOpen && (
 					<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50">
-						<div className="bg-white rounded-md w-full max-w-md p-6 shadow-xl relative">
-							<h3 className="text-lg font-bold text-gray-900 mb-2">
+						<div className="bg-surface rounded-md w-full max-w-md p-6 shadow-xl relative border border-line shadow-xs">
+							<h3 className="text-lg font-semibold text-fg mb-2">
 								{actionModal.status === 'APPROVED' ? 'Approve' : actionModal.status === 'REJECTED' ? 'Reject' : 'Expire'} Request
 							</h3>
-							<p className="text-sm text-gray-500 mb-6">Add an optional note for the employee.</p>
+							<p className="text-sm text-fg-muted mb-6">Add an optional note for the employee.</p>
 
 							<textarea
 								value={actionModal.notes}
 								onChange={(e) => setActionModal({ ...actionModal, notes: e.target.value })}
 								placeholder="Enter your notes here..."
-								className="w-full h-24 p-3 text-sm text-gray-900 bg-gray-50 border border-gray-200 rounded-md outline-none focus:bg-white focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 resize-none"
+								className="w-full h-24 p-3 text-sm text-fg bg-surface-2 border border-line rounded-md outline-none focus:bg-surface focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 resize-none"
 							/>
 
 							<div className="flex items-center justify-end gap-3 mt-6">
 								<button
 									onClick={() => setActionModal({ isOpen: false, reqId: null, status: null, notes: '' })}
-									className="px-4 py-2 text-sm font-semibold text-gray-600 bg-white border border-gray-200 rounded-md hover:bg-gray-50 cursor-pointer"
+									className="px-4 py-2 text-sm font-semibold text-fg-2 bg-surface border border-line rounded-md hover:bg-surface-2 cursor-pointer"
 								>
 									Cancel
 								</button>
@@ -520,7 +520,7 @@ export default function OvertimeApprovalsPage() {
 										});
 									}}
 									disabled={mutation.isPending}
-									className={`px-4 py-2 cursor-pointer text-sm font-bold text-white rounded-md transition-colors ${actionModal.status === 'APPROVED' ? 'bg-emerald-500 hover:bg-emerald-600' :
+									className={`px-4 py-2 cursor-pointer text-sm font-semibold text-white rounded-md transition-colors ${actionModal.status === 'APPROVED' ? 'bg-emerald-500 hover:bg-emerald-600' :
 										actionModal.status === 'REJECTED' ? 'bg-red-600 hover:bg-red-700' :
 											'bg-gray-500 hover:bg-gray-600'
 										}`}
@@ -541,7 +541,7 @@ function FilterTab({ label, count, active, onClick }: { label: string, count: nu
 		<Button
 			label={label + " " + count}
 			onClick={onClick}
-			className={`whitespace-nowrap text-white !border-0 !rounded-full ${active ? '' : 'bg-white !text-gray-600 hover:!text-gray-900 hover:bg-white'}`}
+			className={`whitespace-nowrap text-white !border-0 !rounded-full ${active ? '' : 'bg-surface !text-fg-2 hover:!text-fg hover:bg-surface'}`}
 		/>
 	);
 }
@@ -554,11 +554,11 @@ function ExpandableNote({ text, maxLength = 60 }: { text: string, maxLength?: nu
 	const cleanText = text.replace(/\n{3,}/g, '\n\n');
 
 	if (cleanText.length <= maxLength) {
-		return <p className="text-xs leading-[18px] tracking-tight text-gray-700 whitespace-pre-wrap mt-0.5">{cleanText}</p>;
+		return <p className="text-xs leading-[18px] tracking-tight text-fg-2 whitespace-pre-wrap mt-0.5">{cleanText}</p>;
 	}
 
 	return (
-		<p className="text-xs leading-[18px] tracking-tight text-gray-700 whitespace-pre-wrap mt-0.5">
+		<p className="text-xs leading-[18px] tracking-tight text-fg-2 whitespace-pre-wrap mt-0.5">
 			{expanded ? cleanText : `${cleanText.slice(0, maxLength)}...`}
 			<button
 				onClick={() => setExpanded(!expanded)}

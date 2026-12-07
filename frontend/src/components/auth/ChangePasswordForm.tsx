@@ -49,7 +49,7 @@ export default function ChangePasswordForm({
   const eye = (key: 'current' | 'next') => (
     <button type="button" tabIndex={-1} aria-label={show[key] ? 'Hide password' : 'Show password'}
       onClick={() => setShow(s => ({ ...s, [key]: !s[key] }))}
-      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+      className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg-2">
       {show[key] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
     </button>
   );
@@ -57,7 +57,7 @@ export default function ChangePasswordForm({
   return (
     <form onSubmit={submit} className="space-y-4">
       <div>
-        <label htmlFor={`${id}-cur`} className="block text-xs font-semibold text-gray-600 mb-1.5">{currentLabel}</label>
+        <label htmlFor={`${id}-cur`} className="block text-xs font-semibold text-fg-2 mb-1.5">{currentLabel}</label>
         <div className="relative">
           <Input id={`${id}-cur`} type={show.current ? 'text' : 'password'} value={form.current} autoComplete="current-password"
             onChange={e => setForm(f => ({ ...f, current: e.target.value }))} className="pr-10" />
@@ -65,7 +65,7 @@ export default function ChangePasswordForm({
         </div>
       </div>
       <div>
-        <label htmlFor={`${id}-new`} className="block text-xs font-semibold text-gray-600 mb-1.5">New Password</label>
+        <label htmlFor={`${id}-new`} className="block text-xs font-semibold text-fg-2 mb-1.5">New Password</label>
         <div className="relative">
           <Input id={`${id}-new`} type={show.next ? 'text' : 'password'} value={form.next} autoComplete="new-password"
             onChange={e => setForm(f => ({ ...f, next: e.target.value }))} className="pr-10" />
@@ -74,14 +74,14 @@ export default function ChangePasswordForm({
         {form.next ? (
           <div className="flex gap-1 mt-1.5">
             {[form.next.length >= 8, /[a-z]/.test(form.next) && /[A-Z]/.test(form.next), /[0-9]/.test(form.next), /[^a-zA-Z0-9]/.test(form.next)].map((ok, i) => (
-              <div key={i} className={`flex-1 h-1 rounded-full ${ok ? 'bg-emerald-400' : 'bg-gray-200'}`} />
+              <div key={i} className={`flex-1 h-1 rounded-full ${ok ? 'bg-emerald-400' : 'bg-surface-4'}`} />
             ))}
           </div>
         ) : null}
-        <p className="text-[11px] text-gray-400 mt-1.5">{PASSWORD_HINT}</p>
+        <p className="text-[11px] text-fg-subtle mt-1.5">{PASSWORD_HINT}</p>
       </div>
       <div>
-        <label htmlFor={`${id}-conf`} className="block text-xs font-semibold text-gray-600 mb-1.5">Confirm New Password</label>
+        <label htmlFor={`${id}-conf`} className="block text-xs font-semibold text-fg-2 mb-1.5">Confirm New Password</label>
         <Input id={`${id}-conf`} type="password" value={form.confirm} autoComplete="new-password"
           onChange={e => setForm(f => ({ ...f, confirm: e.target.value }))}
           className={`pr-10 ${form.confirm && form.confirm !== form.next ? 'border-red-400' : ''}`} />

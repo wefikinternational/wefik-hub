@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import { Loader2 } from 'lucide-react';
+import { BrandMark } from '@/components/Brand';
+import { btnPrimary } from '@/components/ui';
 import { APP_HEADERS, clearSession, errMsg, saveSession, unwrap } from '@/lib/api';
 
 /**
@@ -36,13 +38,14 @@ export default function HandoffPage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center text-center px-6">
+      <BrandMark className="h-10" />
       {error ? (
         <>
-          <p className="font-semibold text-slate-800">{error}</p>
-          <a href="/login" className="mt-4 text-sm text-brand-600 underline">Sign in instead</a>
+          <p className="mt-6 text-[22px] font-light tracking-[-0.015em] text-fg">{error}</p>
+          <a href="/login" className={`${btnPrimary} mt-6`}>Sign in instead</a>
         </>
       ) : (
-        <p className="flex items-center gap-2 text-slate-600"><Loader2 className="w-4 h-4 animate-spin" /> Signing you in…</p>
+        <p className="mt-6 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.06em] text-fg-muted"><Loader2 className="w-4 h-4 animate-spin text-brand-500" /> Signing you in…</p>
       )}
     </div>
   );

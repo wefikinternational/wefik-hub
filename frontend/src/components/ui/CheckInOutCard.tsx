@@ -60,18 +60,18 @@ export default function CheckInOutCard({
 			<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 md:gap-0">
 				{/* Welcome & Name */}
 				<div>
-					<h1 className="text-lg md:text-xl font-bold text-zinc-800">Welcome {userName}</h1>
+					<h1 className="text-lg md:text-xl font-semibold text-fg">Welcome {userName}</h1>
 				</div>
 
 				{/* Time Info & Buttons */}
 				<div className="flex flex-row justify-between w-full md:w-auto gap-4 md:gap-6">
 					{/* Time Display */}
 					<div className="text-left md:text-right">
-						<h1 className="text-md md:text-xl font-bold text-zinc-800 leading-tight">{currentTime}</h1>
-						<h1 className="text-xs text-zinc-600 font-semibold">{dayName}</h1>
+						<h1 className="text-md md:text-xl font-semibold text-fg leading-tight">{currentTime}</h1>
+						<h1 className="text-xs text-fg-2 font-semibold">{dayName}</h1>
 						{hasCheckIn && (
 							<div className="flex items-center justify-start md:justify-end gap-1 mt-1">
-								<h1 className="text-[10px] text-zinc-500">Clock In at - {checkInTime}</h1>
+								<h1 className="text-[10px] text-fg-muted">Clock In at - {checkInTime}</h1>
 							</div>
 						)}
 					</div>
@@ -89,7 +89,7 @@ export default function CheckInOutCard({
 						<button
 							onClick={() => setConfirmModal({ type: 'checkout', isOpen: true })}
 							disabled={checkOutPending}
-							className="flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 active:scale-95 transition-all text-white text-sm font-bold px-4 md:px-6 py-3 md:py-0 h-12 md:h-auto rounded-lg md:rounded-md shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer w-[140px] md:w-auto shrink-0"
+							className="flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 active:scale-95 transition-all text-white text-sm font-semibold px-4 md:px-6 py-3 md:py-0 h-12 md:h-auto rounded-lg md:rounded-md shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer w-[140px] md:w-auto shrink-0"
 						>
 							<LogOut className="w-4 h-4 md:w-5 md:h-5" />
 							{checkOutPending ? 'Clocking Out…' : 'Clock Out'}
@@ -99,7 +99,7 @@ export default function CheckInOutCard({
 						<button
 							onClick={() => setConfirmModal({ type: 'checkin', isOpen: true })}
 							disabled={checkInPending}
-							className="flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 active:scale-95 transition-all text-white text-sm font-bold px-4 md:px-6 py-3 md:py-0 h-12 md:h-auto rounded-lg md:rounded-md shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer w-[140px] md:w-auto shrink-0"
+							className="flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 active:scale-95 transition-all text-white text-sm font-semibold px-4 md:px-6 py-3 md:py-0 h-12 md:h-auto rounded-lg md:rounded-md shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer w-[140px] md:w-auto shrink-0"
 						>
 							<LogIn className="w-4 h-4 md:w-5 md:h-5" />
 							{checkInPending ? 'Clocking In…' : 'Clock In'}

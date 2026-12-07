@@ -26,8 +26,8 @@ const ACTION_CONFIG: Record<string, { label: string; color: string; icon: any }>
   CREATE: { label: 'Created', color: 'bg-emerald-100 text-emerald-700', icon: CheckCircle },
   UPDATE: { label: 'Updated', color: 'bg-blue-100 text-blue-700', icon: Settings },
   DELETE: { label: 'Deleted', color: 'bg-red-100 text-red-600', icon: XCircle },
-  LOGIN: { label: 'Login', color: 'bg-gray-100 text-gray-600', icon: LogIn },
-  LOGOUT: { label: 'Logout', color: 'bg-gray-100 text-gray-500', icon: LogOut },
+  LOGIN: { label: 'Login', color: 'bg-surface-3 text-fg-2', icon: LogIn },
+  LOGOUT: { label: 'Logout', color: 'bg-surface-3 text-fg-muted', icon: LogOut },
   LOGIN_FAILED: { label: 'Login Failed', color: 'bg-red-100 text-red-600', icon: XCircle },
   APPROVE: { label: 'Approved', color: 'bg-emerald-100 text-emerald-700', icon: CheckCircle },
   REJECT: { label: 'Rejected', color: 'bg-red-100 text-red-600', icon: XCircle },
@@ -36,7 +36,7 @@ const ACTION_CONFIG: Record<string, { label: string; color: string; icon: any }>
   MARK_UNPAID: { label: 'Reverted Paid', color: 'bg-amber-100 text-amber-700', icon: DollarSign },
   PLAN_CHANGED: { label: 'Plan Changed', color: 'bg-violet-100 text-violet-700', icon: Shield },
   ORG_CREATED: { label: 'Org Created', color: 'bg-brand-100 text-brand-700', icon: Users },
-  EXPORT: { label: 'Exported', color: 'bg-gray-100 text-gray-600', icon: Download },
+  EXPORT: { label: 'Exported', color: 'bg-surface-3 text-fg-2', icon: Download },
 };
 
 const ENTITY_ICON: Record<string, any> = {
@@ -56,7 +56,7 @@ const ALL_ENTITIES = ['Employee', 'LeaveRequest', 'PayrollRecord', 'SalaryStruct
 // ── Log Row ───────────────────────────────────────────────────────────────────
 function LogRow({ log }: { log: any }) {
   const [expanded, setExpanded] = useState(false);
-  const actionCfg = ACTION_CONFIG[log.action] ?? { label: log.action, color: 'bg-gray-100 text-gray-600', icon: Settings };
+  const actionCfg = ACTION_CONFIG[log.action] ?? { label: log.action, color: 'bg-surface-3 text-fg-2', icon: Settings };
   const EntityIcon = ENTITY_ICON[log.entity] ?? Settings;
   const ActionIcon = actionCfg.icon;
 
@@ -71,7 +71,7 @@ function LogRow({ log }: { log: any }) {
   })();
 
   return (
-    <div className={`border-b border-gray-100 last:border-0 transition-colors ${expanded ? 'bg-gray-50' : 'hover:bg-gray-50/60'}`}>
+    <div className={`border-b border-line last:border-0 transition-colors ${expanded ? 'bg-surface-2' : 'hover:bg-surface-2/60'}`}>
       <div className="grid grid-cols-1 md:grid-cols-[130px_120px_1fr_100px_130px_16px] gap-3 px-5 py-3 cursor-pointer items-center" onClick={() => hasChanges && setExpanded(e => !e)}>
         {/* Action badge */}
         <div className="flex items-center">
@@ -82,31 +82,31 @@ function LogRow({ log }: { log: any }) {
         </div>
 
         {/* Entity type */}
-        <div className="flex items-center gap-1.5 text-xs text-gray-500 font-medium">
+        <div className="flex items-center gap-1.5 text-xs text-fg-muted font-medium">
           <EntityIcon className="w-3.5 h-3.5 shrink-0" />
           <span className="truncate">{log.entity}</span>
         </div>
 
         {/* Description */}
         <div className="min-w-0 flex flex-col justify-center">
-          <p className="text-[13px] text-gray-800 font-medium leading-snug truncate">{desc}</p>
-          {log.ipAddress && <p className="text-[10px] text-gray-400 mt-0.5 font-mono">{log.ipAddress}</p>}
+          <p className="text-[13px] text-fg font-medium leading-snug truncate">{desc}</p>
+          {log.ipAddress && <p className="text-[10px] text-fg-subtle mt-0.5 font-mono">{log.ipAddress}</p>}
         </div>
 
         {/* User */}
         <div className="flex flex-col justify-center">
-          <p className="text-[13px] text-gray-700 font-medium truncate">{log.userEmail?.split('@')[0]}</p>
-          <p className="text-[10px] text-gray-400 capitalize truncate">{log.userRole?.toLowerCase().replace('_', ' ')}</p>
+          <p className="text-[13px] text-fg-2 font-medium truncate">{log.userEmail?.split('@')[0]}</p>
+          <p className="text-[10px] text-fg-subtle capitalize truncate">{log.userRole?.toLowerCase().replace('_', ' ')}</p>
         </div>
 
         {/* Time */}
         <div className="flex flex-col justify-center">
-          <p className="text-[12px] text-gray-600 font-medium">{formatDistanceToNow(new Date(log.createdAt), { addSuffix: true })}</p>
-          <p className="text-[10px] text-gray-400">{format(new Date(log.createdAt), 'dd MMM HH:mm')}</p>
+          <p className="text-[12px] text-fg-2 font-medium">{formatDistanceToNow(new Date(log.createdAt), { addSuffix: true })}</p>
+          <p className="text-[10px] text-fg-subtle">{format(new Date(log.createdAt), 'dd MMM HH:mm')}</p>
         </div>
 
         {/* Expand indicator */}
-        <div className="flex items-center justify-end text-gray-400">
+        <div className="flex items-center justify-end text-fg-subtle">
           {hasChanges ? (expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />) : <div className="w-4 h-4" />}
         </div>
       </div>
@@ -114,17 +114,17 @@ function LogRow({ log }: { log: any }) {
       {/* Expanded: show changed values */}
       {expanded && hasChanges && (
         <div className="px-5 pb-4 pt-1">
-          <div className="bg-white border border-gray-200 rounded-lg overflow-hidden text-xs">
-            <div className="bg-gray-50 px-3 py-1.5 border-b border-gray-200 text-[10px] font-semibold text-gray-500 uppercase tracking-wide">
+          <div className="bg-surface border border-line rounded-lg overflow-hidden text-xs">
+            <div className="bg-surface-2 px-3 py-1.5 border-b border-line text-[10px] font-semibold text-fg-muted uppercase tracking-wide">
               Changed Values
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-line">
               {Object.entries(log.newValues).filter(([k]) => !['createdAt', 'updatedAt'].includes(k)).map(([key, val]) => (
                 <div key={key} className="flex items-start gap-4 px-3 py-2">
-                  <span className="text-gray-400 font-mono w-36 shrink-0">{key}</span>
-                  <span className="text-gray-700 break-all">
-                    {val === null ? <span className="text-gray-300 italic">null</span>
-                      : typeof val === 'object' ? <span className="text-gray-500 font-mono">{JSON.stringify(val).slice(0, 100)}</span>
+                  <span className="text-fg-subtle font-mono w-36 shrink-0">{key}</span>
+                  <span className="text-fg-2 break-all">
+                    {val === null ? <span className="text-fg-subtle italic">null</span>
+                      : typeof val === 'object' ? <span className="text-fg-muted font-mono">{JSON.stringify(val).slice(0, 100)}</span>
                         : String(val)}
                   </span>
                 </div>
@@ -205,9 +205,9 @@ export default function AuditLogPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p className="text-sm text-gray-500 mt-0.5">
+            <p className="text-sm text-fg-muted mt-0.5">
               Complete trail of all actions taken in your organization.
-              {meta.total > 0 && <span className="text-gray-400"> {meta.total.toLocaleString()} total entries.</span>}
+              {meta.total > 0 && <span className="text-fg-subtle"> {meta.total.toLocaleString()} total entries.</span>}
             </p>
           </div>
           <div className="flex gap-2 shrink-0">
@@ -215,12 +215,12 @@ export default function AuditLogPage() {
               onClick={() => setShowFilters(f => !f)}
               className={`flex items-center gap-1.5 text-sm font-medium border px-3 py-1.5 rounded-md cursor-pointer transition-colors ${showFilters || activeFilterCount > 0
                 ? 'bg-brand-50 border-brand-300 text-brand-700'
-                : 'border-gray-300 text-gray-600 hover:bg-gray-50'
+                : 'border-line-strong text-fg-2 hover:bg-surface-2'
                 }`}>
               <Filter className="w-3.5 h-3.5" />
               Filters
               {activeFilterCount > 0 && (
-                <span className="bg-brand-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                <span className="bg-brand-500 text-white text-[10px] font-semibold w-4 h-4 rounded-full flex items-center justify-center">
                   {activeFilterCount}
                 </span>
               )}
@@ -238,9 +238,9 @@ export default function AuditLogPage() {
 
         {/* Filters panel */}
         {showFilters && (
-          <div className="bg-white rounded-xl border border-gray-200 p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="bg-surface rounded-xl border border-line p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Action</label>
+              <label className="block text-xs font-medium text-fg-2 mb-1">Action</label>
               <Select
                 value={filters.action}
                 onChange={val => { setFilters(f => ({ ...f, action: val })); setPage(1); }}
@@ -252,7 +252,7 @@ export default function AuditLogPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Entity</label>
+              <label className="block text-xs font-medium text-fg-2 mb-1">Entity</label>
               <Select
                 value={filters.entity}
                 onChange={val => { setFilters(f => ({ ...f, entity: val })); setPage(1); }}
@@ -264,14 +264,14 @@ export default function AuditLogPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">From Date</label>
+              <label className="block text-xs font-medium text-fg-2 mb-1">From Date</label>
               <Input type="date" value={filters.from} onChange={e => { setFilters(f => ({ ...f, from: e.target.value })); setPage(1); }}
-                className="w-full px-2.5 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                className="w-full px-2.5 py-2 border border-line-strong rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">To Date</label>
+              <label className="block text-xs font-medium text-fg-2 mb-1">To Date</label>
               <Input type="date" value={filters.to} onChange={e => { setFilters(f => ({ ...f, to: e.target.value })); setPage(1); }}
-                className="w-full px-2.5 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                className="w-full px-2.5 py-2 border border-line-strong rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
             </div>
             {activeFilterCount > 0 && (
               <div className="col-span-2 md:col-span-4 flex justify-end">
@@ -285,25 +285,25 @@ export default function AuditLogPage() {
         )}
 
         {/* Log table */}
-        <div className="bg-white rounded-md border border-gray-200 overflow-hidden">
+        <div className="bg-surface rounded-md border border-line overflow-hidden">
           {/* Column headers */}
-          <div className="hidden md:grid grid-cols-[130px_120px_1fr_100px_130px_16px] gap-3 px-5 py-2.5 bg-gray-50 border-b border-gray-100">
+          <div className="hidden md:grid grid-cols-[130px_120px_1fr_100px_130px_16px] gap-3 px-5 py-2.5 bg-surface-2 border-b border-line">
             {['Action', 'Entity', 'Description', 'User', 'Time', ''].map(h => (
-              <p key={h} className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">{h}</p>
+              <p key={h} className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wide">{h}</p>
             ))}
           </div>
 
           {isLoading ? (
             <div className="p-4 space-y-2">
-              {[...Array(8)].map((_, i) => <div key={i} className="h-10 bg-gray-100 rounded animate-pulse" />)}
+              {[...Array(8)].map((_, i) => <div key={i} className="h-10 bg-surface-3 rounded animate-pulse" />)}
             </div>
           ) : isPlanError ? (
             <UpgradeGate message={errorMsg ?? undefined} feature="Audit Log" />
           ) : logs.length === 0 ? (
             <div className="py-16 text-center">
               <Shield className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-              <p className="text-sm font-medium text-gray-500">No audit logs yet</p>
-              <p className="text-xs text-gray-400 mt-1">Actions will appear here as your team uses WefikHR</p>
+              <p className="text-sm font-medium text-fg-muted">No audit logs yet</p>
+              <p className="text-xs text-fg-subtle mt-1">Actions will appear here as your team uses WefikHR</p>
             </div>
           ) : (
             logs.map(log => <LogRow key={log.id} log={log} />)
@@ -313,16 +313,16 @@ export default function AuditLogPage() {
         {/* Pagination */}
         {meta.totalPages > 1 && (
           <div className="flex items-center justify-between text-sm">
-            <p className="text-gray-500 text-xs">
+            <p className="text-fg-muted text-xs">
               Page {meta.page} of {meta.totalPages} · {meta.total?.toLocaleString()} entries
             </p>
             <div className="flex gap-2">
               <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-                className="px-3 py-1.5 border border-gray-300 text-gray-600 rounded-lg text-xs hover:bg-gray-50 disabled:opacity-40">
+                className="px-3 py-1.5 border border-line-strong text-fg-2 rounded-lg text-xs hover:bg-surface-2 disabled:opacity-40">
                 ← Prev
               </button>
               <button onClick={() => setPage(p => Math.min(meta.totalPages, p + 1))} disabled={page === meta.totalPages}
-                className="px-3 py-1.5 border border-gray-300 text-gray-600 rounded-lg text-xs hover:bg-gray-50 disabled:opacity-40">
+                className="px-3 py-1.5 border border-line-strong text-fg-2 rounded-lg text-xs hover:bg-surface-2 disabled:opacity-40">
                 Next →
               </button>
             </div>

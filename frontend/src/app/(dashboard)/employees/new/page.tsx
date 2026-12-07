@@ -21,7 +21,7 @@ import Input from '@/components/ui/Input';
 
 const Field = ({ label, error, children }: any) => (
     <div className="space-y-1.5">
-        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">{label}</label>
+        <label className="block text-xs font-semibold text-fg-2 uppercase tracking-wider">{label}</label>
         {children}
         {error && <p className="text-xs text-red-500 font-semibold flex items-center gap-1 mt-1">
             <span className="w-1 h-1 rounded-full bg-red-500" /> {error}
@@ -29,8 +29,8 @@ const Field = ({ label, error, children }: any) => (
     </div>
 );
 
-const inputClass = "w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 transition-all placeholder-gray-400 text-gray-900";
-const selectClass = "w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 cursor-pointer transition-all text-gray-900";
+const inputClass = "w-full px-3.5 py-2.5 bg-surface border border-line rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 transition-all placeholder-fg-subtle text-fg";
+const selectClass = "w-full px-3.5 py-2.5 bg-surface border border-line rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 cursor-pointer transition-all text-fg";
 
 const generatePassword = () => {
     const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
@@ -53,9 +53,9 @@ function CustomFieldsInlineForm({ values, onChange }: {
     });
 
     if (!fields?.length) return (
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-fg-subtle">
             No custom fields defined yet.{' '}
-            <a href="/settings/custom-fields" className="text-brand-500 hover:underline font-bold">Add fields in Settings</a>.
+            <a href="/settings/custom-fields" className="text-brand-500 hover:underline font-semibold">Add fields in Settings</a>.
         </p>
     );
 
@@ -65,7 +65,7 @@ function CustomFieldsInlineForm({ values, onChange }: {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {fields.map((field: any) => (
                 <div key={field.id}>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label className="block text-xs font-semibold text-fg-2 uppercase tracking-wider mb-1.5">
                         {field.label}{field.isRequired && <span className="text-red-500 ml-0.5">*</span>}
                     </label>
                     {field.fieldType === 'text' && (
@@ -87,10 +87,10 @@ function CustomFieldsInlineForm({ values, onChange }: {
                     {field.fieldType === 'boolean' && (
                         <div className="flex items-center gap-3 mt-1">
                             <div onClick={() => set(field.fieldKey, !values[field.fieldKey])}
-                                className={`w-10 h-5 rounded-full relative transition-colors cursor-pointer ${values[field.fieldKey] ? 'bg-brand-500' : 'bg-gray-300'}`}>
-                                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${values[field.fieldKey] ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                                className={`w-10 h-5 rounded-full relative transition-colors cursor-pointer ${values[field.fieldKey] ? 'bg-brand-500' : 'bg-line-strong'}`}>
+                                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-surface shadow transition-transform ${values[field.fieldKey] ? 'translate-x-5' : 'translate-x-0.5'}`} />
                             </div>
-                            <span className="text-sm text-gray-600 font-medium">{values[field.fieldKey] ? 'Yes' : 'No'}</span>
+                            <span className="text-sm text-fg-2 font-medium">{values[field.fieldKey] ? 'Yes' : 'No'}</span>
                         </div>
                     )}
                     {field.fieldType === 'dropdown' && (
@@ -108,7 +108,7 @@ function CustomFieldsInlineForm({ values, onChange }: {
                                 return (
                                     <button key={o} type="button"
                                         onClick={() => set(field.fieldKey, sel.includes(o) ? sel.filter((s: string) => s !== o) : [...sel, o])}
-                                        className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors ${sel.includes(o) ? 'bg-brand-500 text-white border-brand-500' : 'border-gray-300 text-gray-600 hover:border-brand-300'}`}>
+                                        className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors ${sel.includes(o) ? 'bg-brand-500 text-white border-brand-500' : 'border-line-strong text-fg-2 hover:border-brand-300'}`}>
                                         {o}
                                     </button>
                                 );
@@ -207,7 +207,7 @@ export default function NewEmployeePage() {
         <div>
             <Topbar title="Add Employee" />
             <div className="p-6 max-w-6xl mx-auto">
-                <Link href="/employees" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 mb-6 transition-colors group font-semibold">
+                <Link href="/employees" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg-2 mb-6 transition-colors group font-semibold">
                     <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" /> Back to employees
                 </Link>
 
@@ -217,14 +217,14 @@ export default function NewEmployeePage() {
                     <div className="lg:col-span-2 space-y-6">
 
                         {/* Personal Information */}
-                        <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
-                            <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
+                        <div className="bg-surface rounded-2xl border border-line p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="flex items-center gap-3 mb-6 border-b border-line pb-4">
                                 <div className="p-2 bg-brand-50 rounded-xl text-brand-600">
                                     <User className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h2 className="text-sm font-bold text-gray-900">Personal Information</h2>
-                                    <p className="text-[11px] text-gray-400">Primary contact and identity details</p>
+                                    <h2 className="text-[15px]  font-medium text-fg">Personal Information</h2>
+                                    <p className="text-[11px] text-fg-subtle">Primary contact and identity details</p>
                                 </div>
                             </div>
 
@@ -288,19 +288,19 @@ export default function NewEmployeePage() {
                             </div>
                             
                             <div className="md:col-span-2 mt-4 space-y-4">
-                                <h4 className="text-sm font-medium text-gray-700">Permanent Address</h4>
+                                <h4 className="text-sm font-medium text-fg-2">Permanent Address</h4>
                             </div>
                         </div>
 
                         {/* Experience & Education */}
-                        <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
-                            <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
+                        <div className="bg-surface rounded-2xl border border-line p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="flex items-center gap-3 mb-6 border-b border-line pb-4">
                                 <div className="p-2 bg-brand-50 rounded-xl text-brand-600">
                                     <Sparkles className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h2 className="text-sm font-bold text-gray-900">Experience & Education</h2>
-                                    <p className="text-[11px] text-gray-400">Past experience and education</p>
+                                    <h2 className="text-[15px]  font-medium text-fg">Experience & Education</h2>
+                                    <p className="text-[11px] text-fg-subtle">Past experience and education</p>
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -335,14 +335,14 @@ export default function NewEmployeePage() {
                         </div>
 
                         {/* Employment Details */}
-                        <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
-                            <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
+                        <div className="bg-surface rounded-2xl border border-line p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="flex items-center gap-3 mb-6 border-b border-line pb-4">
                                 <div className="p-2 bg-brand-50 rounded-xl text-brand-600">
                                     <Briefcase className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h2 className="text-sm font-bold text-gray-900">Employment Details</h2>
-                                    <p className="text-[11px] text-gray-400">Role, department, and contract type</p>
+                                    <h2 className="text-[15px]  font-medium text-fg">Employment Details</h2>
+                                    <p className="text-[11px] text-fg-subtle">Role, department, and contract type</p>
                                 </div>
                             </div>
 
@@ -406,14 +406,14 @@ export default function NewEmployeePage() {
                         </div>
 
                         {/* Finance & Statutory */}
-                        <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
-                            <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
+                        <div className="bg-surface rounded-2xl border border-line p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="flex items-center gap-3 mb-6 border-b border-line pb-4">
                                 <div className="p-2 bg-brand-50 rounded-xl text-brand-600">
                                     <Building2 className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h2 className="text-sm font-bold text-gray-900">Finance & Statutory</h2>
-                                    <p className="text-[11px] text-gray-400">Bank and statutory details</p>
+                                    <h2 className="text-[15px]  font-medium text-fg">Finance & Statutory</h2>
+                                    <p className="text-[11px] text-fg-subtle">Bank and statutory details</p>
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -448,14 +448,14 @@ export default function NewEmployeePage() {
                         </div>
 
                         {/* Custom Fields */}
-                        <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
-                            <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
+                        <div className="bg-surface rounded-2xl border border-line p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="flex items-center gap-3 mb-6 border-b border-line pb-4">
                                 <div className="p-2 bg-brand-50 rounded-xl text-brand-600">
                                     <Sparkles className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h2 className="text-sm font-bold text-gray-900">Custom Fields</h2>
-                                    <p className="text-[11px] text-gray-400">Additional organization-specific details</p>
+                                    <h2 className="text-[15px]  font-medium text-fg">Custom Fields</h2>
+                                    <p className="text-[11px] text-fg-subtle">Additional organization-specific details</p>
                                 </div>
                             </div>
                             <CustomFieldsInlineForm
@@ -465,14 +465,14 @@ export default function NewEmployeePage() {
                         </div>
 
                         {/* Login Account */}
-                        <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
-                            <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
+                        <div className="bg-surface rounded-2xl border border-line p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="flex items-center gap-3 mb-6 border-b border-line pb-4">
                                 <div className="p-2 bg-brand-50 rounded-xl text-brand-600">
                                     <Lock className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h2 className="text-sm font-bold text-gray-900">Login Account</h2>
-                                    <p className="text-[11px] text-gray-400">Configure portal login access</p>
+                                    <h2 className="text-[15px]  font-medium text-fg">Login Account</h2>
+                                    <p className="text-[11px] text-fg-subtle">Configure portal login access</p>
                                 </div>
                             </div>
 
@@ -483,7 +483,7 @@ export default function NewEmployeePage() {
                                             type="checkbox"
                                             checked={form.createAccount}
                                             onChange={e => set('createAccount', e.target.checked)}
-                                            className="w-4 h-4 text-brand-600 border-gray-300 rounded focus:ring-brand-500 cursor-pointer"
+                                            className="w-4 h-4 text-brand-600 border-line-strong rounded focus:ring-brand-500 cursor-pointer"
                                         />
                                     </div>
                                     <div>
@@ -499,7 +499,7 @@ export default function NewEmployeePage() {
                                                 type="checkbox"
                                                 checked={form.sendToPersonalEmail}
                                                 onChange={e => set('sendToPersonalEmail', e.target.checked)}
-                                                className="w-4 h-4 text-brand-600 border-gray-300 rounded focus:ring-brand-500 cursor-pointer"
+                                                className="w-4 h-4 text-brand-600 border-line-strong rounded focus:ring-brand-500 cursor-pointer"
                                             />
                                         </div>
                                         <div>
@@ -522,7 +522,7 @@ export default function NewEmployeePage() {
                             <button
                                 type="submit"
                                 disabled={mutation.isPending}
-                                className="flex items-center justify-center gap-2 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white text-sm font-extrabold px-6 py-3 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                                className="flex items-center justify-center gap-2 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white text-sm font-semibold px-6 py-3 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                             >
                                 {mutation.isPending ? (
                                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -531,7 +531,7 @@ export default function NewEmployeePage() {
                                 )}
                                 Save Employee
                             </button>
-                            <Link href="/employees" className="text-sm font-bold text-gray-500 hover:text-gray-700 px-5 py-3 rounded-2xl hover:bg-gray-50 transition-colors">
+                            <Link href="/employees" className="text-sm font-semibold text-fg-muted hover:text-fg-2 px-5 py-3 rounded-2xl hover:bg-surface-2 transition-colors">
                                 Cancel
                             </Link>
                         </div>
@@ -539,16 +539,16 @@ export default function NewEmployeePage() {
 
                     {/* Sticky Live Preview (Right Column) */}
                     <div className="lg:col-span-1 sticky top-6">
-                        <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm overflow-hidden relative">
+                        <div className="bg-surface rounded-2xl border border-line p-6 shadow-sm overflow-hidden relative">
                             {/* Decorative Glow */}
                             <div className="absolute -right-16 -top-16 w-48 h-48 bg-brand-50 rounded-full blur-3xl opacity-55 pointer-events-none" />
 
-                            <h3 className="text-[10px] font-black uppercase tracking-wider text-gray-400 mb-6 flex items-center gap-1.5">
+                            <h3 className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle mb-6 flex items-center gap-1.5">
                                 <Sparkles className="w-3.5 h-3.5 text-brand-500 animate-pulse" /> Live Profile Preview
                             </h3>
 
                             <div className="flex flex-col items-center text-center relative z-10">
-                                <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-brand-500 to-indigo-500 flex items-center justify-center text-white text-2xl font-black shadow-md mb-4 ring-4 ring-brand-50">
+                                <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-brand-500 to-indigo-500 flex items-center justify-center text-white text-2xl font-semibold shadow-md mb-4 ring-4 ring-brand-50">
                                     {form.firstName || form.lastName ? (
                                         `${form.firstName.charAt(0)}${form.lastName.charAt(0)}`.toUpperCase()
                                     ) : (
@@ -556,7 +556,7 @@ export default function NewEmployeePage() {
                                     )}
                                 </div>
 
-                                <h4 className="text-base font-bold text-gray-900 truncate max-w-full leading-tight">
+                                <h4 className="text-base font-semibold text-fg truncate max-w-full leading-tight">
                                     {form.firstName || form.lastName ? `${form.firstName} ${form.lastName}` : 'New Employee'}
                                 </h4>
                                 <p className="text-xs text-brand-600 font-semibold mt-1 truncate max-w-full">
@@ -564,30 +564,30 @@ export default function NewEmployeePage() {
                                 </p>
 
                                 <div className="mt-4 flex flex-wrap gap-1.5 justify-center">
-                                    <span className="text-[9px] font-black px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100 uppercase tracking-wider">
+                                    <span className="text-[9px] font-semibold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100 uppercase tracking-wider">
                                         {employmentTypeLabel[form.employmentType as keyof typeof employmentTypeLabel] || 'Full Time'}
                                     </span>
                                     {selectedDeptName && (
-                                        <span className="text-[9px] font-black px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 uppercase tracking-wider">
+                                        <span className="text-[9px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 uppercase tracking-wider">
                                             {selectedDeptName}
                                         </span>
                                     )}
                                 </div>
                             </div>
 
-                            <div className="border-t border-gray-100 my-6" />
+                            <div className="border-t border-line my-6" />
 
-                            <div className="space-y-3.5 text-xs text-gray-500">
+                            <div className="space-y-3.5 text-xs text-fg-muted">
                                 <div className="flex items-center gap-2.5">
-                                    <Mail className="w-4 h-4 text-gray-400 shrink-0" />
+                                    <Mail className="w-4 h-4 text-fg-subtle shrink-0" />
                                     <span className="truncate">{form.email || 'work.email@company.com'}</span>
                                 </div>
                                 <div className="flex items-center gap-2.5">
-                                    <Phone className="w-4 h-4 text-gray-400 shrink-0" />
+                                    <Phone className="w-4 h-4 text-fg-subtle shrink-0" />
                                     <span className="truncate">{form.mobile || 'Contact number not set'}</span>
                                 </div>
                                 <div className="flex items-center gap-2.5">
-                                    <Calendar className="w-4 h-4 text-gray-400 shrink-0" />
+                                    <Calendar className="w-4 h-4 text-fg-subtle shrink-0" />
                                     <span>Joined: {form.joiningDate ? formatDate(form.joiningDate) : 'Not set'}</span>
                                 </div>
                             </div>

@@ -22,7 +22,7 @@ import { RegeneratePayslipModal } from '@/components/payroll/RegeneratePayslipMo
 import Input from '@/components/ui/Input';
 
 const STATUS: Record<string, { label: string; color: string }> = {
-	DRAFT: { label: 'Draft', color: 'bg-gray-100 text-gray-600' },
+	DRAFT: { label: 'Draft', color: 'bg-surface-3 text-fg-2' },
 	CALCULATED: { label: 'Calculated', color: 'bg-blue-100 text-blue-700' },
 	APPROVED: { label: 'Approved', color: 'bg-indigo-100 text-indigo-700' },
 	PROCESSED: { label: 'Processed', color: 'bg-amber-100 text-amber-700' },
@@ -147,7 +147,7 @@ export default function PayrollPage() {
 	const CheckboxIcon = allSelectableSelected ? CheckSquare : someSelected ? MinusSquare : Square;
 
 	return (
-		<div className="bg-gradient-to-b from-gray-50/50 to-white min-h-screen">
+		<div className="bg-gradient-to-b from-surface-2/50 to-surface min-h-screen">
 			<Topbar title="Payroll" breadcrumb={['Finance']} />
 			<div className="px-5 py-6 space-y-6">
 
@@ -155,51 +155,51 @@ export default function PayrollPage() {
 					<>
 						{/* Stats */}
 						<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-							<div className=" rounded-md bg-white px-5 py-4 flex items-center gap-4 hover:shadow-lg hover:border-gray-300 transition-all duration-300 group">
+							<div className=" rounded-md bg-surface px-5 py-4 flex items-center gap-4 hover:shadow-md hover:border-line-strong hover:border-line-strong transition-all duration-300 group border border-line shadow-xs">
 								<div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-brand-500 group-hover:scale-110 transition-transform">
 									<DollarSign className="w-5 h-5 text-white" />
 								</div>
 								<div className="min-w-0">
-									<p className="text-xs text-gray-500 leading-none">Gross → Net — {MONTHS[month - 1]}</p>
-									<p className="text-lg font-bold text-gray-900 mt-0.5 leading-none">{INR(stats?.totalNet)}</p>
+									<p className="text-xs text-fg-muted leading-none">Gross → Net — {MONTHS[month - 1]}</p>
+									<p className="text-lg font-semibold text-fg mt-0.5 leading-none">{INR(stats?.totalNet)}</p>
 									{stats?.totalGross > 0
-										? <p className="text-[10px] text-gray-400 mt-0.5">Gross {INR(stats?.totalGross)} · Ded {INR(stats?.totalDeductions)}</p>
+										? <p className="text-[10px] text-fg-subtle mt-0.5">Gross {INR(stats?.totalGross)} · Ded {INR(stats?.totalDeductions)}</p>
 										: <p className="text-[10px] text-amber-500 mt-0.5">No payroll run yet</p>}
 								</div>
 							</div>
-							<div className="bg-white rounded-md px-5 py-4 flex items-center gap-4 hover:shadow-lg hover:border-gray-300 transition-all duration-300 group">
+							<div className="bg-surface rounded-md px-5 py-4 flex items-center gap-4 hover:shadow-md hover:border-line-strong hover:border-line-strong transition-all duration-300 group border border-line shadow-xs">
 								<div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-emerald-500 shadow-sm group-hover:scale-110 transition-transform">
 									<Users className="w-5 h-5 text-white" />
 								</div>
 								<div>
-									<p className="text-xs text-gray-500 leading-none">Employees Processed</p>
-									<p className="text-lg font-bold text-gray-900 mt-0.5 leading-none">
+									<p className="text-xs text-fg-muted leading-none">Employees Processed</p>
+									<p className="text-lg font-semibold text-fg mt-0.5 leading-none">
 										{stats?.employeesOnPayroll ?? 0}
-										<span className="text-xs text-gray-400 font-normal"> / {stats?.activeEmployees ?? 0}</span>
+										<span className="text-xs text-fg-subtle font-normal"> / {stats?.activeEmployees ?? 0}</span>
 									</p>
-									{stats?.coveragePct > 0 && <p className="text-[10px] text-gray-400 mt-0.5">{stats.coveragePct}% coverage</p>}
+									{stats?.coveragePct > 0 && <p className="text-[10px] text-fg-subtle mt-0.5">{stats.coveragePct}% coverage</p>}
 									{stats?.employeesOnPayroll === 0 && <p className="text-[10px] text-amber-500 mt-0.5">Run payroll to process</p>}
 								</div>
 							</div>
-							<div className="bg-white rounded-md px-5 py-4 flex items-center gap-4 hover:shadow-lg hover:border-gray-300 transition-all duration-300 group">
+							<div className="bg-surface rounded-md px-5 py-4 flex items-center gap-4 hover:shadow-md hover:border-line-strong hover:border-line-strong transition-all duration-300 group border border-line shadow-xs">
 								<div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-violet-500 shadow-sm group-hover:scale-110 transition-transform">
 									<Settings className="w-5 h-5 text-white" />
 								</div>
 								<div>
-									<p className="text-xs text-gray-500 leading-none">Salary Structures</p>
-									<p className="text-lg font-bold text-gray-900 mt-0.5 leading-none">{stats?.structuresConfigured ?? 0}</p>
+									<p className="text-xs text-fg-muted leading-none">Salary Structures</p>
+									<p className="text-lg font-semibold text-fg mt-0.5 leading-none">{stats?.structuresConfigured ?? 0}</p>
 									{stats?.activeEmployees > 0 && stats?.structuresConfigured < stats?.activeEmployees && (
 										<p className="text-[10px] text-amber-500 mt-0.5">{stats.activeEmployees - stats.structuresConfigured} missing</p>
 									)}
 								</div>
 							</div>
-							<div className="bg-white rounded-md px-5 py-4 flex items-center gap-4 hover:shadow-lg hover:border-gray-300 transition-all duration-300 group">
+							<div className="bg-surface rounded-md px-5 py-4 flex items-center gap-4 hover:shadow-md hover:border-line-strong hover:border-line-strong transition-all duration-300 group border border-line shadow-xs">
 								<div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-amber-500 shadow-sm group-hover:scale-110 transition-transform">
 									<TrendingUp className="w-5 h-5 text-white" />
 								</div>
 								<div>
-									<p className="text-xs text-gray-500 leading-none">YTD {year} Total</p>
-									<p className="text-lg font-bold text-gray-900 mt-0.5 leading-none">{INR(stats?.ytdTotal)}</p>
+									<p className="text-xs text-fg-muted leading-none">YTD {year} Total</p>
+									<p className="text-lg font-semibold text-fg mt-0.5 leading-none">{INR(stats?.ytdTotal)}</p>
 
 								</div>
 							</div>
@@ -226,11 +226,11 @@ export default function PayrollPage() {
 								{canManagePayrollSettings && (
 									<>
 										<Link href="/payroll/settings"
-											className="flex items-center justify-center gap-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 hover:border-gray-300 px-3.5 py-2.5 rounded-md transition-colors leading-none shrink-0 flex-1 sm:flex-none">
+											className="flex items-center justify-center gap-1.5 text-sm font-medium text-fg-2 bg-surface border border-line hover:border-line-strong px-3.5 py-2.5 rounded-md transition-colors leading-none shrink-0 flex-1 sm:flex-none">
 											<Settings className="w-4 h-4" /> Settings
 										</Link>
 										<Link href="/payroll/salaries"
-											className="flex items-center justify-center gap-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 hover:border-gray-300 px-3.5 py-2.5 rounded-md transition-colors leading-none shrink-0 flex-1 sm:flex-none">
+											className="flex items-center justify-center gap-1.5 text-sm font-medium text-fg-2 bg-surface border border-line hover:border-line-strong px-3.5 py-2.5 rounded-md transition-colors leading-none shrink-0 flex-1 sm:flex-none">
 											Salary Structures
 										</Link>
 									</>
@@ -268,34 +268,34 @@ export default function PayrollPage() {
 						</div>
 
 						{/* Table */}
-						<div className="bg-white rounded-md border border-gray-100 overflow-hidden">
+						<div className="bg-surface rounded-md border border-line overflow-hidden">
 							<div className="overflow-x-auto">
 								<table className="w-full text-sm">
 									<thead>
-										<tr className="px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
+										<tr className="px-6 py-4 border-b border-line bg-gradient-to-r from-surface-2 to-surface">
 											<th className="px-6 py-3 w-10">
 												{selectableRecords.length > 0 && (
-													<button onClick={toggleAll} className="text-gray-400 hover:text-brand-600 transition-colors">
+													<button onClick={toggleAll} className="text-fg-subtle hover:text-brand-600 transition-colors">
 														<CheckboxIcon className="w-4 h-4" />
 													</button>
 												)}
 											</th>
 											{['Employee', 'Working Days', 'Present', 'LOP', 'Gross', 'Deductions', 'Net Pay', 'Status', 'Action'].map(h => (
-												<th key={h} className="text-left px-6 py-3 text-[11px] font-bold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+												<th key={h} className="text-left px-6 py-3 text-[11px] font-semibold text-fg-muted uppercase tracking-wider whitespace-nowrap">{h}</th>
 											))}
 										</tr>
 									</thead>
-									<tbody className="divide-y divide-gray-100">
+									<tbody className="divide-y divide-line">
 										{loadingRecords ? [...Array(5)].map((_, i) => (
-											<tr key={i}><td colSpan={9} className="px-6 py-3"><div className="h-7 bg-gray-100 rounded animate-pulse" /></td></tr>
+											<tr key={i}><td colSpan={9} className="px-6 py-3"><div className="h-7 bg-surface-3 rounded animate-pulse" /></td></tr>
 										)) : records.map((r: any) => {
 											const isSelected = selected.has(r.employeeId);
 											const canSelect = ['CALCULATED', 'APPROVED', 'PROCESSED', 'PAID'].includes(r.status);
 											return (
-												<tr key={r.id} className={`transition-colors ${isSelected ? 'bg-brand-50' : 'hover:bg-gray-50'}`}>
+												<tr key={r.id} className={`transition-colors ${isSelected ? 'bg-brand-50' : 'hover:bg-surface-2'}`}>
 													<td className="px-6 py-3">
 														<button onClick={() => toggleRow(r.employeeId, r.status)}
-															className={`transition-colors ${canSelect ? 'text-gray-400 hover:text-brand-600 cursor-pointer' : 'text-gray-200 cursor-default'}`}>
+															className={`transition-colors ${canSelect ? 'text-fg-subtle hover:text-brand-600 cursor-pointer' : 'text-gray-200 cursor-default'}`}>
 															{isSelected ? <CheckSquare className="w-4 h-4 text-brand-600" /> : <Square className="w-4 h-4" />}
 														</button>
 													</td>
@@ -304,21 +304,21 @@ export default function PayrollPage() {
 															<img src={r.employee?.profilePhoto || getAvatarUrl(`${r.employee?.firstName} ${r.employee?.lastName}`)} alt=""
 																className="w-6 h-6 rounded-full object-cover shrink-0" />
 															<div>
-																<p className="text-[13px] font-semibold text-gray-900 leading-tight">{r.employee?.firstName} {r.employee?.lastName}</p>
-																<p className="text-[10px] text-gray-400">{r.employee?.department?.name}</p>
+																<p className="text-[13px] font-semibold text-fg leading-tight">{r.employee?.firstName} {r.employee?.lastName}</p>
+																<p className="text-[10px] text-fg-subtle">{r.employee?.department?.name}</p>
 															</div>
 														</div>
 													</td>
-													<td className="px-6 py-3 text-sm text-gray-700 text-left">{r.workingDays}</td>
+													<td className="px-6 py-3 text-sm text-fg-2 text-left">{r.workingDays}</td>
 													<td className="px-6 py-3 text-sm text-left">
-														<span className={r.presentDays > 0 ? 'text-emerald-700 font-semibold' : 'text-gray-400'}>{r.presentDays}</span>
+														<span className={r.presentDays > 0 ? 'text-emerald-700 font-semibold' : 'text-fg-subtle'}>{r.presentDays}</span>
 													</td>
 													<td className="px-6 py-3 text-sm text-left">
-														<span className={r.lopDays > 0 ? 'text-red-600 font-semibold' : 'text-gray-400'}>{r.lopDays || '—'}</span>
+														<span className={r.lopDays > 0 ? 'text-red-600 font-semibold' : 'text-fg-subtle'}>{r.lopDays || '—'}</span>
 													</td>
-													<td className="px-6 py-3 text-sm text-gray-800 font-semibold">{INR(r.grossEarnings)}</td>
+													<td className="px-6 py-3 text-sm text-fg font-semibold">{INR(r.grossEarnings)}</td>
 													<td className="px-6 py-3 text-sm text-red-500 font-medium">{INR(r.totalDeductions)}</td>
-													<td className="px-6 py-3 text-[15px] text-gray-900 font-bold">{INR(r.netPay)}</td>
+													<td className="px-6 py-3 text-[15px] text-fg font-semibold">{INR(r.netPay)}</td>
 													<td className="px-6 py-3">
 														<span className={`text-[11px] font-medium px-1.5 py-0.5 rounded-full ${STATUS[r.status]?.color}`}>
 															{STATUS[r.status]?.label}
@@ -328,14 +328,14 @@ export default function PayrollPage() {
 														<div className="flex items-center gap-1">
 															<button onClick={() => setPayslipRecord(r)}
 																title="View Payslip"
-																className="p-1 hover:bg-brand-50 rounded text-gray-400 hover:text-brand-600 transition-colors">
+																className="p-1 hover:bg-brand-50 rounded text-fg-subtle hover:text-brand-600 transition-colors">
 																<FileText className="w-3.5 h-3.5" />
 															</button>
 															{(r.status === 'CALCULATED' || r.status === 'APPROVED' || r.status === 'PROCESSED') && canEditPayslip && (
 																<button
 																	onClick={() => setRegenerateRecord(r)}
 																	title="Edit Payslip"
-																	className="p-1 hover:bg-brand-50 rounded text-gray-400 hover:text-brand-600 transition-colors">
+																	className="p-1 hover:bg-brand-50 rounded text-fg-subtle hover:text-brand-600 transition-colors">
 																<Pencil className="w-3.5 h-3.5" />
 																</button>
 															)}
@@ -345,7 +345,7 @@ export default function PayrollPage() {
 											);
 										})}
 										{!loadingRecords && records.length === 0 && (
-											<tr><td colSpan={9} className="px-3 py-10 text-center text-sm text-gray-400">
+											<tr><td colSpan={9} className="px-3 py-10 text-center text-sm text-fg-subtle">
 												No payroll records for {MONTHS[month - 1]} {year}. Run payroll to generate.
 											</td></tr>
 										)}

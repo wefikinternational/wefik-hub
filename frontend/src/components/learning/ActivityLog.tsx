@@ -19,15 +19,15 @@ type ActivityEvent = {
 };
 
 const TYPES: Record<string, { label: string; icon: any; tone: string }> = {
-  ENROLLED: { label: 'Enrolled', icon: UserPlus, tone: 'text-gray-500' },
+  ENROLLED: { label: 'Enrolled', icon: UserPlus, tone: 'text-fg-muted' },
   COURSE_STARTED: { label: 'Started the course', icon: PlayCircle, tone: 'text-blue-600' },
   COURSE_COMPLETED: { label: 'Completed the course', icon: CheckCircle2, tone: 'text-green-600' },
-  ENROLLMENT_REVOKED: { label: 'Enrolment removed', icon: XCircle, tone: 'text-gray-500' },
-  LESSON_OPENED: { label: 'Opened lesson', icon: Eye, tone: 'text-gray-500' },
+  ENROLLMENT_REVOKED: { label: 'Enrolment removed', icon: XCircle, tone: 'text-fg-muted' },
+  LESSON_OPENED: { label: 'Opened lesson', icon: Eye, tone: 'text-fg-muted' },
   LESSON_COMPLETED: { label: 'Completed lesson', icon: CheckCircle2, tone: 'text-green-600' },
   PROOF_SUBMITTED: { label: 'Uploaded proof', icon: Send, tone: 'text-amber-600' },
   PROOF_REVIEWED: { label: 'Proof reviewed', icon: FileCheck2, tone: 'text-blue-600' },
-  QUIZ_STARTED: { label: 'Started quiz', icon: BookOpen, tone: 'text-gray-500' },
+  QUIZ_STARTED: { label: 'Started quiz', icon: BookOpen, tone: 'text-fg-muted' },
   QUIZ_SUBMITTED: { label: 'Submitted quiz', icon: ClipboardCheck, tone: 'text-blue-600' },
   ASSIGNMENT_SUBMITTED: { label: 'Handed in assignment', icon: Send, tone: 'text-amber-600' },
   ASSIGNMENT_GRADED: { label: 'Assignment graded', icon: ClipboardCheck, tone: 'text-blue-600' },
@@ -75,43 +75,43 @@ export default function ActivityLog({ enrollmentId }: { enrollmentId?: string })
       {!embedded && (
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <div className="relative w-56">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
             <input className={`${inputCls} pl-9`} placeholder="Search employee" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           <select className={`${inputCls} w-auto max-w-[16rem]`} value={courseId} onChange={(e) => setCourseId(e.target.value)} aria-label="Course">
             <option value="">All courses</option>
             {(courses.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
           </select>
-          <label className="flex items-center gap-2 text-sm text-gray-500">
+          <label className="flex items-center gap-2 text-sm text-fg-muted">
             Since
             <input type="date" className={`${inputCls} w-auto`} value={from} onChange={(e) => setFrom(e.target.value)} />
           </label>
-          <p className="text-xs text-gray-500 basis-full">
+          <p className="text-xs text-fg-muted basis-full">
             Newest first. Each step appears once, at the time it first happened (opening a lesson again is not listed again).
           </p>
         </div>
       )}
-      <div className={cn(cardCls, 'divide-y divide-gray-100', embedded && 'shadow-none')}>
-        {q.isLoading && <div className="py-10 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-gray-400" /></div>}
-        {!q.isLoading && !events.length && <p className="py-10 text-center text-sm text-gray-400">No activity {embedded ? 'yet' : 'for these filters'}</p>}
+      <div className={cn(cardCls, 'divide-y divide-line', embedded && 'shadow-none')}>
+        {q.isLoading && <div className="py-10 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-fg-subtle" /></div>}
+        {!q.isLoading && !events.length && <p className="py-10 text-center text-sm text-fg-subtle">No activity {embedded ? 'yet' : 'for these filters'}</p>}
         {events.map((e, i) => {
-          const t = TYPES[e.type] ?? { label: e.type, icon: BookOpen, tone: 'text-gray-500' };
+          const t = TYPES[e.type] ?? { label: e.type, icon: BookOpen, tone: 'text-fg-muted' };
           const Icon = t.icon;
           return (
             <div key={`${e.type}-${e.enrollmentId}-${e.at}-${i}`} className="flex items-start gap-3 px-4 py-2.5 text-sm">
               <Icon className={cn('w-4 h-4 mt-0.5 shrink-0', t.tone)} aria-hidden />
               <div className="flex-1 min-w-0">
-                <p className="text-gray-900">
+                <p className="text-fg">
                   {!embedded && <span className="font-medium">{e.employee.name}</span>}
                   {!embedded && ' · '}
                   {t.label}
-                  {e.item && <span className="text-gray-700"> “{e.item}”</span>}
+                  {e.item && <span className="text-fg-2"> “{e.item}”</span>}
                 </p>
-                <p className="text-xs text-gray-500 truncate">
+                <p className="text-xs text-fg-muted truncate">
                   {[!embedded && e.course.title, e.detail].filter(Boolean).join(' · ')}
                 </p>
               </div>
-              <time className="text-xs text-gray-400 whitespace-nowrap" dateTime={e.at}>{when(e.at)}</time>
+              <time className="text-xs text-fg-subtle whitespace-nowrap" dateTime={e.at}>{when(e.at)}</time>
             </div>
           );
         })}

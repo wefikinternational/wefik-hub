@@ -188,20 +188,20 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4">
-            <div className="bg-white rounded-md w-full animate-scale-up max-w-xl max-h-[90vh] flex flex-col shadow-2xl">
+            <div className="bg-surface rounded-md w-full animate-scale-up max-w-xl max-h-[90vh] flex flex-col shadow-2xl border border-line shadow-xs">
 
                 {/* Header */}
-                <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+                <div className="flex items-center justify-between px-5 py-4 border-b border-line">
                     <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 bg-brand-100 rounded-lg flex items-center justify-center">
                             <Upload className="w-4 h-4 text-brand-600" />
                         </div>
                         <div>
-                            <h2 className="text-sm font-bold text-gray-900">Import Employees</h2>
-                            <p className="text-[10px] text-gray-400">Bulk-import from Excel or CSV</p>
+                            <h2 className="text-[15px]  font-medium text-fg">Import Employees</h2>
+                            <p className="text-[10px] text-fg-subtle">Bulk-import from Excel or CSV</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded-lg text-gray-400">
+                    <button onClick={onClose} className="p-1 hover:bg-surface-3 rounded-lg text-fg-subtle">
                         <X className="w-4 h-4" />
                     </button>
                 </div>
@@ -216,13 +216,13 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                                 <div className="relative flex items-center justify-center w-24 h-24">
                                     <div className="absolute inset-0 rounded-full bg-brand-500/20 animate-ping" />
                                     <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-brand-500 via-indigo-500 to-purple-500 animate-spin opacity-80 blur-[2px]" />
-                                    <div className="relative w-20 h-20 rounded-full bg-white flex items-center justify-center border border-brand-100 shadow-lg">
+                                    <div className="relative w-20 h-20 rounded-full bg-surface flex items-center justify-center border border-brand-100 shadow-lg">
                                         <Loader2 className="w-10 h-10 text-brand-600 animate-spin" />
                                     </div>
                                 </div>
 
                                 <div>
-                                    <h3 className="text-base font-bold text-gray-900">
+                                    <h3 className="text-[15px]  font-medium text-fg">
                                         {stage === 'validating' ? 'Validating Spreadsheet Data' : 'Importing Employee Profiles'}
                                     </h3>
                                     <p className="text-xs text-brand-600 font-semibold mt-1 animate-pulse">
@@ -232,25 +232,25 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                             </div>
 
                             {/* Progress Bar Container */}
-                            <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-3.5 shadow-inner">
+                            <div className="bg-surface-2 border border-line/80 rounded-2xl p-5 space-y-3.5 shadow-inner">
                                 <div className="flex items-center justify-between text-xs font-semibold">
-                                    <span className="text-slate-600 flex items-center gap-1.5">
+                                    <span className="text-fg-2 flex items-center gap-1.5">
                                         <Sparkles className="w-4 h-4 text-brand-500 animate-bounce" />
                                         {stage === 'importing' && preview ? (
                                             <span>
-                                                Processing record <strong className="text-brand-700 font-mono text-sm">{processedRows}</strong> of <strong className="text-slate-900 font-mono text-sm">{preview.success}</strong>
+                                                Processing record <strong className="text-brand-700 font-mono text-sm">{processedRows}</strong> of <strong className="text-fg font-mono text-sm">{preview.success}</strong>
                                             </span>
                                         ) : (
                                             <span>Analyzing file integrity & server database setup</span>
                                         )}
                                     </span>
-                                    <span className="font-mono text-brand-700 font-extrabold text-base bg-brand-50 border border-brand-200/70 px-2.5 py-0.5 rounded-md">
+                                    <span className="font-mono text-brand-700 font-semibold text-base bg-brand-50 border border-brand-200/70 px-2.5 py-0.5 rounded-md">
                                         {progress}%
                                     </span>
                                 </div>
 
                                 {/* Track & Bar */}
-                                <div className="w-full h-3.5 bg-slate-200/90 rounded-full overflow-hidden p-0.5 relative shadow-inner">
+                                <div className="w-full h-3.5 bg-surface-4/90 rounded-full overflow-hidden p-0.5 relative shadow-inner">
                                     <div
                                         className="h-full bg-gradient-to-r from-brand-500 via-indigo-500 to-purple-500 rounded-full transition-all duration-300 ease-out relative overflow-hidden shadow-sm"
                                         style={{ width: `${progress}%` }}
@@ -262,12 +262,12 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
 
                             {/* Info Card */}
                             <div className="grid grid-cols-2 gap-3 text-center text-xs">
-                                <div className="bg-white border border-gray-200/80 p-3 rounded-xl shadow-2xs">
-                                    <p className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">File Name</p>
-                                    <p className="font-semibold text-gray-800 truncate mt-0.5">{file?.name || 'Spreadsheet'}</p>
+                                <div className="bg-surface border border-line/80 p-3 rounded-xl shadow-2xs">
+                                    <p className="text-[10px] text-fg-subtle font-semibold uppercase tracking-wider">File Name</p>
+                                    <p className="font-semibold text-fg truncate mt-0.5">{file?.name || 'Spreadsheet'}</p>
                                 </div>
-                                <div className="bg-white border border-gray-200/80 p-3 rounded-xl shadow-2xs">
-                                    <p className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">Status</p>
+                                <div className="bg-surface border border-line/80 p-3 rounded-xl shadow-2xs">
+                                    <p className="text-[10px] text-fg-subtle font-semibold uppercase tracking-wider">Status</p>
                                     <p className="font-semibold text-brand-600 capitalize mt-0.5">{stage}...</p>
                                 </div>
                             </div>
@@ -277,10 +277,10 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                             {/* Step 1 */}
                             <div>
                                 <div className="flex items-center gap-2.5 mb-3">
-                                    <span className="w-6 h-6 bg-brand-100 text-brand-700 text-xs font-bold rounded-full flex items-center justify-center shrink-0 border border-brand-200">1</span>
-                                    <p className="text-sm font-semibold text-gray-900">Download & Fill Template</p>
+                                    <span className="w-6 h-6 bg-brand-100 text-brand-700 text-xs font-semibold rounded-full flex items-center justify-center shrink-0 border border-brand-200">1</span>
+                                    <p className="text-sm font-semibold text-fg">Download & Fill Template</p>
                                 </div>
-                                <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-3 ml-2">
+                                <div className="bg-surface rounded-xl border border-line p-4 space-y-3 ml-2">
                                     <button onClick={downloadTemplate}
                                         className="flex items-center justify-center w-full sm:w-auto gap-2 text-sm font-semibold text-brand-700 bg-brand-50 border border-brand-200 hover:bg-brand-100 px-4 py-2.5 rounded-lg transition-colors">
                                         <Download className="w-4 h-4" /> Download .xlsx Template
@@ -300,8 +300,8 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                             {/* Step 2 */}
                             <div className="pt-2">
                                 <div className="flex items-center gap-2.5 mb-3">
-                                    <span className="w-6 h-6 bg-brand-100 text-brand-700 text-xs font-bold rounded-full flex items-center justify-center shrink-0 border border-brand-200">2</span>
-                                    <p className="text-sm font-semibold text-gray-900">Upload Data File</p>
+                                    <span className="w-6 h-6 bg-brand-100 text-brand-700 text-xs font-semibold rounded-full flex items-center justify-center shrink-0 border border-brand-200">2</span>
+                                    <p className="text-sm font-semibold text-fg">Upload Data File</p>
                                 </div>
                                 <div className="ml-2">
                                     <div
@@ -311,7 +311,7 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                                         onClick={() => stage === 'idle' && fileRef.current?.click()}
                                         className={`border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center text-center transition-all ${dragging ? 'border-brand-500 bg-brand-50 cursor-pointer' :
                                             file && stage !== 'idle' ? 'border-emerald-300 bg-emerald-50/50 cursor-default' :
-                                                'border-gray-200 hover:border-brand-400 hover:bg-gray-50 cursor-pointer'
+                                                'border-line hover:border-brand-400 hover:bg-surface-2 cursor-pointer'
                                             }`}>
                                         <Input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" className="hidden"
                                             onChange={e => {
@@ -320,21 +320,21 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                                             }} />
 
                                         {file ? (
-                                            <div className="flex items-center justify-center gap-3 bg-white px-4 py-2 rounded-lg border border-emerald-100 shadow-sm">
+                                            <div className="flex items-center justify-center gap-3 bg-surface px-4 py-2 rounded-lg border border-emerald-100 shadow-sm">
                                                 <FileSpreadsheet className="w-5 h-5 text-emerald-500" />
                                                 <span className="text-sm font-medium text-emerald-700 truncate max-w-[200px]">{file.name}</span>
                                                 <button onClick={e => { e.stopPropagation(); setFile(null); setPreview(null); setStage('idle'); setApiError(''); }}
-                                                    className="text-gray-400 hover:text-red-500 p-1 ml-1 rounded-md hover:bg-red-50 transition-colors">
+                                                    className="text-fg-subtle hover:text-red-500 p-1 ml-1 rounded-md hover:bg-red-50 transition-colors">
                                                     <X className="w-4 h-4" />
                                                 </button>
                                             </div>
                                         ) : (
                                             <>
-                                                <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
-                                                    <Upload className="w-5 h-5 text-gray-500" />
+                                                <div className="w-12 h-12 bg-surface-3 rounded-full flex items-center justify-center mb-3">
+                                                    <Upload className="w-5 h-5 text-fg-muted" />
                                                 </div>
-                                                <p className="text-sm text-gray-700 font-medium">Click to upload or drag and drop</p>
-                                                <p className="text-xs text-gray-400 mt-1">XLSX, XLS, or CSV (max. 5MB)</p>
+                                                <p className="text-sm text-fg-2 font-medium">Click to upload or drag and drop</p>
+                                                <p className="text-xs text-fg-subtle mt-1">XLSX, XLS, or CSV (max. 5MB)</p>
                                             </>
                                         )}
                                     </div>
@@ -353,22 +353,22 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                             {stage === 'preview' && preview && (
                                 <div className="space-y-3 pt-2">
                                     <div className="flex items-center gap-2">
-                                        <span className="w-5 h-5 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center shrink-0">3</span>
-                                        <p className="text-xs font-semibold text-gray-700">Review Results</p>
+                                        <span className="w-5 h-5 bg-brand-600 text-white text-[10px] font-semibold rounded-full flex items-center justify-center shrink-0">3</span>
+                                        <p className="text-xs font-semibold text-fg-2">Review Results</p>
                                     </div>
 
                                     <div className="grid grid-cols-3 gap-2">
-                                        <div className="bg-gray-50 rounded-xl p-3 text-center border border-gray-200">
-                                            <p className="text-xl font-bold text-gray-900">{preview.total}</p>
-                                            <p className="text-[10px] text-gray-500 mt-0.5">Total rows</p>
+                                        <div className="bg-surface-2 rounded-xl p-3 text-center border border-line">
+                                            <p className="text-xl font-semibold text-fg">{preview.total}</p>
+                                            <p className="text-[10px] text-fg-muted mt-0.5">Total rows</p>
                                         </div>
-                                        <div className={`rounded-xl p-3 text-center border ${preview.success > 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-gray-50 border-gray-200'}`}>
-                                            <p className={`text-xl font-bold ${preview.success > 0 ? 'text-emerald-700' : 'text-gray-400'}`}>{preview.success}</p>
-                                            <p className="text-[10px] text-gray-500 mt-0.5">Ready to import</p>
+                                        <div className={`rounded-xl p-3 text-center border ${preview.success > 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-surface-2 border-line'}`}>
+                                            <p className={`text-xl font-semibold ${preview.success > 0 ? 'text-emerald-700' : 'text-fg-subtle'}`}>{preview.success}</p>
+                                            <p className="text-[10px] text-fg-muted mt-0.5">Ready to import</p>
                                         </div>
-                                        <div className={`rounded-xl p-3 text-center border ${preview.errors.length > 0 ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
-                                            <p className={`text-xl font-bold ${preview.errors.length > 0 ? 'text-red-600' : 'text-gray-400'}`}>{preview.errors.length}</p>
-                                            <p className="text-[10px] text-gray-500 mt-0.5">Issues</p>
+                                        <div className={`rounded-xl p-3 text-center border ${preview.errors.length > 0 ? 'bg-red-50 border-red-200' : 'bg-surface-2 border-line'}`}>
+                                            <p className={`text-xl font-semibold ${preview.errors.length > 0 ? 'text-red-600' : 'text-fg-subtle'}`}>{preview.errors.length}</p>
+                                            <p className="text-[10px] text-fg-muted mt-0.5">Issues</p>
                                         </div>
                                     </div>
 
@@ -383,11 +383,11 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                                                 {showErrors ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                                             </button>
                                             {showErrors && (
-                                                <div className="divide-y divide-gray-100 max-h-36 overflow-y-auto">
+                                                <div className="divide-y divide-line max-h-36 overflow-y-auto">
                                                     {preview.errors.map((e, i) => (
                                                         <div key={i} className="flex items-start gap-3 px-4 py-2 text-[11px]">
-                                                            <span className="text-gray-400 shrink-0 font-mono w-10">Row {e.row}</span>
-                                                            <span className="text-gray-500 shrink-0 max-w-[120px] truncate">{e.email}</span>
+                                                            <span className="text-fg-subtle shrink-0 font-mono w-10">Row {e.row}</span>
+                                                            <span className="text-fg-muted shrink-0 max-w-[120px] truncate">{e.email}</span>
                                                             <span className="text-red-600 flex-1">{e.reason}</span>
                                                         </div>
                                                     ))}
@@ -419,8 +419,8 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                                 </div>
 
                                 <div>
-                                    <h3 className="text-xl font-extrabold text-gray-900 tracking-tight">Import Successful!</h3>
-                                    <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto leading-relaxed">
+                                    <h3 className="text-xl font-semibold text-fg tracking-tight">Import Successful!</h3>
+                                    <p className="text-xs text-fg-muted mt-1 max-w-sm mx-auto leading-relaxed">
                                         Employee profiles have been successfully created and linked to your organization workspace.
                                     </p>
                                 </div>
@@ -429,37 +429,37 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                             {/* Summary Stat Grid */}
                             <div className="grid grid-cols-3 gap-2.5">
                                 <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-3.5 text-center shadow-2xs">
-                                    <p className="text-2xl font-black text-emerald-700 font-mono">
+                                    <p className="text-2xl font-semibold text-emerald-700 font-mono">
                                         {result?.success ?? preview?.success ?? 0}
                                     </p>
-                                    <p className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider mt-1">Imported</p>
+                                    <p className="text-[10px] font-semibold text-emerald-800 uppercase tracking-wider mt-1">Imported</p>
                                 </div>
                                 <div className="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3.5 text-center shadow-2xs">
-                                    <p className="text-2xl font-black text-amber-700 font-mono">
+                                    <p className="text-2xl font-semibold text-amber-700 font-mono">
                                         {result?.skipped ?? preview?.skipped ?? 0}
                                     </p>
-                                    <p className="text-[10px] font-bold text-amber-800 uppercase tracking-wider mt-1">Duplicates</p>
+                                    <p className="text-[10px] font-semibold text-amber-800 uppercase tracking-wider mt-1">Duplicates</p>
                                 </div>
                                 <div className="bg-rose-50/80 border border-rose-200/80 rounded-2xl p-3.5 text-center shadow-2xs">
-                                    <p className="text-2xl font-black text-rose-600 font-mono">
+                                    <p className="text-2xl font-semibold text-rose-600 font-mono">
                                         {result?.errors?.length ?? preview?.errors?.length ?? 0}
                                     </p>
-                                    <p className="text-[10px] font-bold text-rose-800 uppercase tracking-wider mt-1">Issues</p>
+                                    <p className="text-[10px] font-semibold text-rose-800 uppercase tracking-wider mt-1">Issues</p>
                                 </div>
                             </div>
 
                             {/* Info Highlights */}
-                            <div className="bg-gray-50 border border-gray-200/70 rounded-xl p-3.5 flex items-center justify-between text-xs">
+                            <div className="bg-surface-2 border border-line/70 rounded-xl p-3.5 flex items-center justify-between text-xs">
                                 <div className="flex items-center gap-2.5">
-                                    <div className="w-7 h-7 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center font-bold">
+                                    <div className="w-7 h-7 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center font-semibold">
                                         ✓
                                     </div>
                                     <div>
-                                        <p className="font-bold text-gray-900">Profiles Active & Ready</p>
-                                        <p className="text-[10px] text-gray-500">Employee roster & organization directory updated.</p>
+                                        <p className="font-semibold text-fg">Profiles Active & Ready</p>
+                                        <p className="text-[10px] text-fg-muted">Employee roster & organization directory updated.</p>
                                     </div>
                                 </div>
-                                <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase border border-emerald-200">
+                                <span className="bg-emerald-100 text-emerald-800 text-[10px] font-semibold px-2.5 py-0.5 rounded-full uppercase border border-emerald-200">
                                     Ready
                                 </span>
                             </div>
@@ -473,10 +473,10 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                                         {showErrors ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                                     </button>
                                     {showErrors && (
-                                        <div className="divide-y divide-gray-100 max-h-36 overflow-y-auto bg-white">
+                                        <div className="divide-y divide-line max-h-36 overflow-y-auto bg-surface">
                                             {result.errors.map((e, i) => (
                                                 <div key={i} className="flex items-start gap-3 px-4 py-2 text-[11px]">
-                                                    <span className="text-gray-400 font-mono w-10 shrink-0">Row {e.row}</span>
+                                                    <span className="text-fg-subtle font-mono w-10 shrink-0">Row {e.row}</span>
                                                     <span className="text-red-600">{e.reason}</span>
                                                 </div>
                                             ))}
@@ -489,7 +489,7 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                 </div>
 
                 {/* Footer */}
-                <div className="flex gap-3 px-5 py-4 border-t border-gray-100">
+                <div className="flex gap-3 px-5 py-4 border-t border-line">
                     {stage === 'preview' && preview && preview.success > 0 && (
                         <button onClick={handleImport}
                             className="flex-1 flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors shadow-sm">
@@ -498,21 +498,21 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                         </button>
                     )}
                     {(stage === 'validating' || stage === 'importing') && (
-                        <div className="flex-1 flex items-center justify-center gap-2 bg-slate-100 text-slate-400 text-sm font-semibold py-2.5 rounded-lg cursor-not-allowed border border-slate-200">
+                        <div className="flex-1 flex items-center justify-center gap-2 bg-surface-3 text-fg-subtle text-sm font-semibold py-2.5 rounded-lg cursor-not-allowed border border-line">
                             <Loader2 className="w-4 h-4 animate-spin text-brand-600" />
                             Processing Transfer...
                         </div>
                     )}
                     {stage === 'done' && (
                         <button onClick={onClose}
-                            className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white text-sm font-bold py-3 rounded-xl shadow-md transition-all">
+                            className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white text-sm font-semibold py-3 rounded-xl shadow-md transition-all">
                             <Users className="w-4 h-4" />
                             View Employees ({result?.success ?? preview?.success ?? 0})
                         </button>
                     )}
                     {stage !== 'validating' && stage !== 'importing' && stage !== 'done' && (
                         <button onClick={onClose}
-                            className="border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 py-2.5 px-5 transition-colors">
+                            className="border border-line-strong text-fg-2 text-sm rounded-lg hover:bg-surface-2 py-2.5 px-5 transition-colors">
                             Cancel
                         </button>
                     )}

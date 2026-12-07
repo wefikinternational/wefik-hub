@@ -50,26 +50,26 @@ export default function QuestionBanksPage() {
       <div className="p-4 md:p-6">
         <LearningTabs />
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <p className="text-sm text-gray-500 max-w-2xl">
+          <p className="text-sm text-fg-muted max-w-2xl">
             Group questions by topic (e.g. “Fire safety”). A quiz or exam can then give each employee a different random set from a bank: set it in the course builder under Quiz settings.
           </p>
           {access.manage && <button className={btnPrimary} onClick={() => setEdit({})}><Plus className="w-4 h-4" /> New bank</button>}
         </div>
         {banks.isLoading ? (
-          <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-400" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-fg-subtle" /></div>
         ) : !banks.data?.length ? (
           <div className={`${cardCls} py-14 text-center`}>
-            <Database className="w-10 h-10 mx-auto text-gray-300 mb-3" />
-            <p className="font-semibold text-gray-700">No question banks</p>
+            <Database className="w-10 h-10 mx-auto text-fg-subtle mb-3" />
+            <p className="font-semibold text-fg-2">No question banks</p>
           </div>
         ) : (
-          <div className={`${cardCls} divide-y divide-gray-100`}>
+          <div className={`${cardCls} divide-y divide-line`}>
             {banks.data.map((b) => (
               <div key={b.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <div className="flex-1 min-w-[240px]">
-                  <p className="font-medium text-gray-900">{b.name}</p>
-                  {b.description && <p className="text-sm text-gray-500">{b.description}</p>}
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <p className="font-medium text-fg">{b.name}</p>
+                  {b.description && <p className="text-sm text-fg-muted">{b.description}</p>}
+                  <p className="text-xs text-fg-subtle mt-0.5">
                     {b.questionCount} question{b.questionCount === 1 ? '' : 's'}
                     {b.usedBy.length > 0 && (
                       <>
@@ -88,7 +88,7 @@ export default function QuestionBanksPage() {
                   <>
                     <button className={btnGhost} disabled={open.isPending} onClick={() => open.mutate(b.id)}>Questions</button>
                     <button className={btnGhost} onClick={() => setImportFor(b)}><FileUp className="w-4 h-4" /> Import</button>
-                    <button className="p-1.5 text-gray-400 hover:text-gray-700" aria-label={`Rename ${b.name}`} onClick={() => setEdit({ bank: b })}><Pencil className="w-4 h-4" /></button>
+                    <button className="p-1.5 text-fg-subtle hover:text-fg-2" aria-label={`Rename ${b.name}`} onClick={() => setEdit({ bank: b })}><Pencil className="w-4 h-4" /></button>
                     <button className="p-1.5 text-red-400 hover:text-red-600" aria-label={`Delete ${b.name}`}
                       onClick={() => confirm(`Delete question bank "${b.name}" and its ${b.questionCount} questions?`) && del.mutate(b.id)}>
                       <Trash2 className="w-4 h-4" />
@@ -203,7 +203,7 @@ function ImportModal({ bank, onClose, onSaved }: { bank: Bank; onClose: () => vo
       )}
     </>}>
       <div className="space-y-4 text-sm">
-        <div className="rounded-md bg-gray-50 p-3 text-gray-600 space-y-1">
+        <div className="rounded-md bg-surface-2 p-3 text-fg-2 space-y-1">
           <p>Upload a <b>.csv</b> or <b>.xlsx</b> file, one question per row (max 500). Columns: <i>type</i> (single, multi, true/false, short), <i>question</i>, <i>option a</i> to <i>option f</i>, <i>correct</i>, <i>points</i>, <i>explanation</i>.</p>
           <p><i>correct</i> is the option letter (B, or A;C for multi), true/false, or for short answers the accepted answers separated by |.</p>
           <button type="button" className="inline-flex items-center gap-1 text-brand-600 font-medium hover:underline" onClick={template}><Download className="w-4 h-4" /> Download template</button>
@@ -234,15 +234,15 @@ function ImportModal({ bank, onClose, onSaved }: { bank: Bank; onClose: () => vo
               </p>
               <ul className="mt-2 space-y-1.5">
                 {check.preview.map((q) => (
-                  <li key={q.row} className="text-gray-700">
-                    <span className="text-xs text-gray-400">Row {q.row} · {TYPE_LABEL[q.type] ?? q.type} · {q.points} pt</span><br />
+                  <li key={q.row} className="text-fg-2">
+                    <span className="text-xs text-fg-subtle">Row {q.row} · {TYPE_LABEL[q.type] ?? q.type} · {q.points} pt</span><br />
                     {q.text} <span className="text-green-700">→ {q.type === 'MCQ_SINGLE' || q.type === 'MCQ_MULTI'
                       ? q.correct.map((c) => q.options.find((o) => o.id === c)?.text ?? c).join(', ')
                       : q.correct.join(' / ')}</span>
                   </li>
                 ))}
               </ul>
-              {check.valid > check.preview.length && <p className="text-xs text-gray-500 mt-1">…and {check.valid - check.preview.length} more</p>}
+              {check.valid > check.preview.length && <p className="text-xs text-fg-muted mt-1">…and {check.valid - check.preview.length} more</p>}
             </div>
           )
         )}

@@ -169,16 +169,16 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 
 	return (
 		<div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4">
-			<div className="bg-white animate-scale-up rounded-md w-full max-w-lg flex flex-col max-h-[80vh] overflow-hidden">
-				<div className="flex items-center justify-between p-6 border-b border-gray-100 shrink-0">
-					<h2 className="text-base font-semibold text-gray-900">Apply Leave on Behalf</h2>
-					<button onClick={handleClose} className="p-1 hover:bg-gray-100 rounded-lg"><X className="w-4 h-4" /></button>
+			<div className="bg-surface animate-scale-up rounded-md w-full max-w-lg flex flex-col max-h-[80vh] overflow-hidden">
+				<div className="flex items-center justify-between p-6 border-b border-line shrink-0">
+					<h2 className="text-[15px]  font-medium text-fg">Apply Leave on Behalf</h2>
+					<button onClick={handleClose} className="p-1 hover:bg-surface-3 rounded-lg"><X className="w-4 h-4" /></button>
 				</div>
 
 				<div className="p-6 overflow-y-auto flex-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
 					<div className="space-y-4">
 						<div>
-							<label className="block text-sm font-medium text-gray-700 mb-1.5">Select Employee *</label>
+							<label className="block text-sm font-medium text-fg-2 mb-1.5">Select Employee *</label>
 							<Select
 								value={selectedEmployee}
 								onChange={val => {
@@ -195,7 +195,7 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 
 						{/* Leave type */}
 						<div>
-							<label className="block text-sm font-medium text-gray-700 mb-1.5">Leave Type *</label>
+							<label className="block text-sm font-medium text-fg-2 mb-1.5">Leave Type *</label>
 							<Select
 								value={form.leaveType}
 								onChange={(val) => {
@@ -223,7 +223,7 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 
 						{/* Full day / Half day toggle */}
 						<div>
-							<label className="block text-sm font-medium text-gray-700 mb-1.5">Duration</label>
+							<label className="block text-sm font-medium text-fg-2 mb-1.5">Duration</label>
 							<div className="flex gap-2">
 								{[
 									{ v: false, label: 'Full Day(s)' },
@@ -233,7 +233,7 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 										onClick={() => toggleHalfDay(opt.v)}
 										className={`flex-1 py-2 rounded-lg border text-sm font-medium transition-all ${form.isHalfDay === opt.v
 											? 'border-brand-500 bg-brand-50 text-brand-700'
-											: 'border-gray-200 text-gray-600 hover:border-gray-300'
+											: 'border-line text-fg-2 hover:border-line-strong'
 											}`}>
 										{opt.label}
 									</button>
@@ -244,7 +244,7 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 						{/* Date(s) */}
 						{form.isHalfDay ? (
 							<div>
-								<label className="block text-sm font-medium text-gray-700 mb-1.5">Date *</label>
+								<label className="block text-sm font-medium text-fg-2 mb-1.5">Date *</label>
 								<Input type="date" value={form.fromDate}
 									onChange={e => setForm(f => ({ ...f, fromDate: e.target.value, toDate: e.target.value }))}
 									className={ic} />
@@ -252,13 +252,13 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 						) : (
 							<div className="grid grid-cols-2 gap-3">
 								<div>
-									<label className="block text-sm font-medium text-gray-700 mb-1.5">From *</label>
+									<label className="block text-sm font-medium text-fg-2 mb-1.5">From *</label>
 									<Input type="date" value={form.fromDate}
 										onChange={e => setForm(f => ({ ...f, fromDate: e.target.value, toDate: f.toDate < e.target.value ? e.target.value : f.toDate }))}
 										className={ic} />
 								</div>
 								<div>
-									<label className="block text-sm font-medium text-gray-700 mb-1.5">To *</label>
+									<label className="block text-sm font-medium text-fg-2 mb-1.5">To *</label>
 									<Input type="date" value={form.toDate} min={form.fromDate}
 										onChange={e => setForm(f => ({ ...f, toDate: e.target.value }))}
 										className={ic} />
@@ -269,7 +269,7 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 						{/* Session selector — only for half day */}
 						{form.isHalfDay && (
 							<div>
-								<label className="block text-sm font-medium text-gray-700 mb-1.5">Session</label>
+								<label className="block text-sm font-medium text-fg-2 mb-1.5">Session</label>
 								<div className="grid grid-cols-2 gap-2">
 									{[
 										{ v: 'FIRST_HALF', label: 'First Half', sub: 'Morning session' },
@@ -279,10 +279,10 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 											onClick={() => setForm(f => ({ ...f, session: s.v }))}
 											className={`text-left px-3 py-2.5 rounded-lg border text-sm transition-all ${form.session === s.v
 												? 'border-brand-500 bg-brand-50'
-												: 'border-gray-200 hover:border-gray-300'
+												: 'border-line hover:border-line-strong'
 												}`}>
-											<p className={`font-medium ${form.session === s.v ? 'text-brand-700' : 'text-gray-800'}`}>{s.label}</p>
-											<p className="text-xs text-gray-400 mt-0.5">{s.sub}</p>
+											<p className={`font-medium ${form.session === s.v ? 'text-brand-700' : 'text-fg'}`}>{s.label}</p>
+											<p className="text-xs text-fg-subtle mt-0.5">{s.sub}</p>
 										</button>
 									))}
 								</div>
@@ -296,7 +296,7 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 								: 'bg-brand-50 border border-brand-100'
 								}`}>
 								<div className="flex items-center gap-2">
-									<span className="font-semibold text-gray-900">
+									<span className="font-semibold text-fg">
 										{form.isHalfDay ? '0.5 day' : `${days} day${days > 1 ? 's' : ''}`}
 									</span>
 									{form.isHalfDay && (
@@ -319,7 +319,7 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 
 						{/* Reason */}
 						<div>
-							<label className="block text-sm font-medium text-gray-700 mb-1.5">Reason <span className="text-red-500">*</span></label>
+							<label className="block text-sm font-medium text-fg-2 mb-1.5">Reason <span className="text-red-500">*</span></label>
 							<Textarea value={form.reason} onChange={e => setForm(f => ({ ...f, reason: e.target.value }))}
 								rows={3} placeholder="Required — provide reason for your leave request"
 								className="resize-none" />
@@ -327,18 +327,18 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 
 						{/* Attachments */}
 						<div>
-							<label className="block text-sm font-medium text-gray-700 mb-1.5">Attachments (Optional)</label>
+							<label className="block text-sm font-medium text-fg-2 mb-1.5">Attachments (Optional)</label>
 							<div className="space-y-3">
 								{selectedFiles.map((file, idx) => (
-									<div key={idx} className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-lg">
+									<div key={idx} className="flex items-center justify-between p-3 bg-surface-2 border border-line rounded-lg">
 										<div className="flex items-center gap-3 min-w-0">
 											<FileText className="w-4 h-4 text-brand-500 shrink-0" />
 											<div className="min-w-0 flex-1">
-												<p className="text-xs font-medium text-gray-900 truncate">{file.name}</p>
-												<p className="text-[10px] text-gray-500">{(file.size / 1024).toFixed(1)} KB</p>
+												<p className="text-xs font-medium text-fg truncate">{file.name}</p>
+												<p className="text-[10px] text-fg-muted">{(file.size / 1024).toFixed(1)} KB</p>
 											</div>
 										</div>
-										<button onClick={() => removeFile(idx)} className="text-gray-400 hover:text-red-500 p-1 shrink-0 ml-2">
+										<button onClick={() => removeFile(idx)} className="text-fg-subtle hover:text-red-500 p-1 shrink-0 ml-2">
 											<Trash2 className="w-4 h-4" />
 										</button>
 									</div>
@@ -346,11 +346,11 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 
 								<div>
 									<Input type="file" id="hr-leave-attachment" multiple className="hidden" onChange={handleFileSelect} accept=".pdf,.png,.jpg,.jpeg" />
-									<label htmlFor="hr-leave-attachment" className="flex items-center justify-center gap-2 w-full py-2.5 border-2 border-dashed border-gray-300 rounded-lg text-sm text-gray-600 hover:border-brand-500 hover:text-brand-600 cursor-pointer transition-colors bg-gray-50/50 hover:bg-brand-50/50">
+									<label htmlFor="hr-leave-attachment" className="flex items-center justify-center gap-2 w-full py-2.5 border-2 border-dashed border-line-strong rounded-lg text-sm text-fg-2 hover:border-brand-500 hover:text-brand-600 cursor-pointer transition-colors bg-surface-2/50 hover:bg-brand-50/50">
 										<UploadCloud className="w-4 h-4" />
 										Click to attach document(s)
 									</label>
-									<p className="text-[11px] text-gray-400 text-center mt-1.5">Supported formats: PDF, JPG, PNG (Max 5MB each)</p>
+									<p className="text-[11px] text-fg-subtle text-center mt-1.5">Supported formats: PDF, JPG, PNG (Max 5MB each)</p>
 								</div>
 							</div>
 						</div>
@@ -364,7 +364,7 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 					</div>
 				</div>
 
-				<div className="flex gap-3 p-6 border-t border-gray-100 bg-gray-50/50 shrink-0">
+				<div className="flex gap-3 p-6 border-t border-line bg-surface-2/50 shrink-0">
 					<button
 						onClick={handleApply}
 						disabled={!selectedEmployee || !form.leaveType || !form.fromDate || (form.isHalfDay ? false : !form.toDate || days <= 0) || !form.reason.trim() || mutation.isPending}
@@ -382,7 +382,7 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 						)}
 					</button>
 					<button onClick={handleClose}
-						className="px-4 py-2.5 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 bg-white">
+						className="px-4 py-2.5 border border-line-strong text-fg-2 text-sm font-medium rounded-lg hover:bg-surface-2 bg-surface">
 						Cancel
 					</button>
 				</div>

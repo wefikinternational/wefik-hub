@@ -26,7 +26,7 @@ export interface CustomFieldsFormRef {
 }
 
 function FieldInput({ field, value, onChange }: { field: any; value: any; onChange: (v: any) => void }) {
-    const ic = "w-full px-3 py-2.5 bg-white border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 transition-all placeholder-gray-400 text-gray-900";
+    const ic = "w-full px-3 py-2.5 bg-surface border border-line rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 transition-all placeholder-fg-subtle text-fg";
 
     switch (field.fieldType) {
         case 'text':
@@ -44,10 +44,10 @@ function FieldInput({ field, value, onChange }: { field: any; value: any; onChan
             return (
                 <div className="flex items-center gap-3">
                     <div onClick={() => onChange(!value)}
-                        className={`w-10 h-5 rounded-full relative transition-colors cursor-pointer shrink-0 ${value ? 'bg-brand-500' : 'bg-gray-300'}`}>
-                        <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${value ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                        className={`w-10 h-5 rounded-full relative transition-colors cursor-pointer shrink-0 ${value ? 'bg-brand-500' : 'bg-line-strong'}`}>
+                        <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-surface shadow transition-transform ${value ? 'translate-x-5' : 'translate-x-0.5'}`} />
                     </div>
-                    <span className="text-sm text-gray-600">{value ? 'Yes' : 'No'}</span>
+                    <span className="text-sm text-fg-2">{value ? 'Yes' : 'No'}</span>
                 </div>
             );
         case 'dropdown':
@@ -69,7 +69,7 @@ function FieldInput({ field, value, onChange }: { field: any; value: any; onChan
                                 const next = selected.includes(o) ? selected.filter(s => s !== o) : [...selected, o];
                                 onChange(next.length ? next : null);
                             }}
-                            className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors ${selected.includes(o) ? 'bg-brand-500 text-white border-brand-500' : 'border-gray-300 text-gray-600 hover:border-brand-300'
+                            className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors ${selected.includes(o) ? 'bg-brand-500 text-white border-brand-500' : 'border-line-strong text-fg-2 hover:border-brand-300'
                                 }`}>
                             {o}
                         </button>
@@ -163,12 +163,12 @@ const CustomFieldsForm = forwardRef<CustomFieldsFormRef, Props>(({ resource, ent
         }
     }), [values, saveMutation, fields]);
 
-    if (isLoading || isFieldValuesLoading) return <div className={`h-20 bg-gray-100 rounded-xl animate-pulse ${className || ''}`} />;
+    if (isLoading || isFieldValuesLoading) return <div className={`h-20 bg-surface-3 rounded-xl animate-pulse ${className || ''}`} />;
     if (fields && fields.length === 0) {
         return (
-            <div className={`flex flex-col items-center justify-center p-8 text-center bg-white rounded-2xl ${className || ''}`}>
-                <p className="text-sm font-medium text-gray-500">No custom fields have been configured yet.</p>
-                {!readOnly && <p className="text-xs text-gray-400 mt-1">Go to Settings &gt; Custom Fields to add them.</p>}
+            <div className={`flex flex-col items-center justify-center p-8 text-center bg-surface rounded-2xl ${className || ''} border border-line shadow-xs`}>
+                <p className="text-sm font-medium text-fg-muted">No custom fields have been configured yet.</p>
+                {!readOnly && <p className="text-xs text-fg-subtle mt-1">Go to Settings &gt; Custom Fields to add them.</p>}
             </div>
         );
     }
@@ -176,24 +176,24 @@ const CustomFieldsForm = forwardRef<CustomFieldsFormRef, Props>(({ resource, ent
     return (
         <div className={className}>
             {
-                isPlanGated ? <div className="bg-white rounded-2xl">
+                isPlanGated ? <div className="bg-surface rounded-2xl border border-line shadow-xs">
                     <UpgradeGate feature="Custom Fields" requiredPlan="GROWTH" />
                 </div> : <div className="space-y-4">
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Custom Fields</p>
+                    <p className="text-xs font-semibold text-fg-muted uppercase tracking-wide">Custom Fields</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {fields?.map((field: any) => (
                             <div key={field.id}>
-                                <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+                                <label className="block text-xs font-semibold text-fg-2 mb-1.5">
                                     {field.label}
                                     {field.isRequired && <span className="text-red-500 ml-0.5">*</span>}
                                 </label>
                                 {readOnly ? (
-                                    <p className="text-sm text-gray-700 py-1">
+                                    <p className="text-sm text-fg-2 py-1">
                                         {Array.isArray(values[field.fieldKey])
                                             ? (values[field.fieldKey] as string[]).join(', ')
                                             : values[field.fieldKey] !== undefined && values[field.fieldKey] !== null
                                                 ? String(values[field.fieldKey])
-                                                : <span className="text-gray-400">—</span>}
+                                                : <span className="text-fg-subtle">—</span>}
                                     </p>
                                 ) : (
                                     <FieldInput field={field} value={values[field.fieldKey]}

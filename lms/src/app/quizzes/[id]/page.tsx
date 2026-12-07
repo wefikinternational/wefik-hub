@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ArrowLeft, CheckCircle2, Clock, Loader2, Lock, XCircle } from 'lucide-react';
 import Shell from '@/components/Shell';
-import { btnGhost, btnPrimary, card, input } from '@/components/ui';
+import { Eyebrow, Panel, btnGhost, btnPrimary, input } from '@/components/ui';
 import api, { errMsg, unwrap } from '@/lib/api';
 import { cn, fmtDate, fmtDuration } from '@/lib/format';
 
@@ -50,12 +50,12 @@ function QuizBody() {
     qc.invalidateQueries({ queryKey: ['dashboard'] });
   };
 
-  if (info.isLoading) return <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>;
-  if (info.isError) return <p className="text-center py-20 text-slate-600">{errMsg(info.error)}</p>;
+  if (info.isLoading) return <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-fg-subtle" /></div>;
+  if (info.isError) return <p className="text-center py-20 text-fg-2">{errMsg(info.error)}</p>;
   const { quiz, state, attempts } = info.data;
   const back = (
-    <Link href={`/courses/${quiz.course.id}`} className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
-      <ArrowLeft className="w-4 h-4" /> {quiz.course.title}
+    <Link href={`/courses/${quiz.course.id}`} className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-fg-muted hover:text-fg max-w-full">
+      <ArrowLeft className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{quiz.course.title}</span>
     </Link>
   );
 
@@ -66,21 +66,22 @@ function QuizBody() {
   return (
     <>
       {back}
-      <div className={`${card} p-6 mt-3 max-w-2xl`}>
-        <h1 className="text-xl font-bold text-slate-900">
-          {quiz.title}
-          {quiz.isExam && <span className="ml-2 text-xs font-semibold text-purple-700 bg-purple-50 rounded px-2 py-0.5 align-middle">Exam</span>}
-        </h1>
-        {quiz.lesson && <p className="text-xs text-slate-500 mt-1">After lesson: {quiz.lesson.title}</p>}
-        {quiz.description && <p className="text-sm text-slate-600 mt-3 whitespace-pre-line">{quiz.description}</p>}
-        <ul className="text-sm text-slate-600 mt-4 space-y-1">
-          <li>{state?.questionCount} questions · pass mark {state?.passMark}%</li>
-          <li>{state?.timeLimitSec ? `Time limit: ${fmtDuration(state.timeLimitSec)} (the timer keeps running if you leave)` : 'No time limit'}</li>
-          <li>{state?.maxAttempts ? `${left} of ${state.maxAttempts} attempts left` : 'Unlimited attempts'}</li>
-        </ul>
+      <div className="max-w-3xl mt-5">
+        <Eyebrow>{quiz.isExam ? 'Exam' : 'Quiz'}{quiz.lesson ? ` · after ${quiz.lesson.title}` : ''}</Eyebrow>
+        <h1 className="mt-2 text-[28px] sm:text-[34px] leading-[1.1] font-light tracking-[-0.025em] text-fg">{quiz.title}</h1>
+        {quiz.description && <p className="text-[15px] text-fg-muted mt-3 whitespace-pre-line">{quiz.description}</p>}
+      </div>
+      <div className="cf-frame bg-surface mt-6 max-w-3xl">
+        <span className="cf-corner-b" aria-hidden />
+        <div className="grid grid-cols-3 gap-px bg-line">
+          <QuizFact label="Questions" value={state?.questionCount} hint={`pass mark ${state?.passMark}%`} />
+          <QuizFact label="Time limit" value={state?.timeLimitSec ? fmtDuration(state.timeLimitSec) : 'None'} hint={state?.timeLimitSec ? 'keeps running if you leave' : 'take your time'} />
+          <QuizFact label="Attempts" value={state?.maxAttempts ? <>{left}<span className="text-fg-subtle text-[18px]"> / {state.maxAttempts}</span></> : '∞'} hint={state?.maxAttempts ? 'left' : 'unlimited'} />
+        </div>
+        <div className="bg-surface border-t border-line p-5">
         {quiz.isExam && (
-          <div className="mt-4 text-sm bg-amber-50 text-amber-900 rounded-lg px-4 py-3">
-            <p className="font-semibold">Before you start</p>
+          <div className="mb-5 text-sm border-l-2 border-amber-500 bg-amber-50 text-amber-900 px-4 py-3">
+            <p className="font-medium">Before you start</p>
             <ul className="list-disc ml-5 mt-1 space-y-0.5">
               <li>Each attempt gets its own set of questions in a random order.</li>
               <li>Stay on this page. Each time you switch tab or window it is recorded and your trainer can see it.</li>
@@ -88,13 +89,13 @@ function QuizBody() {
             </ul>
           </div>
         )}
-        <div className="mt-5">
+        <div>
           {state?.passed ? (
-            <p className="text-green-700 font-semibold flex items-center gap-1.5"><CheckCircle2 className="w-5 h-5" /> Passed — best score {state.bestScorePct}%</p>
+            <p className="text-green-700 font-medium flex items-center gap-1.5"><CheckCircle2 className="w-5 h-5" /> Passed — best score {state.bestScorePct}%</p>
           ) : state?.locked ? (
-            <p className="text-slate-500 flex items-center gap-1.5"><Lock className="w-4 h-4" /> {state.lockReason}</p>
+            <p className="text-fg-muted flex items-center gap-1.5"><Lock className="w-4 h-4" /> {state.lockReason}</p>
           ) : left === 0 && !state?.inProgressAttemptId ? (
-            <p className="text-slate-600">No attempts left. Ask your trainer for another attempt.</p>
+            <p className="text-fg-2">No attempts left. Ask your trainer for another attempt.</p>
           ) : (
             <button className={btnPrimary} disabled={start.isPending} onClick={() => start.mutate()}>
               {start.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -102,23 +103,33 @@ function QuizBody() {
             </button>
           )}
         </div>
+        </div>
       </div>
 
       {attempts.length > 0 && (
-        <div className={`${card} mt-4 max-w-2xl divide-y divide-slate-100`}>
-          <p className="px-5 py-3 text-sm font-semibold text-slate-700">Your attempts</p>
+        <Panel className="mt-6 max-w-3xl" title="Your attempts" bodyClassName="p-0 divide-y divide-line">
           {attempts.map((a: any) => (
-            <button key={a.id} disabled={a.status !== 'SUBMITTED'} onClick={() => view.mutate(a.id)} className="w-full flex items-center gap-3 px-5 py-2.5 text-sm text-left hover:bg-slate-50 disabled:hover:bg-transparent">
-              <span className="text-slate-500 w-20">Attempt {a.attemptNo}</span>
-              <span className="flex-1 text-slate-400">{fmtDate(a.submittedAt ?? a.startedAt)}</span>
+            <button key={a.id} disabled={a.status !== 'SUBMITTED'} onClick={() => view.mutate(a.id)} className="w-full flex items-center gap-3 px-5 py-3 text-sm text-left hover:bg-surface-2 disabled:hover:bg-transparent">
+              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-fg-muted w-24">Attempt {String(a.attemptNo).padStart(2, '0')}</span>
+              <span className="flex-1 font-mono text-[11px] text-fg-subtle">{fmtDate(a.submittedAt ?? a.startedAt)}</span>
               {a.status === 'SUBMITTED' ? (
-                <span className={cn('font-semibold', a.passed ? 'text-green-700' : 'text-red-600')}>{a.scorePct}% {a.passed ? 'passed' : 'not passed'}</span>
+                <span className={cn('font-medium tabular-nums', a.passed ? 'text-green-700' : 'text-red-600')}>{a.scorePct}% {a.passed ? 'passed' : 'not passed'}</span>
               ) : <span className="text-amber-600">in progress</span>}
             </button>
           ))}
-        </div>
+        </Panel>
       )}
     </>
+  );
+}
+
+function QuizFact({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
+  return (
+    <div className="bg-surface p-4 sm:p-5">
+      <p className="eyebrow">{label}</p>
+      <p className="mt-2.5 text-[26px] leading-none font-light tracking-[-0.02em] text-fg tabular-nums">{value ?? 0}</p>
+      {hint && <p className="font-mono text-[11px] text-fg-subtle mt-2">{hint}</p>}
+    </div>
   );
 }
 
@@ -215,24 +226,24 @@ function TakeQuiz({ attempt, onSubmitted }: { attempt: Attempt; onSubmitted: (a:
   };
 
   return (
-    <div className="max-w-3xl mt-3">
-      <div className="sticky top-14 z-20 bg-slate-50/95 backdrop-blur py-3 flex items-center gap-3">
-        <h1 className="text-lg font-bold text-slate-900 flex-1 truncate">{attempt.quiz.title}</h1>
+    <div className="max-w-3xl mt-4">
+      <div className="sticky top-14 z-20 bg-canvas/90 backdrop-blur border-b border-line py-3 mb-5 flex items-center gap-3">
+        <h1 className="text-[17px] font-light text-fg flex-1 truncate">{attempt.quiz.title}</h1>
         {exam && leftCount > 0 && (
-          <span className="text-xs font-semibold text-amber-800 bg-amber-100 rounded px-2 py-1" title="Times you left the exam page">Left page {leftCount}×</span>
+          <span className="h-7 inline-flex items-center rounded-full text-[11px] font-medium text-amber-800 bg-amber-100 px-2.5" title="Times you left the exam page">Left page {leftCount}×</span>
         )}
-        <span className="text-sm text-slate-500">{answered}/{attempt.questions.length} answered</span>
+        <span className="font-mono text-[11px] text-fg-muted">{answered}/{attempt.questions.length} answered</span>
         {remaining !== null && (
-          <span className={cn('inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-sm font-mono font-semibold', remaining < 60_000 ? 'bg-red-50 text-red-700' : 'bg-white border border-slate-200 text-slate-700')}>
+          <span className={cn('inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-sm font-mono tabular-nums', remaining < 60_000 ? 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20' : 'bg-surface border border-line text-fg-2')}>
             <Clock className="w-4 h-4" /> {mmss(remaining)}
           </span>
         )}
       </div>
       <div className="space-y-4">
         {attempt.questions.map((q, i) => (
-          <div key={q.id} className={`${card} p-5`}>
-            <p className="text-xs text-slate-400 font-semibold">Question {i + 1} · {q.points} {q.points === 1 ? 'point' : 'points'}{q.type === 'MCQ_MULTI' ? ' · select all that apply' : ''}</p>
-            <p className="text-slate-900 font-medium mt-1 whitespace-pre-line">{q.text}</p>
+          <div key={q.id} className="bg-surface border border-line p-5 sm:p-6">
+            <p className="eyebrow">Q{String(i + 1).padStart(2, '0')} · {q.points} {q.points === 1 ? 'point' : 'points'}{q.type === 'MCQ_MULTI' ? ' · select all that apply' : ''}</p>
+            <p className="text-[17px] text-fg mt-2 whitespace-pre-line">{q.text}</p>
             <div className="mt-3 space-y-2">
               {q.type === 'SHORT' ? (
                 <input className={input} placeholder="Your answer" value={answers[q.id]?.[0] ?? ''} onChange={(e) => set(q.id, [e.target.value])} maxLength={500} />
@@ -241,7 +252,7 @@ function TakeQuiz({ attempt, onSubmitted }: { attempt: Attempt; onSubmitted: (a:
                   const multi = q.type === 'MCQ_MULTI';
                   const checked = (answers[q.id] ?? []).includes(o.id);
                   return (
-                    <label key={o.id} className={cn('flex items-center gap-3 px-3 py-2.5 rounded-lg border cursor-pointer text-sm', checked ? 'border-brand-500 bg-brand-50' : 'border-slate-200 hover:bg-slate-50')}>
+                    <label key={o.id} className={cn('flex items-center gap-3 px-3.5 py-3 rounded-md border cursor-pointer text-sm transition-colors accent-[var(--color-brand-600)]', checked ? 'border-brand-500 bg-brand-50 text-fg' : 'border-line text-fg-2 hover:bg-surface-2 hover:border-line-strong')}>
                       <input
                         type={multi ? 'checkbox' : 'radio'}
                         name={q.id}
@@ -272,26 +283,30 @@ function TakeQuiz({ attempt, onSubmitted }: { attempt: Attempt; onSubmitted: (a:
 function Result({ attempt, onBack, canRetry }: { attempt: Attempt; onBack: () => void; canRetry: boolean }) {
   return (
     <div className="max-w-3xl mt-3">
-      <div className={`${card} p-6 text-center`}>
-        {attempt.passed ? <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto" /> : <XCircle className="w-12 h-12 text-red-400 mx-auto" />}
-        <p className="text-3xl font-bold text-slate-900 mt-2">{attempt.scorePct}%</p>
-        <p className="text-sm text-slate-500">{attempt.score} / {attempt.maxScore} points · pass mark {attempt.quiz.passMark}%</p>
-        <p className={cn('font-semibold mt-2', attempt.passed ? 'text-green-700' : 'text-red-600')}>{attempt.passed ? 'You passed!' : 'Not passed this time'}</p>
-        <div className="flex justify-center gap-3 mt-5">
+      <div className="relative overflow-hidden cf-frame bg-surface p-8 sm:p-10 text-center">
+        <span className="cf-corner-b" aria-hidden />
+        <div aria-hidden className="absolute inset-0 pointer-events-none" style={{ background: attempt.passed ? 'radial-gradient(ellipse 50% 90% at 50% 120%, color-mix(in oklab, var(--color-brand-500) 28%, transparent), transparent 70%)' : 'none' }} />
+        <div className="relative">
+        <p className="eyebrow inline-flex items-center gap-2">{attempt.passed ? <CheckCircle2 className="w-3.5 h-3.5 text-green-600" /> : <XCircle className="w-3.5 h-3.5 text-red-500" />}{attempt.passed ? 'Passed' : 'Not passed'}</p>
+        <p className={cn('text-[64px] leading-none font-light tracking-[-0.04em] tabular-nums mt-4', attempt.passed ? 'text-brand-600' : 'text-fg')}>{attempt.scorePct}%</p>
+        <p className="font-mono text-[12px] text-fg-muted mt-3">{attempt.score} / {attempt.maxScore} points · pass mark {attempt.quiz.passMark}%</p>
+        <p className={cn('text-[17px] font-light mt-3', attempt.passed ? 'text-green-700' : 'text-red-600')}>{attempt.passed ? 'You passed!' : 'Not passed this time'}</p>
+        <div className="flex justify-center gap-3 mt-6">
           <Link href={`/courses/${attempt.quiz.courseId}`} className={btnGhost}>Back to course</Link>
           {!attempt.passed && canRetry && <button className={btnPrimary} onClick={onBack}>Try again</button>}
         </div>
+        </div>
       </div>
       {attempt.quiz.isExam ? (
-        <p className="text-sm text-slate-500 mt-4 mb-10 text-center">This is an exam: only your score is shown, not the answers.</p>
+        <p className="text-sm text-fg-muted mt-4 mb-10 text-center">This is an exam: only your score is shown, not the answers.</p>
       ) : (<>
-      <h2 className="font-semibold text-slate-800 mt-6 mb-1">Review</h2>
-      {!attempt.answersRevealed && <p className="text-xs text-slate-500 mb-3">Correct answers are shown once you pass (or have no attempts left).</p>}
-      <div className="space-y-3 mb-10">
+      <Eyebrow className="mt-8 mb-1">Review</Eyebrow>
+      {!attempt.answersRevealed && <p className="text-xs text-fg-muted mb-3 mt-2">Correct answers are shown once you pass (or have no attempts left).</p>}
+      <div className="space-y-3 mt-3 mb-10">
         {attempt.questions.map((q, i) => (
-          <div key={q.id} className={cn(card, 'p-4 border-l-4', q.isCorrect ? 'border-l-green-400' : 'border-l-red-400')}>
-            <p className="text-xs text-slate-400 font-semibold">Question {i + 1}</p>
-            <p className="text-slate-900 font-medium mt-0.5 whitespace-pre-line">{q.text}</p>
+          <div key={q.id} className={cn('bg-surface border border-line p-5 border-l-2', q.isCorrect ? 'border-l-green-500' : 'border-l-red-500')}>
+            <p className="eyebrow">Q{String(i + 1).padStart(2, '0')} · {q.isCorrect ? 'correct' : 'incorrect'}</p>
+            <p className="text-[15px] text-fg mt-1.5 whitespace-pre-line">{q.text}</p>
             {q.type === 'SHORT' ? (
               <p className="text-sm mt-2">Your answer: <strong>{q.answer?.[0] || '—'}</strong>{!q.isCorrect && q.correct && <> · Accepted: {q.correct.join(', ')}</>}</p>
             ) : (
@@ -301,14 +316,14 @@ function Result({ attempt, onBack, canRetry }: { attempt: Attempt; onBack: () =>
                   // Without revealed answers we can still mark a fully-correct choice green.
                   const right = q.correct ? q.correct.includes(o.id) : mine && q.isCorrect;
                   return (
-                    <li key={o.id} className={cn('text-sm px-2 py-1 rounded', right ? 'bg-green-50 text-green-800' : mine ? 'bg-red-50 text-red-700' : 'text-slate-600')}>
+                    <li key={o.id} className={cn('text-sm px-2.5 py-1.5 rounded-md', right ? 'bg-green-50 text-green-800' : mine ? 'bg-red-50 text-red-700' : 'text-fg-2')}>
                       {right ? '✓ ' : mine ? '✗ ' : '  '}{o.text}{mine ? ' (your answer)' : ''}
                     </li>
                   );
                 })}
               </ul>
             )}
-            {q.explanation && <p className="text-xs text-slate-500 mt-2">{q.explanation}</p>}
+            {q.explanation && <p className="text-xs text-fg-muted mt-2">{q.explanation}</p>}
           </div>
         ))}
       </div>

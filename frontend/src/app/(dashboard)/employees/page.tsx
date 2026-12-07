@@ -272,10 +272,10 @@ export default function EmployeesPage() {
             <div className="px-5 py-4">
                 <div className="flex flex-col lg:flex-row justify-between gap-3 lg:gap-4 mb-6">
                     <div className="relative flex-1 w-full max-w-none lg:max-w-xs">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle" />
                         <Input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
                             placeholder="Search employees…"
-                            className="w-full pl-9 pr-3 py-2.5 text-sm bg-white border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 text-gray-900 transition-colors placeholder:text-gray-400" />
+                            className="w-full pl-9 pr-3 py-2.5 text-sm bg-surface border border-line rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 text-fg transition-colors placeholder:text-fg-subtle" />
                     </div>
 
                     <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 w-full lg:w-auto lg:ml-auto">
@@ -284,7 +284,7 @@ export default function EmployeesPage() {
                                 onClick={(e) => { e.stopPropagation(); setShowFilters(!showFilters); }}
                                 className={`filter-button w-full flex items-center justify-center gap-1.5 text-sm font-medium border px-4 py-2.5 rounded-md transition-colors ${(status || departmentId || designationId || employmentType || hasLogin || leaveType)
                                     ? 'bg-brand-50 text-brand-700 border-brand-200'
-                                    : 'text-gray-700 bg-white border-gray-200 hover:text-gray-900 hover:bg-gray-50'
+                                    : 'text-fg-2 bg-surface border-line hover:text-fg hover:bg-surface-2'
                                     }`}
                             >
                                 <Filter className="w-4 h-4" />
@@ -295,14 +295,14 @@ export default function EmployeesPage() {
                             </button>
 
                             {showFilters && (
-                                <div className="filter-popover absolute right-0 mt-2 w-72 bg-white border border-gray-200 shadow-xl rounded-md p-4 z-30 origin-top-right">
-                                    <div className="flex items-center justify-between mb-3 border-b border-gray-100 pb-2">
-                                        <h3 className="text-sm font-semibold text-gray-900">Filters</h3>
+                                <div className="filter-popover absolute right-0 mt-2 w-72 bg-surface border border-line shadow-xl rounded-md p-4 z-30 origin-top-right">
+                                    <div className="flex items-center justify-between mb-3 border-b border-line pb-2">
+                                        <h3 className="text-[15px]  font-medium text-fg">Filters</h3>
                                         <button onClick={() => { setStatus(''); setDepartmentId(''); setDesignationId(''); setEmploymentType(''); setHasLogin(''); setLeaveType(''); setPage(1); }} className="text-xs text-brand-600 hover:text-brand-700 font-medium">Clear All</button>
                                     </div>
                                     <div className="space-y-4 max-h-[360px] overflow-y-auto pr-1.5 pb-8 scrollbar-thin">
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 mb-1.5">Department</label>
+                                            <label className="block text-xs font-medium text-fg-2 mb-1.5">Department</label>
                                             <Select
                                                 value={departmentId}
                                                 onChange={val => { setDepartmentId(val); setPage(1); }}
@@ -311,7 +311,7 @@ export default function EmployeesPage() {
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 mb-1.5">Designation</label>
+                                            <label className="block text-xs font-medium text-fg-2 mb-1.5">Designation</label>
                                             <Select
                                                 value={designationId}
                                                 onChange={val => { setDesignationId(val); setPage(1); }}
@@ -320,7 +320,7 @@ export default function EmployeesPage() {
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 mb-1.5">Employment Type</label>
+                                            <label className="block text-xs font-medium text-fg-2 mb-1.5">Employment Type</label>
                                             <Select
                                                 value={employmentType}
                                                 onChange={val => { setEmploymentType(val); setPage(1); }}
@@ -334,7 +334,7 @@ export default function EmployeesPage() {
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 mb-1.5">Status</label>
+                                            <label className="block text-xs font-medium text-fg-2 mb-1.5">Status</label>
                                             <Select
                                                 value={status}
                                                 onChange={val => { setStatus(val); setPage(1); }}
@@ -347,7 +347,7 @@ export default function EmployeesPage() {
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 mb-1.5">Login Account</label>
+                                            <label className="block text-xs font-medium text-fg-2 mb-1.5">Login Account</label>
                                             <Select
                                                 value={hasLogin}
                                                 onChange={val => { setHasLogin(val); setPage(1); }}
@@ -359,7 +359,7 @@ export default function EmployeesPage() {
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 mb-1.5">Leave Type</label>
+                                            <label className="block text-xs font-medium text-fg-2 mb-1.5">Leave Type</label>
                                             <Select
                                                 value={leaveType}
                                                 onChange={val => { setLeaveType(val); setPage(1); }}
@@ -376,12 +376,12 @@ export default function EmployeesPage() {
                         </div>
                         {(hasPermission('employees:create')) && (
                             <button onClick={() => setShowImport(true)}
-                                className="flex items-center justify-center gap-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 cursor-pointer px-4 py-2.5 rounded-md hover:bg-gray-100 transition-colors flex-1 sm:flex-none">
+                                className="flex items-center justify-center gap-1.5 text-sm font-medium text-fg-2 bg-surface border border-line cursor-pointer px-4 py-2.5 rounded-md hover:bg-surface-3 transition-colors flex-1 sm:flex-none">
                                 <Download className="w-4 h-4" /> Import
                             </button>
                         )}
                         <button onClick={handleExport}
-                            className="flex items-center justify-center gap-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 cursor-pointer px-4 py-2.5 rounded-md hover:bg-gray-100 transition-colors flex-1 sm:flex-none">
+                            className="flex items-center justify-center gap-1.5 text-sm font-medium text-fg-2 bg-surface border border-line cursor-pointer px-4 py-2.5 rounded-md hover:bg-surface-3 transition-colors flex-1 sm:flex-none">
                             <Upload className="w-4 h-4" /> Export
                         </button>
                     </div>
@@ -409,59 +409,59 @@ export default function EmployeesPage() {
                 </div>
 
                 {/* Table */}
-                <div className="bg-white shadow overflow-x-auto min-h-[350px]">
+                <div className="bg-surface shadow overflow-x-auto min-h-[350px]">
                     <table className="w-full text-sm min-w-[800px] whitespace-nowrap">
                         <thead>
-                            <tr className="bg-gradient-to-r from-gray-50 to-white border-b border-gray-100">
+                            <tr className="bg-gradient-to-r from-surface-2 to-surface border-b border-line">
                                 {canDeleteEmployees && (
                                     <th className="px-5 py-4 w-10 text-left">
                                         <Input type="checkbox" checked={isAllSelected} onChange={handleSelectAll}
-                                            className="rounded border-gray-300 text-brand-600 focus:ring-brand-500 cursor-pointer" />
+                                            className="rounded border-line-strong text-brand-600 focus:ring-brand-500 cursor-pointer" />
                                     </th>
                                 )}
                                 {['Employee', 'Department', 'Designation', 'Joined', 'Type', 'Status'].map(h => (
-                                    <th key={h} className="text-left px-5 py-4 text-[11px] font-bold text-gray-900 uppercase tracking-wide">{h}</th>
+                                    <th key={h} className="text-left px-5 py-4 text-[11px] font-semibold text-fg uppercase tracking-wide">{h}</th>
                                 ))}
                                 {meta?.customColumns?.map((col: any) => (
-                                    <th key={col.key} className="text-left px-5 py-4 text-[11px] font-bold text-gray-900 uppercase tracking-wide">{col.label}</th>
+                                    <th key={col.key} className="text-left px-5 py-4 text-[11px] font-semibold text-fg uppercase tracking-wide">{col.label}</th>
                                 ))}
                                 {(canEditEmployees || canDeleteEmployees) && (
-                                    <th className="px-5 py-4 text-right text-[11px] font-bold text-gray-900 uppercase tracking-wide w-20">Actions</th>
+                                    <th className="px-5 py-4 text-right text-[11px] font-semibold text-fg uppercase tracking-wide w-20">Actions</th>
                                 )}
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-line">
                             {isLoading ? [...Array(8)].map((_, i) => (
-                                <tr key={i}><td colSpan={8 + (meta?.customColumns?.length || 0)} className="px-4 py-2.5"><div className="h-7 bg-gray-100 rounded animate-pulse" /></td></tr>
+                                <tr key={i}><td colSpan={8 + (meta?.customColumns?.length || 0)} className="px-4 py-2.5"><div className="h-7 bg-surface-3 rounded animate-pulse" /></td></tr>
                             )) : employees.map((emp, index) => {
                                 const isLastRow = employees.length > 2 && index >= employees.length - 2 && index > 1;
                                 const isClickable = canEditEmployees || canDeleteEmployees;
                                 return (
-                                    <tr key={emp.id} onClick={(e) => isClickable ? handleRowClick(emp.id, e) : undefined} className={`hover:bg-gray-50 transition-colors ${isClickable ? 'cursor-pointer' : ''}`}>
+                                    <tr key={emp.id} onClick={(e) => isClickable ? handleRowClick(emp.id, e) : undefined} className={`hover:bg-surface-2 transition-colors ${isClickable ? 'cursor-pointer' : ''}`}>
                                         {canDeleteEmployees && (
                                             <td className="px-5 py-3" onClick={(e) => e.stopPropagation()}>
                                                 <Input type="checkbox" checked={selectedIds.includes(emp.id)} onChange={e => handleSelectOne(emp.id, e.target.checked)}
-                                                    className="rounded border-gray-300 text-brand-600 focus:ring-brand-500 cursor-pointer" />
+                                                    className="rounded border-line-strong text-brand-600 focus:ring-brand-500 cursor-pointer" />
                                             </td>
                                         )}
                                         <td className="px-5 py-3">
                                             <div className="flex items-center gap-2.5 group">
                                                 <img src={emp.profilePhoto || getAvatarUrl(`${emp.firstName} ${emp.lastName}`)} alt=""
-                                                    className="w-8 h-8 rounded-full object-cover shrink-0 border border-gray-100" />
+                                                    className="w-8 h-8 rounded-full object-cover shrink-0 border border-line" />
                                                 <div>
-                                                    <p className="font-semibold text-gray-900 text-sm group-hover:text-brand-600 transition-colors leading-tight">
+                                                    <p className="font-semibold text-fg text-sm group-hover:text-brand-600 transition-colors leading-tight">
                                                         {emp.firstName} {emp.lastName}
                                                     </p>
-                                                    <p className="text-[11px] text-gray-500 font-medium leading-tight mt-0.5">{emp.employeeCode} · {emp.email}</p>
+                                                    <p className="text-[11px] text-fg-muted font-medium leading-tight mt-0.5">{emp.employeeCode} · {emp.email}</p>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-5 py-3 text-sm font-medium text-gray-600">{emp.department?.name || '—'}</td>
-                                        <td className="px-5 py-3 text-sm font-medium text-gray-600">{emp.designation?.name || '—'}</td>
-                                        <td className="px-5 py-3 text-sm text-gray-500">{formatDate(emp.joiningDate)}</td>
-                                        <td className="px-5 py-3 text-sm text-gray-500">{employmentTypeLabel[emp.employmentType]}</td>
+                                        <td className="px-5 py-3 text-sm font-medium text-fg-2">{emp.department?.name || '—'}</td>
+                                        <td className="px-5 py-3 text-sm font-medium text-fg-2">{emp.designation?.name || '—'}</td>
+                                        <td className="px-5 py-3 text-sm text-fg-muted">{formatDate(emp.joiningDate)}</td>
+                                        <td className="px-5 py-3 text-sm text-fg-muted">{employmentTypeLabel[emp.employmentType]}</td>
                                         <td className="px-5 py-3">
-                                            <span className={`text-[11px] font-bold px-2 py-1 rounded-full ${statusConfig[emp.status]?.color}`}>
+                                            <span className={`text-[11px] font-semibold px-2 py-1 rounded-full ${statusConfig[emp.status]?.color}`}>
                                                 {statusConfig[emp.status]?.label}
                                             </span>
                                         </td>
@@ -472,7 +472,7 @@ export default function EmployeesPage() {
                                             else if (Array.isArray(val)) displayVal = val.join(', ');
 
                                             return (
-                                                <td key={col.key} className="px-5 py-3 text-sm text-gray-500">
+                                                <td key={col.key} className="px-5 py-3 text-sm text-fg-muted">
                                                     {displayVal || '—'}
                                                 </td>
                                             );
@@ -480,39 +480,39 @@ export default function EmployeesPage() {
                                         {(canEditEmployees || canDeleteEmployees) && (
                                             <td className="px-5 py-3 text-right relative" onClick={(e) => e.stopPropagation()}>
                                                 <button onClick={(e) => handleMenuToggle(emp.id, e)}
-                                                    className="p-1 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors inline-flex items-center justify-center">
+                                                    className="p-1 rounded-full hover:bg-surface-3 text-fg-subtle hover:text-fg-2 transition-colors inline-flex items-center justify-center">
                                                     <MoreVertical className="w-4 h-4" />
                                                 </button>
 
                                                 {activeMenuEmployeeId === emp.id && (
-                                                    <div className={`absolute right-4 ${isLastRow ? 'bottom-full mb-1' : 'top-full mt-1'} w-44 bg-white rounded-md border border-gray-100 p-1.5 z-50 text-left dropdown-menu`}>
+                                                    <div className={`absolute right-4 ${isLastRow ? 'bottom-full mb-1' : 'top-full mt-1'} w-44 bg-surface rounded-md border border-line p-1.5 z-50 text-left dropdown-menu`}>
                                                         {hasPermission('employees:view') && (
                                                             <button onClick={(e) => { e.stopPropagation(); setActiveMenuEmployeeId(null); router.push(`/employees/${emp.id}`); }}
-                                                                className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-gray-700 hover:bg-gray-50 rounded-lg transition-colors font-medium cursor-pointer">
-                                                                <Eye className="w-3.5 h-3.5 text-gray-400" /> View details
+                                                                className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-fg-2 hover:bg-surface-2 rounded-lg transition-colors font-medium cursor-pointer">
+                                                                <Eye className="w-3.5 h-3.5 text-fg-subtle" /> View details
                                                             </button>
                                                         )}
                                                         {hasPermission('employees:edit') && (
                                                             <>
                                                                 <button onClick={(e) => { e.stopPropagation(); setActiveMenuEmployeeId(null); router.push(`/employees/${emp.id}/edit`); }}
-                                                                    className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-gray-700 hover:bg-gray-50 rounded-lg transition-colors font-medium cursor-pointer">
-                                                                    <Pencil className="w-3.5 h-3.5 text-gray-400" /> Edit profile
+                                                                    className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-fg-2 hover:bg-surface-2 rounded-lg transition-colors font-medium cursor-pointer">
+                                                                    <Pencil className="w-3.5 h-3.5 text-fg-subtle" /> Edit profile
                                                                 </button>
                                                                 {(!emp.user && !emp.userId) && (
                                                                     <button onClick={(e) => { e.stopPropagation(); setActiveMenuEmployeeId(null); setCreateAccountTarget(emp); setSendToPersonalEmail(false); }}
-                                                                        className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-gray-700 hover:bg-gray-50 rounded-md transition-colors font-medium cursor-pointer">
-                                                                        <UserPlus className="w-3.5 h-3.5 text-gray-400 shrink-0" /> Create login account
+                                                                        className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-fg-2 hover:bg-surface-2 rounded-md transition-colors font-medium cursor-pointer">
+                                                                        <UserPlus className="w-3.5 h-3.5 text-fg-subtle shrink-0" /> Create login account
                                                                     </button>
                                                                 )}
                                                                 <button onClick={(e) => { e.stopPropagation(); setActiveMenuEmployeeId(null); setSuspendTarget({ id: emp.id, currentStatus: emp.status }); }}
-                                                                    className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-gray-700 hover:bg-gray-50 rounded-lg transition-colors font-medium cursor-pointer">
+                                                                    className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-fg-2 hover:bg-surface-2 rounded-lg transition-colors font-medium cursor-pointer">
                                                                     {emp.status === 'INACTIVE' ? (
                                                                         <>
-                                                                            <UserCheck className="w-3.5 h-3.5 text-gray-400" /> Activate
+                                                                            <UserCheck className="w-3.5 h-3.5 text-fg-subtle" /> Activate
                                                                         </>
                                                                     ) : (
                                                                         <>
-                                                                            <UserMinus className="w-3.5 h-3.5 text-gray-400" /> Suspend
+                                                                            <UserMinus className="w-3.5 h-3.5 text-fg-subtle" /> Suspend
                                                                         </>
                                                                     )}
                                                                 </button>
@@ -520,7 +520,7 @@ export default function EmployeesPage() {
                                                         )}
                                                         {hasPermission('employees:delete') && (
                                                             <>
-                                                                <div className="border-t border-gray-100 my-1" />
+                                                                <div className="border-t border-line my-1" />
                                                                 <button onClick={(e) => { e.stopPropagation(); setActiveMenuEmployeeId(null); setDeleteTarget({ id: emp.id }); }}
                                                                     className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded-lg transition-colors font-medium cursor-pointer">
                                                                     <Trash2 className="w-3.5 h-3.5 text-red-400" /> Delete
@@ -535,7 +535,7 @@ export default function EmployeesPage() {
                                 );
                             })}
                             {!isLoading && employees.length === 0 && (
-                                <tr><td colSpan={8 + (meta?.customColumns?.length || 0)} className="px-4 py-10 text-center text-sm text-gray-400">No employees found</td></tr>
+                                <tr><td colSpan={8 + (meta?.customColumns?.length || 0)} className="px-4 py-10 text-center text-sm text-fg-subtle">No employees found</td></tr>
                             )}
                         </tbody>
                     </table>
@@ -630,10 +630,10 @@ export default function EmployeesPage() {
 
             {createAccountTarget && (
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4" onClick={() => setCreateAccountTarget(null)}>
-                    <div className="bg-white rounded-md w-full max-w-md p-6 animate-scale-up border border-slate-100 relative" onClick={e => e.stopPropagation()}>
+                    <div className="bg-surface rounded-md w-full max-w-md p-6 animate-scale-up border border-line relative" onClick={e => e.stopPropagation()}>
                         <button
                             onClick={() => setCreateAccountTarget(null)}
-                            className="absolute right-4 top-4 p-1 hover:bg-slate-50 rounded-lg text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                            className="absolute right-4 top-4 p-1 hover:bg-surface-2 rounded-lg text-fg-subtle hover:text-fg-2 transition-colors cursor-pointer"
                         >
                             <X className="w-4 h-4" />
                         </button>
@@ -642,33 +642,33 @@ export default function EmployeesPage() {
                                 <Key className="w-5 h-5" />
                             </div>
                             <div>
-                                <h3 className="text-gray-900 font-bold text-base leading-snug">Create Login Account</h3>
-                                <p className="text-gray-500 text-xs mt-0.5">
+                                <h3 className="text-fg font-semibold text-base leading-snug">Create Login Account</h3>
+                                <p className="text-fg-muted text-xs mt-0.5">
                                     {createAccountTarget.firstName} {createAccountTarget.lastName} {createAccountTarget.employeeCode ? `(${createAccountTarget.employeeCode})` : ''}
                                 </p>
                             </div>
                         </div>
 
-                        <div className="py-3 border-t border-b border-gray-100 space-y-3 my-4">
-                            <p className="text-xs text-gray-600">
+                        <div className="py-3 border-t border-b border-line space-y-3 my-4">
+                            <p className="text-xs text-fg-2">
                                 A secure random password will be generated and emailed with login instructions.
                             </p>
 
-                            <div className="bg-gray-50 p-3 rounded-lg border border-gray-200/60 space-y-2.5">
-                                <label className="block text-xs font-semibold text-gray-700">Credentials will be sent to:</label>
-                                <div className="flex items-center gap-2 text-xs text-gray-800 font-medium">
+                            <div className="bg-surface-2 p-3 rounded-lg border border-line/60 space-y-2.5">
+                                <label className="block text-xs font-semibold text-fg-2">Credentials will be sent to:</label>
+                                <div className="flex items-center gap-2 text-xs text-fg font-medium">
                                     <span className="w-2 h-2 rounded-full bg-brand-500 shrink-0" />
-                                    Work Email: <span className="text-gray-900 font-semibold">{createAccountTarget.email || 'N/A'}</span>
+                                    Work Email: <span className="text-fg font-semibold">{createAccountTarget.email || 'N/A'}</span>
                                 </div>
 
                                 {createAccountTarget.personalEmail && (
-                                    <div className="pt-2 border-t border-gray-200/60">
-                                        <label className="flex items-center gap-2 cursor-pointer text-xs text-gray-700">
+                                    <div className="pt-2 border-t border-line/60">
+                                        <label className="flex items-center gap-2 cursor-pointer text-xs text-fg-2">
                                             <input
                                                 type="checkbox"
                                                 checked={sendToPersonalEmail}
                                                 onChange={e => setSendToPersonalEmail(e.target.checked)}
-                                                className="rounded border-gray-300 text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer"
+                                                className="rounded border-line-strong text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer"
                                             />
                                             Also send credentials to personal email ({createAccountTarget.personalEmail})
                                         </label>
@@ -680,7 +680,7 @@ export default function EmployeesPage() {
                         <div className="flex gap-2.5 mt-6 w-full">
                             <button
                                 onClick={() => setCreateAccountTarget(null)}
-                                className="flex-1 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 py-2 font-medium cursor-pointer"
+                                className="flex-1 border border-line-strong text-fg-2 text-sm rounded-lg hover:bg-surface-2 py-2 font-medium cursor-pointer"
                             >
                                 Cancel
                             </button>

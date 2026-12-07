@@ -103,16 +103,16 @@ export default function MultiSelect({
 		<div
 			ref={dropdownRef}
 			style={{ position: 'fixed', top: coords.top + 8, left: coords.left, width: coords.width }}
-			className="scrollbar-none z-[9999] bg-white border border-gray-100 rounded-md overflow-hidden max-h-60 overflow-y-auto animate-fade-in origin-top shadow-lg"
+			className="scrollbar-none z-[9999] bg-surface border border-line rounded-md overflow-hidden max-h-60 overflow-y-auto animate-fade-in origin-top shadow-lg"
 		>
 			{unselectedOptions.length === 0 ? (
-				<div className="px-4 py-2.5 text-sm text-gray-500 text-center">No more options</div>
+				<div className="px-4 py-2.5 text-sm text-fg-muted text-center">No more options</div>
 			) : (
 				unselectedOptions.map(o => (
 					<div
 						key={o.value}
 						onClick={() => { addValue(o.value); setOpen(false); }}
-						className="px-4 py-2.5 text-sm cursor-pointer transition-colors text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+						className="px-4 py-2.5 text-sm cursor-pointer transition-colors text-fg-2 hover:bg-surface-2 hover:text-fg"
 					>
 						{o.label}
 					</div>
@@ -125,14 +125,14 @@ export default function MultiSelect({
 		<div className={`relative w-full ${className}`} ref={ref}>
 			<div
 				onClick={handleOpen}
-				className={`min-h-[42px] px-3 py-2 rounded-md text-sm w-full bg-white border flex justify-between items-center transition-all ${disabled
-					? 'opacity-60 cursor-not-allowed bg-gray-50 border-gray-200'
-					: 'cursor-pointer ' + (open ? 'border-brand-500 ring-4 ring-brand-500/10' : 'border-gray-300 hover:border-gray-400')
+				className={`min-h-[42px] px-3 py-2 rounded-md text-sm w-full bg-surface border flex justify-between items-center transition-all ${disabled
+					? 'opacity-60 cursor-not-allowed bg-surface-2 border-line'
+					: 'cursor-pointer ' + (open ? 'border-brand-500 ring-4 ring-brand-500/10' : 'border-line-strong hover:border-gray-400')
 					}`}
 			>
 				<div className="flex flex-wrap gap-1.5 flex-1">
 					{selectedOptions.length === 0 ? (
-						<span className="text-gray-400 py-0.5">{placeholder}</span>
+						<span className="text-fg-subtle py-0.5">{placeholder}</span>
 					) : (
 						selectedOptions.map(o => (
 							<span key={o.value} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-brand-50 text-brand-700 text-xs font-medium">
@@ -145,7 +145,7 @@ export default function MultiSelect({
 						))
 					)}
 				</div>
-				<ChevronDown className={`w-4 h-4 text-gray-400 ml-2 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+				<ChevronDown className={`w-4 h-4 text-fg-subtle ml-2 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
 			</div>
 
 			{open && mounted && createPortal(dropdownMenu, document.body)}

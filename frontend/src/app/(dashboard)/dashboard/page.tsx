@@ -1,4 +1,5 @@
 'use client';
+import { softTone, StatGrid, StatCell, Panel, ShareBreakdown } from '@/components/ui/primitives';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useAuth } from '@/lib/auth';
@@ -38,14 +39,14 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 function HrStatCard({ label, value, sub, icon: Icon, color, trendText, trendColor, iconColor }: any) {
     return (
-        <div className="bg-white rounded-md p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 hover:shadow-lg transition-all duration-300">
-            <div className={`w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] rounded-[12px] sm:rounded-[14px] flex items-center justify-center shrink-0 ${iconColor}`}>
-                <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" strokeWidth={2} />
+        <div className="bg-surface rounded-md p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 hover:shadow-md hover:border-line-strong transition-all duration-300 border border-line shadow-xs">
+            <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center shrink-0 ${softTone(iconColor).tile}`}>
+                <Icon className={`w-[18px] h-[18px] ${softTone(iconColor).icon}`} strokeWidth={1.9} />
             </div>
             <div className="flex-1 min-w-0 w-full">
-                <p className="text-[12px] text-gray-500 font-medium mb-1 tracking-wide">{label}</p>
+                <p className="text-[12px] text-fg-muted font-medium mb-1 tracking-wide">{label}</p>
                 <div className="flex items-end gap-2">
-                    <p className="text-xl sm:text-2xl font-bold text-gray-900 leading-none">{value ?? '—'}</p>
+                    <p className="text-xl sm:text-2xl font-semibold text-fg leading-none">{value ?? '—'}</p>
                 </div>
                 {trendText && (
                     <p className={`text-[11px] font-semibold mt-1.5 flex items-center gap-1 ${trendColor} whitespace-nowrap`}>
@@ -59,16 +60,16 @@ function HrStatCard({ label, value, sub, icon: Icon, color, trendText, trendColo
 
 function Stat({ label, value, sub, icon: Icon, color, href }: any) {
     const inner = (
-        <div className="bg-white rounded-xl p-3 sm:px-5 sm:py-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 hover:shadow-lg transition-all duration-300 group">
-            <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 ${color} shadow-lg`}>
-                <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+        <div className="bg-surface rounded-xl p-3 sm:px-5 sm:py-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 hover:shadow-md hover:border-line-strong transition-all duration-300 group border border-line shadow-xs">
+            <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center shrink-0 ${softTone(color).tile}`}>
+                <Icon className={`w-[18px] h-[18px] ${softTone(color).icon}`} strokeWidth={1.9} />
             </div>
             <div className="flex-1 min-w-0 w-full">
-                <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase tracking-wide leading-tight truncate sm:whitespace-normal">{label}</p>
-                <p className="text-xl sm:text-2xl font-bold text-gray-900 mt-1 sm:mt-2 leading-none">{value ?? '—'}</p>
-                {sub && <p className="text-[10px] sm:text-[12px] text-gray-400 mt-1 sm:mt-1.5 truncate">{sub}</p>}
+                <p className="text-xs sm:text-[13px] text-fg-muted font-medium leading-tight truncate sm:whitespace-normal">{label}</p>
+                <p className="text-xl sm:text-2xl font-semibold text-fg mt-1 sm:mt-2 leading-none">{value ?? '—'}</p>
+                {sub && <p className="text-[10px] sm:text-[12px] text-fg-subtle mt-1 sm:mt-1.5 truncate">{sub}</p>}
             </div>
-            {href && <ArrowRight className="hidden sm:block w-4 h-4 text-gray-300 shrink-0 group-hover:text-brand-500 transition-colors" />}
+            {href && <ArrowRight className="hidden sm:block w-4 h-4 text-fg-subtle shrink-0 group-hover:text-brand-500 transition-colors" />}
         </div>
     );
     return href ? <Link href={href}>{inner}</Link> : inner;
@@ -86,34 +87,34 @@ function SuperAdminDash() {
     }
 
     return (
-        <div className="px-5 py-6 space-y-6 bg-gray-50/30">
+        <div className="px-5 sm:px-6 py-6 space-y-5">
             <div className="grid grid-cols-3 gap-4">
                 <Stat label="Total Organizations" value={data?.overview?.totalOrgs} icon={Shield} color="bg-violet-500" />
                 <Stat label="Active Organizations" value={data?.overview?.activeOrgs} icon={Building2} color="bg-emerald-500" />
                 <Stat label="Total Employees" value={data?.overview?.totalEmployees} icon={Users} color="bg-brand-500" />
             </div>
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-                <div className="px-6 py-4 border-b border-gray-100 bg-white">
-                    <p className="text-sm font-bold text-gray-900 uppercase tracking-wide">Recent Organizations</p>
+            <div className="bg-surface rounded-xl border border-line overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                <div className="px-6 py-4 border-b border-line bg-surface">
+                    <p className="text-sm font-semibold text-fg ">Recent Organizations</p>
                 </div>
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="border-b border-gray-100 bg-gray-50/50">
+                        <tr className="border-b border-line bg-surface-2/50">
                             {['Organization', 'Employees', 'Created', 'Status'].map(h => (
-                                <th key={h} className="text-left px-6 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">{h}</th>
+                                <th key={h} className="text-left px-6 py-3 text-xs font-semibold text-fg-2 uppercase tracking-wide">{h}</th>
                             ))}
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-50">
+                    <tbody className="divide-y divide-line">
                         {isLoading ? [...Array(4)].map((_, i) => (
-                            <tr key={i}><td colSpan={4} className="px-6 py-3"><div className="h-6 bg-gray-100 rounded animate-pulse" /></td></tr>
+                            <tr key={i}><td colSpan={4} className="px-6 py-3"><div className="h-6 bg-surface-3 rounded animate-pulse" /></td></tr>
                         )) : (data?.recentOrgs || []).map((org: any) => (
-                            <tr key={org.id} className="hover:bg-gray-50/50 transition-colors">
-                                <td className="px-6 py-3 font-semibold text-gray-900">{org.name}</td>
-                                <td className="px-6 py-3 text-gray-600">{org._count?.employees ?? 0}</td>
-                                <td className="px-6 py-3 text-gray-500">{formatDate(org.createdAt)}</td>
+                            <tr key={org.id} className="hover:bg-surface-2/50 transition-colors">
+                                <td className="px-6 py-3 font-semibold text-fg">{org.name}</td>
+                                <td className="px-6 py-3 text-fg-2">{org._count?.employees ?? 0}</td>
+                                <td className="px-6 py-3 text-fg-muted">{formatDate(org.createdAt)}</td>
                                 <td className="px-6 py-3">
-                                    <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${org.active ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600'}`}>
+                                    <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${org.active ? 'bg-emerald-100 text-emerald-700' : 'bg-surface-3 text-fg-2'}`}>
                                         {org.active ? 'Active' : 'Inactive'}
                                     </span>
                                 </td>
@@ -201,44 +202,28 @@ function OrgAdminDash() {
     }
 
     return (
-        <div className="px-5 py-6 space-y-6 bg-gray-50/30">
+        <div className="px-5 sm:px-6 py-6 space-y-5">
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <Stat label="Active Employees" value={ov?.activeEmployees} icon={Users} color="bg-brand-500" href="/employees" />
-                <Stat label="Departments" value={ov?.departments} icon={Building2} color="bg-violet-500" href="/settings/org-structure" />
-                <Stat label="New This Month" value={ov?.newThisMonth} icon={TrendingUp} color="bg-emerald-500" />
-                <Stat label="On Notice" value={ov?.onNotice ?? 0} icon={AlertCircle} color={ov?.onNotice > 0 ? 'bg-red-500' : 'bg-gray-400'} href="/employees" />
-            </div>
+            <StatGrid>
+                <StatCell label="Active employees" value={ov?.activeEmployees ?? '—'} icon={<Users />} href="/employees" accent />
+                <StatCell label="Departments" value={ov?.departments ?? '—'} icon={<Building2 />} href="/settings/org-structure" />
+                <StatCell label="New this month" value={ov?.newThisMonth ?? '—'} icon={<TrendingUp />} />
+                <StatCell label="On notice" value={ov?.onNotice ?? 0} icon={<AlertCircle />} href="/employees" />
+            </StatGrid>
 
             {/* Payroll cost section (Redesigned beautifully) */}
-            <div className="bg-white rounded-2xl overflow-hidden ">
-                <div className="p-4 sm:px-6 sm:py-4 border-b border-gray-100 bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0">
-                    <div className="flex items-center gap-2">
-                        <DollarSign className="w-4 h-4 text-emerald-500 shrink-0" />
-                        <p className="text-sm font-bold text-gray-900 uppercase tracking-wide">Payroll Cost Overview</p>
-                    </div>
-                    <Link href="/payroll" className="text-sm text-brand-600 hover:text-brand-700 flex items-center gap-2 font-semibold">
-                        View Payroll <ArrowRight className="w-4 h-4" />
-                    </Link>
-                </div>
-                <div className="p-4 sm:p-6">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6">
-                        {[
-                            { l: 'Gross (This Month)', v: INR(pay?.thisMonthGross), c: 'text-gray-900', bg: 'bg-gray-50 border-gray-200' },
-                            { l: 'Net Payout', v: INR(pay?.thisMonthNet), c: 'text-emerald-600', bg: 'bg-emerald-50/50 border-emerald-100' },
-                            { l: 'PF Liability', v: INR(pay?.thisMonthPF), c: 'text-amber-600', bg: 'bg-amber-50/50 border-amber-100' },
-                            { l: 'YTD Total', v: INR(pay?.ytdNet), c: 'text-brand-600', bg: 'bg-brand-50/50 border-brand-100' },
-                        ].map(s => (
-                            <div key={s.l} className={`${s.bg} rounded-xl p-3 sm:px-5 sm:py-4 border transition-colors flex flex-col justify-center`}>
-                                <p className="text-[10px] sm:text-xs text-gray-500 font-bold uppercase tracking-wide leading-tight mb-1.5 sm:mb-2">{s.l}</p>
-                                <p className={`text-lg sm:text-2xl font-black ${s.c}`}>{s.v}</p>
-                            </div>
-                        ))}
-                    </div>
+            <Panel title="Payroll cost overview" bodyClassName="p-0" action={<Link href="/payroll" className="text-[13px] text-brand-600 hover:text-brand-700 flex items-center gap-1">View payroll <ArrowRight className="w-3.5 h-3.5" /></Link>}>
+                <div>
+                    <StatGrid bare className="border-b border-line">
+                        <StatCell label="Gross (this month)" value={INR(pay?.thisMonthGross)} />
+                        <StatCell label="Net payout" value={INR(pay?.thisMonthNet)} accent />
+                        <StatCell label="PF liability" value={INR(pay?.thisMonthPF)} />
+                        <StatCell label="YTD total" value={INR(pay?.ytdNet)} />
+                    </StatGrid>
 
                     {/* MoM change */}
                     {pay?.prevMonthNet > 0 && (
-                        <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-bold ${momPositive ? 'bg-red-50 text-red-700 border border-red-100' : 'bg-emerald-50 text-emerald-700 border border-emerald-100'}`}>
+                        <div className={`m-5 inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[13px] font-medium ${momPositive ? 'bg-red-50 text-red-700 border border-red-100' : 'bg-emerald-50 text-emerald-700 border border-emerald-100'}`}>
                             {momPositive ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                             <span>{Math.abs(pay.momChange)}% {momPositive ? 'increase' : 'decrease'} vs last month</span>
                             <span className="opacity-70 font-medium ml-1">({INR(pay.prevMonthNet)} last month)</span>
@@ -247,9 +232,9 @@ function OrgAdminDash() {
 
                     {/* Payroll trend mini chart */}
                     {pay?.trend?.length > 0 && (
-                        <div className="mt-8 pt-8 border-t border-gray-100">
+                        <div className="p-5 border-t border-line">
                             <div className="flex items-center justify-between mb-6">
-                                <p className="text-sm text-gray-900 font-bold uppercase tracking-wider flex items-center gap-2">
+                                <p className="text-sm text-fg font-semibold flex items-center gap-2">
                                     <TrendingUp className="w-5 h-5 text-brand-500" /> Net Pay Trend
                                 </p>
                             </div>
@@ -263,16 +248,16 @@ function OrgAdminDash() {
                                         return (
                                             <div key={i} className="flex-1 flex flex-col justify-end items-center gap-3 h-full">
                                                 <div
-                                                    className={`w-full max-w-[60px] rounded-t-lg transition-all relative group ${isZero ? 'bg-gray-100' : 'bg-brand-600 hover:bg-brand-500 shadow-sm cursor-pointer'}`}
+                                                    className={`w-full max-w-[60px] rounded-t-lg transition-all relative group ${isZero ? 'bg-surface-3' : 'bg-brand-600 hover:bg-brand-500 shadow-sm cursor-pointer'}`}
                                                     style={{ height: `${Math.max(pct, 4)}%` }}
                                                 >
                                                     {!isZero && (
-                                                        <div className="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs font-bold py-1 px-2 rounded whitespace-nowrap pointer-events-none transition-opacity z-10 shadow-lg">
+                                                        <div className="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs font-semibold py-1 px-2 rounded whitespace-nowrap pointer-events-none transition-opacity z-10 shadow-lg">
                                                             {INR(t.net)}
                                                         </div>
                                                     )}
                                                 </div>
-                                                <p className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider ${isZero ? 'text-gray-300' : 'text-gray-500'}`}>
+                                                <p className={`text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider ${isZero ? 'text-fg-subtle' : 'text-fg-muted'}`}>
                                                     {MONTHS[month - 1].substring(0, 3)}
                                                 </p>
                                             </div>
@@ -282,59 +267,37 @@ function OrgAdminDash() {
                             </div>
                         </div>
                     )}
-                    {isLoading && <div className="h-16 bg-gray-100 rounded animate-pulse mt-4" />}
+                    {isLoading && <div className="h-16 bg-surface-3 rounded animate-pulse mt-4" />}
                 </div>
-            </div>
+            </Panel>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 {/* Department breakdown */}
-                <div className="bg-white rounded-2xl overflow-hidden">
-                    <div className="px-6 py-4 border-b border-gray-100 bg-white flex items-center gap-2">
-                        <Building2 className="w-4 h-4 text-violet-500" />
-                        <p className="text-sm font-bold text-gray-900 uppercase tracking-wide">Headcount by Department</p>
-                    </div>
-                    <div className="p-5 space-y-4">
-                        {isLoading ? [...Array(4)].map((_, i) => <div key={i} className="h-8 bg-gray-100 rounded animate-pulse" />) :
-                            (data?.employeesByDept || []).slice(0, 6).map((d: any) => {
-                                const pct = ov?.activeEmployees ? Math.round(d.count / ov.activeEmployees * 100) : 0;
-                                return (
-                                    <div key={d.department}>
-                                        <div className="flex justify-between text-sm mb-2">
-                                            <span className="text-gray-700 font-semibold">{d.department}</span>
-                                            <span className="text-gray-500 font-bold">{pct}%</span>
-                                        </div>
-                                        <div className="h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                                            <div className="h-full bg-brand-500 rounded-full transition-all shadow-sm" style={{ width: `${pct}%` }} />
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                    </div>
-                </div>
+                <Panel title="Headcount by department" action={<Link href="/settings/org-structure" className="text-[13px] text-brand-600 hover:text-brand-700 flex items-center gap-1">Org structure <ArrowRight className="w-3.5 h-3.5" /></Link>}>
+                    {isLoading ? <div className="space-y-3">{[...Array(4)].map((_, i) => <div key={i} className="h-6 bg-surface-3 animate-pulse" />)}</div> :
+                        (data?.employeesByDept || []).length === 0
+                            ? <p className="text-sm text-fg-muted py-6 text-center">No departments yet</p>
+                            : <ShareBreakdown unit="people" group={['department', 'departments']} total={ov?.activeEmployees || undefined}
+                                items={(data?.employeesByDept || []).slice(0, 6).map((d: any) => ({ label: d.department, value: d.count }))} />}
+                </Panel>
                 {/* Work anniversaries */}
-                <div className="bg-white rounded-2xl overflow-hidden">
-                    <div className="px-6 py-4 border-b border-gray-100 bg-white flex items-center gap-3">
-                        <Star className="w-4 h-4 text-amber-500" />
-                        <p className="text-sm font-bold text-gray-900 uppercase tracking-wide">Work Anniversaries (Next 30 Days)</p>
-                    </div>
-                    <div className="p-5 space-y-2">
-                        {isLoading ? [...Array(3)].map((_, i) => <div key={i} className="h-10 bg-gray-100 rounded animate-pulse" />) :
+                <Panel title="Work anniversaries · next 30 days" bodyClassName="space-y-1">
+                        {isLoading ? [...Array(3)].map((_, i) => <div key={i} className="h-10 bg-surface-3 rounded animate-pulse" />) :
                             (data?.upcomingAnniversaries || []).length === 0
-                                ? <p className="text-sm text-gray-500 py-6 text-center font-medium">No anniversaries in the next 30 days</p>
+                                ? <div className="h-full flex flex-col items-center justify-center py-10 text-center"><Star className="w-5 h-5 text-fg-subtle mb-3" /><p className="text-sm text-fg-muted">No anniversaries in the next 30 days</p></div>
                                 : (data.upcomingAnniversaries).slice(0, 6).map((e: any) => (
-                                    <div key={e.id} className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 transition-colors">
+                                    <div key={e.id} className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-2 transition-colors">
                                         <img src={e.profilePhoto || getAvatarUrl(`${e.firstName} ${e.lastName}`)} alt=""
                                             className="w-8 h-8 rounded-full object-cover shrink-0 shadow-sm" />
                                         <div className="flex-1 min-w-0">
-                                            <p className="text-sm font-semibold text-gray-800 truncate">{e.firstName} {e.lastName}</p>
+                                            <p className="text-sm font-semibold text-fg truncate">{e.firstName} {e.lastName}</p>
                                         </div>
-                                        <span className="text-sm font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full shrink-0">
+                                        <span className="font-mono text-[12px] text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full shrink-0">
                                             {e.years} yr{e.years !== 1 ? 's' : ''}
                                         </span>
                                     </div>
                                 ))}
-                    </div>
-                </div>
+                </Panel>
             </div>
         </div>
     );
@@ -442,7 +405,7 @@ function HRManagerDash({ managerId, hideCheckInCard }: { managerId?: string, hid
     }
 
     return (
-        <div className="p-4 sm:p-5 lg:p-6 space-y-4 sm:space-y-6 bg-gray-50/30">
+        <div className="p-4 sm:p-5 lg:p-6 space-y-4 sm:space-y-6 bg-surface-2/30">
 
             {/* Check In/Out Card Component */}
             {user?.employeeId && !hideCheckInCard && (
@@ -468,7 +431,7 @@ function HRManagerDash({ managerId, hideCheckInCard }: { managerId?: string, hid
                     label="Total Employees"
                     value={ov?.totalEmployees || 0}
                     icon={Users}
-                    iconColor="bg-[#6B4EE6]"
+                    iconColor="bg-violet-500"
                     trendText={<><ArrowUp className="w-3 h-3 inline" /> {ov?.newThisMonth || 0} this month</>}
                     trendColor="text-emerald-500"
                 />
@@ -476,7 +439,7 @@ function HRManagerDash({ managerId, hideCheckInCard }: { managerId?: string, hid
                     label="Active Employees"
                     value={ov?.activeEmployees || 0}
                     icon={CheckCircle}
-                    iconColor="bg-[#0BB671]"
+                    iconColor="bg-emerald-500"
                     trendText={`${ov?.totalEmployees ? Math.round((ov?.activeEmployees / ov?.totalEmployees) * 100) : 0}% of total`}
                     trendColor="text-emerald-500"
                 />
@@ -484,7 +447,7 @@ function HRManagerDash({ managerId, hideCheckInCard }: { managerId?: string, hid
                     label="New Joiners (30D)"
                     value={ov?.newThisMonth || 0}
                     icon={UserPlus}
-                    iconColor="bg-[#2B86FE]"
+                    iconColor="bg-blue-500"
                     trendText={<><ArrowUp className="w-3 h-3 inline" /> {ov?.newThisMonth || 0} this month</>}
                     trendColor="text-emerald-500"
                 />
@@ -492,9 +455,9 @@ function HRManagerDash({ managerId, hideCheckInCard }: { managerId?: string, hid
                     label="On Leave Today"
                     value={att?.onLeave || 0}
                     icon={CalendarCheck}
-                    iconColor="bg-[#FF9B3F]"
+                    iconColor="bg-orange-500"
                     trendText={`${ov?.activeEmployees ? ((att?.onLeave / ov?.activeEmployees) * 100).toFixed(1) : 0}% of total`}
-                    trendColor="text-[#FF9B3F]"
+                    trendColor="text-orange-500"
                 />
             </div>
 
@@ -701,7 +664,7 @@ function ReportingManagerDash() {
     }
 
     return (
-        <div className="p-4 sm:p-5 lg:p-6 space-y-4 sm:space-y-6 bg-gray-50/30">
+        <div className="p-4 sm:p-5 lg:p-6 space-y-4 sm:space-y-6 bg-surface-2/30">
             <EmployeeDashboardStats
                 userName={user?.name || 'User'}
                 stats={empStats}
@@ -715,7 +678,7 @@ function ReportingManagerDash() {
                 shiftName={formatShiftName(shiftData)}
             />
             <div className="mt-8">
-                <h2 className="text-lg font-bold text-gray-900 mb-2">My Team Overview</h2>
+                <h2 className="text-lg font-semibold text-fg mb-2">My Team Overview</h2>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 mt-7">
                     <div className="flex flex-col gap-7">
                         <AttendanceOverviewWidget att={teamStats?.todayAttendance} />
@@ -892,12 +855,12 @@ function EmployeeDash() {
     }
 
     return (
-        <div className="px-5 py-6 space-y-6 bg-gray-50/50">
+        <div className="px-5 py-6 space-y-6 bg-surface-2/50">
             {myEmployeeData?.status === 'INACTIVE' && (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl flex items-center gap-3 shadow-sm mb-4">
                     <AlertCircle className="w-5 h-5 shrink-0 text-red-500" />
                     <div>
-                        <p className="text-sm font-bold">Account Inactive</p>
+                        <p className="text-sm font-semibold">Account Inactive</p>
                         <p className="text-xs mt-0.5 opacity-90">Your employee account is currently marked as inactive. You may have limited access to features like attendance and leave management.</p>
                     </div>
                 </div>

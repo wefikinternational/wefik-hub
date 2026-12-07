@@ -131,18 +131,18 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4">
-            <div className="bg-white rounded-md w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl">
-                <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <div className="bg-surface rounded-md w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl border border-line shadow-xs">
+                <div className="flex items-center justify-between px-5 py-4 border-b border-line">
                     <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 bg-brand-100 rounded-lg flex items-center justify-center">
                             <FileSpreadsheet className="w-4 h-4 text-brand-600" />
                         </div>
                         <div>
-                            <h2 className="text-sm font-bold text-gray-900">Import Attendance</h2>
-                            <p className="text-[10px] text-gray-400">Load past attendance from an Excel spreadsheet</p>
+                            <h2 className="text-[15px]  font-medium text-fg">Import Attendance</h2>
+                            <p className="text-[10px] text-fg-subtle">Load past attendance from an Excel spreadsheet</p>
                         </div>
                     </div>
-                    <button type="button" onClick={handleClose} aria-label="Close" className="p-1 hover:bg-gray-100 rounded-lg text-gray-400 cursor-pointer">
+                    <button type="button" onClick={handleClose} aria-label="Close" className="p-1 hover:bg-surface-3 rounded-lg text-fg-subtle cursor-pointer">
                         <X className="w-4 h-4" />
                     </button>
                 </div>
@@ -151,10 +151,10 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
                     {busy && (
                         <div className="py-12 flex flex-col items-center text-center gap-3">
                             <Loader2 className="w-10 h-10 text-brand-600 animate-spin" />
-                            <p className="text-sm font-semibold text-gray-900">
+                            <p className="text-sm font-semibold text-fg">
                                 {stage === 'validating' ? 'Checking your file…' : 'Importing attendance…'}
                             </p>
-                            <p className="text-xs text-gray-500 truncate max-w-xs">{file?.name}</p>
+                            <p className="text-xs text-fg-muted truncate max-w-xs">{file?.name}</p>
                         </div>
                     )}
 
@@ -162,10 +162,10 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
                         <>
                             <div>
                                 <div className="flex items-center gap-2.5 mb-3">
-                                    <span className="w-6 h-6 bg-brand-100 text-brand-700 text-xs font-bold rounded-full flex items-center justify-center border border-brand-200">1</span>
-                                    <p className="text-sm font-semibold text-gray-900">Download &amp; fill the template</p>
+                                    <span className="w-6 h-6 bg-brand-100 text-brand-700 text-xs font-semibold rounded-full flex items-center justify-center border border-brand-200">1</span>
+                                    <p className="text-sm font-semibold text-fg">Download &amp; fill the template</p>
                                 </div>
-                                <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-3 ml-2">
+                                <div className="bg-surface rounded-xl border border-line p-4 space-y-3 ml-2">
                                     <button
                                         type="button"
                                         onClick={downloadTemplate}
@@ -189,8 +189,8 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
 
                             <div>
                                 <div className="flex items-center gap-2.5 mb-3">
-                                    <span className="w-6 h-6 bg-brand-100 text-brand-700 text-xs font-bold rounded-full flex items-center justify-center border border-brand-200">2</span>
-                                    <p className="text-sm font-semibold text-gray-900">Upload the file</p>
+                                    <span className="w-6 h-6 bg-brand-100 text-brand-700 text-xs font-semibold rounded-full flex items-center justify-center border border-brand-200">2</span>
+                                    <p className="text-sm font-semibold text-fg">Upload the file</p>
                                 </div>
                                 <div className="ml-2">
                                     <div
@@ -198,7 +198,7 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
                                         onDragLeave={() => setDragging(false)}
                                         onDrop={(e) => { e.preventDefault(); setDragging(false); const f = e.dataTransfer.files[0]; if (f) handleFile(f); }}
                                         onClick={() => !file && fileRef.current?.click()}
-                                        className={`border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center text-center transition-all ${dragging ? 'border-brand-500 bg-brand-50 cursor-pointer' : file ? 'border-emerald-300 bg-emerald-50/50' : 'border-gray-200 hover:border-brand-400 hover:bg-gray-50 cursor-pointer'}`}
+                                        className={`border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center text-center transition-all ${dragging ? 'border-brand-500 bg-brand-50 cursor-pointer' : file ? 'border-emerald-300 bg-emerald-50/50' : 'border-line hover:border-brand-400 hover:bg-surface-2 cursor-pointer'}`}
                                     >
                                         <input
                                             ref={fileRef}
@@ -209,20 +209,20 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
                                             onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]); e.target.value = ''; }}
                                         />
                                         {file ? (
-                                            <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-lg border border-emerald-100 shadow-sm">
+                                            <div className="flex items-center gap-3 bg-surface px-4 py-2 rounded-lg border border-emerald-100 shadow-sm">
                                                 <FileSpreadsheet className="w-5 h-5 text-emerald-500" />
                                                 <span className="text-sm font-medium text-emerald-700 truncate max-w-[200px]">{file.name}</span>
-                                                <button type="button" aria-label="Remove file" onClick={(e) => { e.stopPropagation(); reset(); }} className="text-gray-400 hover:text-red-500 p-1 rounded-md hover:bg-red-50 cursor-pointer">
+                                                <button type="button" aria-label="Remove file" onClick={(e) => { e.stopPropagation(); reset(); }} className="text-fg-subtle hover:text-red-500 p-1 rounded-md hover:bg-red-50 cursor-pointer">
                                                     <X className="w-4 h-4" />
                                                 </button>
                                             </div>
                                         ) : (
                                             <>
-                                                <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
-                                                    <Upload className="w-5 h-5 text-gray-500" />
+                                                <div className="w-12 h-12 bg-surface-3 rounded-full flex items-center justify-center mb-3">
+                                                    <Upload className="w-5 h-5 text-fg-muted" />
                                                 </div>
-                                                <p className="text-sm text-gray-700 font-medium">Click to upload or drag and drop</p>
-                                                <p className="text-xs text-gray-400 mt-1">XLSX or XLS, up to 5 MB and 5,000 rows</p>
+                                                <p className="text-sm text-fg-2 font-medium">Click to upload or drag and drop</p>
+                                                <p className="text-xs text-fg-subtle mt-1">XLSX or XLS, up to 5 MB and 5,000 rows</p>
                                             </>
                                         )}
                                     </div>
@@ -239,25 +239,25 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
                             {stage === 'preview' && preview && (
                                 <div className="space-y-3">
                                     <div className="flex items-center gap-2">
-                                        <span className="w-5 h-5 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center">3</span>
-                                        <p className="text-xs font-semibold text-gray-700">Review</p>
+                                        <span className="w-5 h-5 bg-brand-600 text-white text-[10px] font-semibold rounded-full flex items-center justify-center">3</span>
+                                        <p className="text-xs font-semibold text-fg-2">Review</p>
                                     </div>
                                     <div className="grid grid-cols-4 gap-2">
-                                        <div className="bg-gray-50 rounded-xl p-3 text-center border border-gray-200">
-                                            <p className="text-xl font-bold text-gray-900">{preview.totalRows}</p>
-                                            <p className="text-[10px] text-gray-500 mt-0.5">Total rows</p>
+                                        <div className="bg-surface-2 rounded-xl p-3 text-center border border-line">
+                                            <p className="text-xl font-semibold text-fg">{preview.totalRows}</p>
+                                            <p className="text-[10px] text-fg-muted mt-0.5">Total rows</p>
                                         </div>
-                                        <div className={`rounded-xl p-3 text-center border ${preview.willCreate > 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-gray-50 border-gray-200'}`}>
-                                            <p className={`text-xl font-bold ${preview.willCreate > 0 ? 'text-emerald-700' : 'text-gray-400'}`}>{preview.willCreate}</p>
-                                            <p className="text-[10px] text-gray-500 mt-0.5">New</p>
+                                        <div className={`rounded-xl p-3 text-center border ${preview.willCreate > 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-surface-2 border-line'}`}>
+                                            <p className={`text-xl font-semibold ${preview.willCreate > 0 ? 'text-emerald-700' : 'text-fg-subtle'}`}>{preview.willCreate}</p>
+                                            <p className="text-[10px] text-fg-muted mt-0.5">New</p>
                                         </div>
-                                        <div className={`rounded-xl p-3 text-center border ${preview.willUpdate > 0 ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-200'}`}>
-                                            <p className={`text-xl font-bold ${preview.willUpdate > 0 ? 'text-blue-700' : 'text-gray-400'}`}>{preview.willUpdate}</p>
-                                            <p className="text-[10px] text-gray-500 mt-0.5">Will update</p>
+                                        <div className={`rounded-xl p-3 text-center border ${preview.willUpdate > 0 ? 'bg-blue-50 border-blue-200' : 'bg-surface-2 border-line'}`}>
+                                            <p className={`text-xl font-semibold ${preview.willUpdate > 0 ? 'text-blue-700' : 'text-fg-subtle'}`}>{preview.willUpdate}</p>
+                                            <p className="text-[10px] text-fg-muted mt-0.5">Will update</p>
                                         </div>
-                                        <div className={`rounded-xl p-3 text-center border ${preview.invalidCount > 0 ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
-                                            <p className={`text-xl font-bold ${preview.invalidCount > 0 ? 'text-red-600' : 'text-gray-400'}`}>{preview.invalidCount}</p>
-                                            <p className="text-[10px] text-gray-500 mt-0.5">Issues</p>
+                                        <div className={`rounded-xl p-3 text-center border ${preview.invalidCount > 0 ? 'bg-red-50 border-red-200' : 'bg-surface-2 border-line'}`}>
+                                            <p className={`text-xl font-semibold ${preview.invalidCount > 0 ? 'text-red-600' : 'text-fg-subtle'}`}>{preview.invalidCount}</p>
+                                            <p className="text-[10px] text-fg-muted mt-0.5">Issues</p>
                                         </div>
                                     </div>
 
@@ -277,11 +277,11 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
                                                 {showWarnings ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                                             </button>
                                             {showWarnings && (
-                                                <div className="divide-y divide-gray-100 max-h-36 overflow-y-auto">
+                                                <div className="divide-y divide-line max-h-36 overflow-y-auto">
                                                     {warnRows.map((r) => (
                                                         <div key={r.row} className="flex items-start gap-3 px-4 py-2 text-[11px]">
-                                                            <span className="text-gray-400 shrink-0 font-mono w-12">Row {r.row}</span>
-                                                            <span className="text-gray-500 shrink-0 max-w-[110px] truncate">{r.email}</span>
+                                                            <span className="text-fg-subtle shrink-0 font-mono w-12">Row {r.row}</span>
+                                                            <span className="text-fg-muted shrink-0 max-w-[110px] truncate">{r.email}</span>
                                                             <span className="text-yellow-800 flex-1">{r.date}: fill the Shift column to get a late mark</span>
                                                         </div>
                                                     ))}
@@ -300,11 +300,11 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
                                                 {showErrors ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                                             </button>
                                             {showErrors && (
-                                                <div className="divide-y divide-gray-100 max-h-40 overflow-y-auto">
+                                                <div className="divide-y divide-line max-h-40 overflow-y-auto">
                                                     {invalidRows.map((r) => (
                                                         <div key={r.row} className="flex items-start gap-3 px-4 py-2 text-[11px]">
-                                                            <span className="text-gray-400 shrink-0 font-mono w-12">Row {r.row}</span>
-                                                            <span className="text-gray-500 shrink-0 max-w-[110px] truncate">{r.email}</span>
+                                                            <span className="text-fg-subtle shrink-0 font-mono w-12">Row {r.row}</span>
+                                                            <span className="text-fg-muted shrink-0 max-w-[110px] truncate">{r.email}</span>
                                                             <span className="text-red-600 flex-1">{r.issues.join('; ')}</span>
                                                         </div>
                                                     ))}
@@ -329,16 +329,16 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
                                 <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center">
                                     <Check className="w-7 h-7 text-emerald-600" />
                                 </div>
-                                <h3 className="text-base font-bold text-gray-900">Import complete</h3>
-                                <p className="text-sm text-gray-600">{result.message}</p>
+                                <h3 className="text-[15px]  font-medium text-fg">Import complete</h3>
+                                <p className="text-sm text-fg-2">{result.message}</p>
                             </div>
                             <div className="grid grid-cols-3 gap-2 text-center">
-                                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><p className="text-xl font-bold text-emerald-700">{result.createdCount}</p><p className="text-[10px] text-gray-500">New</p></div>
-                                <div className="bg-blue-50 border border-blue-200 rounded-xl p-3"><p className="text-xl font-bold text-blue-700">{result.updatedCount}</p><p className="text-[10px] text-gray-500">Updated</p></div>
-                                <div className="bg-gray-50 border border-gray-200 rounded-xl p-3"><p className="text-xl font-bold text-gray-700">{result.skippedCount}</p><p className="text-[10px] text-gray-500">Skipped</p></div>
+                                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><p className="text-xl font-semibold text-emerald-700">{result.createdCount}</p><p className="text-[10px] text-fg-muted">New</p></div>
+                                <div className="bg-blue-50 border border-blue-200 rounded-xl p-3"><p className="text-xl font-semibold text-blue-700">{result.updatedCount}</p><p className="text-[10px] text-fg-muted">Updated</p></div>
+                                <div className="bg-surface-2 border border-line rounded-xl p-3"><p className="text-xl font-semibold text-fg-2">{result.skippedCount}</p><p className="text-[10px] text-fg-muted">Skipped</p></div>
                             </div>
                             {result.errorCount > 0 && (
-                                <div className="border border-red-200 rounded-xl divide-y divide-gray-100 max-h-36 overflow-y-auto">
+                                <div className="border border-red-200 rounded-xl divide-y divide-line max-h-36 overflow-y-auto">
                                     <p className="px-4 py-2 text-xs font-semibold text-red-700 bg-red-50">{result.errorCount} row(s) could not be saved</p>
                                     {result.errors.map((er: any) => (
                                         <div key={er.row} className="px-4 py-2 text-[11px] text-red-600">Row {er.row} ({er.email}): {er.message}</div>
@@ -349,12 +349,12 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
                     )}
                 </div>
 
-                <div className="flex justify-end gap-3 px-5 py-4 border-t border-gray-100">
+                <div className="flex justify-end gap-3 px-5 py-4 border-t border-line">
                     {stage === 'done' ? (
                         <button type="button" onClick={handleClose} className="px-4 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-md cursor-pointer">Done</button>
                     ) : (
                         <>
-                            <button type="button" onClick={handleClose} disabled={busy} className="px-4 py-2 text-sm border border-gray-200 rounded-md hover:bg-gray-50 disabled:opacity-50 cursor-pointer">Cancel</button>
+                            <button type="button" onClick={handleClose} disabled={busy} className="px-4 py-2 text-sm border border-line rounded-md hover:bg-surface-2 disabled:opacity-50 cursor-pointer">Cancel</button>
                             <button
                                 type="button"
                                 onClick={handleImport}

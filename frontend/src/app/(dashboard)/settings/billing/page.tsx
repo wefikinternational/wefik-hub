@@ -7,7 +7,7 @@ import { Check, Zap, Mail, ShieldAlert } from 'lucide-react';
 
 const PLANS = [
   { key: 'STARTER', label: 'Starter', price: '₹2,999', annualPrice: '₹2,499', empLimit: 'Up to 25 employees',
-    color: 'border-gray-200', badge: 'bg-gray-100 text-gray-600',
+    color: 'border-line', badge: 'bg-surface-3 text-fg-2',
     features: ['Core HR & Employee Management','Attendance Tracking','Leave Management','Basic Payroll','Holidays & Shifts'] },
   { key: 'GROWTH', label: 'Growth', price: '₹7,999', annualPrice: '₹6,499', empLimit: 'Up to 100 employees',
     color: 'border-brand-400 ring-2 ring-brand-200', badge: 'bg-brand-100 text-brand-700', popular: true,
@@ -30,17 +30,17 @@ export default function BillingPage() {
 
   if (!authLoading && user && !isOrgAdmin) {
     return (
-      <div className="min-h-screen bg-gray-50/50 pb-10">
+      <div className="min-h-screen bg-surface-2/50 pb-10">
         <Topbar title="Plan & Billing" breadcrumb={['Settings']} />
         <div className="max-w-4xl mx-auto px-6 py-16 text-center">
           <div className="w-14 h-14 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
             <ShieldAlert className="w-7 h-7" />
           </div>
-          <h1 className="text-lg font-bold text-gray-900">Access Restricted</h1>
-          <p className="text-sm text-gray-500 mt-2 max-w-sm mx-auto">
+          <h1 className="text-lg font-semibold text-fg">Access Restricted</h1>
+          <p className="text-sm text-fg-muted mt-2 max-w-sm mx-auto">
             Plan & Billing management is only accessible to Organization Administrators.
           </p>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-fg-subtle mt-1">
             Please contact your Org Admin if you need to upgrade your organization's subscription plan.
           </p>
         </div>
@@ -56,7 +56,7 @@ export default function BillingPage() {
           <div className="bg-brand-50 border border-brand-200 rounded-xl px-5 py-4 flex items-center justify-between">
             <div>
               <p className="text-xs text-brand-600 font-semibold uppercase tracking-wide">Current Plan</p>
-              <p className="text-lg font-bold text-brand-900 mt-0.5">{currentPlan}</p>
+              <p className="text-lg font-semibold text-brand-900 mt-0.5">{currentPlan}</p>
               {planData.planStatus?.expiresAt && (
                 <p className="text-xs text-brand-600 mt-0.5">Expires: {new Date(planData.planStatus.expiresAt).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}</p>
               )}
@@ -65,34 +65,34 @@ export default function BillingPage() {
           </div>
         )}
         <div>
-          <h2 className="text-sm font-bold text-gray-800 mb-1">Upgrade your plan</h2>
-          <p className="text-xs text-gray-500">All prices in INR. Annual billing saves up to 20%.</p>
+          <h2 className="text-[15px]  font-medium text-fg mb-1">Upgrade your plan</h2>
+          <p className="text-xs text-fg-muted">All prices in INR. Annual billing saves up to 20%.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {PLANS.map(plan => {
             const isCurrent = currentPlan === plan.key;
             return (
-              <div key={plan.key} className={`bg-white rounded-xl border-2 p-5 relative ${plan.color}`}>
+              <div key={plan.key} className={`bg-surface rounded-xl border-2 p-5 relative ${plan.color}`}>
                 {(plan as any).popular && !isCurrent && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-500 text-white text-[10px] font-bold px-3 py-1 rounded-full">MOST POPULAR</span>
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-500 text-white text-[10px] font-semibold px-3 py-1 rounded-full">MOST POPULAR</span>
                 )}
                 {isCurrent && (
-                  <span className="absolute -top-3 right-4 bg-emerald-500 text-white text-[10px] font-bold px-3 py-1 rounded-full">CURRENT</span>
+                  <span className="absolute -top-3 right-4 bg-emerald-500 text-white text-[10px] font-semibold px-3 py-1 rounded-full">CURRENT</span>
                 )}
                 <div className="mb-4">
-                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${plan.badge}`}>{plan.label}</span>
+                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${plan.badge}`}>{plan.label}</span>
                   <div className="mt-3 flex items-baseline gap-1">
-                    <span className="text-2xl font-bold text-gray-900">{plan.price}</span>
-                    <span className="text-xs text-gray-400">/mo</span>
+                    <span className="text-2xl font-semibold text-fg">{plan.price}</span>
+                    <span className="text-xs text-fg-subtle">/mo</span>
                   </div>
-                  <p className="text-xs text-gray-400 mt-0.5">or {plan.annualPrice}/mo billed annually</p>
-                  <p className="text-xs font-medium text-gray-600 mt-2">{plan.empLimit}</p>
+                  <p className="text-xs text-fg-subtle mt-0.5">or {plan.annualPrice}/mo billed annually</p>
+                  <p className="text-xs font-medium text-fg-2 mt-2">{plan.empLimit}</p>
                 </div>
                 <div className="space-y-2 mb-5">
                   {plan.features.map(f => (
                     <div key={f} className="flex items-start gap-2">
                       <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                      <span className="text-xs text-gray-600">{f}</span>
+                      <span className="text-xs text-fg-2">{f}</span>
                     </div>
                   ))}
                 </div>
@@ -108,11 +108,11 @@ export default function BillingPage() {
             );
           })}
         </div>
-        <div className="bg-gray-50 rounded-xl border border-gray-200 px-5 py-4 flex items-center gap-4">
-          <Mail className="w-8 h-8 text-gray-400 shrink-0" />
+        <div className="bg-surface-2 rounded-xl border border-line px-5 py-4 flex items-center gap-4">
+          <Mail className="w-8 h-8 text-fg-subtle shrink-0" />
           <div>
-            <p className="text-sm font-semibold text-gray-800">Need help choosing?</p>
-            <p className="text-xs text-gray-500 mt-0.5">Contact our sales team at <a href="mailto:sales@wefik.in" className="text-brand-600 font-medium hover:underline">sales@wefik.in</a>. We respond within 2 business hours.</p>
+            <p className="text-sm font-semibold text-fg">Need help choosing?</p>
+            <p className="text-xs text-fg-muted mt-0.5">Contact our sales team at <a href="mailto:sales@wefik.in" className="text-brand-600 font-medium hover:underline">sales@wefik.in</a>. We respond within 2 business hours.</p>
           </div>
         </div>
       </div>

@@ -18,7 +18,7 @@ export const statusLabel: Record<string, string> = {
 };
 
 export const statusStyle: Record<string, string> = {
-  NOT_STARTED: 'bg-slate-100 text-slate-600',
+  NOT_STARTED: 'bg-surface-3 text-fg-2',
   IN_PROGRESS: 'bg-blue-50 text-blue-700',
   COMPLETED: 'bg-green-50 text-green-700',
   OVERDUE: 'bg-red-50 text-red-700',

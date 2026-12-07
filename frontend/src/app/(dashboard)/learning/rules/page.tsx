@@ -47,7 +47,7 @@ export default function LearningRulesPage() {
       <div className="p-4 md:p-6">
         <LearningTabs />
         <div className="flex flex-wrap items-center gap-2 mb-4">
-          <p className="text-sm text-gray-500 flex-1 min-w-[260px]">
+          <p className="text-sm text-fg-muted flex-1 min-w-[260px]">
             Rules enroll people automatically — now, when someone joins, and when their department, job role or level changes.
             Rules only grant courses; removing a rule revokes unfinished courses it granted.
           </p>
@@ -61,17 +61,17 @@ export default function LearningRulesPage() {
           )}
         </div>
         {rules.isLoading ? (
-          <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-400" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-fg-subtle" /></div>
         ) : !rules.data?.length ? (
           <div className={`${cardCls} py-14 text-center`}>
-            <Workflow className="w-10 h-10 mx-auto text-gray-300 mb-3" />
-            <p className="font-semibold text-gray-700">No rules yet</p>
-            <p className="text-sm text-gray-500 mt-1">Example: Department “Engineering” → path “Frontend onboarding”, due in 30 days.</p>
+            <Workflow className="w-10 h-10 mx-auto text-fg-subtle mb-3" />
+            <p className="font-semibold text-fg-2">No rules yet</p>
+            <p className="text-sm text-fg-muted mt-1">Example: Department “Engineering” → path “Frontend onboarding”, due in 30 days.</p>
           </div>
         ) : (
           <div className={`${cardCls} overflow-x-auto`}>
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+              <thead className="bg-surface-2 text-xs text-fg-muted uppercase">
                 <tr>
                   <th className="text-left px-4 py-2.5">Who</th>
                   <th className="text-left px-4 py-2.5">Gets</th>
@@ -81,26 +81,26 @@ export default function LearningRulesPage() {
                   <th />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-line">
                 {rules.data.map((r) => (
                   <tr key={r.id} className={r.active ? '' : 'opacity-60'}>
                     <td className="px-4 py-2.5">
-                      {r.name && <p className="font-medium text-gray-800">{r.name}</p>}
-                      <p className="text-gray-600">
-                        <span className="text-xs text-gray-400">{TARGET_TYPES.find((t) => t.value === r.targetType)?.label}: </span>
+                      {r.name && <p className="font-medium text-fg">{r.name}</p>}
+                      <p className="text-fg-2">
+                        <span className="text-xs text-fg-subtle">{TARGET_TYPES.find((t) => t.value === r.targetType)?.label}: </span>
                         {r.targetName}
                       </p>
                     </td>
                     <td className="px-4 py-2.5">
                       {r.course ? <>Course: {r.course.title}{r.course.status !== 'PUBLISHED' && <span className="text-xs text-amber-600"> (not published)</span>}</> : <>Path: {r.path?.title}</>}
-                      <span className="text-xs text-gray-400"> · {r.mandatory ? 'mandatory' : 'optional'}</span>
+                      <span className="text-xs text-fg-subtle"> · {r.mandatory ? 'mandatory' : 'optional'}</span>
                     </td>
-                    <td className="px-4 py-2.5 text-gray-600">{r.dueInDays ? `${r.dueInDays} days` : '—'}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{r._count.enrollments}</td>
+                    <td className="px-4 py-2.5 text-fg-2">{r.dueInDays ? `${r.dueInDays} days` : '—'}</td>
+                    <td className="px-4 py-2.5 text-fg-2">{r._count.enrollments}</td>
                     <td className="px-4 py-2.5">
                       {access.manage ? (
                         <button
-                          className={`text-xs font-semibold px-2 py-0.5 rounded-full ${r.active ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-500'}`}
+                          className={`text-xs font-semibold px-2 py-0.5 rounded-full ${r.active ? 'bg-green-50 text-green-700' : 'bg-surface-3 text-fg-muted'}`}
                           onClick={() => act.mutate(() => api.patch(`/learning/admin/rules/${r.id}`, { active: !r.active }))}
                         >
                           {r.active ? 'Active' : 'Paused'}
@@ -110,8 +110,8 @@ export default function LearningRulesPage() {
                     <td className="px-4 py-2.5 text-right whitespace-nowrap">
                       {access.manage && (
                         <>
-                          <button className="p-1.5 rounded hover:bg-gray-100 text-gray-500" aria-label="Edit" onClick={() => setEdit({ rule: r })}><Pencil className="w-4 h-4" /></button>
-                          <button className="p-1.5 rounded hover:bg-gray-100 text-red-500" aria-label="Delete"
+                          <button className="p-1.5 rounded hover:bg-surface-3 text-fg-muted" aria-label="Edit" onClick={() => setEdit({ rule: r })}><Pencil className="w-4 h-4" /></button>
+                          <button className="p-1.5 rounded hover:bg-surface-3 text-red-500" aria-label="Delete"
                             onClick={() => confirm('Delete this rule? Unfinished courses it granted will be revoked.') && act.mutate(() => api.delete(`/learning/admin/rules/${r.id}`))}>
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -191,7 +191,7 @@ function RuleModal({ rule, onClose, onSaved }: { rule?: Rule; onClose: () => voi
           </select>
         )}
         {f.targetType === 'EMPLOYEE' && <EmployeePicker value={emp} onChange={setEmp} multi={false} />}
-        {f.targetType === 'EMPLOYEE' && emp[0] && <p className="text-xs text-gray-600">Selected: <strong>{emp[0].name}</strong></p>}
+        {f.targetType === 'EMPLOYEE' && emp[0] && <p className="text-xs text-fg-2">Selected: <strong>{emp[0].name}</strong></p>}
 
         <div>
           <label className={labelCls}>Assign</label>
@@ -214,8 +214,8 @@ function RuleModal({ rule, onClose, onSaved }: { rule?: Rule; onClose: () => voi
         <div className="grid grid-cols-2 gap-3">
           <div><label className={labelCls}>Due in (days after enrollment)</label><input type="number" min={1} className={inputCls} placeholder="No due date" value={f.dueInDays} onChange={(e) => setF({ ...f, dueInDays: e.target.value })} /></div>
           <div className="space-y-1.5 mt-5">
-            <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={f.mandatory} onChange={(e) => setF({ ...f, mandatory: e.target.checked })} /> Mandatory</label>
-            <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /> Active</label>
+            <label className="flex items-center gap-2 text-sm text-fg-2"><input type="checkbox" checked={f.mandatory} onChange={(e) => setF({ ...f, mandatory: e.target.checked })} /> Mandatory</label>
+            <label className="flex items-center gap-2 text-sm text-fg-2"><input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /> Active</label>
           </div>
         </div>
       </div>

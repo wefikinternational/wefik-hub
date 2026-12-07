@@ -37,7 +37,7 @@ type Course = {
 };
 
 const typeIcon = (t: string) =>
-  t === 'YOUTUBE' ? <PlayCircle className="w-4 h-4 text-red-500" /> : t === 'TEXT' ? <FileText className="w-4 h-4 text-gray-500" /> : <Link2 className="w-4 h-4 text-blue-500" />;
+  t === 'YOUTUBE' ? <PlayCircle className="w-4 h-4 text-red-500" /> : t === 'TEXT' ? <FileText className="w-4 h-4 text-fg-muted" /> : <Link2 className="w-4 h-4 text-blue-500" />;
 
 export default function CourseBuilderPage() {
   const { id } = useParams<{ id: string }>();
@@ -107,12 +107,12 @@ export default function CourseBuilderPage() {
       <Topbar title={c?.title ?? 'Course'} breadcrumb={['Learning', 'Courses']} />
       <div className="p-4 md:p-6">
         <LearningTabs />
-        <Link href="/learning" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 mb-3">
+        <Link href="/learning" className="inline-flex items-center gap-1 text-sm text-fg-muted hover:text-fg mb-3">
           <ArrowLeft className="w-4 h-4" /> All courses
         </Link>
 
         {course.isLoading || !c ? (
-          <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-400" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-fg-subtle" /></div>
         ) : (
           <>
             {/* Header */}
@@ -120,11 +120,11 @@ export default function CourseBuilderPage() {
               <div className="flex flex-wrap items-start gap-3">
                 <div className="flex-1 min-w-[240px]">
                   <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-bold text-gray-900">{c.title}</h2>
+                    <h2 className="text-lg font-semibold text-fg">{c.title}</h2>
                     <StatusBadge status={c.status} />
                   </div>
-                  <p className="text-sm text-gray-500 mt-1 whitespace-pre-line">{c.description || 'No description'}</p>
-                  <div className="flex flex-wrap gap-x-4 text-xs text-gray-500 mt-2">
+                  <p className="text-sm text-fg-muted mt-1 whitespace-pre-line">{c.description || 'No description'}</p>
+                  <div className="flex flex-wrap gap-x-4 text-xs text-fg-muted mt-2">
                     {c.category && <span>Category: {c.category}</span>}
                     {c.estimatedMinutes ? <span>~{c.estimatedMinutes} min</span> : null}
                     <span>{c.sequential ? 'Sequential (lessons unlock in order)' : 'Free order'}</span>
@@ -164,18 +164,18 @@ export default function CourseBuilderPage() {
 
             {/* Modules & lessons */}
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-semibold text-gray-800">Modules & lessons</h3>
+              <h3 className="font-semibold text-fg">Modules & lessons</h3>
               {!ro && <button className={btnGhost} onClick={() => setModuleModal({})}><Plus className="w-4 h-4" /> Module</button>}
             </div>
             {c.modules.length === 0 && (
-              <div className={`${cardCls} p-6 text-center text-sm text-gray-500 mb-5`}>Add a module, then add lessons to it.</div>
+              <div className={`${cardCls} p-6 text-center text-sm text-fg-muted mb-5`}>Add a module, then add lessons to it.</div>
             )}
             <div className="space-y-3 mb-6">
               {c.modules.map((m, mi) => (
                 <div key={m.id} className={cardCls}>
-                  <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100 bg-gray-50/60 rounded-t-xl">
-                    <span className="text-xs font-bold text-gray-400">M{mi + 1}</span>
-                    <span className="font-semibold text-gray-800 flex-1">{m.title}</span>
+                  <div className="flex items-center gap-2 px-4 py-2.5 border-b border-line bg-surface-2/60 rounded-t-xl">
+                    <span className="text-xs font-semibold text-fg-subtle">M{mi + 1}</span>
+                    <span className="font-semibold text-fg flex-1">{m.title}</span>
                     {!ro && (
                       <>
                         <IconBtn title="Move up" onClick={() => move(mi, null, -1)}><ArrowUp className="w-3.5 h-3.5" /></IconBtn>
@@ -187,15 +187,15 @@ export default function CourseBuilderPage() {
                       </>
                     )}
                   </div>
-                  <div className="divide-y divide-gray-50">
+                  <div className="divide-y divide-line">
                     {m.lessons.map((l, li) => {
                       const quizzes = c.quizzes.filter((q) => q.lessonId === l.id);
                       return (
                         <div key={l.id} className="flex items-center gap-3 px-4 py-2.5">
                           {typeIcon(l.type)}
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-gray-800 truncate">{l.title}</p>
-                            <p className="text-xs text-gray-400">
+                            <p className="text-sm font-medium text-fg truncate">{l.title}</p>
+                            <p className="text-xs text-fg-subtle">
                               {LESSON_TYPES.find((t) => t.value === l.type)?.label} · {COMPLETION_RULES[l.completionRule]?.label}
                               {quizzes.length > 0 && ` · ${quizzes.length} quiz`}
                             </p>
@@ -225,20 +225,20 @@ export default function CourseBuilderPage() {
 
             {/* Quizzes */}
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-semibold text-gray-800">Quizzes</h3>
+              <h3 className="font-semibold text-fg">Quizzes</h3>
               {!ro && <button className={btnGhost} onClick={() => setQuizModal({})}><Plus className="w-4 h-4" /> Quiz</button>}
             </div>
-            <div className={`${cardCls} divide-y divide-gray-50`}>
-              {c.quizzes.length === 0 && <p className="p-6 text-center text-sm text-gray-500">No quizzes. A quiz can follow a lesson or close the course.</p>}
+            <div className={`${cardCls} divide-y divide-line`}>
+              {c.quizzes.length === 0 && <p className="p-6 text-center text-sm text-fg-muted">No quizzes. A quiz can follow a lesson or close the course.</p>}
               {c.quizzes.map((q) => (
                 <div key={q.id} className="flex items-center gap-3 px-4 py-3">
                   <HelpCircle className="w-4 h-4 text-purple-500" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-800">
+                    <p className="text-sm font-medium text-fg">
                       {q.title}
                       {q.isExam && <span className="ml-2 text-[11px] font-semibold text-purple-700 bg-purple-50 rounded px-1.5 py-0.5 align-middle">Exam</span>}
                     </p>
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-fg-subtle">
                       {q.lessonId ? `After: ${allLessons.find((l) => l.id === q.lessonId)?.title ?? 'lesson'}` : 'Course-level (after all lessons)'}
                       {' · '}{q.questions.length + q.draws.reduce((n, d) => n + d.count, 0)} questions
                       {q.draws.length ? ` (${q.draws.map((d) => `${d.count} from ${d.bank.name}`).join(', ')})` : ''} · pass {q.passMark}%
@@ -278,7 +278,7 @@ export default function CourseBuilderPage() {
 
 function IconBtn({ children, title, onClick }: { children: React.ReactNode; title: string; onClick: () => void }) {
   return (
-    <button title={title} aria-label={title} onClick={onClick} className="p-1.5 rounded hover:bg-gray-100 text-gray-500">
+    <button title={title} aria-label={title} onClick={onClick} className="p-1.5 rounded hover:bg-surface-3 text-fg-muted">
       {children}
     </button>
   );
@@ -313,10 +313,10 @@ function CourseDetailsModal({ course, onClose, onSaved }: { course: Course; onCl
           <div><label className={labelCls}>Estimated minutes</label><input type="number" min={0} className={inputCls} value={f.estimatedMinutes} onChange={(e) => setF({ ...f, estimatedMinutes: e.target.value })} /></div>
         </div>
         <div><label className={labelCls}>Thumbnail image URL</label><input className={inputCls} placeholder="https://…" value={f.thumbnailUrl} onChange={(e) => setF({ ...f, thumbnailUrl: e.target.value })} /></div>
-        <label className="flex items-center gap-2 text-sm text-gray-700">
+        <label className="flex items-center gap-2 text-sm text-fg-2">
           <input type="checkbox" checked={f.sequential} onChange={(e) => setF({ ...f, sequential: e.target.checked })} /> Sequential (lessons unlock in order)
         </label>
-        <label className="flex items-center gap-2 text-sm text-gray-700">
+        <label className="flex items-center gap-2 text-sm text-fg-2">
           <input type="checkbox" checked={f.certificateEnabled} onChange={(e) => setF({ ...f, certificateEnabled: e.target.checked })} /> Issue a certificate when someone completes the course
         </label>
       </div>
@@ -409,7 +409,7 @@ function LessonModal({ moduleId, lesson, onClose, onSaved }: { moduleId: string;
             </select>
           </div>
         </div>
-        <p className="text-xs text-gray-500 bg-gray-50 rounded-md px-3 py-2">{hint[f.type]}</p>
+        <p className="text-xs text-fg-muted bg-surface-2 rounded-md px-3 py-2">{hint[f.type]}</p>
         {f.type !== 'TEXT' && (
           <div>
             <label className={labelCls}>{f.type === 'YOUTUBE' ? 'YouTube link' : f.type === 'DRIVE' ? 'Drive / Docs link' : isAsg ? 'Reference material link (optional)' : 'Link'}</label>
@@ -420,7 +420,7 @@ function LessonModal({ moduleId, lesson, onClose, onSaved }: { moduleId: string;
           <div className="w-40">
             <label className={labelCls}>Length (minutes, optional)</label>
             <input type="number" min={0} className={inputCls} value={f.durationMin} onChange={(e) => setF({ ...f, durationMin: e.target.value })} />
-            <p className="text-[11px] text-gray-400 mt-1">Read from the player if left empty.</p>
+            <p className="text-[11px] text-fg-subtle mt-1">Read from the player if left empty.</p>
           </div>
         )}
         {isAsg && (
@@ -523,18 +523,18 @@ function QuizModal({ courseId, quiz, lessons, onClose, onSaved }: { courseId: st
             <option value="MANUAL">Manually, by a trainer per learner</option>
           </select>
         </div>
-        <label className="flex items-start gap-2 text-sm text-gray-700">
+        <label className="flex items-start gap-2 text-sm text-fg-2">
           <input type="checkbox" className="mt-0.5" checked={f.isExam} onChange={(e) => setF({ ...f, isExam: e.target.checked })} />
           <span>
             Exam
-            <span className="block text-xs text-gray-500">Questions and options are shuffled, correct answers are never shown (only the score), and the LMS records each time the employee leaves the exam page. Set a time limit too.</span>
+            <span className="block text-xs text-fg-muted">Questions and options are shuffled, correct answers are never shown (only the score), and the LMS records each time the employee leaves the exam page. Set a time limit too.</span>
           </span>
         </label>
-        <label className={`flex items-center gap-2 text-sm ${f.isExam ? 'text-gray-400' : 'text-gray-700'}`}><input type="checkbox" disabled={f.isExam} checked={f.isExam || f.shuffle} onChange={(e) => setF({ ...f, shuffle: e.target.checked })} /> Shuffle questions and options</label>
-        <label className={`flex items-center gap-2 text-sm ${f.isExam ? 'text-gray-400' : 'text-gray-700'}`}><input type="checkbox" disabled={f.isExam} checked={!f.isExam && f.revealAnswers} onChange={(e) => setF({ ...f, revealAnswers: e.target.checked })} /> Show correct answers after passing (or when out of attempts)</label>
-        <div className="border-t border-gray-100 pt-3">
-          <p className="text-sm font-medium text-gray-800">Questions from the question bank</p>
-          <p className="text-xs text-gray-500 mb-2">Each attempt gets this many random questions from each bank, on top of the quiz's own questions.</p>
+        <label className={`flex items-center gap-2 text-sm ${f.isExam ? 'text-fg-subtle' : 'text-fg-2'}`}><input type="checkbox" disabled={f.isExam} checked={f.isExam || f.shuffle} onChange={(e) => setF({ ...f, shuffle: e.target.checked })} /> Shuffle questions and options</label>
+        <label className={`flex items-center gap-2 text-sm ${f.isExam ? 'text-fg-subtle' : 'text-fg-2'}`}><input type="checkbox" disabled={f.isExam} checked={!f.isExam && f.revealAnswers} onChange={(e) => setF({ ...f, revealAnswers: e.target.checked })} /> Show correct answers after passing (or when out of attempts)</label>
+        <div className="border-t border-line pt-3">
+          <p className="text-sm font-medium text-fg">Questions from the question bank</p>
+          <p className="text-xs text-fg-muted mb-2">Each attempt gets this many random questions from each bank, on top of the quiz's own questions.</p>
           {draws.map((d, i) => {
             const bank = banks.data?.find((b) => b.id === d.bankId);
             return (
@@ -550,18 +550,18 @@ function QuizModal({ courseId, quiz, lessons, onClose, onSaved }: { courseId: st
                   <input type="number" min={1} max={bank?.questionCount ?? 200} className={inputCls} aria-label="Number of questions" value={d.count}
                     onChange={(e) => setDraws(draws.map((x, j) => (j === i ? { ...x, count: e.target.value } : x)))} />
                 </div>
-                <span className="text-xs text-gray-500 whitespace-nowrap">of {bank?.questionCount ?? '—'}</span>
+                <span className="text-xs text-fg-muted whitespace-nowrap">of {bank?.questionCount ?? '—'}</span>
                 <button type="button" className="p-1 text-red-400 hover:text-red-600" aria-label="Remove bank" onClick={() => setDraws(draws.filter((_, j) => j !== i))}><Trash2 className="w-3.5 h-3.5" /></button>
               </div>
             );
           })}
           {banks.data && banks.data.length === 0 ? (
-            <p className="text-xs text-gray-500">No question banks yet. <Link href="/learning/question-banks" className="text-brand-600 underline">Create one</Link>.</p>
+            <p className="text-xs text-fg-muted">No question banks yet. <Link href="/learning/question-banks" className="text-brand-600 underline">Create one</Link>.</p>
           ) : (
             <button type="button" className={btnGhost} onClick={() => setDraws([...draws, { bankId: '', count: '5' }])}><Plus className="w-4 h-4" /> Add bank</button>
           )}
         </div>
-        <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={f.required} onChange={(e) => setF({ ...f, required: e.target.checked })} /> Required to complete the course</label>
+        <label className="flex items-center gap-2 text-sm text-fg-2"><input type="checkbox" checked={f.required} onChange={(e) => setF({ ...f, required: e.target.checked })} /> Required to complete the course</label>
       </div>
     </Modal>
   );
@@ -585,11 +585,11 @@ function EnrollModal({ courseId, onClose }: { courseId: string; onClose: () => v
       <button className={btnGhost} onClick={onClose}>Cancel</button>
       <button className={btnPrimary} disabled={!people.length || save.isPending} onClick={() => save.mutate()}>Enroll {people.length || ''}</button>
     </>}>
-      <p className="text-xs text-gray-500 mb-3">For whole teams use an Assignment Rule instead: it also covers people who join later.</p>
+      <p className="text-xs text-fg-muted mb-3">For whole teams use an Assignment Rule instead: it also covers people who join later.</p>
       <EmployeePicker value={people} onChange={setPeople} />
       <div className="grid grid-cols-2 gap-3 mt-3">
         <div><label className={labelCls}>Due date</label><input type="date" className={inputCls} value={dueAt} onChange={(e) => setDueAt(e.target.value)} /></div>
-        <label className="flex items-center gap-2 text-sm text-gray-700 mt-5"><input type="checkbox" checked={mandatory} onChange={(e) => setMandatory(e.target.checked)} /> Mandatory</label>
+        <label className="flex items-center gap-2 text-sm text-fg-2 mt-5"><input type="checkbox" checked={mandatory} onChange={(e) => setMandatory(e.target.checked)} /> Mandatory</label>
       </div>
     </Modal>
   );

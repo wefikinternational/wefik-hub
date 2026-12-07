@@ -12,9 +12,9 @@ const dev = process.env.NODE_ENV !== 'production';
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", // Inter, imported in globals.css
+  "style-src 'self' 'unsafe-inline'", // fonts are self-hosted by next/font
   "img-src 'self' data: blob: https:",
-  "font-src 'self' data: https://fonts.gstatic.com",
+  "font-src 'self' data:",
   `connect-src 'self' ${API} ${apiWs}${dev ? ' ws://localhost:* http://localhost:*' : ''}`,
   "frame-src 'self' blob:",
   "media-src 'self' blob:",

@@ -1,19 +1,311 @@
 @import "tailwindcss";
+@import "./dark-palette.css";
+
+/* Dark mode is a class on <html> (set before paint by the script in app/layout.tsx). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Design tokens. Raw values live in :root / .dark; @theme maps them to utilities:
+   bg-canvas (app background), bg-surface (cards), bg-surface-2 (subtle: table heads,
+   inputs at rest), bg-surface-3 (hover / muted chips), bg-surface-4 (tracks, toggles off),
+   text-fg / text-fg-2 / text-fg-muted / text-fg-subtle, border-line / border-line-strong.
+   ───────────────────────────────────────────────────────────────────────────── */
+:root {
+  /* Light: warm paper neutrals (Cloudflare light pages). */
+  --canvas: #f6f4f0;
+  --surface: #ffffff;
+  --surface-2: #faf9f6;
+  --surface-3: #f1eee8;
+  --surface-4: #e6e1d9;
+  --sidebar: #f6f4f0;
+  --line: #e7e2da;
+  --line-strong: #d6d0c6;
+  --fg: #1b1814;
+  --fg-2: #3e3933;
+  --fg-muted: #6f6961;
+  --fg-subtle: #a39c92;
+  --dot: rgb(27 24 20 / 0.07);
+  --overlay: rgb(20 16 12 / 0.45);
+  --ring: color-mix(in oklab, var(--color-brand-500) 40%, transparent);
+  --shadow-color: 30 20% 15%;
+  color-scheme: light;
+}
+
+.dark {
+  /* Dark: near-black warm greys with cream text (cloudflare.com). */
+  --canvas: #121110;
+  --surface: #1a1918;
+  --surface-2: #1e1d1b;
+  --surface-3: #262422;
+  --surface-4: #312f2c;
+  --sidebar: #121110;
+  --line: #2b2926;
+  --line-strong: #3b3834;
+  --fg: #f4eee4;
+  --fg-2: #d8d1c5;
+  --fg-muted: #9c958a;
+  --fg-subtle: #6c665e;
+  --dot: rgb(244 238 228 / 0.05);
+  --overlay: rgb(0 0 0 / 0.65);
+  --ring: color-mix(in oklab, var(--color-brand-400) 50%, transparent);
+  --shadow-color: 0 0% 0%;
+  color-scheme: dark;
+}
 
 @theme {
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-900: #312e81;
+  /* Accent: Cloudflare orange. */
+  --color-brand-50: #fff3ec;
+  --color-brand-100: #ffe4d4;
+  --color-brand-200: #ffc6a6;
+  --color-brand-300: #ffa06f;
+  --color-brand-400: #ff8044;
+  --color-brand-500: #ff6a2b;
+  --color-brand-600: #f2571a;
+  --color-brand-700: #c94412;
+  --color-brand-800: #a03813;
+  --color-brand-900: #813114;
+  --color-brand-950: #461506;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-4: var(--surface-4);
+  --color-sidebar: var(--sidebar);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+
+  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-script: var(--font-script-face), 'Segoe Script', 'Brush Script MT', cursive;
+
+  /* Type scale (tight, product-UI sizes). */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  /* Radii. */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 0.875rem;
+
+  /* Flat surfaces: hairlines do the work; only floating layers get a real shadow. */
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 1px 2px hsl(var(--shadow-color) / 0.06);
+  --shadow-lg: 0 12px 32px -8px hsl(var(--shadow-color) / 0.22), 0 0 0 1px var(--line);
+  --shadow-xl: 0 8px 16px hsl(var(--shadow-color) / 0.06), 0 28px 56px -12px hsl(var(--shadow-color) / 0.24);
+  --shadow-2xl: 0 32px 64px -16px hsl(var(--shadow-color) / 0.32);
+
+  --sidebar-width: 240px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-fade-in: fade-in 0.18s var(--ease-out-expo);
+  --animate-scale-up: scale-up 0.2s var(--ease-out-expo);
+  --animate-page-in: page-in 0.28s var(--ease-out-expo);
+  --animate-slide-down: slide-down 0.16s var(--ease-out-expo);
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes scale-up {
+    from { transform: translateY(4px) scale(0.97); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+
+  @keyframes page-in {
+    from { transform: translateY(6px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+
+  @keyframes slide-down {
+    from { transform: translateY(-4px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
 }
 
-html, body {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  background: #f8fafc;
-  color: #0f172a;
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: var(--line);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--canvas);
+    /* Faint dot grid, as on cloudflare.com. */
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 18px 18px;
+    background-attachment: fixed;
+    color: var(--fg);
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-brand-500) 28%, transparent);
+  }
+
+  /* Keyboard focus: one consistent ring everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--fg-subtle);
+  }
+
+  /* Native date/time pickers and selects follow the theme. */
+  input, select, textarea {
+    color: inherit;
+  }
 }
+
+/* Modal backdrops (the many `fixed inset-0 bg-black/40` overlays) get a soft blur. */
+.fixed.inset-0[class*='bg-black/'] {
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.dark .fixed.inset-0[class*='bg-black/'] {
+  background-color: var(--overlay);
+}
+
+/* ── Small shared component classes ─────────────────────────────────────────── */
+@layer components {
+  .page-container {
+    @apply px-5 py-4;
+  }
+
+  .card {
+    @apply bg-surface border border-line rounded-lg shadow-xs;
+  }
+
+  .kbd {
+    @apply inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded border border-line-strong bg-surface-2 text-[10px] font-medium text-fg-muted font-sans;
+  }
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 3px;
+}
+
+.scrollbar-hide::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide,
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Thin, theme-aware scrollbars on large screens. */
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+/* Respect reduced motion everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* ── Cloudflare-style details ───────────────────────────────────────────────── */
+
+/* Primary actions are pills. */
+button.bg-brand-600, a.bg-brand-600, button.bg-brand-500, a.bg-brand-500 {
+  border-radius: 9999px;
+}
+
+/* Table headings: small mono caps, like the labels on cloudflare.com. */
+thead th {
+  font-family: var(--font-mono);
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+/* Small eyebrow label (mono caps). */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+/* Frame with square corner markers (the bordered grids on cloudflare.com). */
+.cf-frame {
+  position: relative;
+  border: 1px solid var(--line);
+}
+.cf-frame::before,
+.cf-frame::after,
+.cf-frame > .cf-corner-b::before,
+.cf-frame > .cf-corner-b::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--line-strong);
+  background: var(--canvas);
+  z-index: 1;
+}
+.cf-frame::before { top: -4px; left: -4px; }
+.cf-frame::after { top: -4px; right: -4px; }
+.cf-frame > .cf-corner-b::before { bottom: -4px; left: -4px; }
+.cf-frame > .cf-corner-b::after { bottom: -4px; right: -4px; }
 
 .prose-lesson p { margin: 0 0 0.9em; line-height: 1.65; }
+
+/* Logo: "HR" / "Learning" in a fountain-pen script next to the caps "WEFIK". */
+.brand-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 1.75em;
+  line-height: 0.6;
+  margin-left: 0.12em;
+  position: relative;
+  top: 0.06em;
+}

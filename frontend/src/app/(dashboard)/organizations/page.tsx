@@ -12,7 +12,7 @@ import AddOrganizationModal from '@/components/ui/AddOrganizationModal';
 import { Button } from '@/components/common/Button';
 
 const PLANS = {
-	STARTER: { label: 'Starter', color: 'bg-gray-100 text-gray-600', limit: 25, price: '₹2,999/mo' },
+	STARTER: { label: 'Starter', color: 'bg-surface-3 text-fg-2', limit: 25, price: '₹2,999/mo' },
 	GROWTH: { label: 'Growth', color: 'bg-blue-100 text-blue-700', limit: 100, price: '₹7,999/mo' },
 	ENTERPRISE: { label: 'Enterprise', color: 'bg-violet-100 text-violet-700', limit: 0, price: '₹18,999/mo' },
 };
@@ -21,7 +21,7 @@ const STATUS_ICON: Record<string, any> = {
 	active: { icon: CheckCircle, color: 'text-emerald-500' },
 	trial: { icon: Clock, color: 'text-amber-500' },
 	expired: { icon: AlertCircle, color: 'text-red-500' },
-	suspended: { icon: AlertCircle, color: 'text-gray-400' },
+	suspended: { icon: AlertCircle, color: 'text-fg-subtle' },
 };
 
 function PlanBadge({ plan }: { plan: string }) {
@@ -62,46 +62,46 @@ function PlanModal({ org, onClose }: { org: any; onClose: () => void }) {
 		onSuccess: () => { qc.invalidateQueries({ queryKey: ['orgs-plan-overview'] }); onClose(); },
 	});
 
-	const ic = " bg-white";
+	const ic = " bg-surface";
 
 	const selectedPlan = PLANS[form.plan as keyof typeof PLANS];
 
 	return (
 		<div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-			<div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-6">
+			<div className="bg-surface rounded-xl shadow-xl w-full max-w-lg p-6 border border-line shadow-xs">
 				<div className="flex items-center justify-between mb-5">
 					<div>
-						<h2 className="text-base font-semibold text-gray-900">Manage Plan</h2>
-						<p className="text-xs text-gray-400 mt-0.5">{org.name}</p>
+						<h2 className="text-[15px]  font-medium text-fg">Manage Plan</h2>
+						<p className="text-xs text-fg-subtle mt-0.5">{org.name}</p>
 					</div>
-					<button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg"><X className="w-4 h-4" /></button>
+					<button onClick={onClose} className="p-1.5 hover:bg-surface-3 rounded-lg"><X className="w-4 h-4" /></button>
 				</div>
 
 				<div className="space-y-4">
 					{/* Plan selector */}
 					<div>
-						<label className="block text-xs font-medium text-gray-700 mb-2">Plan</label>
+						<label className="block text-xs font-medium text-fg-2 mb-2">Plan</label>
 						<div className="grid grid-cols-3 gap-2">
 							{Object.entries(PLANS).map(([key, p]) => (
 								<button key={key} onClick={() => {
 									set('plan', key);
 									set('employeeLimit', p.limit);
-								}} className={`p-3 rounded-xl border-2 text-left transition-all ${form.plan === key ? 'border-brand-500 bg-brand-50' : 'border-gray-200 hover:border-gray-300'
+								}} className={`p-3 rounded-xl border-2 text-left transition-all ${form.plan === key ? 'border-brand-500 bg-brand-50' : 'border-line hover:border-line-strong'
 									}`}>
-									<p className={`text-xs font-bold ${form.plan === key ? 'text-brand-700' : 'text-gray-700'}`}>{p.label}</p>
-									<p className="text-[10px] text-gray-400 mt-0.5">{p.limit === 0 ? 'Unlimited' : `${p.limit} employees`}</p>
-									<p className={`text-[10px] font-medium mt-1 ${form.plan === key ? 'text-brand-600' : 'text-gray-400'}`}>{p.price}</p>
+									<p className={`text-xs font-semibold ${form.plan === key ? 'text-brand-700' : 'text-fg-2'}`}>{p.label}</p>
+									<p className="text-[10px] text-fg-subtle mt-0.5">{p.limit === 0 ? 'Unlimited' : `${p.limit} employees`}</p>
+									<p className={`text-[10px] font-medium mt-1 ${form.plan === key ? 'text-brand-600' : 'text-fg-subtle'}`}>{p.price}</p>
 								</button>
 							))}
 						</div>
 					</div>
 
 					{/* Features included */}
-					<div className="bg-gray-50 rounded-lg p-3">
-						<p className="text-[10px] font-semibold text-gray-500 uppercase mb-2">Features included in {selectedPlan?.label}</p>
+					<div className="bg-surface-2 rounded-lg p-3">
+						<p className="text-[10px] font-semibold text-fg-muted uppercase mb-2">Features included in {selectedPlan?.label}</p>
 						<div className="flex flex-wrap gap-1.5">
 							{form.plan === 'STARTER' && ['Core HR', 'Attendance', 'Leave', 'Basic Payroll'].map(f => (
-								<span key={f} className="text-[10px] bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full">{f}</span>
+								<span key={f} className="text-[10px] bg-surface-4 text-fg-2 px-2 py-0.5 rounded-full">{f}</span>
 							))}
 							{form.plan === 'GROWTH' && ['All Starter', 'Salary Templates', 'Advanced Payroll', 'Full Reports', 'Company Branding', 'Audit Log'].map(f => (
 								<span key={f} className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">{f}</span>
@@ -115,28 +115,28 @@ function PlanModal({ org, onClose }: { org: any; onClose: () => void }) {
 					<div className="grid grid-cols-2 gap-3">
 						{/* Employee limit override */}
 						<div>
-							<label className="block text-xs font-medium text-gray-700 mb-1">Employee Limit <span className="text-gray-400">(0 = unlimited)</span></label>
+							<label className="block text-xs font-medium text-fg-2 mb-1">Employee Limit <span className="text-fg-subtle">(0 = unlimited)</span></label>
 							<Input type="number" min={0} value={form.employeeLimit}
 								onChange={e => set('employeeLimit', e.target.value)}
 								className={ic} />
 						</div>
 						{/* Billing email */}
 						<div>
-							<label className="block text-xs font-medium text-gray-700 mb-1">Billing Email</label>
+							<label className="block text-xs font-medium text-fg-2 mb-1">Billing Email</label>
 							<Input type="email" value={form.billingEmail}
 								onChange={e => set('billingEmail', e.target.value)}
 								className={ic} placeholder="billing@company.com" />
 						</div>
 						{/* Plan expiry */}
 						<div>
-							<label className="block text-xs font-medium text-gray-700 mb-1">Plan Expires On <span className="text-gray-400">(blank = never)</span></label>
+							<label className="block text-xs font-medium text-fg-2 mb-1">Plan Expires On <span className="text-fg-subtle">(blank = never)</span></label>
 							<Input type="date" value={form.planExpiresAt}
 								onChange={e => set('planExpiresAt', e.target.value)}
 								className={ic} />
 						</div>
 						{/* Trial end */}
 						<div>
-							<label className="block text-xs font-medium text-gray-700 mb-1">Trial Ends On <span className="text-gray-400">(blank = no trial)</span></label>
+							<label className="block text-xs font-medium text-fg-2 mb-1">Trial Ends On <span className="text-fg-subtle">(blank = no trial)</span></label>
 							<Input type="date" value={form.trialEndsAt}
 								onChange={e => set('trialEndsAt', e.target.value)}
 								className={ic} />
@@ -145,7 +145,7 @@ function PlanModal({ org, onClose }: { org: any; onClose: () => void }) {
 
 					{/* Notes */}
 					<div>
-						<label className="block text-xs font-medium text-gray-700 mb-1">Internal Notes</label>
+						<label className="block text-xs font-medium text-fg-2 mb-1">Internal Notes</label>
 						<Textarea value={form.notes} onChange={e => set('notes', e.target.value)} rows={2}
 							placeholder="Notes visible only to Super Admin"
 							className="resize-none" />
@@ -155,7 +155,7 @@ function PlanModal({ org, onClose }: { org: any; onClose: () => void }) {
 					<div className="bg-brand-50 border border-brand-100 rounded-lg px-4 py-3">
 						<div className="flex items-center justify-between text-xs">
 							<span className="text-brand-700 font-medium">Current Employees</span>
-							<span className="text-brand-900 font-bold">{org.employeeCount} / {form.employeeLimit == 0 ? '∞' : form.employeeLimit}</span>
+							<span className="text-brand-900 font-semibold">{org.employeeCount} / {form.employeeLimit == 0 ? '∞' : form.employeeLimit}</span>
 						</div>
 						{form.employeeLimit > 0 && (
 							<div className="mt-1.5 h-1.5 bg-brand-100 rounded-full overflow-hidden">
@@ -171,7 +171,7 @@ function PlanModal({ org, onClose }: { org: any; onClose: () => void }) {
 						className="flex-1 flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white text-sm font-medium py-2.5 rounded-lg">
 						<Save className="w-4 h-4" />{mutation.isPending ? 'Saving…' : 'Save Plan'}
 					</button>
-					<button onClick={onClose} className="px-4 py-2.5 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50">Cancel</button>
+					<button onClick={onClose} className="px-4 py-2.5 border border-line-strong text-fg-2 text-sm rounded-lg hover:bg-surface-2">Cancel</button>
 				</div>
 				{mutation.isError && (
 					<p className="text-xs text-red-600 mt-2">{(mutation.error as any)?.response?.data?.message || 'Save failed'}</p>
@@ -229,13 +229,13 @@ export default function OrganizationsPage() {
 						{ label: 'On Trial', value: trials, icon: Clock, color: 'bg-amber-500' },
 						{ label: 'Expiring Soon', value: expiringSoon, icon: AlertCircle, color: expiringSoon > 0 ? 'bg-red-400' : 'bg-gray-400' },
 					].map(s => (
-						<div key={s.label} className="bg-white rounded-xl border border-gray-200 px-4 py-3 flex items-center gap-3">
+						<div key={s.label} className="bg-surface rounded-xl border border-line px-4 py-3 flex items-center gap-3">
 							<div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${s.color}`}>
 								<s.icon className="w-4 h-4 text-white" />
 							</div>
 							<div>
-								<p className="text-xs text-gray-500">{s.label}</p>
-								<p className="text-xl font-bold text-gray-900">{s.value}</p>
+								<p className="text-xs text-fg-muted">{s.label}</p>
+								<p className="text-xl font-semibold text-fg">{s.value}</p>
 							</div>
 						</div>
 					))}
@@ -246,14 +246,14 @@ export default function OrganizationsPage() {
 					{Object.entries(byPlan).map(([plan, count]) => {
 						const p = PLANS[plan as keyof typeof PLANS];
 						return (
-							<div key={plan} className="bg-white rounded-xl border border-gray-200 px-4 py-3 flex items-center justify-between">
+							<div key={plan} className="bg-surface rounded-xl border border-line px-4 py-3 flex items-center justify-between">
 								<div>
 									<PlanBadge plan={plan} />
-									<p className="text-2xl font-bold text-gray-900 mt-1">{count}</p>
+									<p className="text-2xl font-semibold text-fg mt-1">{count}</p>
 								</div>
 								<div className="text-right">
-									<p className="text-xs text-gray-400">{p.price}</p>
-									<p className="text-xs text-gray-400 mt-0.5">{p.limit === 0 ? 'Unlimited' : `≤${p.limit} emp`}</p>
+									<p className="text-xs text-fg-subtle">{p.price}</p>
+									<p className="text-xs text-fg-subtle mt-0.5">{p.limit === 0 ? 'Unlimited' : `≤${p.limit} emp`}</p>
 								</div>
 							</div>
 						);
@@ -261,9 +261,9 @@ export default function OrganizationsPage() {
 				</div>
 
 				{/* Orgs table */}
-				<div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-					<div className="flex items-center justify-between px-5 py-3 border-b border-gray-100 bg-gray-50">
-						<p className="text-xs font-semibold text-gray-700 uppercase tracking-wide">All Organizations</p>
+				<div className="bg-surface rounded-xl border border-line overflow-hidden">
+					<div className="flex items-center justify-between px-5 py-3 border-b border-line bg-surface-2">
+						<p className="text-xs font-semibold text-fg-2 uppercase tracking-wide">All Organizations</p>
 						<Button
 							label='New Org'
 							icon={<Plus className="w-3.5 h-3.5" />}
@@ -274,33 +274,33 @@ export default function OrganizationsPage() {
 					<div className="overflow-x-auto">
 						<table className="w-full text-sm">
 							<thead>
-								<tr className="border-b border-gray-100">
+								<tr className="border-b border-line">
 									{['Organization', 'Plan', 'Status', 'Employees', 'Expiry', 'Billing Email', 'Notes', 'Actions'].map(h => (
-										<th key={h} className="text-left px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">{h}</th>
+										<th key={h} className="text-left px-4 py-2.5 text-xs font-semibold text-fg-muted uppercase tracking-wide whitespace-nowrap">{h}</th>
 									))}
 								</tr>
 							</thead>
-							<tbody className="divide-y divide-gray-50">
+							<tbody className="divide-y divide-line">
 								{isLoading ? [...Array(4)].map((_, i) => (
-									<tr key={i}><td colSpan={8} className="px-4 py-2.5"><div className="h-6 bg-gray-100 rounded animate-pulse" /></td></tr>
+									<tr key={i}><td colSpan={8} className="px-4 py-2.5"><div className="h-6 bg-surface-3 rounded animate-pulse" /></td></tr>
 								)) : orgs.map((org: any) => {
 									const StatusComp = STATUS_ICON[org.planStatus?.status ?? 'active'];
 									const limit = org.employeeLimit ?? 25;
 									const usagePct = limit > 0 ? Math.round(org.employeeCount / limit * 100) : 0;
 
 									return (
-										<tr key={org.id} className="hover:bg-gray-50">
+										<tr key={org.id} className="hover:bg-surface-2">
 											<td className="px-4 py-3">
-												<p className="text-sm font-semibold text-gray-900">{org.name}</p>
-												<p className="text-xs text-gray-400">{org.id.slice(0, 8)}…</p>
+												<p className="text-sm font-semibold text-fg">{org.name}</p>
+												<p className="text-xs text-fg-subtle">{org.id.slice(0, 8)}…</p>
 											</td>
 											<td className="px-4 py-3"><PlanBadge plan={org.plan} /></td>
 											<td className="px-4 py-3">
 												<div className="flex items-center gap-1.5">
 													<StatusComp.icon className={`w-3.5 h-3.5 ${StatusComp.color}`} />
-													<span className="text-xs capitalize text-gray-600">{org.planStatus?.status}</span>
+													<span className="text-xs capitalize text-fg-2">{org.planStatus?.status}</span>
 													{org.planStatus?.daysLeft && (
-														<span className={`text-[10px] ${org.planStatus.daysLeft <= 7 ? 'text-red-500' : 'text-gray-400'}`}>
+														<span className={`text-[10px] ${org.planStatus.daysLeft <= 7 ? 'text-red-500' : 'text-fg-subtle'}`}>
 															({org.planStatus.daysLeft}d)
 														</span>
 													)}
@@ -308,22 +308,22 @@ export default function OrganizationsPage() {
 											</td>
 											<td className="px-4 py-3">
 												<div className="flex items-center gap-2">
-													<span className={`text-xs font-medium ${usagePct >= 90 ? 'text-red-600' : usagePct >= 70 ? 'text-amber-600' : 'text-gray-700'}`}>
+													<span className={`text-xs font-medium ${usagePct >= 90 ? 'text-red-600' : usagePct >= 70 ? 'text-amber-600' : 'text-fg-2'}`}>
 														{org.employeeCount} / {limit === 0 ? '∞' : limit}
 													</span>
 													{limit > 0 && (
-														<div className="w-12 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+														<div className="w-12 h-1.5 bg-surface-3 rounded-full overflow-hidden">
 															<div className={`h-full rounded-full ${usagePct >= 90 ? 'bg-red-400' : usagePct >= 70 ? 'bg-amber-400' : 'bg-emerald-400'}`}
 																style={{ width: `${Math.min(usagePct, 100)}%` }} />
 														</div>
 													)}
 												</div>
 											</td>
-											<td className="px-4 py-3 text-xs text-gray-500">
+											<td className="px-4 py-3 text-xs text-fg-muted">
 												{org.planExpiresAt ? format(new Date(org.planExpiresAt), 'dd MMM yyyy') : '—'}
 											</td>
-											<td className="px-4 py-3 text-xs text-gray-500">{org.billingEmail || '—'}</td>
-											<td className="px-4 py-3 text-xs text-gray-400 max-w-[120px] truncate">{org.notes || '—'}</td>
+											<td className="px-4 py-3 text-xs text-fg-muted">{org.billingEmail || '—'}</td>
+											<td className="px-4 py-3 text-xs text-fg-subtle max-w-[120px] truncate">{org.notes || '—'}</td>
 											<td className="px-4 py-3">
 												<div className="flex items-center gap-1.5 flex-wrap">
 													<button onClick={() => setPlanModal(org)}
@@ -339,7 +339,7 @@ export default function OrganizationsPage() {
 													<button onClick={() => reseedMutation.mutate(org.id)}
 														disabled={reseedMutation.isPending}
 														title="Re-seed default data"
-														className="flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-gray-700 border border-gray-200 hover:bg-gray-50 px-2.5 py-1.5 rounded-lg transition-colors disabled:opacity-40">
+														className="flex items-center gap-1 text-xs font-medium text-fg-muted hover:text-fg-2 border border-line hover:bg-surface-2 px-2.5 py-1.5 rounded-lg transition-colors disabled:opacity-40">
 														<RefreshCw className="w-3 h-3" />
 													</button>
 													<button onClick={() => setDeleteConfirm(org)}
@@ -352,7 +352,7 @@ export default function OrganizationsPage() {
 									);
 								})}
 								{!isLoading && orgs.length === 0 && (
-									<tr><td colSpan={8} className="px-4 py-10 text-center text-sm text-gray-400">No organizations yet</td></tr>
+									<tr><td colSpan={8} className="px-4 py-10 text-center text-sm text-fg-subtle">No organizations yet</td></tr>
 								)}
 							</tbody>
 						</table>
@@ -365,12 +365,12 @@ export default function OrganizationsPage() {
 
 			{deleteConfirm && (
 				<div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-					<div className="bg-white rounded-xl shadow-xl w-full max-w-sm p-6">
+					<div className="bg-surface rounded-xl shadow-xl w-full max-w-sm p-6 border border-line shadow-xs">
 						<div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center mb-4">
 							<Trash2 className="w-5 h-5 text-red-500" />
 						</div>
-						<h3 className="text-base font-bold text-gray-900">Delete Organization?</h3>
-						<p className="text-sm text-gray-500 mt-2 mb-5">
+						<h3 className="text-[15px]  font-medium text-fg">Delete Organization?</h3>
+						<p className="text-sm text-fg-muted mt-2 mb-5">
 							This will permanently delete <strong>{deleteConfirm.name}</strong> and all its data including employees, payroll records, and attendance. This cannot be undone.
 						</p>
 						<div className="flex gap-3">
@@ -379,7 +379,7 @@ export default function OrganizationsPage() {
 								{deleteMutation.isPending ? 'Deleting…' : 'Yes, Delete'}
 							</button>
 							<button onClick={() => setDeleteConfirm(null)}
-								className="flex-1 border border-gray-300 text-gray-700 text-sm font-medium py-2.5 rounded-lg hover:bg-gray-50">
+								className="flex-1 border border-line-strong text-fg-2 text-sm font-medium py-2.5 rounded-lg hover:bg-surface-2">
 								Cancel
 							</button>
 						</div>

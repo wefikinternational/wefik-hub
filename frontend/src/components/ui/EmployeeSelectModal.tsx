@@ -123,24 +123,24 @@ export default function EmployeeSelectModal({
     return (
         <div className="fixed inset-0 z-[120] bg-white sm:bg-gray-900/50 overflow-y-auto animate-in fade-in duration-200">
             <div className="flex min-h-full sm:items-center sm:justify-center sm:p-4">
-                <div className="bg-white w-full min-h-[100dvh] sm:min-h-0 sm:h-auto sm:max-h-[90vh] sm:rounded-md sm:max-w-4xl flex flex-col sm:shadow-xl sm:overflow-hidden">
+                <div className="bg-surface w-full min-h-[100dvh] sm:min-h-0 sm:h-auto sm:max-h-[90vh] sm:rounded-md sm:max-w-4xl flex flex-col sm:shadow-xl sm:overflow-hidden">
 
                     {/* Header */}
-                    <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
+                    <div className="flex items-center justify-between px-6 py-4 border-b border-line shrink-0">
                         <div>
-                            <h2 className="text-lg font-bold text-gray-900">{title}</h2>
-                            {description && <p className="text-sm text-gray-500 mt-1">{description}</p>}
+                            <h2 className="text-lg font-semibold text-fg">{title}</h2>
+                            {description && <p className="text-sm text-fg-muted mt-1">{description}</p>}
                         </div>
-                        <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors p-2 hover:bg-gray-100 rounded-full">
+                        <button onClick={onClose} className="text-fg-subtle hover:text-fg-2 transition-colors p-2 hover:bg-surface-3 rounded-full">
                             <X className="w-5 h-5" />
                         </button>
                     </div>
 
                     {/* Filters */}
-                    <div className="p-4 border-b border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row flex-wrap gap-4 shrink-0 items-start sm:items-center justify-between">
+                    <div className="p-4 border-b border-line bg-surface-2/50 flex flex-col sm:flex-row flex-wrap gap-4 shrink-0 items-start sm:items-center justify-between">
                         <div className="flex flex-col sm:flex-row flex-wrap gap-4 flex-1 w-full sm:w-auto">
                             <div className="w-full sm:w-64 relative">
-                                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" />
                                 <Input
                                     placeholder="Search employees..."
                                     value={search}
@@ -175,16 +175,16 @@ export default function EmployeeSelectModal({
                     </div>
 
                     {/* List Header (Select All) */}
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-6 py-3 border-b border-gray-100 bg-gray-50 shrink-0">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-6 py-3 border-b border-line bg-surface-2 shrink-0">
                         <label className="flex items-center gap-3 cursor-pointer">
                             <Input
                                 type="checkbox"
                                 checked={localSelectedIds.size > 0 && employeesResponse?.meta?.total > 0 && localSelectedIds.size >= employeesResponse?.meta?.total}
                                 onChange={(e) => handleSelectAll(e.target.checked)}
                                 disabled={isSelectingAll}
-                                className="rounded text-brand-600 focus:ring-brand-600 border-gray-300 w-4 h-4 disabled:opacity-50"
+                                className="rounded text-brand-600 focus:ring-brand-600 border-line-strong w-4 h-4 disabled:opacity-50"
                             />
-                            <span className="text-sm font-medium text-gray-700">
+                            <span className="text-sm font-medium text-fg-2">
                                 {isSelectingAll ? 'Selecting all...' : `Select all matching employees (${employeesResponse?.meta?.total || 0})`}
                             </span>
                         </label>
@@ -196,16 +196,16 @@ export default function EmployeeSelectModal({
                     </div>
 
                     {/* Employee List */}
-                    <div className="flex-1 overflow-visible sm:overflow-y-auto p-4 bg-gray-50 relative">
+                    <div className="flex-1 overflow-visible sm:overflow-y-auto p-4 bg-surface-2 relative">
                         {isFetching && (
-                            <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] z-10 flex items-center justify-center">
+                            <div className="absolute inset-0 bg-surface/60 backdrop-blur-[1px] z-10 flex items-center justify-center">
                                 <div className="w-6 h-6 border-2 border-brand-600 border-t-transparent rounded-full animate-spin"></div>
                             </div>
                         )}
 
                         {employees.length === 0 && !isFetching ? (
                             <div className="text-center py-12">
-                                <p className="text-gray-500 text-sm">No employees found matching criteria.</p>
+                                <p className="text-fg-muted text-sm">No employees found matching criteria.</p>
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -214,31 +214,31 @@ export default function EmployeeSelectModal({
                                     return (
                                         <label
                                             key={emp.id}
-                                            className={`flex items-center gap-4 p-3 rounded-lg border cursor-pointer transition-all ${isSelected ? 'bg-brand-50 border-brand-200' : 'bg-white border-gray-200'}`}
+                                            className={`flex items-center gap-4 p-3 rounded-lg border cursor-pointer transition-all ${isSelected ? 'bg-brand-50 border-brand-200' : 'bg-surface border-line'}`}
                                         >
                                             <div className="relative shrink-0">
                                                 <Input
                                                     type="checkbox"
                                                     checked={isSelected}
                                                     onChange={() => handleToggleEmployee(emp.id)}
-                                                    className="w-4 h-4 rounded border-gray-300 text-brand-600 focus:ring-brand-600"
+                                                    className="w-4 h-4 rounded border-line-strong text-brand-600 focus:ring-brand-600"
                                                 />
                                             </div>
                                             <div className="flex items-center gap-3 min-w-0">
                                                 {emp.profilePhoto ? (
-                                                    <img src={emp.profilePhoto} alt="" className="w-10 h-10 rounded-full object-cover shrink-0 bg-gray-100" />
+                                                    <img src={emp.profilePhoto} alt="" className="w-10 h-10 rounded-full object-cover shrink-0 bg-surface-3" />
                                                 ) : (
-                                                    <div className="w-10 h-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm shrink-0">
+                                                    <div className="w-10 h-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-semibold text-sm shrink-0">
                                                         {emp.firstName.charAt(0)}{emp.lastName.charAt(0)}
                                                     </div>
                                                 )}
                                                 <div className="min-w-0 truncate">
-                                                    <p className={`text-sm font-bold truncate ${isSelected ? 'text-brand-900' : 'text-gray-900'}`}>{emp.firstName} {emp.lastName}</p>
-                                                    <p className="text-xs text-gray-500 truncate flex items-center gap-2 mt-0.5">
-                                                        <span className="font-medium text-gray-600">{emp.employeeCode || 'No ID'}</span>
+                                                    <p className={`text-sm font-semibold truncate ${isSelected ? 'text-brand-900' : 'text-fg'}`}>{emp.firstName} {emp.lastName}</p>
+                                                    <p className="text-xs text-fg-muted truncate flex items-center gap-2 mt-0.5">
+                                                        <span className="font-medium text-fg-2">{emp.employeeCode || 'No ID'}</span>
                                                         {emp.department?.name && (
                                                             <>
-                                                                <span className="w-1 h-1 bg-gray-300 rounded-full"></span>
+                                                                <span className="w-1 h-1 bg-line-strong rounded-full"></span>
                                                                 <span className="truncate">{emp.department.name}</span>
                                                             </>
                                                         )}
@@ -253,13 +253,13 @@ export default function EmployeeSelectModal({
                     </div>
 
                     {/* Pagination */}
-                    <div className="shrink-0 bg-white">
+                    <div className="shrink-0 bg-surface">
                         <Pagination page={page} totalPages={totalPages} setPage={setPage} />
                     </div>
 
                     {/* Footer */}
-                    <div className="px-6 py-4 border-t border-gray-100 bg-white flex flex-col-reverse sm:flex-row justify-end gap-3 shrink-0">
-                        <button onClick={onClose} className="w-full sm:w-auto text-center px-5 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                    <div className="px-6 py-4 border-t border-line bg-surface flex flex-col-reverse sm:flex-row justify-end gap-3 shrink-0">
+                        <button onClick={onClose} className="w-full sm:w-auto text-center px-5 py-2.5 text-sm font-medium text-fg-2 bg-surface border border-line-strong rounded-lg hover:bg-surface-2 transition-colors">
                             Cancel
                         </button>
                         <button

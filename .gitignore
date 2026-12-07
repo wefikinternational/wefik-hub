@@ -10,3 +10,14 @@ dist/
 
 # local file uploads (dev)
 backend/uploads/
+
+# Local only: project notes and AI tool settings (kept on the developer's machine, never pushed)
+CLAUDE.md
+AGENTS.md
+docs/
+.claude/
+.ai/
+.agents/
+testsprite_tests/
+# Setting templates (no secrets; kept locally as the list of variables to fill in)
+.env.example

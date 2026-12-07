@@ -76,8 +76,8 @@ function MinHoursPanel() {
 			{/* Enable */}
 			<div className="bg-surface rounded-xl p-5 flex items-center justify-between gap-4 border border-line shadow-xs">
 				<div className="flex items-center gap-4">
-					<div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
-						<Shield className="w-5 h-5 text-indigo-500" />
+					<div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0 border border-brand-100">
+						<Shield className="w-5 h-5 text-brand-500" />
 					</div>
 					<div>
 						<p className="text-sm font-semibold text-fg">Non-Maintenance Min Hours Deduction</p>
@@ -107,15 +107,15 @@ function MinHoursPanel() {
 								</div>
 
 								<div className="flex flex-col gap-4">
-									<label className={`flex flex-1 items-start gap-4 p-4 rounded-xl border transition-all cursor-pointer ${form.useShiftMinHours ? 'border-indigo-400 bg-indigo-50/30' : 'border-line bg-surface hover:border-line'}`}>
+									<label className={`flex flex-1 items-start gap-4 p-4 rounded-xl border transition-all cursor-pointer ${form.useShiftMinHours ? 'border-brand-400 bg-brand-50/30' : 'border-line bg-surface hover:border-line'}`}>
 										<div className="mt-1">
-											<div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${form.useShiftMinHours ? 'border-indigo-600 bg-surface' : 'border-line-strong bg-surface'}`}>
+											<div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${form.useShiftMinHours ? 'border-brand-600 bg-surface' : 'border-line-strong bg-surface'}`}>
 												{form.useShiftMinHours && <div className="w-2.5 h-2.5 rounded-full bg-brand-600" />}
 											</div>
 										</div>
 										<div className="flex gap-4">
-											<div className="w-9 h-9 rounded-lg bg-indigo-100/50 flex items-center justify-center shrink-0">
-												<Calendar className="w-4 h-4 text-indigo-600" />
+											<div className="w-9 h-9 rounded-lg bg-brand-100/50 flex items-center justify-center shrink-0">
+												<Calendar className="w-4 h-4 text-brand-600" />
 											</div>
 											<div>
 												<p className="text-[13px] font-semibold text-fg">From Shift Configuration (Recommended)</p>
@@ -125,9 +125,9 @@ function MinHoursPanel() {
 										<Input type="radio" className="hidden" checked={form.useShiftMinHours} onChange={() => set('useShiftMinHours', true)} />
 									</label>
 
-									<label className={`flex flex-1 items-start gap-4 p-4 rounded-xl border transition-all cursor-pointer ${!form.useShiftMinHours ? 'border-indigo-400 bg-indigo-50/30' : 'border-line bg-surface hover:border-line'}`}>
+									<label className={`flex flex-1 items-start gap-4 p-4 rounded-xl border transition-all cursor-pointer ${!form.useShiftMinHours ? 'border-brand-400 bg-brand-50/30' : 'border-line bg-surface hover:border-line'}`}>
 										<div className="mt-1">
-											<div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${!form.useShiftMinHours ? 'border-indigo-600 bg-surface' : 'border-line-strong bg-surface'}`}>
+											<div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${!form.useShiftMinHours ? 'border-brand-600 bg-surface' : 'border-line-strong bg-surface'}`}>
 												{!form.useShiftMinHours && <div className="w-2.5 h-2.5 rounded-full bg-brand-600" />}
 											</div>
 										</div>
@@ -184,8 +184,8 @@ function MinHoursPanel() {
 							{/* Deduction Formula */}
 							<div className="bg-surface rounded-xl p-6 flex flex-col border border-line shadow-xs">
 								<div className="flex items-center gap-3 mb-5">
-									<div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
-										<Sigma className="w-4 h-4 text-indigo-500" />
+									<div className="w-8 h-8 rounded-lg bg-brand-50 flex items-center justify-center shrink-0 border border-brand-100">
+										<Sigma className="w-4 h-4 text-brand-500" />
 									</div>
 									<p className="text-[13px] font-semibold text-fg">Deduction Formula</p>
 								</div>
@@ -195,7 +195,7 @@ function MinHoursPanel() {
 									<p>Required Hrs = WorkingDays * Shift.MinHours</p>
 									<p>Threshold    = Required Hrs - {form.graceHours} (grace)</p>
 									<p>Shortfall    = max(0, Threshold - Actual Hours Worked)</p>
-									<p className="text-indigo-600 font-semibold">Deduction    = Shortfall * Hourly Rate</p>
+									<p className="text-brand-600 font-semibold">Deduction    = Shortfall * Hourly Rate</p>
 								</div>
 
 								<div className="flex items-center gap-2 mt-4 text-[10px] text-fg-muted">
@@ -208,7 +208,7 @@ function MinHoursPanel() {
 							<div className="bg-surface rounded-xl p-6 flex flex-col border border-line shadow-xs">
 								<div className="flex justify-between items-start mb-4">
 									<div>
-										<p className="text-[13px] font-semibold text-indigo-700 flex items-center gap-1.5">Live Example</p>
+										<p className="text-[13px] font-semibold text-brand-700 flex items-center gap-1.5">Live Example</p>
 										<p className="text-[10px] font-medium text-fg-subtle mt-0.5">
 											Basic: ₹30,000 &middot; 21 working days &middot; Shift min: 8.5h/day &middot; Worked: 172.5 hrs
 										</p>
@@ -218,7 +218,7 @@ function MinHoursPanel() {
 
 								<div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 text-center mb-5">
 									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface">
-										<p className="text-[14px] sm:text-[15px] font-semibold text-indigo-900">{requiredHrs}h</p>
+										<p className="text-[14px] sm:text-[15px] font-semibold text-brand-900">{requiredHrs}h</p>
 										<p className="text-[9px] sm:text-[10px] font-medium text-fg-muted mt-0.5">Required Hrs</p>
 									</div>
 									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface-2">
@@ -316,8 +316,8 @@ function StrictAttendancePanel() {
 			{/* Enable */}
 			<div className="bg-surface rounded-xl p-5 flex items-center justify-between gap-4 border border-line shadow-xs">
 				<div className="flex items-center gap-4">
-					<div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
-						<ShieldAlert className="w-5 h-5 text-indigo-500" />
+					<div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0 border border-brand-100">
+						<ShieldAlert className="w-5 h-5 text-brand-500" />
 					</div>
 					<div>
 						<p className="text-sm font-semibold text-fg">Strict Attendance Rule</p>
@@ -380,10 +380,10 @@ function StrictAttendancePanel() {
 							</div>
 						</div>
 
-						<div className="bg-indigo-50/50 border border-indigo-100 rounded-xl p-4 flex gap-3 text-xs text-fg-2">
-							<Info className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+						<div className="bg-brand-50/50 border border-brand-100 rounded-xl p-4 flex gap-3 text-xs text-fg-2">
+							<Info className="w-4 h-4 text-brand-500 shrink-0 mt-0.5" />
 							<div className="space-y-1">
-								<p className="font-semibold text-indigo-900 mb-1">Logic Summary</p>
+								<p className="font-semibold text-brand-900 mb-1">Logic Summary</p>
 								<p>• Works <strong>less than {form.absentThreshold} hours</strong> = Full Day LOP (Absent)</p>
 								<p>• Works <strong>between {form.absentThreshold} and {form.halfDayThreshold} hours</strong> = Half Day LOP</p>
 								<p>• Works <strong>{form.halfDayThreshold} hours or more</strong> = Present</p>
@@ -450,8 +450,8 @@ function UnapprovedLeavePanel() {
 			{/* Enable */}
 			<div className="bg-surface rounded-xl p-5 flex items-center justify-between gap-4 border border-line shadow-xs">
 				<div className="flex items-center gap-4">
-					<div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
-						<CalendarMinus className="w-5 h-5 text-indigo-500" />
+					<div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0 border border-brand-100">
+						<CalendarMinus className="w-5 h-5 text-brand-500" />
 					</div>
 					<div>
 						<p className="text-sm font-semibold text-fg">Unapproved Leave Penalty</p>
@@ -487,10 +487,10 @@ function UnapprovedLeavePanel() {
 								</div>
 							</div>
 
-							<div className="flex-1 bg-indigo-50/50 border border-indigo-100 rounded-xl p-5 flex flex-col justify-center">
+							<div className="flex-1 bg-brand-50/50 border border-brand-100 rounded-xl p-5 flex flex-col justify-center">
 								<div className="flex items-center gap-2 mb-2">
-									<Info className="w-4 h-4 text-indigo-500" />
-									<p className="text-xs font-semibold text-indigo-900">How it works</p>
+									<Info className="w-4 h-4 text-brand-500" />
+									<p className="text-xs font-semibold text-brand-900">How it works</p>
 								</div>
 								<p className="text-[11px] text-fg-2 leading-relaxed">
 									By default, an absent day reduces the Gross Salary by 1 day (1.0X). <br />
@@ -573,8 +573,8 @@ function LateDeductionPanel() {
 			{/* Enable */}
 			<div className="bg-surface rounded-xl p-5 flex items-center justify-between gap-4">
 				<div className="flex items-center gap-4">
-					<div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
-						<AlertTriangle className="w-5 h-5 text-indigo-500" />
+					<div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0 border border-brand-100">
+						<AlertTriangle className="w-5 h-5 text-brand-500" />
 					</div>
 					<div>
 						<p className="text-sm font-semibold text-fg">Late Deduction Policy</p>
@@ -648,12 +648,12 @@ function LateDeductionPanel() {
 									].map(opt => {
 										const active = form.deductionMethod === opt.id;
 										return (
-											<label key={opt.id} className={`relative overflow-hidden flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all duration-200 ${active ? 'border-indigo-400 bg-indigo-50/30' : 'border-line bg-surface hover:border-line'}`}>
+											<label key={opt.id} className={`relative overflow-hidden flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all duration-200 ${active ? 'border-brand-400 bg-brand-50/30' : 'border-line bg-surface hover:border-line'}`}>
 												<Input type="radio" name="dmethod" value={opt.id} checked={active}
 													onChange={() => set('deductionMethod', opt.id)} className="sr-only" />
 
 												<div className="mt-0.5">
-													<div className={`w-4 h-4 rounded-full border-[2px] p-0.5 flex items-center justify-center ${active ? 'border-indigo-600' : 'border-line-strong'}`}>
+													<div className={`w-4 h-4 rounded-full border-[2px] p-0.5 flex items-center justify-center ${active ? 'border-brand-600' : 'border-line-strong'}`}>
 														{active && <div className="w-2 h-2 rounded-full bg-brand-600" />}
 													</div>
 												</div>
@@ -667,10 +667,10 @@ function LateDeductionPanel() {
 									})}
 								</div>
 
-								<div className="mt-4 p-4 bg-indigo-50/30 rounded-xl border border-indigo-100/50 flex flex-col gap-3">
+								<div className="mt-4 p-4 bg-brand-50/30 rounded-xl border border-brand-100/50 flex flex-col gap-3">
 									<div className="flex items-center gap-2">
-										<Info className="w-4 h-4 text-indigo-500" />
-										<p className="text-xs font-semibold text-indigo-900">Configuration</p>
+										<Info className="w-4 h-4 text-brand-500" />
+										<p className="text-xs font-semibold text-brand-900">Configuration</p>
 									</div>
 									<div className="flex items-center flex-wrap gap-2 text-[12px] text-fg-2 font-medium">
 										{form.deductionMethod === 'PERCENT_BASIC' && (
@@ -717,7 +717,7 @@ function LateDeductionPanel() {
 							<div className="bg-surface rounded-xl p-6 border border-line flex flex-col shadow-sm">
 								<div className="flex justify-between items-start mb-4">
 									<div>
-										<p className="text-[13px] font-semibold text-indigo-700 flex items-center gap-1.5">Live Example Preview</p>
+										<p className="text-[13px] font-semibold text-brand-700 flex items-center gap-1.5">Live Example Preview</p>
 										<p className="text-[10px] font-medium text-fg-subtle mt-0.5">
 											Basic: ₹30,000 &middot; {exLate} late marks this month
 										</p>
@@ -727,7 +727,7 @@ function LateDeductionPanel() {
 
 								<div className="grid grid-cols-3 gap-2 text-center mb-5">
 									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface shadow-sm">
-										<p className="text-[15px] font-semibold text-indigo-900">{exLate}</p>
+										<p className="text-[15px] font-semibold text-brand-900">{exLate}</p>
 										<p className="text-[10px] font-medium text-fg-muted mt-0.5">Total Lates</p>
 									</div>
 									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface-2 shadow-sm">
@@ -814,8 +814,8 @@ function PfSettingsPanel() {
 		<div className="rounded-xl overflow-hidden mx-auto pb-0 space-y-0 border-none">
 			<div className="flex flex-col sm:flex-row sm:items-center justify-between p-5 border-b border-line bg-surface gap-4 rounded-xl  border mb-4">
 				<div className="flex items-center gap-4">
-					<div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
-						<Users className="w-5 h-5 text-indigo-500" />
+					<div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0 border border-brand-100">
+						<Users className="w-5 h-5 text-brand-500" />
 					</div>
 					<div>
 						<p className="text-sm font-semibold text-fg">PF & ESI Registrations</p>
@@ -1056,8 +1056,8 @@ function OvertimePanel() {
 			{/* Enable */}
 			<div className="bg-surface rounded-xl p-5 flex items-center justify-between gap-4">
 				<div className="flex items-center gap-4">
-					<div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
-						<Clock className="w-5 h-5 text-indigo-500" />
+					<div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0 border border-brand-100">
+						<Clock className="w-5 h-5 text-brand-500" />
 					</div>
 					<div>
 						<p className="text-sm font-semibold text-fg">Overtime Policy</p>
@@ -1088,10 +1088,10 @@ function OvertimePanel() {
 								</div>
 							</div>
 
-							<div className="flex-1 bg-indigo-50/50 border border-indigo-100 rounded-xl p-5 flex flex-col justify-center">
+							<div className="flex-1 bg-brand-50/50 border border-brand-100 rounded-xl p-5 flex flex-col justify-center">
 								<div className="flex items-center gap-2 mb-2">
-									<Info className="w-4 h-4 text-indigo-500" />
-									<p className="text-xs font-semibold text-indigo-900">How it works</p>
+									<Info className="w-4 h-4 text-brand-500" />
+									<p className="text-xs font-semibold text-brand-900">How it works</p>
 								</div>
 								<p className="text-[11px] text-fg-2 leading-relaxed">
 									If an employee's total tracked hours exceeds their shift minimum hours plus the threshold set below, an overtime request will be automatically created and sent to their manager at the end of the day.

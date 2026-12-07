@@ -71,7 +71,7 @@ export default function OvertimeApprovalsPage() {
 
 
 	const getAvatarColor = (name: string) => {
-		const colors = ['bg-indigo-500', 'bg-blue-500', 'bg-amber-500', 'bg-emerald-500', 'bg-rose-500', 'bg-cyan-500'];
+		const colors = ['bg-brand-500', 'bg-blue-500', 'bg-amber-500', 'bg-emerald-500', 'bg-rose-500', 'bg-cyan-500'];
 		const index = name.charCodeAt(0) % colors.length;
 		return colors[index];
 	};
@@ -80,7 +80,7 @@ export default function OvertimeApprovalsPage() {
 		{ name: 'Approved', value: approvedCount, color: '#10b981' },
 		{ name: 'Pending', value: pendingCount, color: '#f59e0b' },
 		{ name: 'Rejected', value: rejectedCount, color: '#ef4444' },
-		{ name: 'Expired', value: expiredCount, color: '#6b7280' },
+		{ name: 'Expired', value: expiredCount, color: 'var(--fg-subtle)' },
 	].filter(d => d.value > 0);
 
 	const approvedHours = baseRequests.filter((r: any) => r.status === 'APPROVED').reduce((sum: number, r: any) => sum + (r.hours || r.overtimeHours || 0), 0);
@@ -92,7 +92,7 @@ export default function OvertimeApprovalsPage() {
 		{ name: 'Approved', value: approvedHours, color: '#10b981' },
 		{ name: 'Pending', value: pendingHours, color: '#f59e0b' },
 		{ name: 'Rejected', value: rejectedHours, color: '#ef4444' },
-		{ name: 'Expired', value: expiredHours, color: '#6b7280' },
+		{ name: 'Expired', value: expiredHours, color: 'var(--fg-subtle)' },
 	].filter(d => d.value > 0);
 
 	const topEmployees = useMemo(() => {
@@ -141,7 +141,7 @@ export default function OvertimeApprovalsPage() {
 									<ResponsiveContainer width="100%" height="100%" className="relative z-10">
 										<PieChart>
 											<Pie
-												data={approvalData.length > 0 ? approvalData : [{ name: 'No Requests', value: 1, fill: '#f3f4f6', color: '#6b7280' }]}
+												data={approvalData.length > 0 ? approvalData : [{ name: 'No Requests', value: 1, fill: 'var(--surface-3)', color: 'var(--fg-subtle)' }]}
 												cx="50%"
 												cy="50%"
 												innerRadius={40}
@@ -150,11 +150,11 @@ export default function OvertimeApprovalsPage() {
 												stroke="none"
 												animationDuration={1000}
 											>
-												{(approvalData.length > 0 ? approvalData : [{ fill: '#f3f4f6', color: '#6b7280' }]).map((entry: any, index) => (
+												{(approvalData.length > 0 ? approvalData : [{ fill: 'var(--surface-3)', color: 'var(--fg-subtle)' }]).map((entry: any, index) => (
 													<Cell key={`cell-${index}`} fill={entry.fill || entry.color} />
 												))}
 											</Pie>
-											<Tooltip contentStyle={{ fontSize: '12px', borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} itemStyle={{ color: '#1f2937', fontWeight: 500 }} formatter={(value, name) => [name === 'No Requests' ? 0 : value, name]} />
+											<Tooltip contentStyle={{ background: 'var(--surface)', color: 'var(--fg)', fontSize: '12px', borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} itemStyle={{ color: 'var(--fg)', fontWeight: 500 }} formatter={(value, name) => [name === 'No Requests' ? 0 : value, name]} />
 										</PieChart>
 									</ResponsiveContainer>
 								)}
@@ -206,7 +206,7 @@ export default function OvertimeApprovalsPage() {
 									<ResponsiveContainer width="100%" height="100%" className="relative z-10">
 										<PieChart>
 											<Pie
-												data={hoursData.length > 0 ? hoursData : [{ name: 'No Hours', value: 1, fill: '#f3f4f6', color: '#6b7280' }]}
+												data={hoursData.length > 0 ? hoursData : [{ name: 'No Hours', value: 1, fill: 'var(--surface-3)', color: 'var(--fg-subtle)' }]}
 												cx="50%"
 												cy="50%"
 												innerRadius={40}
@@ -215,11 +215,11 @@ export default function OvertimeApprovalsPage() {
 												stroke="none"
 												animationDuration={1000}
 											>
-												{(hoursData.length > 0 ? hoursData : [{ fill: '#f3f4f6', color: '#6b7280' }]).map((entry: any, index) => (
+												{(hoursData.length > 0 ? hoursData : [{ fill: 'var(--surface-3)', color: 'var(--fg-subtle)' }]).map((entry: any, index) => (
 													<Cell key={`cell-${index}`} fill={entry.fill || entry.color} />
 												))}
 											</Pie>
-											<Tooltip contentStyle={{ fontSize: '12px', borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} itemStyle={{ color: '#1f2937', fontWeight: 500 }} formatter={(value: any, name) => [name === 'No Hours' ? 0 : Number(value).toFixed(1), name]} />
+											<Tooltip contentStyle={{ background: 'var(--surface)', color: 'var(--fg)', fontSize: '12px', borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} itemStyle={{ color: 'var(--fg)', fontWeight: 500 }} formatter={(value: any, name) => [name === 'No Hours' ? 0 : Number(value).toFixed(1), name]} />
 										</PieChart>
 									</ResponsiveContainer>
 								)}
@@ -227,7 +227,7 @@ export default function OvertimeApprovalsPage() {
 							<div className="flex-1 ml-0 lg:ml-4 mt-4 lg:mt-0 w-full space-y-2">
 								<div className="flex justify-between items-center text-sm">
 									<div className="flex items-center gap-1.5">
-										<span className="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+										<span className="w-2.5 h-2.5 rounded-full bg-brand-500"></span>
 										<span className="text-fg-2">Total Hours</span>
 									</div>
 									<span className="font-semibold">{totalHours.toFixed(1)}</span>
@@ -312,7 +312,7 @@ export default function OvertimeApprovalsPage() {
 								placeholder="Search employee or ID..."
 								value={search}
 								onChange={e => setSearch(e.target.value)}
-								className="w-full pl-10 pr-4 py-2.5 text-sm text-fg-2 bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+								className="w-full pl-10 pr-4 py-2.5 text-sm text-fg-2 bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
 							/>
 						</div>
 					</div>
@@ -393,7 +393,7 @@ export default function OvertimeApprovalsPage() {
 											)}
 										</td>
 										<td className="px-6 py-4">
-											<div className="inline-flex items-center gap-2 bg-indigo-50 px-3 py-1.5 rounded-full">
+											<div className="inline-flex items-center gap-2 bg-brand-50 px-3 py-1.5 rounded-full">
 												{req.status === 'PENDING' ? (
 													<input type="number" min="0" step="0.5" max={req.hours || req.overtimeHours}
 														value={editedHours[req.id] !== undefined ? editedHours[req.id] : String(req.hours || req.overtimeHours)}
@@ -409,14 +409,14 @@ export default function OvertimeApprovalsPage() {
 																setEditedHours({ ...editedHours, [req.id]: valStr });
 															}
 														}}
-														className="w-14 h-6 px-1 text-xs font-semibold text-indigo-600 bg-surface border border-indigo-200 rounded outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400"
+														className="w-14 h-6 px-1 text-xs font-semibold text-brand-600 bg-surface border border-brand-200 rounded outline-none focus:border-brand-400 focus:ring-1 focus:ring-brand-400"
 													/>
 												) : (
-													<span className="text-xs font-semibold text-indigo-600">{req.hours || req.overtimeHours}</span>
+													<span className="text-xs font-semibold text-brand-600">{req.hours || req.overtimeHours}</span>
 												)}
-												<span className="text-xs font-semibold text-indigo-600">hrs</span>
-												<div className="w-12 h-1.5 bg-indigo-200 rounded-full overflow-hidden">
-													<div className="h-full bg-indigo-500 rounded-full" style={{ width: `${Math.min(100, (Number(editedHours[req.id] ?? (req.hours || req.overtimeHours || 0))) / 4 * 100)}%` }}></div>
+												<span className="text-xs font-semibold text-brand-600">hrs</span>
+												<div className="w-12 h-1.5 bg-brand-200 rounded-full overflow-hidden">
+													<div className="h-full bg-brand-500 rounded-full" style={{ width: `${Math.min(100, (Number(editedHours[req.id] ?? (req.hours || req.overtimeHours || 0))) / 4 * 100)}%` }}></div>
 												</div>
 											</div>
 										</td>
@@ -500,7 +500,7 @@ export default function OvertimeApprovalsPage() {
 								value={actionModal.notes}
 								onChange={(e) => setActionModal({ ...actionModal, notes: e.target.value })}
 								placeholder="Enter your notes here..."
-								className="w-full h-24 p-3 text-sm text-fg bg-surface-2 border border-line rounded-md outline-none focus:bg-surface focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 resize-none"
+								className="w-full h-24 p-3 text-sm text-fg bg-surface-2 border border-line rounded-md outline-none focus:bg-surface focus:border-brand-400 focus:ring-1 focus:ring-brand-400 resize-none"
 							/>
 
 							<div className="flex items-center justify-end gap-3 mt-6">
@@ -562,7 +562,7 @@ function ExpandableNote({ text, maxLength = 60 }: { text: string, maxLength?: nu
 			{expanded ? cleanText : `${cleanText.slice(0, maxLength)}...`}
 			<button
 				onClick={() => setExpanded(!expanded)}
-				className="text-indigo-600 font-semibold ml-1 hover:underline focus:outline-none cursor-pointer"
+				className="text-brand-600 font-semibold ml-1 hover:underline focus:outline-none cursor-pointer"
 			>
 				{expanded ? 'View less' : 'View more'}
 			</button>

@@ -54,11 +54,11 @@ export default function EmployeeDashboardStats({
 		{ name: 'Absent', value: b.absent, color: '#ef4444' },
 		{ name: 'Work From Home', value: b.wfh, color: '#60a5fa' },
 		{ name: 'Half Day', value: b.halfDay || 0, color: '#a855f7' }, // Purple
-		{ name: 'On Leave', value: b.onLeave || 0, color: '#64748b' }, // Slate
+		{ name: 'On Leave', value: b.onLeave || 0, color: '#78716c' }, // Slate
 	].filter(d => d.value > 0);
 
 	// Handle empty state for pie chart
-	const pieData = data.length > 0 ? data : [{ name: 'Empty', value: 1, color: '#e5e7eb' }];
+	const pieData = data.length > 0 ? data : [{ name: 'Empty', value: 1, color: 'var(--line)' }];
 
 	const handleConfirm = async (data?: any) => {
 		try {
@@ -100,7 +100,7 @@ export default function EmployeeDashboardStats({
 				}}
 			>
 				{/* Dark overlay for better text readability just in case */}
-				<div className="absolute inset-0 bg-gradient-to-r from-indigo-900/40 to-transparent"></div>
+				<div className="absolute inset-0 bg-gradient-to-r from-brand-900/40 to-transparent"></div>
 
 				<div className="relative p-6 md:px-8 md:py-6 flex flex-col md:flex-row md:items-center justify-between gap-6 h-full">
 					<div className="mt-1">
@@ -115,7 +115,7 @@ export default function EmployeeDashboardStats({
 							<p className="text-[10px] text-fg-muted font-semibold uppercase tracking-wider">Current time</p>
 							<p className="text-sm md:text-base font-semibold text-fg">{currentTime}</p>
 						</div>
-						<Clock className="w-6 h-6 md:w-8 md:h-8 text-indigo-900 ml-auto md:ml-2" strokeWidth={1.5} />
+						<Clock className="w-6 h-6 md:w-8 md:h-8 text-brand-900 ml-auto md:ml-2" strokeWidth={1.5} />
 					</div>
 				</div>
 			</div>
@@ -146,8 +146,8 @@ export default function EmployeeDashboardStats({
 										startAngle={90} endAngle={-270}
 										dataKey="value" stroke="none"
 									>
-										<Cell fill={hasCheckIn ? (isOvertime ? "#ef4444" : "#facc15") : "#e5e7eb"} />
-										<Cell fill="#f3f4f6" />
+										<Cell fill={hasCheckIn ? (isOvertime ? "#ef4444" : "#facc15") : "var(--line)"} />
+										<Cell fill="var(--surface-3)" />
 									</Pie>
 								</PieChart>
 							</ResponsiveContainer>
@@ -167,8 +167,8 @@ export default function EmployeeDashboardStats({
 								<>
 									{/* Clock-in */}
 									<div className="flex items-start gap-2 sm:gap-3 min-w-0">
-										<div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0">
-											<Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500" />
+										<div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0">
+											<Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-brand-500" />
 										</div>
 										<div className="min-w-0 overflow-hidden">
 											<p className="text-[9px] sm:text-[10px] font-semibold text-fg-subtle uppercase tracking-wider mb-0.5">CLOCK-IN</p>
@@ -181,8 +181,8 @@ export default function EmployeeDashboardStats({
 
 									{/* Duration */}
 									<div className="flex items-start gap-2 sm:gap-3 min-w-0">
-										<div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0">
-											<Clock className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500" />
+										<div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0">
+											<Clock className="w-4 h-4 sm:w-5 sm:h-5 text-brand-500" />
 										</div>
 										<div className="min-w-0 overflow-hidden">
 											<p className="text-[9px] sm:text-[10px] font-semibold text-fg-subtle uppercase tracking-wider mb-0.5 truncate">
@@ -285,7 +285,7 @@ export default function EmployeeDashboardStats({
 										)}
 										{b.onLeave > 0 && (
 											<div className="flex items-center gap-2 text-[11px]">
-												<div className="w-2 h-2 rounded-full bg-[#64748b]" />
+												<div className="w-2 h-2 rounded-full bg-slate-500" />
 												<span className="font-semibold text-fg">{b.onLeave}</span>
 												<span className="text-fg-muted">on leave</span>
 											</div>
@@ -316,7 +316,7 @@ export default function EmployeeDashboardStats({
 
 						<div className="mt-2 md:mt-3 pt-3 md:pt-4 border-t border-line">
 							<p className="text-[10px] text-fg-subtle font-semibold uppercase tracking-wider mb-1.5">Assigned Shift</p>
-							<div className="inline-block text-xs font-semibold text-indigo-700 bg-indigo-50/80 px-2.5 py-1.5 rounded-md border border-indigo-100/50 truncate max-w-full">
+							<div className="inline-block text-xs font-semibold text-brand-700 bg-brand-50/80 px-2.5 py-1.5 rounded-md border border-brand-100/50 truncate max-w-full">
 								{shiftName || 'Shift not assigned'}
 							</div>
 						</div>
@@ -330,8 +330,8 @@ export default function EmployeeDashboardStats({
 					<div className="grid grid-cols-2 gap-4 flex-1">
 						<div className="border border-line rounded-lg p-3 sm:p-4 flex flex-col justify-center items-center gap-2 text-center">
 							<div className="flex flex-col sm:flex-row items-center gap-1.5 sm:gap-2 mb-1">
-								<div className="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center shrink-0">
-									<Clock className="w-4 h-4 text-indigo-600" />
+								<div className="w-8 h-8 rounded-full bg-brand-50 flex items-center justify-center shrink-0">
+									<Clock className="w-4 h-4 text-brand-600" />
 								</div>
 								<p className="text-[9px] sm:text-[10px] text-fg-muted font-semibold uppercase tracking-wider">Average hours</p>
 							</div>

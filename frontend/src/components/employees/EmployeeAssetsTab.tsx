@@ -58,7 +58,7 @@ function StatusPill({ returnedOn }: { returnedOn?: string }) {
             Returned {show(returnedOn)}
         </span>
     ) : (
-        <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">With employee</span>
+        <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700">With employee</span>
     );
 }
 

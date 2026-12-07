@@ -171,7 +171,7 @@ export default function MyExpensesPage() {
         .map(([name, value]) => ({ name, value: value as number }))
         .sort((a, b) => b.value - a.value);
 
-    const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#f97316', '#64748b'];
+    const COLORS = ['var(--color-brand-500)', '#10b981', '#f59e0b', '#f97316', '#78716c'];
 
     const recentReimbursements = expenses
         .filter((e: any) => e.status === 'REIMBURSED')
@@ -201,7 +201,7 @@ export default function MyExpensesPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         {/* Pending */}
                         <div className="bg-surface rounded-md p-5 border border-line flex items-start gap-4 ">
-                            <div className="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                            <div className="w-12 h-12 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
                                 <ClipboardList className="w-6 h-6" />
                             </div>
                             <div>
@@ -445,7 +445,7 @@ export default function MyExpensesPage() {
                                         {/* Left Column */}
                                         <div className="space-y-6">
                                             <div className="flex items-center gap-3 mb-4">
-                                                <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                                                <div className="p-2 bg-brand-50 text-brand-600 rounded-lg">
                                                     <FileText className="w-5 h-5" />
                                                 </div>
                                                 <h3 className="text-[15px]  font-medium text-fg">Basic Information</h3>
@@ -482,7 +482,7 @@ export default function MyExpensesPage() {
                                         {/* Right Column */}
                                         <div className="space-y-6">
                                             <div className="flex items-center gap-3 mb-4">
-                                                <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                                                <div className="p-2 bg-brand-50 text-brand-600 rounded-lg">
                                                     <ImageIcon className="w-5 h-5" />
                                                 </div>
                                                 <div>
@@ -492,12 +492,12 @@ export default function MyExpensesPage() {
                                             </div>
 
                                             <div
-                                                className="border-2 border-dashed border-indigo-200 rounded-md bg-brand-50 p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-indigo-50/50 transition-colors"
+                                                className="border-2 border-dashed border-brand-200 rounded-md bg-brand-50 p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-brand-50/50 transition-colors"
                                                 onClick={() => fileInputRef.current?.click()}
                                             >
                                                 {uploadMutation.isPending ? (
                                                     <div className="flex flex-col items-center">
-                                                        <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-500 rounded-full animate-spin mb-3"></div>
+                                                        <div className="w-8 h-8 border-4 border-brand-200 border-t-brand-500 rounded-full animate-spin mb-3"></div>
                                                         <p className="text-sm font-medium text-fg-2">Uploading...</p>
                                                     </div>
                                                 ) : receiptUrl ? (
@@ -508,10 +508,10 @@ export default function MyExpensesPage() {
                                                     </div>
                                                 ) : (
                                                     <>
-                                                        <UploadCloud className="w-12 h-12 text-indigo-500 mb-4" />
+                                                        <UploadCloud className="w-12 h-12 text-brand-500 mb-4" />
                                                         <p className="text-sm font-semibold text-fg-2 mb-1">Drag & drop your file here</p>
                                                         <p className="text-sm text-fg-muted mb-4">or</p>
-                                                        <div className="px-5 py-2 bg-surface border border-indigo-200 text-indigo-600 text-sm font-semibold rounded-lg hover:bg-surface-2 transition-colors">Browse Files</div>
+                                                        <div className="px-5 py-2 bg-surface border border-brand-200 text-brand-600 text-sm font-semibold rounded-lg hover:bg-surface-2 transition-colors">Browse Files</div>
                                                         <p className="text-xs text-fg-subtle mt-5 font-medium">Supports: JPG, PNG, PDF (Max. 10MB)</p>
                                                     </>
                                                 )}

@@ -86,7 +86,7 @@ export default function MyPayslipsPage() {
     const daysLeft = differenceInDays(nextPayoutDate, new Date());
 
     const chartData = [
-        { name: 'Net Pay', value: displaySlip?.netPay || 1, color: '#6366f1' },
+        { name: 'Net Pay', value: displaySlip?.netPay || 1, color: 'var(--color-brand-500)' },
         { name: 'Deductions', value: displaySlip?.totalDeductions || 0, color: '#f97316' },
         { name: 'Taxes', value: displaySlip?.tax || 0, color: '#f43f5e' },
     ];
@@ -100,7 +100,7 @@ export default function MyPayslipsPage() {
                 {/* Card 1 */}
                 <div className="bg-surface rounded-md p-4 relative overflow-hidden flex items-center border border-line shadow-xs">
                     <div className="flex items-center gap-4 relative z-10 w-full">
-                        <div className="w-10 h-10 rounded-xl bg-indigo-500 text-white flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-brand-500 text-white flex items-center justify-center shrink-0">
                             <Wallet className="w-6 h-6" />
                         </div>
                         <div className="flex-1">
@@ -121,11 +121,11 @@ export default function MyPayslipsPage() {
                             <AreaChart data={sparklineData} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
                                 <defs>
                                     <linearGradient id="colorIndigo" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
-                                        <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                                        <stop offset="5%" stopColor="var(--color-brand-500)" stopOpacity={0.3} />
+                                        <stop offset="95%" stopColor="var(--color-brand-500)" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
-                                <Area type="monotone" dataKey="v" stroke="#6366f1" strokeWidth={1.5} fillOpacity={1} fill="url(#colorIndigo)" />
+                                <Area type="monotone" dataKey="v" stroke="var(--color-brand-500)" strokeWidth={1.5} fillOpacity={1} fill="url(#colorIndigo)" />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
@@ -236,7 +236,7 @@ export default function MyPayslipsPage() {
                                     options={MONTHS.map((m, i) => ({ value: (i + 1).toString(), label: m }))}
                                     placeholder="All Months"
                                     className="flex-1 sm:flex-none sm:!w-[130px]"
-                                    triggerClassName="text-xs font-semibold text-fg-2 bg-surface border border-line outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-500 rounded-lg px-3 py-2 cursor-pointer hover:border-line-strong transition-colors w-full"
+                                    triggerClassName="text-xs font-semibold text-fg-2 bg-surface border border-line outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-500 rounded-lg px-3 py-2 cursor-pointer hover:border-line-strong transition-colors w-full"
                                 />
                                 <Select
                                     value={filterYear === 'all' ? '' : filterYear}
@@ -244,7 +244,7 @@ export default function MyPayslipsPage() {
                                     options={availableYears.map(y => ({ value: y.toString(), label: y.toString() }))}
                                     placeholder="All Years"
                                     className="flex-1 sm:flex-none sm:!w-[110px]"
-                                    triggerClassName="text-xs font-semibold text-fg-2 bg-surface border border-line outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-500 rounded-lg px-3 py-2 cursor-pointer hover:border-line-strong transition-colors w-full"
+                                    triggerClassName="text-xs font-semibold text-fg-2 bg-surface border border-line outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-500 rounded-lg px-3 py-2 cursor-pointer hover:border-line-strong transition-colors w-full"
                                 />
                             </div>
                         </div>
@@ -265,7 +265,7 @@ export default function MyPayslipsPage() {
                                 {filteredSlips.map((r: any, idx: number) => (
                                     <div key={r.id} className="relative sm:pl-8 z-10">
                                         <div className="hidden sm:block absolute left-[1.5px] top-1/2 z-20">
-                                            <div className="w-[6px] h-[6px] rounded-full bg-brand-600 ring-[3px] ring-indigo-50" />
+                                            <div className="w-[6px] h-[6px] rounded-full bg-brand-600 ring-[3px] ring-brand-50" />
                                         </div>
 
                                         <div
@@ -273,7 +273,7 @@ export default function MyPayslipsPage() {
                                             className="bg-surface border border-line hover:bg-surface-2/50 p-3 sm:p-4 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 cursor-pointer transition-all group"
                                         >
                                             <div className="flex items-center gap-3 sm:gap-4">
-                                                <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 bg-indigo-50/70 rounded-2xl flex flex-col items-center justify-center text-indigo-600 transition-colors">
+                                                <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 bg-brand-50/70 rounded-2xl flex flex-col items-center justify-center text-brand-600 transition-colors">
                                                     <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider">{MONTHS_S[r.month - 1]}</span>
                                                     <span className="text-xs sm:text-sm font-semibold">{r.year}</span>
                                                 </div>
@@ -294,7 +294,7 @@ export default function MyPayslipsPage() {
                                                     <p className="text-base font-semibold text-fg">{INR(r.netPay)}</p>
                                                     <span className={`text-[9px] font-semibold ${r.status === 'PAID' ? 'text-emerald-600 bg-emerald-50' : 'text-yellow-600 bg-yellow-100'} px-2 py-0.5 rounded-full uppercase tracking-wider`}>{r.status}</span>
                                                 </div>
-                                                <button className="w-9 h-9 shrink-0 rounded-xl border border-line flex items-center justify-center text-fg-subtle group-hover:text-indigo-600 group-hover:border-indigo-200 transition-colors">
+                                                <button className="w-9 h-9 shrink-0 rounded-xl border border-line flex items-center justify-center text-fg-subtle group-hover:text-brand-600 group-hover:border-brand-200 transition-colors">
                                                     <Download className="w-4 h-4" />
                                                 </button>
                                             </div>
@@ -330,7 +330,7 @@ export default function MyPayslipsPage() {
                                             outerRadius={75}
                                             paddingAngle={0}
                                             dataKey="value"
-                                            stroke="#ffffff"
+                                            stroke="var(--surface)"
                                             strokeWidth={4}
                                         >
                                             {chartData.map((entry, index) => (
@@ -349,7 +349,7 @@ export default function MyPayslipsPage() {
                             <div className="w-full flex-1 space-y-4">
                                 <div className="flex items-center text-sm">
                                     <div className="flex items-center gap-2 w-24">
-                                        <div className="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0"></div>
+                                        <div className="w-2.5 h-2.5 rounded-full bg-brand-500 shrink-0"></div>
                                         <span className="font-medium text-fg-2 truncate">Net Pay</span>
                                     </div>
                                     <div className="flex-1 flex justify-end items-center gap-2">
@@ -374,7 +374,7 @@ export default function MyPayslipsPage() {
 
                     {/* Upcoming Payout */}
                     <div className="bg-surface rounded-md p-4 flex items-center gap-4 border border-line shadow-xs">
-                        <div className="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 shrink-0">
+                        <div className="w-12 h-12 bg-brand-50 rounded-xl flex items-center justify-center text-brand-600 shrink-0">
                             <Calendar className="w-6 h-6" />
                         </div>
                         <div className="flex-1">

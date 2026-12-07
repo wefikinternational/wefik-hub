@@ -252,7 +252,7 @@ function OrgAdminDash() {
                                                     style={{ height: `${Math.max(pct, 4)}%` }}
                                                 >
                                                     {!isZero && (
-                                                        <div className="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs font-semibold py-1 px-2 rounded whitespace-nowrap pointer-events-none transition-opacity z-10 shadow-lg">
+                                                        <div className="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-fg text-surface text-xs font-semibold py-1 px-2 rounded whitespace-nowrap pointer-events-none transition-opacity z-10 shadow-lg">
                                                             {INR(t.net)}
                                                         </div>
                                                     )}

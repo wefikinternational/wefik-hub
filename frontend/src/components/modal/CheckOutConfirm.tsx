@@ -114,8 +114,8 @@ export default function CheckoutConfirm({ isOpen, onClose, onConfirm, pending, c
                                                     dataKey="value" stroke="none"
                                                     isAnimationActive={false}
                                                 >
-                                                    <Cell fill="#6366f1" />
-                                                    <Cell fill="#f3f4f6" />
+                                                    <Cell fill="var(--color-brand-500)" />
+                                                    <Cell fill="var(--surface-3)" />
                                                 </Pie>
                                             </PieChart>
                                         </ResponsiveContainer>

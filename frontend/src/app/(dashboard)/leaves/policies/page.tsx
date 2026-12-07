@@ -334,7 +334,7 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
 
   const getPolicyIcon = (leaveType: string) => {
     const type = leaveType.toLowerCase();
-    if (type.includes('casual')) return <Umbrella className="w-5 h-5 text-indigo-500" />;
+    if (type.includes('casual')) return <Umbrella className="w-5 h-5 text-brand-500" />;
     if (type.includes('sick') || type.includes('medical')) return <Stethoscope className="w-5 h-5 text-emerald-500" />;
     if (type.includes('unpaid')) return <Calendar className="w-5 h-5 text-rose-500" />;
     if (type.includes('comp')) return <Clock className="w-5 h-5 text-amber-500" />;
@@ -343,7 +343,7 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
 
   const getPolicyBg = (leaveType: string) => {
     const type = leaveType.toLowerCase();
-    if (type.includes('casual')) return 'bg-indigo-50 text-indigo-600';
+    if (type.includes('casual')) return 'bg-brand-50 text-brand-600';
     if (type.includes('sick') || type.includes('medical')) return 'bg-emerald-50 text-emerald-600';
     if (type.includes('unpaid')) return 'bg-rose-50 text-rose-600';
     if (type.includes('comp')) return 'bg-amber-50 text-amber-600';
@@ -553,7 +553,7 @@ import { useRouter } from 'next/navigation';
 
 const getPolicyIcon = (leaveType: string) => {
   const type = (leaveType || '').toLowerCase();
-  if (type.includes('casual')) return <Umbrella className="w-5 h-5 text-indigo-500" />;
+  if (type.includes('casual')) return <Umbrella className="w-5 h-5 text-brand-500" />;
   if (type.includes('sick') || type.includes('medical')) return <Stethoscope className="w-5 h-5 text-emerald-500" />;
   if (type.includes('unpaid')) return <Calendar className="w-5 h-5 text-rose-500" />;
   if (type.includes('comp')) return <Clock className="w-5 h-5 text-amber-500" />;
@@ -562,7 +562,7 @@ const getPolicyIcon = (leaveType: string) => {
 
 const getPolicyBg = (leaveType: string) => {
   const type = (leaveType || '').toLowerCase();
-  if (type.includes('casual')) return 'bg-indigo-50 text-indigo-600';
+  if (type.includes('casual')) return 'bg-brand-50 text-brand-600';
   if (type.includes('sick') || type.includes('medical')) return 'bg-emerald-50 text-emerald-600';
   if (type.includes('unpaid')) return 'bg-rose-50 text-rose-600';
   if (type.includes('comp')) return 'bg-amber-50 text-amber-600';

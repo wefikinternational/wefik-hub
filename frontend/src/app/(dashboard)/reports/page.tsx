@@ -41,7 +41,7 @@ function BarChart({ data, valueKey, labelKey, color = 'bg-brand-500', fmt = (v: 
 					<div key={i} className="flex-1 flex flex-col justify-end items-center group relative h-full">
 						<div className="w-full flex-1 flex flex-col justify-end items-center">
 							<div className="relative w-full max-w-[60px] flex flex-col justify-end items-center" style={{ height: `${Math.max(pct, 1)}%` }}>
-								<div className="absolute bottom-full mb-5 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none">
+								<div className="absolute bottom-full mb-5 left-1/2 -translate-x-1/2 bg-fg text-surface text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none">
 									{d[labelKey]}: {fmt(d[valueKey] || 0)}
 								</div>
 								{(d[valueKey] || 0) > 0 && (
@@ -62,15 +62,13 @@ function BarChart({ data, valueKey, labelKey, color = 'bg-brand-500', fmt = (v: 
 
 // ── Stat card ─────────────────────────────────────────────────────────────────
 function StatCard({ label, value, sub, icon: Icon, color, trend }: any) {
+	const tone = String(color || '').replace('bg-', 'text-').replace(/-(300|400|500)$/, '-600');
 	return (
-		<div className="bg-surface rounded-xl p-3 sm:px-5 sm:py-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 hover:shadow-md hover:border-line-strong hover:border-line-strong transition-all duration-300 group h-full border border-line shadow-xs">
-			<div className={`w-8 h-8 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 ${color} shadow-sm sm:shadow-lg`}>
-				<Icon className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
-			</div>
+		<div className="bg-surface p-4 sm:p-5 flex items-start gap-3 h-full border border-line">
 			<div className="flex-1 min-w-0 w-full flex flex-col justify-center">
-				<p className="text-[9px] sm:text-xs text-fg-muted font-semibold uppercase tracking-wide leading-tight line-clamp-2">{label}</p>
-				<p className="text-base sm:text-2xl font-semibold text-fg mt-0.5 sm:mt-1.5 leading-tight truncate">{value ?? '—'}</p>
-				{sub && <p className="text-[9px] sm:text-[12px] text-fg-subtle mt-0.5 sm:mt-1 truncate">{sub}</p>}
+				<p className="eyebrow flex items-center gap-2 line-clamp-2"><Icon className={`w-3.5 h-3.5 shrink-0 ${tone}`} />{label}</p>
+				<p className="text-[26px] sm:text-[30px] font-light tracking-[-0.03em] text-fg mt-3 leading-none truncate tabular-nums">{value ?? '—'}</p>
+				{sub && <p className="text-[11px] sm:text-[12px] text-fg-subtle mt-2 truncate">{sub}</p>}
 			</div>
 			{trend !== undefined && (
 				<div className={`flex items-center gap-1 text-[9px] sm:text-xs font-semibold px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full mt-1 sm:mt-0 ${trend >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'}`}>
@@ -718,7 +716,7 @@ function PayrollReport({ canExportReports }: { canExportReports?: boolean }) {
 								<div key={i} className="flex-1 flex flex-col justify-end items-center group relative h-full">
 									<div className="w-full flex-1 flex flex-col justify-end items-center">
 										<div className="relative w-full max-w-[60px] flex flex-col justify-end items-center" style={{ height: `${Math.max(totalPct, 1)}%` }}>
-											<div className="absolute bottom-full mb-5 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none">
+											<div className="absolute bottom-full mb-5 left-1/2 -translate-x-1/2 bg-fg text-surface text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none">
 												{MONTHS[t.month - 1]}: {INR(totalValue)}
 											</div>
 											{totalValue > 0 && (

@@ -57,7 +57,7 @@ export default function InventoryAssignedSection({ items }: { items?: any[] }) {
                                     Returned {showDate(a.returnedOn)}
                                 </span>
                             ) : (
-                                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">With employee</span>
+                                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700">With employee</span>
                             )}
                         </div>
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-2 text-sm">

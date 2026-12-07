@@ -180,7 +180,7 @@ export default function ShiftsPage() {
     const shifts: any[] = data || [];
 
     const shiftColor = (s: any) => {
-        if (s.isNight) return 'bg-indigo-50 border-indigo-200';
+        if (s.isNight) return 'bg-brand-50 border-brand-200';
         const h = parseInt(s.startTime?.split(':')[0] || '9');
         if (h < 10) return 'bg-amber-50 border-amber-200';
         if (h < 14) return 'bg-emerald-50 border-emerald-200';
@@ -244,7 +244,7 @@ export default function ShiftsPage() {
                                     <span>{s.graceMinutes}m grace</span>
                                     <span>·</span>
                                     <span>{s.breakMinutes}m break</span>
-                                    {s.isNight && <span className="px-1.5 py-0.5 bg-indigo-100 text-indigo-600 rounded-full">Night</span>}
+                                    {s.isNight && <span className="px-1.5 py-0.5 bg-brand-100 text-brand-600 rounded-full">Night</span>}
                                 </div>
                                 <div className="flex items-center justify-between mt-3">
                                     <div className="flex items-center gap-1.5 text-xs text-fg-subtle">

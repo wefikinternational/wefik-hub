@@ -62,7 +62,7 @@ function CircularProgress({ percent, size = 130, strokeWidth = 8, children }: an
             <svg width={size} height={size} className="transform -rotate-90 block" viewBox={`0 0 ${size} ${size}`}>
                 {/* Background circle */}
                 <circle
-                    stroke="#e5e7eb"
+                    stroke="var(--line)"
                     strokeWidth={strokeWidth}
                     fill="transparent"
                     r={radius}
@@ -100,7 +100,7 @@ function DonutChart({ data, total }: { data: { label: string, value: number, col
             <ResponsiveContainer width="100%" height="100%" className="z-10">
                 <PieChart>
                     <Pie
-                        data={data.length > 0 && total > 0 ? data.filter((d: any) => d.value > 0) : [{ label: 'No Data', value: 1, color: '#f3f4f6' }]}
+                        data={data.length > 0 && total > 0 ? data.filter((d: any) => d.value > 0) : [{ label: 'No Data', value: 1, color: 'var(--surface-3)' }]}
                         cx="50%"
                         cy="50%"
                         innerRadius={48}
@@ -109,11 +109,11 @@ function DonutChart({ data, total }: { data: { label: string, value: number, col
                         nameKey="label"
                         stroke="none"
                     >
-                        {(data.length > 0 && total > 0 ? data.filter((d: any) => d.value > 0) : [{ color: '#f3f4f6' }]).map((entry: any, index: number) => (
+                        {(data.length > 0 && total > 0 ? data.filter((d: any) => d.value > 0) : [{ color: 'var(--surface-3)' }]).map((entry: any, index: number) => (
                             <Cell key={`cell-${index}`} fill={entry.color} />
                         ))}
                     </Pie>
-                    <RechartsTooltip contentStyle={{ fontSize: '12px', borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} itemStyle={{ color: '#1f2937', fontWeight: 500 }} />
+                    <RechartsTooltip contentStyle={{ background: 'var(--surface)', color: 'var(--fg)', fontSize: '12px', borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} itemStyle={{ color: 'var(--fg)', fontWeight: 500 }} />
                 </PieChart>
             </ResponsiveContainer>
         </div>
@@ -431,7 +431,7 @@ export default function AttendanceMatrix({ isHR, canViewAllAttendance, canEditAt
             { label: 'Present Today', value: s.checkedIn || 0, color: '#10b981' },
             { label: 'On Leave', value: s.onLeave || 0, color: '#a78bfa' },
             { label: 'Absent Today', value: s.absent || 0, color: '#ef4444' },
-            { label: 'Not Marked', value: s.notMarked || 0, color: '#d1d5db' },
+            { label: 'Not Marked', value: s.notMarked || 0, color: 'var(--line-strong)' },
         ];
 
         return (

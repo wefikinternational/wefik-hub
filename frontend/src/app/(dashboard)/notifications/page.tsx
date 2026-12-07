@@ -152,7 +152,7 @@ export default function NotificationsPage() {
                         className="w-10 h-10 rounded-md object-cover"
                       />
                     ) : (
-                      <div className="w-10 h-10 rounded-md bg-gradient-to-br from-brand-500 to-indigo-600 flex items-center justify-center text-white shadow-sm overflow-hidden">
+                      <div className="w-10 h-10 rounded-md bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-white shadow-sm overflow-hidden">
                         <Bell className="w-4 h-4" />
                       </div>
                     )}

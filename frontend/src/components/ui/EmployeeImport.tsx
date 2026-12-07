@@ -215,7 +215,7 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                             <div className="flex flex-col items-center justify-center text-center space-y-4">
                                 <div className="relative flex items-center justify-center w-24 h-24">
                                     <div className="absolute inset-0 rounded-full bg-brand-500/20 animate-ping" />
-                                    <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-brand-500 via-indigo-500 to-purple-500 animate-spin opacity-80 blur-[2px]" />
+                                    <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-brand-500 via-brand-500 to-purple-500 animate-spin opacity-80 blur-[2px]" />
                                     <div className="relative w-20 h-20 rounded-full bg-surface flex items-center justify-center border border-brand-100 shadow-lg">
                                         <Loader2 className="w-10 h-10 text-brand-600 animate-spin" />
                                     </div>
@@ -252,7 +252,7 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                                 {/* Track & Bar */}
                                 <div className="w-full h-3.5 bg-surface-4/90 rounded-full overflow-hidden p-0.5 relative shadow-inner">
                                     <div
-                                        className="h-full bg-gradient-to-r from-brand-500 via-indigo-500 to-purple-500 rounded-full transition-all duration-300 ease-out relative overflow-hidden shadow-sm"
+                                        className="h-full bg-gradient-to-r from-brand-500 via-brand-500 to-purple-500 rounded-full transition-all duration-300 ease-out relative overflow-hidden shadow-sm"
                                         style={{ width: `${progress}%` }}
                                     >
                                         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full animate-[shimmer_1.5s_infinite]" />
@@ -505,7 +505,7 @@ export default function EmployeeImport({ onClose }: { onClose: () => void }) {
                     )}
                     {stage === 'done' && (
                         <button onClick={onClose}
-                            className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white text-sm font-semibold py-3 rounded-xl shadow-md transition-all">
+                            className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-brand-600 to-brand-600 hover:from-brand-700 hover:to-brand-700 text-white text-sm font-semibold py-3 rounded-xl shadow-md transition-all">
                             <Users className="w-4 h-4" />
                             View Employees ({result?.success ?? preview?.success ?? 0})
                         </button>

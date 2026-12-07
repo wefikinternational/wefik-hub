@@ -162,7 +162,7 @@ export default function NotificationDropdown() {
                                                     className="w-10 h-10 rounded-full object-cover shadow-sm"
                                                 />
                                             ) : (
-                                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-indigo-600 flex items-center justify-center text-white shadow-sm overflow-hidden">
+                                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-white shadow-sm overflow-hidden">
                                                     <Bell className="w-4 h-4" />
                                                 </div>
                                             )}

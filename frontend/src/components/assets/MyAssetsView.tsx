@@ -72,7 +72,7 @@ export default function MyAssetsView() {
                                             {a.returnedOn ? (
                                                 <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 whitespace-nowrap">Returned {showDate(a.returnedOn)}</span>
                                             ) : (
-                                                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 whitespace-nowrap">With you</span>
+                                                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 whitespace-nowrap">With you</span>
                                             )}
                                         </td>
                                     </tr>

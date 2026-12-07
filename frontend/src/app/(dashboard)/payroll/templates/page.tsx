@@ -302,13 +302,13 @@ export default function SalaryTemplateBuilderPage() {
       return { bg: 'bg-blue-600', icon: <Shield className="w-4 h-4 text-white" /> };
     }
     if (c.includes('TAX') || c.includes('PTAX') || c.includes('TDS')) {
-      return { bg: 'bg-indigo-600', icon: <Landmark className="w-4 h-4 text-white" /> };
+      return { bg: 'bg-brand-600', icon: <Landmark className="w-4 h-4 text-white" /> };
     }
     if (c.includes('ESI')) {
       return { bg: 'bg-teal-500', icon: <HeartPulse className="w-4 h-4 text-white" /> };
     }
     if (type === 'EARNING') {
-      return { bg: 'bg-indigo-500', icon: <Percent className="w-4 h-4 text-white" /> };
+      return { bg: 'bg-brand-500', icon: <Percent className="w-4 h-4 text-white" /> };
     }
     return { bg: 'bg-slate-600', icon: <FileSpreadsheet className="w-4 h-4 text-white" /> };
   };
@@ -411,7 +411,7 @@ export default function SalaryTemplateBuilderPage() {
                   placeholder="Formula expression"
                   className="text-xs font-mono py-1 pr-6"
                 />
-                <span className="absolute right-2.5 top-1.5 text-xs font-semibold text-indigo-500 font-mono">()</span>
+                <span className="absolute right-2.5 top-1.5 text-xs font-semibold text-brand-500 font-mono">()</span>
               </div>
             )}
 
@@ -481,7 +481,7 @@ export default function SalaryTemplateBuilderPage() {
                   const updated = current ? `${current} ${vKey}` : vKey;
                   handleUpdateCanvasItem(item.code, 'formula', updated);
                 }}
-                className="text-[10px] font-mono bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded border border-indigo-200 transition-colors"
+                className="text-[10px] font-mono bg-brand-50 hover:bg-brand-100 text-brand-700 px-1.5 py-0.5 rounded border border-brand-200 transition-colors"
               >
                 +{vKey}
               </button>
@@ -517,7 +517,7 @@ export default function SalaryTemplateBuilderPage() {
         onClick={() => handleAddComponentToCanvas(m)}
         className={`p-3 rounded-md border transition-all flex items-center justify-between cursor-pointer group ${isAdded
           ? 'bg-surface-2/80 border-line'
-          : 'bg-surface border-line hover:border-indigo-200 hover:shadow-xs'
+          : 'bg-surface border-line hover:border-brand-200 hover:shadow-xs'
           }`}
       >
         <div className="flex items-center gap-3 min-w-0 flex-1 pr-2">
@@ -525,7 +525,7 @@ export default function SalaryTemplateBuilderPage() {
             {iconConfig.icon}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-fg group-hover:text-indigo-600 transition-colors truncate">
+            <p className="text-xs font-semibold text-fg group-hover:text-brand-600 transition-colors truncate">
               {m.name}
             </p>
             <p className="text-[10px] text-fg-subtle font-mono tracking-wider uppercase truncate">{m.code}</p>
@@ -537,7 +537,7 @@ export default function SalaryTemplateBuilderPage() {
             <Check className="w-3 h-3" /> Added
           </span>
         ) : (
-          <span className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700 flex items-center gap-0.5 hover:underline shrink-0">
+          <span className="text-xs font-semibold text-brand-600 group-hover:text-brand-700 flex items-center gap-0.5 hover:underline shrink-0">
             <Plus className="w-3.5 h-3.5" /> Add
           </span>
         )}
@@ -605,7 +605,7 @@ export default function SalaryTemplateBuilderPage() {
                 <button
                   type="button"
                   onClick={handleCreateNewTemplate}
-                  className="text-xs text-indigo-600 hover:text-indigo-700 font-semibold flex items-center gap-1 hover:underline cursor-pointer"
+                  className="text-xs text-brand-600 hover:text-brand-700 font-semibold flex items-center gap-1 hover:underline cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" /> New
                 </button>
@@ -620,7 +620,7 @@ export default function SalaryTemplateBuilderPage() {
                       key={t.id}
                       onClick={() => setSelectedTemplateId(t.id)}
                       className={`w-full cursor-pointer text-left px-3 py-2 rounded-md text-xs font-medium transition-colors flex items-center justify-between ${selectedTemplateId === t.id
-                        ? 'bg-indigo-50 text-indigo-700'
+                        ? 'bg-brand-50 text-brand-700'
                         : 'bg-surface-2 hover:bg-surface-3 text-fg-2'
                         }`}
                     >
@@ -637,14 +637,14 @@ export default function SalaryTemplateBuilderPage() {
               {/* Header */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-md bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
+                  <div className="w-8 h-8 rounded-md bg-brand-50 flex items-center justify-center text-brand-600 shrink-0">
                     <Layers className="w-4 h-4" />
                   </div>
                   <h2 className="font-semibold text-fg text-sm">Component Library</h2>
                 </div>
                 <Link
                   href="/payroll/components"
-                  className="text-xs text-indigo-600 hover:underline font-semibold"
+                  className="text-xs text-brand-600 hover:underline font-semibold"
                 >
                   Manage
                 </Link>
@@ -673,7 +673,7 @@ export default function SalaryTemplateBuilderPage() {
                     type="button"
                     onClick={() => setActiveCategoryTab(tab.id as any)}
                     className={`px-3 py-1 text-[11px] font-semibold rounded-full transition-all whitespace-nowrap cursor-pointer ${activeCategoryTab === tab.id
-                      ? 'bg-indigo-600 text-white shadow-xs'
+                      ? 'bg-brand-600 text-white shadow-xs'
                       : 'bg-surface-3 text-fg-2 hover:bg-surface-4'
                       }`}
                   >
@@ -732,7 +732,7 @@ export default function SalaryTemplateBuilderPage() {
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-line">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-semibold shrink-0">
+                <div className="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-semibold shrink-0">
                   <Sliders className="w-4.5 h-4.5" />
                 </div>
                 <div className="min-w-0">
@@ -810,7 +810,7 @@ export default function SalaryTemplateBuilderPage() {
               <button
                 type="button"
                 onClick={() => setActiveCategoryTab('EARNING')}
-                className="w-full py-2.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50/50 bg-surface border-t border-line flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full py-2.5 text-xs font-semibold text-brand-600 hover:bg-brand-50/50 bg-surface border-t border-line flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Earnings Component
               </button>
@@ -852,7 +852,7 @@ export default function SalaryTemplateBuilderPage() {
               <button
                 type="button"
                 onClick={() => setActiveCategoryTab('DEDUCTION')}
-                className="w-full py-2.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50/50 bg-surface border-t border-line flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full py-2.5 text-xs font-semibold text-brand-600 hover:bg-brand-50/50 bg-surface border-t border-line flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Deduction Component
               </button>
@@ -860,17 +860,17 @@ export default function SalaryTemplateBuilderPage() {
           </div>
 
           {/* PANEL 3: Live Interactive CTC Calculation Simulator (Mobile: 12, Tablet: 12, Desktop: 4 Cols) */}
-          <div className="md:col-span-12 lg:col-span-4 bg-slate-900 text-white p-4 sm:p-5 rounded-md space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div className="md:col-span-12 lg:col-span-4 bg-stone-900 text-white p-4 sm:p-5 rounded-md space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-stone-800">
               <div className="flex items-center gap-2">
-                <Calculator className="w-5 h-5 text-indigo-400 shrink-0" />
-                <h2 className="font-semibold text-sm text-slate-100">Live CTC Engine Simulator</h2>
+                <Calculator className="w-5 h-5 text-brand-400 shrink-0" />
+                <h2 className="font-semibold text-sm text-stone-100">Live CTC Engine Simulator</h2>
               </div>
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
             </div>
 
             {/* Annual CTC Input & Calculate Button */}
-            <div className="bg-slate-800/80 p-3.5 sm:p-4 rounded-xl border border-slate-700/80 space-y-2.5">
+            <div className="bg-stone-800/80 p-3.5 sm:p-4 rounded-xl border border-stone-700/80 space-y-2.5">
               <label className="block text-xs font-semibold text-fg-subtle">Test Annual CTC Target</label>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <div className="relative flex-1">
@@ -889,7 +889,7 @@ export default function SalaryTemplateBuilderPage() {
                         }
                       }
                     }}
-                    className="pl-8 pr-3 bg-slate-900 border-slate-700 font-semibold text-lg rounded-md focus:ring-indigo-500 w-full"
+                    className="pl-8 pr-3 bg-stone-900 border-stone-700 font-semibold text-lg rounded-md focus:ring-brand-500 w-full"
                   />
                 </div>
                 <Button
@@ -918,9 +918,9 @@ export default function SalaryTemplateBuilderPage() {
                     <p className="text-sm sm:text-base font-semibold text-emerald-300 mt-0.5 truncate">{formatINR(simPreview.grossEarnings)}</p>
                   </div>
 
-                  <div className="bg-indigo-950/40 p-2.5 rounded-xl border border-indigo-800/50">
-                    <p className="text-[10px] font-medium text-indigo-400">In-Hand Pay</p>
-                    <p className="text-sm sm:text-base font-semibold text-indigo-300 mt-0.5 truncate">{formatINR(simPreview.netPay)}</p>
+                  <div className="bg-brand-950/40 p-2.5 rounded-xl border border-brand-800/50">
+                    <p className="text-[10px] font-medium text-brand-400">In-Hand Pay</p>
+                    <p className="text-sm sm:text-base font-semibold text-brand-300 mt-0.5 truncate">{formatINR(simPreview.netPay)}</p>
                   </div>
                 </div>
 
@@ -936,8 +936,8 @@ export default function SalaryTemplateBuilderPage() {
                   const totalCompanyCost = simCompanyCost.reduce((sum: number, i: any) => sum + (Number(i.fullMonthlyAmount) || 0), 0);
 
                   return (
-                    <div className="bg-slate-800/50 rounded-xl border border-slate-800 overflow-hidden divide-y divide-slate-800/80">
-                      <div className="p-3 border-b border-slate-800 flex items-center justify-between text-xs font-semibold text-slate-400 bg-slate-800/80">
+                    <div className="bg-stone-800/50 rounded-xl border border-stone-800 overflow-hidden divide-y divide-stone-800/80">
+                      <div className="p-3 border-b border-stone-800 flex items-center justify-between text-xs font-semibold text-stone-400 bg-stone-800/80">
                         <span>Component Name</span>
                         <span>Monthly Amount</span>
                       </div>
@@ -945,19 +945,19 @@ export default function SalaryTemplateBuilderPage() {
                       {/* EARNINGS SECTION */}
                       {simEarnings.length > 0 && (
                         <div>
-                          <div className="px-3 py-1.5 bg-emerald-950/40 flex items-center justify-between border-b border-slate-800/50">
+                          <div className="px-3 py-1.5 bg-emerald-950/40 flex items-center justify-between border-b border-stone-800/50">
                             <div className="flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                               <span className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider">EARNINGS</span>
                             </div>
                             <span className="text-[10px] font-semibold text-emerald-400">{formatINR(simPreview.grossEarnings)}</span>
                           </div>
-                          <div className="divide-y divide-slate-800/40">
+                          <div className="divide-y divide-stone-800/40">
                             {simEarnings.map((item: any) => (
-                              <div key={item.code} className="px-3 py-2 flex items-center justify-between text-xs hover:bg-slate-800/30 transition-colors">
+                              <div key={item.code} className="px-3 py-2 flex items-center justify-between text-xs hover:bg-stone-800/30 transition-colors">
                                 <div className="flex items-center gap-2 min-w-0 pr-2">
                                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                                  <span className="text-slate-200 font-medium truncate">{item.name}</span>
+                                  <span className="text-stone-200 font-medium truncate">{item.name}</span>
                                 </div>
                                 <span className="font-semibold text-emerald-400 shrink-0">
                                   {formatINR(item.fullMonthlyAmount)}
@@ -971,7 +971,7 @@ export default function SalaryTemplateBuilderPage() {
                       {/* DEDUCTIONS SECTION */}
                       {simDeductions.length > 0 && (
                         <div>
-                          <div className="px-3 py-1.5 bg-rose-950/40 flex items-center justify-between border-b border-slate-800/50">
+                          <div className="px-3 py-1.5 bg-rose-950/40 flex items-center justify-between border-b border-stone-800/50">
                             <div className="flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
                               <span className="text-[10px] font-semibold text-rose-400 uppercase tracking-wider">DEDUCTIONS</span>
@@ -980,12 +980,12 @@ export default function SalaryTemplateBuilderPage() {
                               {formatINR(totalDeductions)}
                             </span>
                           </div>
-                          <div className="divide-y divide-slate-800/40">
+                          <div className="divide-y divide-stone-800/40">
                             {simDeductions.map((item: any) => (
-                              <div key={item.code} className="px-3 py-2 flex items-center justify-between text-xs hover:bg-slate-800/30 transition-colors">
+                              <div key={item.code} className="px-3 py-2 flex items-center justify-between text-xs hover:bg-stone-800/30 transition-colors">
                                 <div className="flex items-center gap-2 min-w-0 pr-2">
                                   <span className="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" />
-                                  <span className="text-slate-200 font-medium truncate">{item.name}</span>
+                                  <span className="text-stone-200 font-medium truncate">{item.name}</span>
                                 </div>
                                 <span className="font-semibold text-rose-400 shrink-0">
                                   {formatINR(item.fullMonthlyAmount)}
@@ -999,19 +999,19 @@ export default function SalaryTemplateBuilderPage() {
                       {/* COMPANY COST SECTION */}
                       {simCompanyCost.length > 0 && (
                         <div>
-                          <div className="px-3 py-1.5 bg-amber-950/40 flex items-center justify-between border-b border-slate-800/50">
+                          <div className="px-3 py-1.5 bg-amber-950/40 flex items-center justify-between border-b border-stone-800/50">
                             <div className="flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                               <span className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider">COMPANY COST (part of CTC)</span>
                             </div>
                             <span className="text-[10px] font-semibold text-amber-400">{formatINR(totalCompanyCost)}</span>
                           </div>
-                          <div className="divide-y divide-slate-800/40">
+                          <div className="divide-y divide-stone-800/40">
                             {simCompanyCost.map((item: any) => (
-                              <div key={item.code} className="px-3 py-2 flex items-center justify-between text-xs hover:bg-slate-800/30 transition-colors">
+                              <div key={item.code} className="px-3 py-2 flex items-center justify-between text-xs hover:bg-stone-800/30 transition-colors">
                                 <div className="flex items-center gap-2 min-w-0 pr-2">
                                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
-                                  <span className="text-slate-200 font-medium truncate">{item.name}</span>
+                                  <span className="text-stone-200 font-medium truncate">{item.name}</span>
                                 </div>
                                 <span className="font-semibold text-amber-400 shrink-0">{formatINR(item.fullMonthlyAmount)}</span>
                               </div>
@@ -1021,9 +1021,9 @@ export default function SalaryTemplateBuilderPage() {
                       )}
 
                       {/* CTC reconciliation */}
-                      <div className="px-3 py-2 text-[11px] text-slate-400 flex items-center justify-between bg-slate-800/60">
+                      <div className="px-3 py-2 text-[11px] text-stone-400 flex items-center justify-between bg-stone-800/60">
                         <span>Gross + company cost = Final CTC</span>
-                        <span className="font-semibold text-slate-200">
+                        <span className="font-semibold text-stone-200">
                           {formatINR(simPreview.finalCtc ?? 0)}
                           {Number(simPreview.ctcGap) > 0 && (
                             <span className="text-amber-400 font-normal"> ({formatINR(simPreview.ctcGap)} below target: slab step / paise)</span>

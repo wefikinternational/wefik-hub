@@ -414,7 +414,7 @@ export default function AddEmployeeModal({ isOpen, onClose }: { isOpen: boolean;
                                 </h3>
 
                                 <div className="flex flex-col items-center text-center relative z-10">
-                                    <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-brand-500 to-indigo-500 flex items-center justify-center text-white text-2xl font-semibold shadow-md mb-4 ring-4 ring-brand-50">
+                                    <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-brand-500 to-brand-500 flex items-center justify-center text-white text-2xl font-semibold shadow-md mb-4 ring-4 ring-brand-50">
                                         {form.firstName || form.lastName ? (
                                             `${form.firstName.charAt(0)}${form.lastName.charAt(0)}`.toUpperCase()
                                         ) : (
@@ -434,7 +434,7 @@ export default function AddEmployeeModal({ isOpen, onClose }: { isOpen: boolean;
                                             {employmentTypeLabel[form.employmentType as keyof typeof employmentTypeLabel] || 'Full Time'}
                                         </span>
                                         {selectedDeptName && (
-                                            <span className="text-[9px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 uppercase tracking-wider">
+                                            <span className="text-[9px] font-semibold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100 uppercase tracking-wider">
                                                 {selectedDeptName}
                                             </span>
                                         )}

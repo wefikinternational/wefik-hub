@@ -78,7 +78,7 @@ export default function LeaveStatsOverview() {
         typeMap[t] = (typeMap[t] || 0) + 1;
     });
 
-    const COLORS = ['#4f46e5', '#10b981', '#ef4444', '#f59e0b', '#ec4899', '#8b5cf6', '#3b82f6'];
+    const COLORS = ['var(--color-brand-600)', '#10b981', '#ef4444', '#f59e0b', '#ec4899', '#8b5cf6', '#3b82f6'];
     const typeData = Object.entries(typeMap)
         .map(([name, value], idx) => {
             const pct = totalRequests > 0 ? Math.round((value / totalRequests) * 100) : 0;
@@ -103,13 +103,13 @@ export default function LeaveStatsOverview() {
     return (
         <div className="space-y-4 mb-6">
             {/* Top 4 Summary Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="cf-frame bg-surface"><span className="cf-corner-b" aria-hidden /><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-line">
                 {/* Total Requests Card */}
-                <div className="bg-brand-50 rounded-md p-4 border border-indigo-100/60 flex items-center justify-between">
+                <div className="bg-surface p-5 flex items-center justify-between">
                     <div>
-                        <span className="text-xs font-semibold text-fg-muted">Total Requests</span>
-                        <div className="flex items-baseline gap-2 mt-1">
-                            <span className="text-2xl font-semibold text-fg">{totalRequests}</span>
+                        <span className="eyebrow">Total Requests</span>
+                        <div className="flex items-baseline gap-2 mt-3">
+                            <span className="text-[30px] leading-none font-light tracking-[-0.03em] text-fg tabular-nums">{totalRequests}</span>
                             <span className={`inline-flex items-center text-xs font-semibold ${totalTrend.isUp ? 'text-emerald-600' : 'text-red-600'}`}>
                                 {totalTrend.isUp ? <TrendingUp className="w-3 h-3 mr-0.5" /> : <TrendingDown className="w-3 h-3 mr-0.5" />}
                                 {totalTrend.text}
@@ -117,17 +117,17 @@ export default function LeaveStatsOverview() {
                         </div>
                         <span className="text-[11px] text-fg-subtle mt-1 block">vs. last month</span>
                     </div>
-                    <div className="w-11 h-11 rounded-lg bg-indigo-100/80 text-indigo-600 flex items-center justify-center shrink-0">
-                        <Calendar className="w-5 h-5" />
+                    <div className="w-9 h-9 rounded-full border border-line text-brand-600 flex items-center justify-center shrink-0">
+                        <Calendar className="w-4 h-4" />
                     </div>
                 </div>
 
                 {/* Approved Card */}
-                <div className="bg-emerald-50 rounded-md p-4 border border-emerald-100/60 flex items-center justify-between">
+                <div className="bg-surface p-5 flex items-center justify-between">
                     <div>
-                        <span className="text-xs font-semibold text-fg-muted">Approved</span>
-                        <div className="flex items-baseline gap-2 mt-1">
-                            <span className="text-2xl font-semibold text-fg">{approvedCount}</span>
+                        <span className="eyebrow">Approved</span>
+                        <div className="flex items-baseline gap-2 mt-3">
+                            <span className="text-[30px] leading-none font-light tracking-[-0.03em] text-fg tabular-nums">{approvedCount}</span>
                             <span className={`inline-flex items-center text-xs font-semibold ${approvedTrend.isUp ? 'text-emerald-600' : 'text-red-600'}`}>
                                 {approvedTrend.isUp ? <TrendingUp className="w-3 h-3 mr-0.5" /> : <TrendingDown className="w-3 h-3 mr-0.5" />}
                                 {approvedTrend.text}
@@ -135,17 +135,17 @@ export default function LeaveStatsOverview() {
                         </div>
                         <span className="text-[11px] text-fg-subtle mt-1 block">{approvedPct}% of total</span>
                     </div>
-                    <div className="w-11 h-11 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
-                        <Check className="w-5 h-5 stroke-[2.5]" />
+                    <div className="w-9 h-9 rounded-full border border-line text-emerald-600 flex items-center justify-center shrink-0">
+                        <Check className="w-4 h-4" />
                     </div>
                 </div>
 
                 {/* Pending Card */}
-                <div className="bg-amber-50 rounded-md p-4 border border-amber-100/60 flex items-center justify-between">
+                <div className="bg-surface p-5 flex items-center justify-between">
                     <div>
-                        <span className="text-xs font-semibold text-fg-muted">Pending</span>
-                        <div className="flex items-baseline gap-2 mt-1">
-                            <span className="text-2xl font-semibold text-fg">{pendingCount}</span>
+                        <span className="eyebrow">Pending</span>
+                        <div className="flex items-baseline gap-2 mt-3">
+                            <span className="text-[30px] leading-none font-light tracking-[-0.03em] text-fg tabular-nums">{pendingCount}</span>
                             <span className={`inline-flex items-center text-xs font-semibold ${pendingTrend.isUp ? 'text-emerald-600' : 'text-red-600'}`}>
                                 {pendingTrend.isUp ? <TrendingUp className="w-3 h-3 mr-0.5" /> : <TrendingDown className="w-3 h-3 mr-0.5" />}
                                 {pendingTrend.text}
@@ -153,17 +153,17 @@ export default function LeaveStatsOverview() {
                         </div>
                         <span className="text-[11px] text-fg-subtle mt-1 block">{pendingPct}% of total</span>
                     </div>
-                    <div className="w-11 h-11 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
-                        <Clock className="w-5 h-5" />
+                    <div className="w-9 h-9 rounded-full border border-line text-amber-600 flex items-center justify-center shrink-0">
+                        <Clock className="w-4 h-4" />
                     </div>
                 </div>
 
                 {/* Rejected Card */}
-                <div className="bg-red-50 rounded-md p-4 border border-red-100/60 flex items-center justify-between">
+                <div className="bg-surface p-5 flex items-center justify-between">
                     <div>
-                        <span className="text-xs font-semibold text-fg-muted">Rejected</span>
-                        <div className="flex items-baseline gap-2 mt-1">
-                            <span className="text-2xl font-semibold text-fg">{rejectedCount}</span>
+                        <span className="eyebrow">Rejected</span>
+                        <div className="flex items-baseline gap-2 mt-3">
+                            <span className="text-[30px] leading-none font-light tracking-[-0.03em] text-fg tabular-nums">{rejectedCount}</span>
                             <span className={`inline-flex items-center text-xs font-semibold ${rejectedTrend.isUp ? 'text-emerald-600' : 'text-red-600'}`}>
                                 {rejectedTrend.isUp ? <TrendingUp className="w-3 h-3 mr-0.5" /> : <TrendingDown className="w-3 h-3 mr-0.5" />}
                                 {rejectedTrend.text}
@@ -171,11 +171,11 @@ export default function LeaveStatsOverview() {
                         </div>
                         <span className="text-[11px] text-fg-subtle mt-1 block">{rejectedPct}% of total</span>
                     </div>
-                    <div className="w-11 h-11 rounded-full bg-red-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
-                        <X className="w-5 h-5 stroke-[2.5]" />
+                    <div className="w-9 h-9 rounded-full border border-line text-red-600 flex items-center justify-center shrink-0">
+                        <X className="w-4 h-4" />
                     </div>
                 </div>
-            </div>
+            </div></div>
 
             {/* Bottom 3 Analytics Cards */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -197,7 +197,7 @@ export default function LeaveStatsOverview() {
                                 <ResponsiveContainer width="100%" height="100%">
                                     <PieChart>
                                         <Pie
-                                            data={typeData.length > 0 ? typeData : [{ name: 'None', value: 1, color: '#f3f4f6' }]}
+                                            data={typeData.length > 0 ? typeData : [{ name: 'None', value: 1, color: 'var(--surface-3)' }]}
                                             cx="50%"
                                             cy="50%"
                                             innerRadius={42}
@@ -206,11 +206,11 @@ export default function LeaveStatsOverview() {
                                             stroke="none"
                                             paddingAngle={2}
                                         >
-                                            {(typeData.length > 0 ? typeData : [{ color: '#f3f4f6' }]).map((entry: any, index) => (
+                                            {(typeData.length > 0 ? typeData : [{ color: 'var(--surface-3)' }]).map((entry: any, index) => (
                                                 <Cell key={`cell-${index}`} fill={entry.color} />
                                             ))}
                                         </Pie>
-                                        <Tooltip contentStyle={{ fontSize: '12px', borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                                        <Tooltip contentStyle={{ background: 'var(--surface)', color: 'var(--fg)', fontSize: '12px', borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
                                     </PieChart>
                                 </ResponsiveContainer>
                             </div>
@@ -276,13 +276,13 @@ export default function LeaveStatsOverview() {
                 </div>
 
                 {/* All Leave Types Promo Card */}
-                <div className="lg:col-span-3 bg-brand-50 border border-indigo-100/90 rounded-md p-5 relative overflow-hidden flex flex-col justify-between">
+                <div className="lg:col-span-3 bg-brand-50 border border-brand-100/90 rounded-md p-5 relative overflow-hidden flex flex-col justify-between">
                     <div>
-                        <div className="w-10 h-10 rounded-md bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3">
+                        <div className="w-10 h-10 rounded-md bg-brand-100 text-brand-600 flex items-center justify-center mb-3">
                             <List className="w-5 h-5" />
                         </div>
-                        <h3 className="text-sm font-semibold text-indigo-900">All Leave Types</h3>
-                        <p className="text-xs text-indigo-700/80 mt-1.5 leading-relaxed">
+                        <h3 className="text-sm font-semibold text-brand-900">All Leave Types</h3>
+                        <p className="text-xs text-brand-700/80 mt-1.5 leading-relaxed">
                             View complete breakdown of leave types with request counts and percentage.
                         </p>
                     </div>
@@ -290,7 +290,7 @@ export default function LeaveStatsOverview() {
                     <div className="mt-4 z-10">
                         <Link
                             href="/leaves/policies"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface border border-indigo-200 text-indigo-600 rounded-lg text-xs font-semibold hover:bg-indigo-50 transition-colors shadow-2xs cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface border border-brand-200 text-brand-600 rounded-lg text-xs font-semibold hover:bg-brand-50 transition-colors shadow-2xs cursor-pointer"
                         >
                             View All <ArrowRight className="w-3 h-3" />
                         </Link>
@@ -298,7 +298,7 @@ export default function LeaveStatsOverview() {
 
                     {/* Decorative Background Illustration */}
                     <svg
-                        className="absolute -right-4 -bottom-4 w-28 h-28 text-indigo-200/50 pointer-events-none"
+                        className="absolute -right-4 -bottom-4 w-28 h-28 text-brand-200/50 pointer-events-none"
                         fill="currentColor"
                         viewBox="0 0 24 24"
                     >

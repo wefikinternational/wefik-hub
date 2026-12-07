@@ -89,7 +89,7 @@ export function AttendanceOverviewWidget({ att }: { att: any }) {
         { name: 'Present', value: present, color: '#0BB671' },
         { name: 'Late', value: late, color: '#FF9B3F' },
         { name: 'On Leave', value: onLeave, color: '#2B86FE' },
-        { name: 'Not Marked', value: notCheckedIn, color: '#6B4EE6' },
+        { name: 'Not Marked', value: notCheckedIn, color: '#a8a29e' },
     ].filter(d => d.value > 0);
 
     const formatPercent = (val: number, tot: number) => {
@@ -145,8 +145,8 @@ export function AttendanceOverviewWidget({ att }: { att: any }) {
                             </Pie>
                             <RechartsTooltip
                                 formatter={(value: number) => [`${value}`, 'Employees']}
-                                contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', fontSize: '12px', padding: '8px', backgroundColor: '#ffffff' }}
-                                itemStyle={{ color: '#1f2937', fontWeight: 600 }}
+                                contentStyle={{ background: 'var(--surface)', color: 'var(--fg)', borderRadius: '8px', border: '1px solid var(--line)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', fontSize: '12px', padding: '8px', backgroundColor: '#ffffff' }}
+                                itemStyle={{ color: 'var(--fg)', fontWeight: 600 }}
                             />
                         </PieChart>
                     </ResponsiveContainer>
@@ -183,7 +183,7 @@ export function AttendanceOverviewWidget({ att }: { att: any }) {
                     </div>
                     <div className="flex items-center justify-between text-[13px]">
                         <div className="flex items-center gap-3">
-                            <div className="w-2.5 h-2.5 rounded-full bg-[#6B4EE6]"></div>
+                            <div className="w-2.5 h-2.5 rounded-full bg-[#a8a29e]"></div>
                             <span className="text-fg-2 font-medium">Not Marked</span>
                         </div>
                         <div className="font-semibold text-fg">
@@ -194,7 +194,7 @@ export function AttendanceOverviewWidget({ att }: { att: any }) {
             </div>
 
             <div className="mt-auto p-5 flex">
-                <Link href="/attendance" className="text-[13px] text-violet-600 hover:text-indigo-700 font-semibold flex items-center gap-1.5 transition-colors">
+                <Link href="/attendance" className="text-[13px] text-violet-600 hover:text-brand-700 font-semibold flex items-center gap-1.5 transition-colors">
                     View Attendance Report <ArrowRight className="w-4 h-4" />
                 </Link>
             </div>
@@ -394,7 +394,7 @@ export function PayrollOverviewWidget() {
 
     // Gauge data: Net vs Deductions with solid colors matching the 2nd screenshot
     const gaugeData = [
-        { name: 'Net', value: netPayroll, color: '#6366f1' }, // Purple/Indigo
+        { name: 'Net', value: netPayroll, color: 'var(--color-brand-500)' }, // Purple/Indigo
         { name: 'Deductions', value: deductions, color: '#f97316' } // Orange
     ];
 
@@ -419,7 +419,7 @@ export function PayrollOverviewWidget() {
         <div className="bg-surface rounded-md overflow-hidden flex flex-col w-full h-full relative">
             {isLoading && (
                 <div className="absolute inset-0 bg-surface/60 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-md">
-                    <Loader2 className="w-6 h-6 text-indigo-500 animate-spin" />
+                    <Loader2 className="w-6 h-6 text-brand-500 animate-spin" />
                 </div>
             )}
             <div className="px-4 sm:px-6 py-4 border-b border-line bg-gradient-to-r from-surface-2 to-surface flex items-center justify-between gap-3">
@@ -485,7 +485,7 @@ export function PayrollOverviewWidget() {
             </div>
 
             <div className="p-5 flex items-center justify-between">
-                <Link href="/payroll" className="text-[13px] text-indigo-600 hover:text-indigo-700 font-semibold flex items-center gap-1.5 transition-colors">
+                <Link href="/payroll" className="text-[13px] text-brand-600 hover:text-brand-700 font-semibold flex items-center gap-1.5 transition-colors">
                     View Payroll Report <ArrowRight className="w-4 h-4" />
                 </Link>
 
@@ -501,10 +501,10 @@ export function PendingApprovalsWidget({ counts = {}, isLoading }: { counts?: an
             title: 'Leave Requests',
             count: counts.leaves || 0,
             icon: User,
-            iconColor: 'text-indigo-600',
-            iconBg: 'bg-indigo-50',
-            countColor: 'text-indigo-700',
-            countBg: 'bg-indigo-100/70',
+            iconColor: 'text-brand-600',
+            iconBg: 'bg-brand-50',
+            countColor: 'text-brand-700',
+            countBg: 'bg-brand-100/70',
             link: '/leaves/all-requests'
         },
         {
@@ -546,7 +546,7 @@ export function PendingApprovalsWidget({ counts = {}, isLoading }: { counts?: an
         <div className="bg-surface rounded-md overflow-hidden flex flex-col w-full h-full relative">
             {isLoading && (
                 <div className="absolute inset-0 bg-surface/60 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-md">
-                    <Loader2 className="w-6 h-6 text-indigo-500 animate-spin" />
+                    <Loader2 className="w-6 h-6 text-brand-500 animate-spin" />
                 </div>
             )}
             <div className='px-4 sm:px-6 py-5.5 border-b border-line bg-gradient-to-r from-surface-2 to-surface flex items-start sm:items-center justify-between gap-3'>

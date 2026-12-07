@@ -24,7 +24,7 @@ import Input from '@/components/ui/Input';
 const STATUS: Record<string, { label: string; color: string }> = {
 	DRAFT: { label: 'Draft', color: 'bg-surface-3 text-fg-2' },
 	CALCULATED: { label: 'Calculated', color: 'bg-blue-100 text-blue-700' },
-	APPROVED: { label: 'Approved', color: 'bg-indigo-100 text-indigo-700' },
+	APPROVED: { label: 'Approved', color: 'bg-brand-100 text-brand-700' },
 	PROCESSED: { label: 'Processed', color: 'bg-amber-100 text-amber-700' },
 	PAID: { label: 'Paid', color: 'bg-emerald-100 text-emerald-700' },
 	ON_HOLD: { label: 'On Hold', color: 'bg-red-100 text-red-700' },

@@ -11,7 +11,7 @@ import Select from '@/components/ui/Select';
 import { toast } from 'sonner';
 
 const SYSTEM_ROLE_COLORS: Record<string, string> = {
-    SUPER_ADMIN: 'bg-indigo-100 text-indigo-700 border-indigo-200',
+    SUPER_ADMIN: 'bg-brand-100 text-brand-700 border-brand-200',
     ORG_ADMIN: 'bg-violet-100 text-violet-700 border-violet-200',
     HR_MANAGER: 'bg-blue-100 text-blue-700 border-blue-200',
     REPORTING_MANAGER: 'bg-amber-100 text-amber-700 border-amber-200',
@@ -210,7 +210,7 @@ export default function UsersAccessPage() {
                     </div>
                 )}
 
-                <div className="bg-gradient-to-r from-brand-50 to-indigo-50 border border-brand-200/60 rounded-xl px-5 py-4 flex gap-4 items-start shadow-sm">
+                <div className="bg-gradient-to-r from-brand-50 to-brand-50 border border-brand-200/60 rounded-xl px-5 py-4 flex gap-4 items-start shadow-sm">
                     <div className="bg-brand-100 text-brand-600 p-2 rounded-lg shrink-0">
                         <Shield className="w-5 h-5" />
                     </div>

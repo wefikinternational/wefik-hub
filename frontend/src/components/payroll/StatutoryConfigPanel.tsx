@@ -121,8 +121,8 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 		<fieldset disabled={ro} className="space-y-4 mx-auto pb-10">
 			<div className="bg-surface rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-line shadow-xs">
 				<div className="flex items-center gap-4">
-					<div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
-						<Landmark className="w-5 h-5 text-indigo-500" />
+					<div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0 border border-brand-100">
+						<Landmark className="w-5 h-5 text-brand-500" />
 					</div>
 					<div>
 						<p className="text-sm font-semibold text-fg">PF, ESI &amp; Professional Tax rules</p>

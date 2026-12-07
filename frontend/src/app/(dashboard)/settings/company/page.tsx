@@ -176,7 +176,7 @@ export default function CompanyProfilePage() {
 
         {/* Payslip preview */}
         <Section title="Payslip Header Preview" icon={CreditCard}>
-          <div className="bg-gray-900 rounded-xl p-5 mb-3">
+          <div className="bg-stone-900 rounded-xl p-5 mb-3">
             <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
               <div className="flex items-start gap-4 w-full sm:w-auto min-w-0">
                 {form.logoUrl ? (
@@ -200,7 +200,7 @@ export default function CompanyProfilePage() {
                   </div>
                 </div>
               </div>
-              <div className="text-left sm:text-right shrink-0 w-full sm:w-auto flex flex-row sm:flex-col justify-between items-center sm:items-end border-t border-gray-800 sm:border-0 pt-3 sm:pt-0">
+              <div className="text-left sm:text-right shrink-0 w-full sm:w-auto flex flex-row sm:flex-col justify-between items-center sm:items-end border-t border-stone-800 sm:border-0 pt-3 sm:pt-0">
                 <p className="text-fg-subtle text-sm font-semibold">PAYSLIP</p>
                 <div className="flex items-center sm:items-end gap-2 mt-0 sm:mt-0.5">
                   <p className="text-fg-subtle text-xs">June 2026</p>

@@ -103,19 +103,19 @@ export default function DashboardCalendar({ leaves, birthdays, holidays }: { lea
                 }
                 .calendar-override .rbc-toolbar button {
                     border-radius: 6px;
-                    border: 1px solid #e5e7eb;
-                    color: #4b5563;
+                    border: 1px solid var(--line);
+                    color: var(--fg-2);
                     font-size: 0.875rem;
                     padding: 4px 12px;
                     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
                 }
                 .calendar-override .rbc-toolbar button:hover {
-                    background-color: #f9fafb;
+                    background-color: var(--surface-2);
                 }
                 .calendar-override .rbc-toolbar button.rbc-active {
-                    background-color: #1f2937;
-                    color: white;
-                    border-color: #1f2937;
+                    background-color: var(--fg);
+                    color: var(--surface);
+                    border-color: var(--fg);
                     box-shadow: inset 0 2px 4px 0 rgba(0,0,0,0.06);
                 }
                 .calendar-override .rbc-event {
@@ -124,22 +124,22 @@ export default function DashboardCalendar({ leaves, birthdays, holidays }: { lea
                     border: none;
                 }
                 .calendar-override .rbc-agenda-view table.rbc-agenda-table {
-                    border: 1px solid #f3f4f6;
+                    border: 1px solid var(--line);
                 }
                 .calendar-override .rbc-agenda-view table.rbc-agenda-table thead > tr > th {
-                    border-bottom: 1px solid #f3f4f6;
+                    border-bottom: 1px solid var(--line);
                     padding: 8px 12px;
-                    color: #6b7280;
+                    color: var(--fg-muted);
                     font-weight: 600;
                     text-align: left;
                 }
                 .calendar-override .rbc-agenda-view table.rbc-agenda-table tbody > tr > td {
-                    border-top: 1px solid #f3f4f6;
+                    border-top: 1px solid var(--line);
                     padding: 8px 12px;
                 }
                 .calendar-override .rbc-agenda-date-cell {
                     font-weight: 600;
-                    color: #4b5563;
+                    color: var(--fg-2);
                     white-space: nowrap;
                 }
             `}</style>

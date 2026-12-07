@@ -250,7 +250,7 @@ export default function WorkPolicyPage() {
         {/* Section 1: Choose Work Week Pattern */}
         <div className="bg-surface rounded-xl p-4 sm:p-6 lg:p-7 border border-line shadow-xs">
           <div className="flex items-center gap-3 mb-4 sm:mb-6">
-            <span className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-sm font-semibold flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-semibold flex items-center justify-center shrink-0">
               1
             </span>
             <div>
@@ -270,7 +270,7 @@ export default function WorkPolicyPage() {
                   key={p.id}
                   onClick={() => applyPreset(p)}
                   className={`cursor-pointer rounded-2xl border p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between relative ${isSelected
-                    ? 'border-indigo-500 bg-indigo-50/30 shadow-xs ring-1 ring-indigo-500/20'
+                    ? 'border-brand-500 bg-brand-50/30 shadow-xs ring-1 ring-brand-500/20'
                     : 'border-line/90 bg-surface hover:border-line-strong hover:bg-surface-2/50'
                     }`}
                 >
@@ -300,7 +300,7 @@ export default function WorkPolicyPage() {
         <div className="bg-surface rounded-xl p-4 sm:p-6 lg:p-7 border border-line shadow-xs">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0 mb-4 sm:mb-6">
             <div className="flex items-center gap-3">
-              <span className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-sm font-semibold flex items-center justify-center shrink-0">
+              <span className="w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-semibold flex items-center justify-center shrink-0">
                 2
               </span>
               <div>
@@ -310,7 +310,7 @@ export default function WorkPolicyPage() {
                 </p>
               </div>
             </div>
-            <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 sm:px-4 py-1.5 rounded-full border border-indigo-100 self-start sm:self-auto">
+            <span className="text-xs font-semibold text-brand-600 bg-brand-50 px-3 sm:px-4 py-1.5 rounded-full border border-brand-100 self-start sm:self-auto">
               {policy.workingDays.length} Working Days / Week
             </span>
           </div>
@@ -523,9 +523,9 @@ export default function WorkPolicyPage() {
         )}
 
         {/* Section 3: Work Policy Summary Banner */}
-        <div className="bg-indigo-50/60 border border-indigo-100/80 rounded-xl p-4 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
+        <div className="bg-brand-50/60 border border-brand-100/80 rounded-xl p-4 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
           <div className="flex items-start gap-3 sm:gap-4">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0">
               <ClipboardList className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div>
@@ -537,7 +537,7 @@ export default function WorkPolicyPage() {
               </h3>
               <div className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-2 sm:gap-4 text-xs text-fg-muted mt-2 font-medium">
                 <span className="flex items-center gap-1.5">
-                  <CalendarIcon className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                  <CalendarIcon className="w-3.5 h-3.5 text-brand-500 shrink-0" />
                   {policy.workingDays.length === 5
                     ? 'Mon - Fri Working'
                     : policy.workingDays.length === 6
@@ -553,7 +553,7 @@ export default function WorkPolicyPage() {
                       : 'Sat, Sun Off'}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                  <Clock className="w-3.5 h-3.5 text-brand-500 shrink-0" />
                   Effective from {formattedDate}
                 </span>
               </div>

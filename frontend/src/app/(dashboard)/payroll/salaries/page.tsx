@@ -94,9 +94,9 @@ function RevisionDrawer({ employee, onClose }: { employee: any; onClose: () => v
                 <div className="flex-1 overflow-y-auto p-5 space-y-5">
                     {/* Current revision structure */}
                     {currentRev && (
-                        <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+                        <div className="bg-brand-50 border border-brand-200 rounded-xl p-4">
                             <div className="flex items-center justify-between mb-3">
-                                <p className="text-xs font-semibold text-indigo-900 uppercase tracking-wide">
+                                <p className="text-xs font-semibold text-brand-900 uppercase tracking-wide">
                                     Current Revision (v{currentRev.versionNumber})
                                 </p>
                                 <span className="text-[10px] bg-brand-600 text-white px-2 py-0.5 rounded-full font-medium">
@@ -104,10 +104,10 @@ function RevisionDrawer({ employee, onClose }: { employee: any; onClose: () => v
                                 </span>
                             </div>
                             <div className="flex justify-between items-baseline mb-3">
-                                <span className="text-xs text-indigo-700">Annual CTC Target</span>
-                                <span className="text-base font-semibold text-indigo-950">{INR(Number(currentRev.annualCtc))}</span>
+                                <span className="text-xs text-brand-700">Annual CTC Target</span>
+                                <span className="text-base font-semibold text-brand-950">{INR(Number(currentRev.annualCtc))}</span>
                             </div>
-                            <div className="space-y-3 text-xs mb-3 border-t border-indigo-100 pt-2.5">
+                            <div className="space-y-3 text-xs mb-3 border-t border-brand-100 pt-2.5">
                                 {/* Earnings */}
                                 {currentEarnings.length > 0 && (
                                     <div>
@@ -115,8 +115,8 @@ function RevisionDrawer({ employee, onClose }: { employee: any; onClose: () => v
                                         <div className="space-y-1 pl-1">
                                             {currentEarnings.map((item: any) => (
                                                 <div key={item.code || item.name} className="flex justify-between items-center">
-                                                    <span className="text-indigo-900 font-medium">{item.name}</span>
-                                                    <span className="font-semibold text-indigo-950">{INR(item.amount)}</span>
+                                                    <span className="text-brand-900 font-medium">{item.name}</span>
+                                                    <span className="font-semibold text-brand-950">{INR(item.amount)}</span>
                                                 </div>
                                             ))}
                                         </div>
@@ -124,7 +124,7 @@ function RevisionDrawer({ employee, onClose }: { employee: any; onClose: () => v
                                 )}
                                 {/* Deductions */}
                                 {currentDeductions.length > 0 && (
-                                    <div className="border-t border-indigo-100/60 pt-2">
+                                    <div className="border-t border-brand-100/60 pt-2">
                                         <p className="text-[10px] font-semibold text-red-600 uppercase tracking-wider mb-1">Deductions</p>
                                         <div className="space-y-1 pl-1">
                                             {currentDeductions.map((item: any) => (
@@ -138,7 +138,7 @@ function RevisionDrawer({ employee, onClose }: { employee: any; onClose: () => v
                                 )}
                             </div>
                             {currentRev.effectiveFrom && (
-                                <p className="text-[10px] text-indigo-600 mt-2">
+                                <p className="text-[10px] text-brand-600 mt-2">
                                     Effective from {formatDate(currentRev.effectiveFrom)} {currentRev.reason ? `· ${currentRev.reason}` : ''}
                                 </p>
                             )}
@@ -177,7 +177,7 @@ function RevisionDrawer({ employee, onClose }: { employee: any; onClose: () => v
                                         return (
                                             <div key={rev.id} className="relative pl-8">
                                                 {/* Timeline dot */}
-                                                <div className="absolute left-1.5 top-3 w-3 h-3 rounded-full border-2 border-white bg-indigo-500" />
+                                                <div className="absolute left-1.5 top-3 w-3 h-3 rounded-full border-2 border-white bg-brand-500" />
 
                                                 <div className="bg-surface border border-line rounded-xl p-4 hover:shadow-md transition-shadow">
                                                     {/* Rev header */}
@@ -185,7 +185,7 @@ function RevisionDrawer({ employee, onClose }: { employee: any; onClose: () => v
                                                         <div>
                                                             <div className="flex items-center gap-2">
                                                                 <p className="text-xs font-semibold text-fg">Revision v{rev.versionNumber || 1}</p>
-                                                                <span className="text-[10px] bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-medium border border-indigo-100">
+                                                                <span className="text-[10px] bg-brand-50 text-brand-700 px-1.5 py-0.5 rounded font-medium border border-brand-100">
                                                                     {rev.status || 'APPROVED'}
                                                                 </span>
                                                             </div>
@@ -194,7 +194,7 @@ function RevisionDrawer({ employee, onClose }: { employee: any; onClose: () => v
                                                             </p>
                                                         </div>
                                                         <div className="text-right">
-                                                            <p className="text-xs font-semibold text-indigo-600">{INR(ctcVal)}</p>
+                                                            <p className="text-xs font-semibold text-brand-600">{INR(ctcVal)}</p>
                                                             <p className="text-[10px] text-fg-subtle">Annual CTC</p>
                                                         </div>
                                                     </div>
@@ -817,7 +817,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                     {/* ─────────────────── MODE 1: TEMPLATE FLOW ─────────────────── */}
                     {mode === 'template' && (
                         <div className="space-y-4">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-indigo-50/30 p-4 rounded-xl border border-indigo-100">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-brand-50/30 p-4 rounded-xl border border-brand-100">
                                 <div>
                                     <label className="block text-xs font-semibold text-fg-2 mb-1">Salary Template *</label>
                                     <Select
@@ -1292,7 +1292,7 @@ function AssignTemplateModal({ employeeId, existing, employee, onClose }: { empl
                                     </div>
                                     <div className="bg-surface p-2.5 rounded-lg border border-line/80">
                                         <p className="text-[10px] text-fg-muted uppercase tracking-wider font-semibold">Monthly CTC</p>
-                                        <p className="text-sm font-semibold text-indigo-700 mt-0.5">{INR(manualMonthlyCtc)}</p>
+                                        <p className="text-sm font-semibold text-brand-700 mt-0.5">{INR(manualMonthlyCtc)}</p>
                                     </div>
                                     <div className="bg-surface p-2.5 rounded-lg border border-line/80">
                                         <p className="text-[10px] text-fg-muted uppercase tracking-wider font-semibold">Annual CTC</p>

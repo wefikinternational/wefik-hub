@@ -115,7 +115,7 @@ export default function AssetInventoryHR() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 {stat('Total assets', counts?.total, 'text-fg', () => setStatus(''), status === '')}
                 {stat('In stock', counts?.inStock, 'text-emerald-600', () => setStatus('IN_STOCK'), status === 'IN_STOCK')}
-                {stat('Assigned', counts?.assigned, 'text-indigo-600', () => setStatus('ASSIGNED'), status === 'ASSIGNED')}
+                {stat('Assigned', counts?.assigned, 'text-brand-600', () => setStatus('ASSIGNED'), status === 'ASSIGNED')}
                 {stat('In repair', counts?.inRepair, 'text-amber-600', () => setStatus('IN_REPAIR'), status === 'IN_REPAIR')}
             </div>
 

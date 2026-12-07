@@ -164,7 +164,7 @@ export default function ExpenseApprovalsPage() {
                 {/* Stats Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="bg-surface rounded-md p-5 flex items-center gap-4 border border-line shadow-xs">
-                        <div className="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                        <div className="w-12 h-12 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
                             <ClipboardList className="w-5 h-5" />
                         </div>
                         <div>
@@ -240,7 +240,7 @@ export default function ExpenseApprovalsPage() {
                                     <tr key={exp.id}>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-semibold text-sm shrink-0 overflow-hidden">
+                                                <div className="w-8 h-8 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-semibold text-sm shrink-0 overflow-hidden">
                                                     {exp.employee?.profilePhoto ? (
                                                         <img src={exp.employee.profilePhoto} alt={exp.employee.firstName} className="w-full h-full object-cover" />
                                                     ) : (

@@ -157,7 +157,7 @@ export default function HolidaysPage() {
                     </div>
 
                     <div className="bg-surface p-4 rounded-xl border border-line shadow-xs flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
+                        <div className="w-12 h-12 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 shrink-0">
                             <CheckCircle2 className="w-6 h-6" />
                         </div>
                         <div>
@@ -247,8 +247,8 @@ export default function HolidaysPage() {
                                                                 <Star className="w-3 h-3 text-amber-600 fill-amber-500" /> Restricted
                                                             </span>
                                                         ) : (
-                                                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
-                                                                <Tag className="w-3 h-3 text-indigo-500" /> Standard
+                                                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100">
+                                                                <Tag className="w-3 h-3 text-brand-500" /> Standard
                                                             </span>
                                                         )}
                                                     </div>
@@ -345,7 +345,7 @@ export default function HolidaysPage() {
                 <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[120] p-4" onClick={() => !addMutation.isPending && setShowAdd(false)}>
                     <div className="bg-surface rounded-2xl w-full max-w-lg shadow-2xl border border-line overflow-hidden animate-scale-up relative" onClick={e => e.stopPropagation()}>
                         {/* Modal Header */}
-                        <div className="bg-gradient-to-r from-brand-600 to-indigo-700 p-5 text-white flex items-center justify-between">
+                        <div className="bg-gradient-to-r from-brand-600 to-brand-700 p-5 text-white flex items-center justify-between">
                             <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
                                     <Calendar className="w-5 h-5 text-white" />

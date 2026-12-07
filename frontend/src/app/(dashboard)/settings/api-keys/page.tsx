@@ -99,7 +99,7 @@ function NewKeyModal({ scopeDefs, onClose }: { scopeDefs: any[]; onClose: () => 
           <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
           <p className="text-xs text-amber-700 font-medium">Copy this key now — it will never be shown again.</p>
         </div>
-        <div className="bg-gray-900 rounded-lg p-3 mb-4 flex items-center gap-2">
+        <div className="bg-stone-900 rounded-lg p-3 mb-4 flex items-center gap-2">
           <code className="text-xs text-emerald-400 flex-1 break-all font-mono">{createdKey}</code>
           <button onClick={copyKey} className="text-fg-subtle hover:text-white shrink-0 transition-colors">
             {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}

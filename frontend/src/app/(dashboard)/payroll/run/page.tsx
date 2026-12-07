@@ -813,14 +813,14 @@ export default function RunPayrollPage() {
 //
 //     const chartData = useMemo(() => {
 //         if (!estimate?.totals) return [
-//             { name: 'Gross Salary', value: 0, color: '#6366f1' },
+//             { name: 'Gross Salary', value: 0, color: 'var(--color-brand-500)' },
 //             { name: 'Employee PF', value: 0, color: '#22c55e' },
 //             { name: 'Deductions', value: 0, color: '#eab308' },
 //             { name: 'Net Pay', value: 0, color: '#3b82f6' },
 //         ];
 //         const t = estimate.totals;
 //         return [
-//             { name: 'Gross Salary', value: t.totalGross || 0, color: '#6366f1' },
+//             { name: 'Gross Salary', value: t.totalGross || 0, color: 'var(--color-brand-500)' },
 //             { name: 'Employee PF', value: t.totalEmployeePf || 0, color: '#22c55e' },
 //             { name: 'Deductions', value: t.totalDeductions || 0, color: '#eab308' },
 //             { name: 'Net Pay', value: t.totalNetPay || 0, color: '#3b82f6' },

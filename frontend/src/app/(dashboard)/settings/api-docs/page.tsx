@@ -11,8 +11,8 @@ const BASE = typeof window !== 'undefined'
 function CodeBlock({ code, lang = 'json' }: { code: string; lang?: string }) {
     const [copied, setCopied] = useState(false);
     return (
-        <div className="relative bg-gray-900 rounded-xl overflow-hidden text-[11px] border border-gray-800 shadow-inner">
-            <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-gray-800 bg-gray-950/60">
+        <div className="relative bg-stone-900 rounded-xl overflow-hidden text-[11px] border border-stone-800 shadow-inner">
+            <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-stone-800 bg-stone-950/60">
                 <span className="text-fg-subtle font-mono uppercase text-[10px] tracking-wider">{lang}</span>
                 <button
                     onClick={() => {
@@ -299,7 +299,7 @@ export default function ApiDocsPage() {
             <div className="px-4 sm:px-6 py-6 space-y-6 max-w-5xl mx-auto">
 
                 {/* Hero Header */}
-                <div className="bg-gray-900 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+                <div className="bg-stone-900 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
                     <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                         <div className="space-y-2">
                             <div className="flex items-center gap-2">
@@ -313,12 +313,12 @@ export default function ApiDocsPage() {
                                 Complete RESTful API reference for WefikHR. Manage employees, attendance, shift rosters, work policies, leave entitlements, payroll records, and automated integrations.
                             </p>
                         </div>
-                        <div className="bg-gray-950/80 rounded-xl p-4 border border-gray-800 space-y-2 shrink-0 md:min-w-[260px]">
+                        <div className="bg-stone-950/80 rounded-xl p-4 border border-stone-800 space-y-2 shrink-0 md:min-w-[260px]">
                             <div className="flex items-center justify-between">
                                 <span className="text-[10px] uppercase tracking-wider font-semibold text-fg-subtle">API Base Endpoint</span>
                                 <Server className="w-3.5 h-3.5 text-emerald-400" />
                             </div>
-                            <code className="text-xs font-mono text-emerald-400 block bg-gray-900 px-2.5 py-1 rounded border border-gray-800 overflow-x-auto">
+                            <code className="text-xs font-mono text-emerald-400 block bg-stone-900 px-2.5 py-1 rounded border border-stone-800 overflow-x-auto">
                                 {BASE}
                             </code>
                             <div className="flex items-center justify-between pt-1">
@@ -597,13 +597,13 @@ export default function ApiDocsPage() {
                 {/* Attendance */}
                 {showSection('ATTENDANCE') && (
                     <Section title="Attendance & Punch Tracking" badge="Time & Attendance">
-                        <div className="bg-gradient-to-r from-blue-950 via-gray-900 to-gray-950 border border-blue-800/40 rounded-xl p-4 text-white text-xs space-y-2.5 shadow-md">
+                        <div className="bg-gradient-to-r from-blue-950 via-stone-900 to-stone-950 border border-blue-800/40 rounded-xl p-4 text-white text-xs space-y-2.5 shadow-md">
                             <div className="flex items-center gap-2 font-semibold text-blue-300 uppercase tracking-wider text-[11px]">
                                 <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
                                 Attendance Integration Usage Modes
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-[11px]">
-                                <div className="bg-gray-900/80 rounded-lg p-3 border border-gray-800 space-y-1">
+                                <div className="bg-stone-900/80 rounded-lg p-3 border border-stone-800 space-y-1">
                                     <div className="font-semibold text-emerald-400 flex items-center gap-1.5">
                                         <span>📱 Mode 1: Internal App Usage</span>
                                     </div>
@@ -611,7 +611,7 @@ export default function ApiDocsPage() {
                                         Used by Web Dashboard & Mobile App via User JWT Token (<code className="text-emerald-300 font-mono text-[10px]">Bearer &lt;user_jwt&gt;</code>). The employee profile is automatically resolved from the session.
                                     </p>
                                 </div>
-                                <div className="bg-gray-900/80 rounded-lg p-3 border border-gray-800 space-y-1">
+                                <div className="bg-stone-900/80 rounded-lg p-3 border border-stone-800 space-y-1">
                                     <div className="font-semibold text-purple-400 flex items-center gap-1.5">
                                         <span>📟 Mode 2: External API Integration</span>
                                     </div>
@@ -859,13 +859,13 @@ export default function ApiDocsPage() {
                 {/* Leaves & Holidays */}
                 {showSection('LEAVES') && (
                     <Section title="Leaves & Holiday Management" badge="Leave Management">
-                        <div className="bg-gradient-to-r from-emerald-950 via-gray-900 to-gray-950 border border-emerald-800/40 rounded-xl p-4 text-white text-xs space-y-2.5 shadow-md">
+                        <div className="bg-gradient-to-r from-emerald-950 via-stone-900 to-stone-950 border border-emerald-800/40 rounded-xl p-4 text-white text-xs space-y-2.5 shadow-md">
                             <div className="flex items-center gap-2 font-semibold text-emerald-300 uppercase tracking-wider text-[11px]">
                                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                                 Leave API Integration Usage Modes
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-[11px]">
-                                <div className="bg-gray-900/80 rounded-lg p-3 border border-gray-800 space-y-1">
+                                <div className="bg-stone-900/80 rounded-lg p-3 border border-stone-800 space-y-1">
                                     <div className="font-semibold text-emerald-400 flex items-center gap-1.5">
                                         <span>📱 Mode 1: Internal App Usage</span>
                                     </div>
@@ -873,7 +873,7 @@ export default function ApiDocsPage() {
                                         Used by Web Dashboard & Mobile App via User JWT Token (<code className="text-emerald-300 font-mono text-[10px]">Bearer &lt;user_jwt&gt;</code>). Target employee is derived automatically from session. Approvals & rejections use Leave Application UUID (<code className="text-amber-300 font-mono text-[10px]">:id</code>).
                                     </p>
                                 </div>
-                                <div className="bg-gray-900/80 rounded-lg p-3 border border-gray-800 space-y-1">
+                                <div className="bg-stone-900/80 rounded-lg p-3 border border-stone-800 space-y-1">
                                     <div className="font-semibold text-purple-400 flex items-center gap-1.5">
                                         <span>📟 Mode 2: External API Integration</span>
                                     </div>

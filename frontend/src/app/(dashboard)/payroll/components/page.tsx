@@ -184,7 +184,7 @@ export default function SalaryComponentsPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-xl font-semibold text-fg">Salary Component Library</h1>
-                <span className="bg-indigo-50 text-indigo-700 text-xs px-2.5 py-0.5 rounded-full font-semibold border border-indigo-100">
+                <span className="bg-brand-50 text-brand-700 text-xs px-2.5 py-0.5 rounded-full font-semibold border border-brand-100">
                   Versioned Master
                 </span>
               </div>
@@ -206,7 +206,7 @@ export default function SalaryComponentsPage() {
 
             <Button
               label={resetDefaultsMutation.isPending ? 'Resetting...' : 'Load Standard Defaults'}
-              icon={<RotateCcw className="w-3.5 h-3.5 text-indigo-600" />}
+              icon={<RotateCcw className="w-3.5 h-3.5 text-brand-600" />}
               loading={resetDefaultsMutation.isPending}
               disabled={resetDefaultsMutation.isPending}
               onClick={() => setIsResetDefaultsModalOpen(true)}
@@ -252,7 +252,7 @@ export default function SalaryComponentsPage() {
               <p className="text-xs font-medium text-fg-muted">Statutory & Formula Rules</p>
               <p className="text-2xl font-semibold text-fg mt-1">{statutoryCount}</p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" />
             </div>
           </div>
@@ -268,7 +268,7 @@ export default function SalaryComponentsPage() {
                 placeholder="Search component code or name..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-surface border border-line rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-9 pr-4 py-2 bg-surface border border-line rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
 
@@ -278,7 +278,7 @@ export default function SalaryComponentsPage() {
                   key={t}
                   onClick={() => setTypeFilter(t)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${typeFilter === t
-                    ? 'bg-indigo-600 text-white shadow-sm'
+                    ? 'bg-brand-600 text-white shadow-sm'
                     : 'bg-surface border border-line text-fg-2 hover:bg-surface-2'
                     }`}
                 >
@@ -362,7 +362,7 @@ export default function SalaryComponentsPage() {
                             <p className="text-xs text-fg-subtle">{comp.defaultFormulaValue}% of CTC</p>
                           )}
                           {comp.calcType === 'FORMULA' && comp.formula && (
-                            <p className="text-xs text-indigo-600 font-mono">{comp.formula}</p>
+                            <p className="text-xs text-brand-600 font-mono">{comp.formula}</p>
                           )}
                         </div>
                       </td>
@@ -374,7 +374,7 @@ export default function SalaryComponentsPage() {
                             </span>
                           )}
                           {comp.includeInPFWage && (
-                            <span className="bg-indigo-50 text-indigo-600 text-[10px] px-1.5 py-0.5 rounded font-medium">
+                            <span className="bg-brand-50 text-brand-600 text-[10px] px-1.5 py-0.5 rounded font-medium">
                               PF Wage
                             </span>
                           )}
@@ -389,7 +389,7 @@ export default function SalaryComponentsPage() {
                       <td className="px-5 py-4 text-right space-x-2">
                         <button
                           onClick={() => handleOpenEdit(comp)}
-                          className="p-1.5 text-fg-subtle hover:text-indigo-600 hover:bg-surface-3 rounded-lg transition-colors"
+                          className="p-1.5 text-fg-subtle hover:text-brand-600 hover:bg-surface-3 rounded-lg transition-colors"
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
@@ -454,7 +454,7 @@ export default function SalaryComponentsPage() {
                   <select
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
-                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500"
                   >
                     <option value="EARNING">Earning</option>
                     <option value="CTC_DEDUCTION">CTC Deduction (Company Expense)</option>
@@ -468,7 +468,7 @@ export default function SalaryComponentsPage() {
                   <select
                     value={formData.calcType}
                     onChange={(e) => setFormData({ ...formData, calcType: e.target.value as any })}
-                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500"
                   >
                     <option value="FIXED">Fixed Amount</option>
                     <option value="PERCENT_OF_CTC">% of Monthly CTC</option>
@@ -487,7 +487,7 @@ export default function SalaryComponentsPage() {
                   <select
                     value={(formData as any).statutoryType || 'PF'}
                     onChange={(e) => setFormData({ ...formData, statutoryType: e.target.value } as any)}
-                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500"
                   >
                     <option value="PF">Provident Fund (PF)</option>
                     <option value="ESI">Employee State Insurance (ESI)</option>
@@ -515,7 +515,7 @@ export default function SalaryComponentsPage() {
                   <select
                     value={formData.roundTo === null ? '' : String(formData.roundTo)}
                     onChange={(e) => setFormData({ ...formData, roundTo: e.target.value === '' ? null : parseInt(e.target.value, 10) })}
-                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500"
                   >
                     <option value="">Paise (no rounding)</option>
                     <option value="0">Whole rupee</option>
@@ -554,7 +554,7 @@ export default function SalaryComponentsPage() {
                           const updated = current ? `${current} ${vKey}` : vKey;
                           setFormData({ ...formData, formula: updated });
                         }}
-                        className="text-[10px] font-mono bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded border border-indigo-200 transition-colors"
+                        className="text-[10px] font-mono bg-brand-50 hover:bg-brand-100 text-brand-700 px-1.5 py-0.5 rounded border border-brand-200 transition-colors"
                       >
                         +{vKey}
                       </button>
@@ -569,7 +569,7 @@ export default function SalaryComponentsPage() {
                     type="checkbox"
                     checked={formData.taxable}
                     onChange={(e) => setFormData({ ...formData, taxable: e.target.checked })}
-                    className="rounded text-indigo-600 focus:ring-indigo-500"
+                    className="rounded text-brand-600 focus:ring-brand-500"
                   />
                   Subject to Tax
                 </label>
@@ -579,7 +579,7 @@ export default function SalaryComponentsPage() {
                     type="checkbox"
                     checked={formData.includeInPFWage}
                     onChange={(e) => setFormData({ ...formData, includeInPFWage: e.target.checked })}
-                    className="rounded text-indigo-600 focus:ring-indigo-500"
+                    className="rounded text-brand-600 focus:ring-brand-500"
                   />
                   Include in PF Wage
                 </label>
@@ -589,7 +589,7 @@ export default function SalaryComponentsPage() {
                     type="checkbox"
                     checked={formData.includeInESIWage}
                     onChange={(e) => setFormData({ ...formData, includeInESIWage: e.target.checked })}
-                    className="rounded text-indigo-600 focus:ring-indigo-500"
+                    className="rounded text-brand-600 focus:ring-brand-500"
                   />
                   Include in ESI Wage
                 </label>
@@ -599,7 +599,7 @@ export default function SalaryComponentsPage() {
                     type="checkbox"
                     checked={formData.showInPayslip}
                     onChange={(e) => setFormData({ ...formData, showInPayslip: e.target.checked })}
-                    className="rounded text-indigo-600 focus:ring-indigo-500"
+                    className="rounded text-brand-600 focus:ring-brand-500"
                   />
                   Show in Payslip
                 </label>
@@ -662,7 +662,7 @@ export default function SalaryComponentsPage() {
         isOpen={isResetDefaultsModalOpen}
         title="Load Standard Defaults"
         message="Reset library to standard default components (Basic, HRA, PF, ESI, Professional Tax, etc.)?"
-        icon={<RotateCcw className="w-8 h-8 text-indigo-600" />}
+        icon={<RotateCcw className="w-8 h-8 text-brand-600" />}
         confirmText="Load Defaults"
         cancelText="Cancel"
         danger={false}

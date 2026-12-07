@@ -159,7 +159,7 @@ export default function ConferenceBookingPage() {
                             <input type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} className="px-3 py-2 text-sm border border-line rounded-md" />
                             <b className="text-sm text-fg ml-1">{fmtLong(day)}</b>
                             <div className="ml-auto flex items-center gap-4 text-xs text-fg-muted">
-                                <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-indigo-500 inline-block" />Booked</span>
+                                <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-brand-500 inline-block" />Booked</span>
                                 <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block" />Your booking</span>
                             </div>
                         </div>
@@ -183,7 +183,7 @@ export default function ConferenceBookingPage() {
                                             key={h}
                                             type="button"
                                             onClick={() => openFor(h)}
-                                            className="block w-full border-b border-line hover:bg-indigo-50/60 transition-colors"
+                                            className="block w-full border-b border-line hover:bg-brand-50/60 transition-colors"
                                             style={{ height: ROW_PX }}
                                             aria-label={`Book at ${fmtTime(`${pad(h)}:00`)}`}
                                         />
@@ -199,7 +199,7 @@ export default function ConferenceBookingPage() {
                                         return (
                                             <div
                                                 key={b.id}
-                                                className={`absolute left-1 right-1 rounded-md px-2.5 py-1.5 text-xs overflow-hidden border-l-[3px] ${b.mine ? 'bg-emerald-50 border-emerald-500' : 'bg-indigo-50 border-indigo-500'
+                                                className={`absolute left-1 right-1 rounded-md px-2.5 py-1.5 text-xs overflow-hidden border-l-[3px] ${b.mine ? 'bg-emerald-50 border-emerald-500' : 'bg-brand-50 border-brand-500'
                                                     }`}
                                                 style={{ top: clippedTop, height }}
                                                 title={`${b.reason} · ${b.bookedBy}`}

@@ -41,7 +41,7 @@ export const STATUS_LABEL: Record<AssetStatus, string> = {
 
 export const STATUS_STYLE: Record<AssetStatus, string> = {
   IN_STOCK: "bg-emerald-50 text-emerald-700",
-  ASSIGNED: "bg-indigo-50 text-indigo-700",
+  ASSIGNED: "bg-brand-50 text-brand-700",
   IN_REPAIR: "bg-amber-50 text-amber-700",
   RETIRED: "bg-surface-3 text-fg-muted",
 };

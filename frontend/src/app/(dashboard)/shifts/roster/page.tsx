@@ -632,7 +632,7 @@ export default function ShiftRosterPage() {
                 <div className="bg-surface rounded-md border border-line overflow-hidden relative">
                     {isFilteringOrFetching && (
                         <div className="absolute inset-0 bg-surface/50 backdrop-blur-[1px] z-30 flex items-center justify-center transition-opacity pointer-events-none">
-                            <div className="flex items-center gap-2 bg-gray-900/90 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-xl">
+                            <div className="flex items-center gap-2 bg-fg text-surface text-xs font-semibold px-4 py-2 rounded-full shadow-xl">
                                 <Loader2 className="w-4 h-4 animate-spin text-brand-400" />
                                 <span>Updating roster…</span>
                             </div>
@@ -641,9 +641,9 @@ export default function ShiftRosterPage() {
                     <div className="overflow-auto scrollbar-none min-h-[300px]">
                         <table className="w-full border-collapse text-sm" style={{ minWidth: 900 }}>
                             <thead>
-                                <tr className="bg-gray-900">
+                                <tr className="bg-surface-2 border-b border-line">
                                     {/* Employee column header */}
-                                    <th className="text-left px-2 sm:px-4 py-3 text-xs font-semibold text-gray-300 sticky left-0 bg-gray-900 z-10 w-[150px] sm:w-[240px] min-w-[150px] sm:min-w-[220px] max-w-[150px] sm:max-w-none">
+                                    <th className="text-left px-2 sm:px-4 py-3 text-xs font-semibold text-fg-muted sticky left-0 bg-surface-2 z-10 w-[150px] sm:w-[240px] min-w-[150px] sm:min-w-[220px] max-w-[150px] sm:max-w-none">
                                         <div className="flex items-center gap-1 sm:gap-2 min-w-0">
                                             {canEdit && (
                                                 <Input
@@ -656,7 +656,7 @@ export default function ShiftRosterPage() {
                                                             setSelectedEmployeeIds([]);
                                                         }
                                                     }}
-                                                    className="w-4 h-4 rounded border-gray-700 text-brand-600 focus:ring-brand-500 cursor-pointer bg-gray-800"
+                                                    className="w-4 h-4 rounded border-line-strong text-brand-600 focus:ring-brand-500 cursor-pointer"
                                                 />
                                             )}
                                             <Users className="w-3.5 h-3.5 ml-0 sm:ml-1 shrink-0" />
@@ -668,12 +668,12 @@ export default function ShiftRosterPage() {
                                         const isToday = format(day, 'yyyy-MM-dd') === today;
                                         return (
                                             <th key={day.toISOString()}
-                                                className={`text-center py-2 border-l border-gray-700 ${isWknd ? 'bg-gray-800' : isToday ? 'bg-brand-700' : 'bg-gray-900'}`}
+                                                className={`text-center py-2 border-l border-line ${isWknd ? 'bg-surface-3' : isToday ? 'bg-brand-600' : 'bg-surface-2'}`}
                                                 style={{ width: 130, minWidth: 110 }}>
-                                                <p className={`text-lg font-semibold leading-none ${isToday ? 'text-white' : isWknd ? 'text-fg-muted' : 'text-gray-200'}`}>
+                                                <p className={`text-lg font-light leading-none ${isToday ? 'text-white' : isWknd ? 'text-fg-subtle' : 'text-fg'}`}>
                                                     {format(day, 'd')}
                                                 </p>
-                                                <p className={`text-[10px] uppercase tracking-wider mt-0.5 ${isWknd ? 'text-fg-2' : isToday ? 'text-brand-200' : 'text-fg-muted'}`}>
+                                                <p className={`text-[10px] uppercase tracking-wider mt-0.5 ${isWknd ? 'text-fg-subtle' : isToday ? 'text-white/80' : 'text-fg-muted'}`}>
                                                     {format(day, 'EEE')} · {format(day, 'MMM')}
                                                 </p>
                                             </th>

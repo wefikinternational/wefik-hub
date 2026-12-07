@@ -319,7 +319,7 @@ function HRApprovalQueue() {
                                                     r.leaveType?.toLowerCase().includes('earned') ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                                                         r.leaveType?.toLowerCase().includes('home') || r.leaveType?.toLowerCase().includes('wfh') ? 'bg-purple-50 text-purple-700 border-purple-200' :
                                                             r.leaveType?.toLowerCase().includes('unpaid') ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                                                                'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                                                'bg-brand-50 text-brand-700 border-brand-200'
                                             }`}>
                                             {r.leaveType}
                                         </span>
@@ -490,9 +490,8 @@ export default function AllLeaveRequestsPage() {
     return (
         <div>
             <Topbar title="All Leave Requests" />
-            <div className="p-4 sm:p-6 bg-surface-2/30 min-h-screen space-y-4 sm:space-y-6">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <h1 className="text-xl font-semibold">All Requests</h1>
+            <div className="p-4 sm:p-6 min-h-screen space-y-4 sm:space-y-6">
+                <div className="flex items-center justify-end gap-4">
                     <div className="flex items-center gap-2.5 flex-wrap">
                         <Button
                             onClick={() => setShowImportModal(true)}

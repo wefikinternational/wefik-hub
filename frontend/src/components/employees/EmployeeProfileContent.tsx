@@ -174,7 +174,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 							<div className="flex flex-col items-center gap-1 shrink-0">
 								<div
 									className="relative w-[62px] h-[62px] rounded-full flex items-center justify-center"
-									style={{ background: `conic-gradient(${getProfileCompletionHexColor(calculateProfileCompletion(emp))} ${calculateProfileCompletion(emp)}%, #e5e7eb ${calculateProfileCompletion(emp)}%)` }}
+									style={{ background: `conic-gradient(${getProfileCompletionHexColor(calculateProfileCompletion(emp))} ${calculateProfileCompletion(emp)}%, var(--surface-3) ${calculateProfileCompletion(emp)}%)` }}
 								>
 									<div className="w-14 h-14 rounded-full border-[3px] border-white overflow-hidden bg-surface">
 										<img

@@ -35,6 +35,7 @@ import {
   UpdateQuizDto,
   UpdateRuleDto,
 } from './dto/learning.dto';
+import { IMPORT_MAX_ROWS, parseQuestionSheet } from './question-import';
 import { NO_LMS_STATUSES, bestScoreAverages, effectiveStatus, lessonScores, normalizeLesson } from './learning.utils';
 
 @Injectable()
@@ -474,8 +475,51 @@ export class LearningAdminService {
     return this.getBank(orgId, bankId);
   }
 
-  private validateQuestion(q: QuestionDto, n: number) {
-    const fail = (m: string) => { throw new BadRequestException(`Question ${n}: ${m}`); };
+  /**
+   * Adds (or with `replace`, swaps in) questions from a CSV/Excel file. `dryRun` checks the file and
+   * returns the problems and a preview without saving. A file with any bad row saves nothing.
+   */
+  async importBankQuestions(orgId: string, bankId: string, file: Buffer, opts: { replace: boolean; dryRun: boolean }) {
+    const bank = await this.getBank(orgId, bankId);
+    const { questions, errors } = parseQuestionSheet(file);
+    const rows: any[] = [];
+    for (const q of questions) {
+      try {
+        rows.push({ ...this.validateQuestion(q as any, q.row, 'Row'), row: q.row });
+      } catch (e: any) {
+        errors.push(e?.message ?? `Row ${q.row}: invalid question`);
+      }
+    }
+    const total = (opts.replace ? 0 : bank.questions.length) + rows.length;
+    if (total > IMPORT_MAX_ROWS) errors.push(`A bank can hold at most ${IMPORT_MAX_ROWS} questions (this would make ${total}).`);
+    if (opts.replace) {
+      const needed = await this.prisma.quizBankDraw.findFirst({ where: { bankId, count: { gt: rows.length } }, include: { quiz: { select: { title: true } } } });
+      if (needed) errors.push(`"${needed.quiz.title}" draws ${needed.count} questions from this bank, so replacing needs at least that many.`);
+    }
+    errors.sort((a, b) => (Number(a.match(/^Row (\d+)/)?.[1] ?? 1e9) - Number(b.match(/^Row (\d+)/)?.[1] ?? 1e9)));
+    const summary = {
+      valid: rows.length,
+      existing: bank.questions.length,
+      total,
+      replace: opts.replace,
+      errors: errors.slice(0, 50),
+      errorCount: errors.length,
+      preview: rows.slice(0, 5).map((r) => ({ row: r.row, type: r.type, text: r.text, options: r.options, correct: r.correct, points: r.points })),
+    };
+    if (opts.dryRun) return { ...summary, saved: false };
+    if (errors.length) throw new BadRequestException(`Nothing was imported. Fix these rows first: ${errors.slice(0, 10).join(' · ')}${errors.length > 10 ? ` (and ${errors.length - 10} more)` : ''}`);
+
+    const start = opts.replace ? 0 : bank.questions.reduce((m, q) => Math.max(m, q.sortOrder + 1), 0);
+    const data = rows.map(({ row, ...r }, i) => ({ ...r, orgId, bankId, sortOrder: start + i }));
+    await this.prisma.$transaction([
+      ...(opts.replace ? [this.prisma.bankQuestion.deleteMany({ where: { bankId } })] : []),
+      this.prisma.bankQuestion.createMany({ data }),
+    ]);
+    return { ...summary, saved: true, name: bank.name };
+  }
+
+  private validateQuestion(q: QuestionDto, n: number, label = 'Question') {
+    const fail = (m: string) => { throw new BadRequestException(`${label} ${n}: ${m}`); };
     let options = q.options ?? [];
     const correct = (q.correct ?? []).map((c) => String(c).trim()).filter(Boolean);
     if (!q.text?.trim()) fail('text is required');

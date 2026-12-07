@@ -2078,18 +2078,22 @@ model LmsHandoffCode {
 /// One certificate per completed enrollment. Names are copied in at issue time so a later
 /// rename of the employee, course or company does not change an issued certificate.
 model Certificate {
-  id           String   @id @default(uuid())
-  orgId        String   @map("org_id")
-  enrollmentId String   @unique @map("enrollment_id")
-  employeeId   String   @map("employee_id")
-  courseId     String   @map("course_id")
+  id           String    @id @default(uuid())
+  orgId        String    @map("org_id")
+  enrollmentId String    @unique @map("enrollment_id")
+  employeeId   String    @map("employee_id")
+  courseId     String    @map("course_id")
   /// Random public code printed on the PDF, e.g. WFK-7K3M-Q9TD; used by the verify page.
-  code         String   @unique
-  employeeName String   @map("employee_name")
-  courseTitle  String   @map("course_title")
-  orgName      String   @map("org_name")
-  completedAt  DateTime @map("completed_at")
-  issuedAt     DateTime @default(now()) @map("issued_at")
+  code         String    @unique
+  employeeName String    @map("employee_name")
+  courseTitle  String    @map("course_title")
+  orgName      String    @map("org_name")
+  completedAt  DateTime  @map("completed_at")
+  issuedAt     DateTime  @default(now()) @map("issued_at")
+  /// Set when HR withdraws the certificate: the verify page then says it is not valid.
+  revokedAt    DateTime? @map("revoked_at")
+  revokedById  String?   @map("revoked_by_id")
+  revokeReason String?   @map("revoke_reason")
 
   org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   enrollment Enrollment   @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)

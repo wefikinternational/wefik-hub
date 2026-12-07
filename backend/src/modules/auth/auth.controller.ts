@@ -11,9 +11,10 @@ import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { UpdatePreferencesDto } from './dto/update-preferences.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { ChangeEmailDto } from './dto/change-email.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
-import { JwtAuthGuard, IS_PUBLIC_KEY } from '../../common/guards/jwt-auth.guard';
+import { JwtAuthGuard, IS_PUBLIC_KEY, AllowWithTempPassword } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
 const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
@@ -90,6 +91,7 @@ export class AuthController {
   }
 
   @Get('me')
+  @AllowWithTempPassword()
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get current user' })
@@ -106,11 +108,21 @@ export class AuthController {
   }
 
   @Post('change-password')
+  @AllowWithTempPassword()
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   changePassword(@CurrentUser('id') userId: string, @Body() dto: ChangePasswordDto) {
     return this.authService.changePassword(userId, dto.currentPassword, dto.newPassword);
+  }
+
+  @Post('change-email')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Change your own sign-in email (logins without an employee record)' })
+  changeEmail(@CurrentUser('id') userId: string, @Body() dto: ChangeEmailDto) {
+    return this.authService.changeEmail(userId, dto.currentPassword, dto.newEmail);
   }
 
   @Post('setup/super-admin')

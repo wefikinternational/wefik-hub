@@ -37,6 +37,7 @@ async function bootstrap() {
   limit('/api/v1/auth/login', 10, 15 * 60_000, 'Too many login attempts. Please try again in 15 minutes.');
   limit('/api/v1/auth/forgot-password', 5, 15 * 60_000, 'Too many requests. Please try again later.');
   limit('/api/v1/auth/reset-password', 10, 15 * 60_000, 'Too many requests. Please try again later.');
+  limit('/api/v1/auth/change-email', 10, 15 * 60_000, 'Too many attempts. Please try again in 15 minutes.');
   limit('/api/v1/auth/lms-exchange', 30, 15 * 60_000, 'Too many requests. Please try again later.');
   limit('/api/v1/auth/setup/super-admin', 5, 60 * 60_000, 'Too many requests. Please try again later.');
   // Public certificate check: codes are random, this only slows down guessing.

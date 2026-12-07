@@ -10,8 +10,12 @@ import {
   Query,
   Res,
   UseGuards,
+  UploadedFile,
   UseInterceptors,
+  BadRequestException,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 import * as path from 'path';
@@ -21,12 +25,15 @@ import { RequireAnyPermission, RequirePermissions } from '../../common/decorator
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Audit, AuditInterceptor } from '../../common/interceptors/audit.interceptor';
 import { LearningAdminService } from './learning-admin.service';
+import { LearningActivityService } from './learning-activity.service';
 import { LearningCertificatesService } from './learning-certificates.service';
 import { LearningRemindersService } from './learning-reminders.service';
 import { sendAssignmentFile, sendPdf } from './learner.controller';
 import { NoApiKeyGuard } from './no-api-key.guard';
 import {
+  ActivityFilterDto,
   CertificateFilterDto,
+  RevokeCertificateDto,
   CreateCourseDto,
   EnrollmentFilterDto,
   GradeSubmissionDto,
@@ -67,6 +74,7 @@ export class LearningAdminController {
     private readonly svc: LearningAdminService,
     private readonly certificates: LearningCertificatesService,
     private readonly reminders: LearningRemindersService,
+    private readonly activity: LearningActivityService,
   ) {}
 
   // ── Certificates ──
@@ -81,6 +89,20 @@ export class LearningAdminController {
   async certificatePdf(@CurrentUser() u: any, @Param('id', Id()) id: string, @Res() res: Response) {
     const c = await this.certificates.mustGet(u.orgId, id);
     sendPdf(res, await this.certificates.renderPdf(c), this.certificates.fileName(c));
+  }
+
+  @Post('certificates/:id/revoke')
+  @RequirePermissions(MANAGE)
+  @Audit({ action: 'UPDATE', entity: 'Certificate', getLabel: (r) => `Revoked ${r?.code ?? ''}: ${r?.revokeReason ?? ''}`.trim() })
+  revokeCertificate(@CurrentUser() u: any, @Param('id', Id()) id: string, @Body() dto: RevokeCertificateDto) {
+    return this.certificates.revoke(u, id, dto.reason);
+  }
+
+  @Post('certificates/:id/restore')
+  @RequirePermissions(MANAGE)
+  @Audit({ action: 'UPDATE', entity: 'Certificate', getLabel: (r) => `Restored ${r?.code ?? ''}` })
+  restoreCertificate(@CurrentUser() u: any, @Param('id', Id()) id: string) {
+    return this.certificates.restore(u.orgId, id);
   }
 
   // ── Courses ──
@@ -237,6 +259,28 @@ export class LearningAdminController {
   @Audit({ action: 'DELETE', entity: 'QuestionBank', getLabel: (r) => r?.name })
   deleteBank(@CurrentUser() u: any, @Param('id', Id()) id: string) {
     return this.svc.deleteBank(u.orgId, id);
+  }
+
+  @Post('question-banks/:id/import')
+  @RequirePermissions(MANAGE)
+  @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } }))
+  @ApiOperation({ summary: 'Add questions to a bank from a CSV/XLSX file (dryRun=true checks only; replace=true swaps out all questions)' })
+  @Audit({
+    action: 'UPDATE', entity: 'QuestionBank',
+    getLabel: (r) => `${r?.name ?? 'Bank'}: imported ${r?.valid ?? 0} questions${r?.replace ? ' (replaced)' : ''}`,
+    getEntityId: (_r, req) => req.params.id,
+    skip: (r) => !r?.saved,
+  })
+  importBankQuestions(
+    @CurrentUser() u: any,
+    @Param('id', Id()) id: string,
+    @UploadedFile() file: Express.Multer.File,
+    @Body('replace') replace?: string,
+    @Body('dryRun') dryRun?: string,
+  ) {
+    if (!file?.buffer?.length) throw new BadRequestException('Choose a .csv or .xlsx file');
+    if (!/\.(csv|xlsx|xls)$/i.test(file.originalname ?? '')) throw new BadRequestException('Upload a .csv or .xlsx file');
+    return this.svc.importBankQuestions(u.orgId, id, file.buffer, { replace: replace === 'true', dryRun: dryRun === 'true' });
   }
 
   @Post('question-banks/:id/questions')
@@ -441,5 +485,17 @@ export class LearningAdminController {
   @RequireAnyPermission(REPORTS, MANAGE)
   byEmployee(@CurrentUser() u: any, @Query('departmentId') departmentId?: string, @Query('search') search?: string) {
     return this.svc.reportByEmployee(u.orgId, departmentId || undefined, search || undefined);
+  }
+
+  @Get('activity')
+  @RequireAnyPermission(REPORTS, GRADE, MANAGE)
+  @ApiOperation({ summary: 'Activity log: enrolments, lesson opens/completions, quiz attempts, hand-ins, grading, certificates (newest first; page with ?before=<nextBefore>)' })
+  activityLog(@CurrentUser() u: any, @Query() f: ActivityFilterDto) {
+    return this.activity.list(u.orgId, {
+      ...f,
+      search: f.search?.trim() || undefined,
+      from: f.from ? new Date(f.from) : undefined,
+      before: f.before ? new Date(f.before) : undefined,
+    });
   }
 }

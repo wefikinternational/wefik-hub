@@ -10,7 +10,7 @@ import Topbar from '@/components/layout/Topbar';
 import Select from '@/components/ui/Select';
 
 export default function AccountSettingsPage() {
-    const { user } = useAuth();
+    const { user, refreshUser } = useAuth();
     const queryClient = useQueryClient();
 
     const { data: userData, isLoading } = useQuery({
@@ -78,6 +78,14 @@ export default function AccountSettingsPage() {
                     <div className="px-6 py-5 max-w-md">
                         <ChangePasswordForm onDone={() => toast.success('Password changed. Use your new password next time you sign in.')} />
                     </div>
+                    {userData && !userData.employeeId && (
+                        <div className="px-6 py-5 border-t border-gray-100 max-w-md">
+                            <ChangeEmailForm currentEmail={user?.email ?? userData.email} onDone={async () => {
+                                await refreshUser();
+                                queryClient.invalidateQueries({ queryKey: ['me'] });
+                            }} />
+                        </div>
+                    )}
                 </div>
 
                 {user?.orgId && (
@@ -164,5 +172,45 @@ function PreferenceRow({ title, description, checked, onChange, disabled }: any)
                 />
             </button>
         </div>
+    );
+}
+
+/** Sign-in email change, for logins without an employee record (an employee's work email is managed by HR). */
+function ChangeEmailForm({ currentEmail, onDone }: { currentEmail?: string; onDone: () => void | Promise<void> }) {
+    const [newEmail, setNewEmail] = useState('');
+    const [currentPassword, setCurrentPassword] = useState('');
+    const save = useMutation({
+        mutationFn: () => api.post('/auth/change-email', { newEmail: newEmail.trim(), currentPassword }).then((r) => r.data?.data || r.data),
+        onSuccess: async (r: any) => {
+            // Other sessions were signed out; this one continues with the new tokens.
+            if (r?.accessToken) localStorage.setItem('accessToken', r.accessToken);
+            if (r?.refreshToken) localStorage.setItem('refreshToken', r.refreshToken);
+            setNewEmail(''); setCurrentPassword('');
+            toast.success(`Sign-in email changed to ${r?.email}. Other devices have been signed out.`);
+            await onDone();
+        },
+        onError: (e: any) => toast.error(e?.response?.data?.message || 'Could not change the email'),
+    });
+    return (
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+            <div>
+                <h3 className="text-sm font-semibold text-gray-900">Sign-in email</h3>
+                <p className="text-xs text-gray-500">Currently {currentEmail}. You will sign in with the new address from now on.</p>
+            </div>
+            <div>
+                <label htmlFor="new-email" className="block text-xs font-medium text-gray-600 mb-1">New email</label>
+                <input id="new-email" type="email" required autoComplete="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+            </div>
+            <div>
+                <label htmlFor="email-pass" className="block text-xs font-medium text-gray-600 mb-1">Current password</label>
+                <input id="email-pass" type="password" required autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+            </div>
+            <button type="submit" disabled={save.isPending || !newEmail.trim() || !currentPassword}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-brand-600 text-white text-sm font-medium hover:bg-brand-700 disabled:opacity-50">
+                {save.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Change email
+            </button>
+        </form>
     );
 }

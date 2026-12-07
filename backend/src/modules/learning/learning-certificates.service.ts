@@ -1,8 +1,11 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, GoneException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { randomBytes } from 'crypto';
 import PDFDocument from 'pdfkit';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { EmailService } from '../email/email.service';
+import { fetchPublicImage } from './logo-fetch';
 
 type Db = PrismaService | Prisma.TransactionClient;
 
@@ -36,22 +39,30 @@ const fmtDate = (d: Date) =>
 export class LearningCertificatesService {
   private readonly logger = new Logger(LearningCertificatesService.name);
 
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notifications: NotificationsService,
+    @Optional() private email?: EmailService,
+  ) {}
 
-  /** Issue the certificate for a completed enrollment if the course gives one. Idempotent. */
-  async issueIfDue(db: Db, enrollmentId: string) {
+  /**
+   * Issue the certificate for a completed enrollment if the course gives one. Idempotent: an
+   * existing certificate (also a revoked one) is never replaced. The employee is told about a new
+   * one unless `notify` is false (backfill of old completions).
+   */
+  async issueIfDue(db: Db, enrollmentId: string, notify = true) {
     const e = await db.enrollment.findUnique({
       where: { id: enrollmentId },
       select: {
         id: true, orgId: true, employeeId: true, courseId: true, status: true, completedAt: true,
         certificate: { select: { id: true } },
         course: { select: { title: true, certificateEnabled: true } },
-        employee: { select: { firstName: true, lastName: true } },
+        employee: { select: { firstName: true, lastName: true, userId: true } },
         org: { select: { name: true } },
       },
     });
     if (!e || e.status !== 'COMPLETED' || e.certificate || !e.course.certificateEnabled) return null;
-    return db.certificate.upsert({
+    const cert = await db.certificate.upsert({
       where: { enrollmentId: e.id },
       update: {},
       create: {
@@ -66,6 +77,80 @@ export class LearningCertificatesService {
         completedAt: e.completedAt ?? new Date(),
       },
     });
+    if (notify && e.employee.userId) {
+      // Inside a transaction the row is not visible yet: tell the employee once it is committed.
+      const recipientId = e.employee.userId;
+      const send = () => this.notifyIssued(cert.id, recipientId);
+      if (db === this.prisma) void send();
+      else setTimeout(send, 3000).unref?.();
+    }
+    return cert;
+  }
+
+  private async notifyIssued(certificateId: string, recipientId: string) {
+    try {
+      const c = await this.prisma.certificate.findUnique({
+        where: { id: certificateId },
+        select: {
+          orgId: true, courseTitle: true, revokedAt: true, code: true,
+          org: { select: { name: true, logoUrl: true } },
+          employee: { select: { firstName: true, user: { select: { email: true } } } },
+        },
+      });
+      if (!c || c.revokedAt) return;
+      await this.notifications.createNotification({
+        orgId: c.orgId,
+        recipientId,
+        title: 'Certificate earned',
+        message: `You completed "${c.courseTitle}". Your certificate is ready to download in My Learning.`,
+        type: 'LEARNING',
+        link: '/learning/open',
+      });
+      const to = c.employee?.user?.email;
+      if (to && this.email?.enabled) {
+        await this.email.sendLearningEmail({
+          to,
+          name: c.employee.firstName,
+          subject: 'Certificate earned',
+          message: `Well done! You completed "${c.courseTitle}".
+Your certificate (ID ${c.code}) is ready to download on WEFIK Learning.`,
+          actionUrl: lmsUrl(),
+          actionText: 'Open WEFIK Learning',
+          companyName: c.org?.name,
+          logoUrl: c.org?.logoUrl ?? undefined,
+        });
+      }
+    } catch (err) {
+      this.logger.warn(`Certificate notification failed for ${certificateId}: ${(err as Error).message}`);
+    }
+  }
+
+  /** HR withdraws a certificate (e.g. issued by mistake). The verify page then reports it as not valid. */
+  async revoke(user: { id?: string; orgId: string }, id: string, reason?: string) {
+    const c = await this.mustGet(user.orgId, id);
+    if (c.revokedAt) throw new BadRequestException('This certificate is already revoked');
+    const why = reason?.trim();
+    if (!why) throw new BadRequestException('Give a reason for revoking');
+    return this.prisma.certificate.update({
+      where: { id },
+      data: { revokedAt: new Date(), revokedById: user.id ?? null, revokeReason: why.slice(0, 500) },
+      select: { id: true, code: true, employeeName: true, courseTitle: true, revokedAt: true, revokeReason: true },
+    });
+  }
+
+  async restore(orgId: string, id: string) {
+    const c = await this.mustGet(orgId, id);
+    if (!c.revokedAt) throw new BadRequestException('This certificate is not revoked');
+    return this.prisma.certificate.update({
+      where: { id },
+      data: { revokedAt: null, revokedById: null, revokeReason: null },
+      select: { id: true, code: true, employeeName: true, courseTitle: true, revokedAt: true },
+    });
+  }
+
+  /** For downloads: a revoked certificate is no longer handed out. */
+  assertNotRevoked(c: { revokedAt: Date | null }) {
+    if (c.revokedAt) throw new GoneException('This certificate has been revoked');
   }
 
   /** Issue any certificates still missing for these completed enrollments (backfill). Never throws. */
@@ -76,7 +161,7 @@ export class LearningCertificatesService {
       take: 500,
     });
     for (const { id } of missing) {
-      await this.issueIfDue(this.prisma, id).catch((err) =>
+      await this.issueIfDue(this.prisma, id, false).catch((err) =>
         this.logger.warn(`Certificate backfill failed for enrollment ${id}: ${(err as Error).message}`),
       );
     }
@@ -87,7 +172,7 @@ export class LearningCertificatesService {
     return this.prisma.certificate.findMany({
       where: { orgId, employeeId },
       orderBy: { issuedAt: 'desc' },
-      select: { id: true, code: true, courseId: true, courseTitle: true, completedAt: true, issuedAt: true },
+      select: { id: true, code: true, courseId: true, courseTitle: true, completedAt: true, issuedAt: true, revokedAt: true },
     });
   }
 
@@ -110,6 +195,7 @@ export class LearningCertificatesService {
       take: 1000,
       select: {
         id: true, code: true, employeeName: true, courseTitle: true, completedAt: true, issuedAt: true,
+        revokedAt: true, revokeReason: true,
         employee: { select: { id: true, employeeCode: true, department: { select: { name: true } } } },
       },
     });
@@ -128,9 +214,14 @@ export class LearningCertificatesService {
     if (!code) return { valid: false };
     const c = await this.prisma.certificate.findUnique({
       where: { code },
-      select: { code: true, employeeName: true, courseTitle: true, orgName: true, completedAt: true, issuedAt: true },
+      select: { code: true, employeeName: true, courseTitle: true, orgName: true, completedAt: true, issuedAt: true, revokedAt: true },
     });
-    return c ? { valid: true, ...c } : { valid: false };
+    if (!c) return { valid: false };
+    // A revoked certificate is reported as such, without the holder's details.
+    if (c.revokedAt) return { valid: false, revoked: true, code: c.code, revokedAt: c.revokedAt };
+    const { revokedAt, ...shown } = c;
+    void revokedAt;
+    return { valid: true, ...shown };
   }
 
   fileName(c: { courseTitle: string; code: string }) {
@@ -138,8 +229,19 @@ export class LearningCertificatesService {
     return `certificate-${slug}-${c.code}.pdf`;
   }
 
+  /** The company logo (Company Profile > Logo URL) for the PDF, or null when there is none or it cannot be fetched. */
+  private async orgLogo(orgId: string): Promise<Buffer | null> {
+    const org = await this.prisma.organization.findUnique({ where: { id: orgId }, select: { logoUrl: true } });
+    if (!org?.logoUrl) return null;
+    return fetchPublicImage(org.logoUrl).catch((err) => {
+      this.logger.warn(`Certificate logo skipped for org ${orgId}: ${(err as Error).message}`);
+      return null;
+    });
+  }
+
   /** A4 landscape PDF. Uses the built-in Helvetica/Times fonts (Latin characters). */
-  renderPdf(c: { code: string; employeeName: string; courseTitle: string; orgName: string; completedAt: Date }): Promise<Buffer> {
+  async renderPdf(c: { orgId?: string; code: string; employeeName: string; courseTitle: string; orgName: string; completedAt: Date }): Promise<Buffer> {
+    const logo = c.orgId ? await this.orgLogo(c.orgId) : null;
     return new Promise((resolve, reject) => {
       const doc = new PDFDocument({
         size: 'A4', layout: 'landscape', margin: 0,
@@ -160,11 +262,21 @@ export class LearningCertificatesService {
       const center = (text: string, y: number, font: string, size: number, color: string) =>
         doc.font(font).fontSize(size).fillColor(color).text(text, 80, y, { width: W - 160, align: 'center' });
 
-      center(c.orgName.toUpperCase(), 78, 'Helvetica-Bold', 13, brand);
-      center('Certificate of Completion', 120, 'Times-Bold', 40, ink);
-      center('This is to certify that', 200, 'Helvetica', 14, muted);
+      let top = 78;
+      if (logo) {
+        try {
+          doc.image(logo, W / 2 - 80, 52, { fit: [160, 48], align: 'center', valign: 'center' });
+          top = 106;
+        } catch {
+          // Not a PNG/JPEG pdfkit can read: leave it out.
+        }
+      }
+      center(c.orgName.toUpperCase(), top, 'Helvetica-Bold', 13, brand);
+      const shift = top - 78;
+      center('Certificate of Completion', 120 + shift, 'Times-Bold', 40, ink);
+      center('This is to certify that', 200 + shift * 0.6, 'Helvetica', 14, muted);
       // Long names/titles wrap: each line below starts where the previous text ended.
-      center(c.employeeName, 228, 'Times-BoldItalic', 34, ink);
+      center(c.employeeName, 228 + shift * 0.6, 'Times-BoldItalic', 34, ink);
       const rule = doc.y + 6;
       doc.moveTo(W / 2 - 180, rule).lineTo(W / 2 + 180, rule).lineWidth(0.8).strokeColor('#cbd5e1').stroke();
       center('has successfully completed the course', rule + 16, 'Helvetica', 14, muted);

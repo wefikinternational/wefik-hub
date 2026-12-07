@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Award, Bell, Check, ExternalLink, Eye, Loader2, Search, X } from 'lucide-react';
 import { openApiFile } from '@/lib/open-file';
+import ActivityLog from '@/components/learning/ActivityLog';
 import Topbar from '@/components/layout/Topbar';
 import NoPermission from '@/components/ui/NoPermission';
 import Pagination from '@/components/ui/Pagination';
@@ -14,7 +15,7 @@ import {
   labelCls, unwrap, useLearningAccess,
 } from '@/components/learning/shared';
 
-type View = 'overview' | 'employees' | 'enrollments' | 'assignments' | 'proofs' | 'certificates';
+type View = 'overview' | 'employees' | 'enrollments' | 'assignments' | 'proofs' | 'certificates' | 'activity';
 
 export default function LearningProgressPage() {
   const access = useLearningAccess();
@@ -32,6 +33,7 @@ export default function LearningProgressPage() {
     { key: 'assignments', label: 'Assignments', show: access.grade },
     { key: 'proofs', label: 'Proofs to review', show: access.grade },
     { key: 'certificates', label: 'Certificates', show: access.reports || access.grade || access.manage },
+    { key: 'activity', label: 'Activity', show: access.reports || access.grade || access.manage },
   ];
   const current = views.find((v) => v.key === view && v.show) ? view : views.find((v) => v.show)!.key;
 
@@ -56,7 +58,8 @@ export default function LearningProgressPage() {
         {current === 'enrollments' && <Enrollments canManage={access.manage} canGrade={access.grade} />}
         {current === 'assignments' && <Assignments />}
         {current === 'proofs' && <Proofs />}
-        {current === 'certificates' && <Certificates />}
+        {current === 'certificates' && <Certificates canManage={access.manage} />}
+        {current === 'activity' && <ActivityLog />}
       </div>
     </div>
   );
@@ -379,6 +382,12 @@ function EnrollmentDetail({ id, canManage, canGrade, onClose }: { id: string; ca
               {!d.quizzes.length && <p className="px-3 py-2 text-sm text-gray-400">No quizzes</p>}
             </div>
           </div>
+          <div>
+            <h4 className="text-xs font-semibold text-gray-500 uppercase mb-1.5">Activity</h4>
+            <div className="max-h-64 overflow-y-auto border border-gray-100 rounded-md">
+              <ActivityLog enrollmentId={id} />
+            </div>
+          </div>
         </div>
       )}
     </Modal>
@@ -590,11 +599,25 @@ function GradeSubmission({ id, onClose }: { id: string; onClose: () => void }) {
 
 type CertRow = {
   id: string; code: string; employeeName: string; courseTitle: string; completedAt: string; issuedAt: string;
+  revokedAt: string | null; revokeReason: string | null;
   employee: { id: string; employeeCode: string | null; department: { name: string } | null } | null;
 };
 
-function Certificates() {
+function Certificates({ canManage }: { canManage: boolean }) {
+  const qc = useQueryClient();
   const [search, setSearch] = useState('');
+  const [revoking, setRevoking] = useState<CertRow | null>(null);
+  const [reason, setReason] = useState('');
+  const act = useMutation({
+    mutationFn: ({ c, revoke }: { c: CertRow; revoke: boolean }) =>
+      api.post(`/learning/admin/certificates/${c.id}/${revoke ? 'revoke' : 'restore'}`, revoke ? { reason: reason.trim() } : {}),
+    onSuccess: (_r, v) => {
+      toast.success(v.revoke ? 'Certificate revoked' : 'Certificate restored');
+      setRevoking(null); setReason('');
+      qc.invalidateQueries({ queryKey: ['learning', 'certificates'] });
+    },
+    onError: (e) => toast.error(errMsg(e)),
+  });
   const q = useQuery({
     queryKey: ['learning', 'certificates', search],
     queryFn: async () => (unwrap(await api.get('/learning/admin/certificates', { params: { search: search.trim() || undefined } })) ?? []) as CertRow[],
@@ -628,13 +651,41 @@ function Certificates() {
                 </td>
                 <td className="px-4 py-2 text-gray-700">{c.courseTitle}</td>
                 <td className="px-4 py-2 text-gray-700">{fmtDate(c.completedAt)}</td>
-                <td className="px-4 py-2 font-mono text-gray-700">{c.code}</td>
-                <td className="px-4 py-2 text-right"><button className={btnGhost} onClick={() => open(c)}><Award className="w-4 h-4" /> View PDF</button></td>
+                <td className="px-4 py-2">
+                  <p className={cn('font-mono', c.revokedAt ? 'text-gray-400 line-through' : 'text-gray-700')}>{c.code}</p>
+                  {c.revokedAt && (
+                    <p className="text-xs text-red-600" title={c.revokeReason ?? undefined}>
+                      Revoked {fmtDate(c.revokedAt)}{c.revokeReason ? `: ${c.revokeReason}` : ''}
+                    </p>
+                  )}
+                </td>
+                <td className="px-4 py-2">
+                  <div className="flex justify-end gap-2">
+                    <button className={btnGhost} onClick={() => open(c)}><Award className="w-4 h-4" /> View PDF</button>
+                    {canManage && (c.revokedAt
+                      ? <button className={btnGhost} disabled={act.isPending} onClick={() => confirm(`Restore certificate ${c.code}? It will verify as valid again.`) && act.mutate({ c, revoke: false })}>Restore</button>
+                      : <button className={btnDanger} onClick={() => { setRevoking(c); setReason(''); }}>Revoke</button>)}
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {revoking && (
+        <Modal title={`Revoke certificate ${revoking.code}`} onClose={() => setRevoking(null)} footer={<>
+          <button className={btnGhost} onClick={() => setRevoking(null)}>Cancel</button>
+          <button className={btnDanger} disabled={!reason.trim() || act.isPending} onClick={() => act.mutate({ c: revoking, revoke: true })}>
+            {act.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Revoke
+          </button>
+        </>}>
+          <p className="text-sm text-gray-600 mb-3">
+            {revoking.employeeName} · {revoking.courseTitle}. After revoking, the ID shows as revoked on the verify page and {revoking.employeeName} can no longer download it. You can restore it later.
+          </p>
+          <label className={labelCls} htmlFor="revoke-reason">Reason (kept in the audit log, shown to HR only)</label>
+          <textarea id="revoke-reason" rows={3} maxLength={500} className={inputCls} value={reason} autoFocus onChange={(e) => setReason(e.target.value)} />
+        </Modal>
+      )}
     </>
   );
 }

@@ -237,6 +237,16 @@ export class EnrollmentFilterDto {
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(500) limit?: number;
 }
 
+export class ActivityFilterDto {
+  @IsOptional() @IsUUID() courseId?: string;
+  @IsOptional() @IsUUID() employeeId?: string;
+  @IsOptional() @IsUUID() enrollmentId?: string;
+  @IsOptional() @IsString() @MaxLength(100) search?: string;
+  @IsOptional() @IsDateString() from?: string;
+  @IsOptional() @IsDateString() before?: string;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(200) limit?: number;
+}
+
 // ── Learner ────────────────────────────────────────────────────────────────
 
 export class VideoProgressDto {
@@ -261,6 +271,10 @@ export class CertificateFilterDto {
   @IsOptional() @IsUUID() courseId?: string;
   @IsOptional() @IsUUID() employeeId?: string;
   @IsOptional() @IsString() @MaxLength(100) search?: string;
+}
+
+export class RevokeCertificateDto {
+  @IsString() @MaxLength(500) reason: string;
 }
 
 // ── Assignments ────────────────────────────────────────────────────────────

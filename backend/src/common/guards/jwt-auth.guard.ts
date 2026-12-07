@@ -1,4 +1,4 @@
-import { Injectable, ExecutionContext, UnauthorizedException, ForbiddenException } from '@nestjs/common';
+import { Injectable, ExecutionContext, UnauthorizedException, ForbiddenException, SetMetadata } from '@nestjs/common';
 import { SCOPE_KEY } from './api-scope.guard';
 import { AuthGuard } from '@nestjs/passport';
 import { Reflector } from '@nestjs/core';
@@ -7,6 +7,10 @@ import * as bcrypt from 'bcryptjs';
 import { lastValueFrom, Observable } from 'rxjs';
 
 export const IS_PUBLIC_KEY = 'isPublic';
+/** Handlers a user may call while they still have to replace a temporary password. */
+export const ALLOW_TEMP_PASSWORD_KEY = 'allowTempPassword';
+export const AllowWithTempPassword = () => SetMetadata(ALLOW_TEMP_PASSWORD_KEY, true);
+export const PASSWORD_CHANGE_REQUIRED = 'Change your temporary password before continuing.';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
@@ -64,9 +68,14 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     }
 
     // Default to JWT Guard
-    const result = super.canActivate(context);
-    if (result instanceof Observable) {
-      return await lastValueFrom(result);
+    let result = super.canActivate(context);
+    if (result instanceof Observable) result = await lastValueFrom(result);
+    else result = await result;
+    // A temporary password must be replaced before anything else (the HR app shows a popup;
+    // this makes the rule hold for any client).
+    if (result && req.user?.mustChangePass) {
+      const allowed = this.reflector.getAllAndOverride<boolean>(ALLOW_TEMP_PASSWORD_KEY, [context.getHandler(), context.getClass()]);
+      if (!allowed) throw new ForbiddenException(PASSWORD_CHANGE_REQUIRED);
     }
     return result as boolean;
   }

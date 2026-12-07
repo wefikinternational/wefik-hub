@@ -7,7 +7,7 @@ import { btnGhost, btnPrimary, card } from '@/components/ui';
 import api, { downloadFile, errMsg, unwrap } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 
-export type Certificate = { id: string; code: string; courseId: string; courseTitle: string; completedAt: string; issuedAt: string };
+export type Certificate = { id: string; code: string; courseId: string; courseTitle: string; completedAt: string; issuedAt: string; revokedAt?: string | null };
 
 export const useMyCertificates = (enabled = true) =>
   useQuery({
@@ -21,6 +21,9 @@ const fileName = (c: Certificate) => `certificate-${c.code}.pdf`;
 
 export function DownloadCertificateButton({ cert, primary }: { cert: Certificate; primary?: boolean }) {
   const [busy, setBusy] = useState(false);
+  if (cert.revokedAt) {
+    return <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">Certificate revoked</span>;
+  }
   const go = async () => {
     setBusy(true);
     try { await downloadFile(`/learning/me/certificates/${cert.id}/pdf`, fileName(cert)); }
@@ -48,6 +51,7 @@ export function MyCertificates() {
             <div className="flex-1 min-w-[200px]">
               <p className="font-medium text-slate-900">{c.courseTitle}</p>
               <p className="text-xs text-slate-500">Completed {fmtDate(c.completedAt)} · ID <span className="font-mono">{c.code}</span></p>
+              {c.revokedAt && <p className="text-xs text-red-600 mt-0.5">Revoked by your company on {fmtDate(c.revokedAt)}. Ask HR if you think this is a mistake.</p>}
             </div>
             <DownloadCertificateButton cert={c} />
           </div>

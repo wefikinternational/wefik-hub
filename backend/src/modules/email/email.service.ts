@@ -356,6 +356,33 @@ export class EmailService {
     });
   }
 
+  /** Learning notices (course due soon / overdue, certificate earned). Plain text in, escaped here. */
+  async sendLearningEmail(opts: {
+    to: string;
+    name: string;
+    subject: string;
+    message: string;
+    actionUrl: string;
+    actionText: string;
+    logoUrl?: string;
+    companyName?: string;
+  }) {
+    const h = escapeHtmlFields(opts); // user text is never trusted as HTML
+    await this.send({
+      to: opts.to,
+      subject: opts.subject,
+      html: this.getBaseTemplate(
+        `<h3 style="font-size: 18px; margin-top: 0; color: #1f2937;">Hello ${h.name}!</h3>
+        <p style="color: #4b5563; font-size: 15px; line-height: 1.5; white-space: pre-line;">${h.message}</p>`,
+        h.actionUrl,
+        h.actionText,
+        h.logoUrl,
+        false,
+        h.companyName,
+      ),
+    });
+  }
+
   private getBaseTemplate(content: string, btnUrl?: string, btnText?: string, customLogoUrl?: string, isPayslip?: boolean, companyName?: string) {
     // Determine the frontend base URL dynamically from CORS_ORIGINS or fallback to localhost
     const baseUrl = process.env.CORS_ORIGINS?.split(',')[0] || 'http://localhost:3001';

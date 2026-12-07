@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Database, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Database, Download, FileUp, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import Topbar from '@/components/layout/Topbar';
 import NoPermission from '@/components/ui/NoPermission';
 import api from '@/lib/api';
@@ -22,6 +22,7 @@ export default function QuestionBanksPage() {
   const qc = useQueryClient();
   const [edit, setEdit] = useState<{ bank?: Bank } | null>(null);
   const [questionsFor, setQuestionsFor] = useState<any>(null);
+  const [importFor, setImportFor] = useState<Bank | null>(null);
 
   const banks = useQuery({
     queryKey: ['learning', 'banks'],
@@ -86,6 +87,7 @@ export default function QuestionBanksPage() {
                 {access.manage && (
                   <>
                     <button className={btnGhost} disabled={open.isPending} onClick={() => open.mutate(b.id)}>Questions</button>
+                    <button className={btnGhost} onClick={() => setImportFor(b)}><FileUp className="w-4 h-4" /> Import</button>
                     <button className="p-1.5 text-gray-400 hover:text-gray-700" aria-label={`Rename ${b.name}`} onClick={() => setEdit({ bank: b })}><Pencil className="w-4 h-4" /></button>
                     <button className="p-1.5 text-red-400 hover:text-red-600" aria-label={`Delete ${b.name}`}
                       onClick={() => confirm(`Delete question bank "${b.name}" and its ${b.questionCount} questions?`) && del.mutate(b.id)}>
@@ -98,6 +100,7 @@ export default function QuestionBanksPage() {
           </div>
         )}
       </div>
+      {importFor && <ImportModal bank={importFor} onClose={() => setImportFor(null)} onSaved={refresh} />}
       {edit && <BankModal bank={edit.bank} onClose={() => setEdit(null)} onSaved={refresh} />}
       {questionsFor && (
         <QuestionEditor
@@ -139,6 +142,110 @@ function BankModal({ bank, onClose, onSaved }: { bank?: Bank; onClose: () => voi
           <label className={labelCls} htmlFor="bank-desc">Description (optional)</label>
           <textarea id="bank-desc" rows={2} className={inputCls} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
         </div>
+      </div>
+    </Modal>
+  );
+}
+
+const TEMPLATE = [
+  'type,question,option a,option b,option c,option d,correct,points,explanation',
+  'single,What colour is the fire exit sign?,Red,Green,Blue,,B,1,Green means the way out',
+  'multi,Which extinguishers are safe on electrical fires?,Water,CO2,Dry powder,Foam,B;C,2,',
+  'true/false,You should use the lift during a fire,,,,,false,1,',
+  'short,What is the national emergency number?,,,,,112,1,',
+].join('\r\n');
+
+const TYPE_LABEL: Record<string, string> = { MCQ_SINGLE: 'Single choice', MCQ_MULTI: 'Multiple choice', TRUE_FALSE: 'True / false', SHORT: 'Short answer' };
+
+type ImportResult = {
+  valid: number; existing: number; total: number; replace: boolean; saved: boolean;
+  errors: string[]; errorCount: number;
+  preview: { row: number; type: string; text: string; options: { id: string; text: string }[]; correct: string[]; points: number }[];
+};
+
+function ImportModal({ bank, onClose, onSaved }: { bank: Bank; onClose: () => void; onSaved: () => void }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [replace, setReplace] = useState(false);
+  const [check, setCheck] = useState<ImportResult | null>(null);
+  const send = async (dryRun: boolean) => {
+    const fd = new FormData();
+    fd.append('file', file!);
+    fd.append('replace', String(replace));
+    fd.append('dryRun', String(dryRun));
+    return unwrap(await api.post(`/learning/admin/question-banks/${bank.id}/import`, fd)) as ImportResult;
+  };
+  const dry = useMutation({ mutationFn: () => send(true), onSuccess: setCheck, onError: (e) => toast.error(errMsg(e)) });
+  const save = useMutation({
+    mutationFn: () => send(false),
+    onSuccess: (r) => { toast.success(`${r.valid} question${r.valid === 1 ? '' : 's'} imported`); onSaved(); onClose(); },
+    onError: (e) => toast.error(errMsg(e)),
+  });
+  const template = () => {
+    const url = URL.createObjectURL(new Blob([TEMPLATE], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'question-bank-template.csv'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const reset = () => setCheck(null);
+  const ok = check && check.errorCount === 0 && check.valid > 0;
+
+  return (
+    <Modal title={`Import questions into “${bank.name}”`} onClose={onClose} footer={<>
+      <button className={btnGhost} onClick={onClose}>Cancel</button>
+      {ok ? (
+        <button className={btnPrimary} disabled={save.isPending} onClick={() => save.mutate()}>
+          {save.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {replace ? 'Replace with' : 'Add'} {check!.valid} question{check!.valid === 1 ? '' : 's'}
+        </button>
+      ) : (
+        <button className={btnPrimary} disabled={!file || dry.isPending} onClick={() => dry.mutate()}>
+          {dry.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Check file
+        </button>
+      )}
+    </>}>
+      <div className="space-y-4 text-sm">
+        <div className="rounded-md bg-gray-50 p-3 text-gray-600 space-y-1">
+          <p>Upload a <b>.csv</b> or <b>.xlsx</b> file, one question per row (max 500). Columns: <i>type</i> (single, multi, true/false, short), <i>question</i>, <i>option a</i> to <i>option f</i>, <i>correct</i>, <i>points</i>, <i>explanation</i>.</p>
+          <p><i>correct</i> is the option letter (B, or A;C for multi), true/false, or for short answers the accepted answers separated by |.</p>
+          <button type="button" className="inline-flex items-center gap-1 text-brand-600 font-medium hover:underline" onClick={template}><Download className="w-4 h-4" /> Download template</button>
+        </div>
+        <div>
+          <label className={labelCls} htmlFor="import-file">File</label>
+          <input id="import-file" type="file" accept=".csv,.xlsx,.xls,text/csv" className="block w-full text-sm"
+            onChange={(e) => { setFile(e.target.files?.[0] ?? null); reset(); }} />
+        </div>
+        <fieldset className="space-y-1">
+          <legend className={labelCls}>What to do with the {bank.questionCount} question{bank.questionCount === 1 ? '' : 's'} already in the bank</legend>
+          <label className="flex items-center gap-2"><input type="radio" name="mode" checked={!replace} onChange={() => { setReplace(false); reset(); }} /> Keep them and add the new ones</label>
+          <label className="flex items-center gap-2"><input type="radio" name="mode" checked={replace} onChange={() => { setReplace(true); reset(); }} /> Replace them with the file</label>
+        </fieldset>
+        {check && (
+          check.errorCount > 0 ? (
+            <div className="rounded-md border border-red-200 bg-red-50 p-3">
+              <p className="font-medium text-red-700">Nothing can be imported yet: fix {check.errorCount} problem{check.errorCount === 1 ? '' : 's'} and choose the file again.</p>
+              <ul className="mt-2 list-disc pl-5 text-red-700 max-h-40 overflow-y-auto">
+                {check.errors.map((e) => <li key={e}>{e}</li>)}
+              </ul>
+              {check.errorCount > check.errors.length && <p className="text-xs text-red-600 mt-1">…and {check.errorCount - check.errors.length} more</p>}
+            </div>
+          ) : (
+            <div className="rounded-md border border-green-200 bg-green-50 p-3">
+              <p className="font-medium text-green-800">
+                {check.valid} question{check.valid === 1 ? '' : 's'} ready. The bank will have {check.total} question{check.total === 1 ? '' : 's'}.
+              </p>
+              <ul className="mt-2 space-y-1.5">
+                {check.preview.map((q) => (
+                  <li key={q.row} className="text-gray-700">
+                    <span className="text-xs text-gray-400">Row {q.row} · {TYPE_LABEL[q.type] ?? q.type} · {q.points} pt</span><br />
+                    {q.text} <span className="text-green-700">→ {q.type === 'MCQ_SINGLE' || q.type === 'MCQ_MULTI'
+                      ? q.correct.map((c) => q.options.find((o) => o.id === c)?.text ?? c).join(', ')
+                      : q.correct.join(' / ')}</span>
+                  </li>
+                ))}
+              </ul>
+              {check.valid > check.preview.length && <p className="text-xs text-gray-500 mt-1">…and {check.valid - check.preview.length} more</p>}
+            </div>
+          )
+        )}
       </div>
     </Modal>
   );

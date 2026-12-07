@@ -50,6 +50,12 @@ api.interceptors.response.use(
       clearSession();
       if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) window.location.href = '/login';
     }
+    // The API refuses everything while a temporary password is still in use (it is changed in the HR portal).
+    const msg = (error.response?.data as any)?.message;
+    if (error.response?.status === 403 && typeof msg === 'string' && msg.startsWith('Change your temporary password')) {
+      clearSession();
+      if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) window.location.href = '/login?reason=password';
+    }
     return Promise.reject(error);
   },
 );

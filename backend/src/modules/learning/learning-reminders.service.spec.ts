@@ -47,8 +47,9 @@ describe('nextReminder', () => {
 });
 
 /** In-memory Prisma: findMany returns rows, updateMany applies the claim only if the row still matches. */
-function setup(rows: any[]) {
+function setup(rows: any[], emailOn = false) {
   const sent: any[] = [];
+  const mails: any[] = [];
   const matches = (row: any, where: any) =>
     Object.entries(where).every(([k, v]: [string, any]) => {
       if (k === 'status') return v.in.includes(row.status);
@@ -68,12 +69,17 @@ function setup(rows: any[]) {
     },
   };
   const notifications: any = { createNotification: async (n: any) => { sent.push(n); return n; } };
-  return { service: new LearningRemindersService(prisma, notifications), sent, rows };
+  const email: any = { enabled: emailOn, sendLearningEmail: async (m: any) => { mails.push(m); } };
+  return { service: new LearningRemindersService(prisma, notifications, email), sent, rows, mails };
 }
 
 const row = (over: any = {}) => ({
   id: 'en1', orgId: 'o1', mandatory: true, progressPct: 40, course: { title: 'Safety' },
-  employee: { firstName: 'Ana', lastName: 'G', userId: 'u-emp', reportsTo: { userId: 'u-mgr' } },
+  org: { name: 'Acme', logoUrl: null },
+  employee: {
+    firstName: 'Ana', lastName: 'G', userId: 'u-emp', user: { email: 'ana@acme.test' },
+    reportsTo: { userId: 'u-mgr', firstName: 'Mo', user: { email: 'mo@acme.test' } },
+  },
   ...state(), ...over,
 });
 
@@ -116,5 +122,22 @@ describe('LearningRemindersService.run', () => {
     };
     expect(await service.run(NOW)).toEqual({ sent: 0 });
     expect(sent).toHaveLength(0);
+  });
+
+  it('sends no email while emails are off', async () => {
+    const { service, mails, sent } = setup([row({ dueAt: at(2) })]);
+    await service.run(NOW);
+    expect(sent).toHaveLength(1);
+    expect(mails).toHaveLength(0);
+  });
+
+  it('emails the learner and the manager when emails are on', async () => {
+    const { service, mails } = setup([row({ dueAt: at(-1) })], true);
+    await service.run(NOW);
+    expect(mails.map((m) => [m.to, m.subject])).toEqual([
+      ['ana@acme.test', 'Course overdue'],
+      ['mo@acme.test', 'Team member overdue on a course'],
+    ]);
+    expect(mails[0]).toMatchObject({ name: 'Ana', companyName: 'Acme', actionText: 'Open WEFIK Learning' });
   });
 });

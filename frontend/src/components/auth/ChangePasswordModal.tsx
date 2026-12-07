@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth';
 import { Lock, CheckCircle } from 'lucide-react';
 import ChangePasswordForm from './ChangePasswordForm';
@@ -11,6 +12,7 @@ import ChangePasswordForm from './ChangePasswordForm';
 export default function ChangePasswordModal() {
   const { user, refreshUser, logout } = useAuth();
   const [done, setDone] = useState(false);
+  const qc = useQueryClient();
 
   if (!user?.mustChangePass) return null;
 
@@ -36,7 +38,11 @@ export default function ChangePasswordModal() {
               <ChangePasswordForm
                 currentLabel="Temporary Password"
                 submitLabel="Set New Password"
-                onDone={() => { setDone(true); setTimeout(() => refreshUser?.(), 1200); }}
+                onDone={() => {
+                  setDone(true);
+                  // The API refused every other call until now: reload what the page asked for.
+                  setTimeout(async () => { await refreshUser?.(); qc.invalidateQueries(); }, 1200);
+                }}
               />
               <button type="button" onClick={() => logout()}
                 className="w-full text-center text-xs text-gray-500 hover:text-gray-700 mt-3">

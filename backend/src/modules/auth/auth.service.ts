@@ -1,4 +1,5 @@
 import { assertPasswordPolicy } from '../../common/security/password-policy';
+import { findUserByEmail, isEmailTaken, normalizeEmail } from '../../common/security/user-email';
 import {
   Injectable, UnauthorizedException, BadRequestException,
   ConflictException, ForbiddenException, NotFoundException, Inject, forwardRef,
@@ -62,8 +63,7 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({
-      where: { email: dto.email },
+    const user: any = await findUserByEmail(this.prisma, dto.email, {
       include: { employee: { select: { id: true, firstName: true, lastName: true, employeeCode: true, profilePhoto: true, department: { select: { id: true, name: true } } } } },
     });
 
@@ -208,14 +208,37 @@ export class AuthService {
   async createSuperAdmin(email: string, password: string) {
     const anyAdmin = await this.prisma.user.findFirst({ where: { role: Role.SUPER_ADMIN }, select: { id: true } });
     if (anyAdmin) throw new ForbiddenException('Setup is already complete');
-    const exists = await this.prisma.user.findUnique({ where: { email } });
-    if (exists) throw new ConflictException('User already exists');
+    email = normalizeEmail(email);
+    if (await isEmailTaken(this.prisma, email)) throw new ConflictException('User already exists');
 
     const hash = await bcrypt.hash(password, 12);
     const user = await this.prisma.user.create({
       data: { email, passwordHash: hash, role: Role.SUPER_ADMIN },
     });
     return { id: user.id, email: user.email, role: user.role };
+  }
+
+  /**
+   * Change your own sign-in email. Only for logins without an employee record (Super Admin, and
+   * org admins created without one): an employee's work email is managed by HR on the profile.
+   * Needs the current password; every other session is signed out and this one gets new tokens.
+   */
+  async changeEmail(userId: string, currentPassword: string, newEmail: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, include: { employee: { select: { id: true } } } });
+    if (!user) throw new UnauthorizedException('User not found');
+    if (user.employee) throw new ForbiddenException('Your work email is managed by HR. Ask them to change it on your profile.');
+    if (!(await bcrypt.compare(currentPassword, user.passwordHash))) throw new UnauthorizedException('Current password is incorrect');
+    const email = normalizeEmail(newEmail);
+    if (email === normalizeEmail(user.email)) throw new BadRequestException('This is already your sign-in email');
+    if (await isEmailTaken(this.prisma, email, user.id)) throw new ConflictException('Another account already uses this email');
+
+    await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id: user.id }, data: { email } }),
+      this.prisma.refreshToken.deleteMany({ where: { userId: user.id } }),
+      this.prisma.passwordResetToken.deleteMany({ where: { email: user.email } }),
+    ]);
+    const tokens = await this.generateTokens(user.id, email, await this.getEffectiveRole(user), user.orgId);
+    return { email, ...tokens };
   }
 
   async changePassword(userId: string, currentPassword: string, newPassword: string) {
@@ -242,8 +265,8 @@ export class AuthService {
    */
   async createOrgAdmin(orgId: string, email: string, password: string, opts: { db?: any; mustChangePass?: boolean } = {}) {
     const db = opts.db ?? this.prisma;
-    const exists = await db.user.findUnique({ where: { email } });
-    if (exists) throw new ConflictException('User with this email already exists');
+    email = normalizeEmail(email);
+    if (await isEmailTaken(db, email)) throw new ConflictException('User with this email already exists');
     assertPasswordPolicy(password);
     const hash = await bcrypt.hash(password, 12);
     return db.user.create({
@@ -253,8 +276,8 @@ export class AuthService {
 
   /** Accounts made by HR get a password someone else chose, so it must be changed at first sign-in. */
   async createUser(orgId: string, email: string, password: string, role: Role = Role.EMPLOYEE, mustChangePass = true) {
-    const exists = await this.prisma.user.findUnique({ where: { email } });
-    if (exists) throw new ConflictException('User with this email already exists');
+    email = normalizeEmail(email);
+    if (await isEmailTaken(this.prisma, email)) throw new ConflictException('User with this email already exists');
     assertPasswordPolicy(password);
     const hash = await bcrypt.hash(password, 12);
     return this.prisma.user.create({
@@ -303,30 +326,31 @@ export class AuthService {
 
     // Reject if the email provided is a personal email address of an employee
     const employeeWithPersonalEmail = await this.prisma.employee.findFirst({
-      where: { personalEmail: normalizedEmail },
+      where: { personalEmail: { equals: normalizedEmail, mode: 'insensitive' } },
     });
 
     // Same answer whether or not the address exists (no account enumeration).
     const generic = { message: 'If this work email has an active account, reset instructions have been sent to it.' };
     if (employeeWithPersonalEmail) return generic;
 
-    const user = await this.prisma.user.findUnique({
-      where: { email: normalizedEmail },
+    const user: any = await findUserByEmail(this.prisma, normalizedEmail, {
       include: { employee: { select: { firstName: true } } },
     });
 
     if (!user || !user.active || !(await this.employeeMaySignIn(user.id))) return generic;
+    // The reset token is tied to the address exactly as stored on the login.
+    const storedEmail: string = user.email;
 
     const token = crypto.randomBytes(32).toString('hex');
     const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
 
     await this.prisma.passwordResetToken.deleteMany({
-      where: { email: normalizedEmail },
+      where: { email: storedEmail },
     }).catch(() => {});
 
     await this.prisma.passwordResetToken.create({
       data: {
-        email: normalizedEmail,
+        email: storedEmail,
         token,
         expiresAt,
       },
@@ -336,7 +360,7 @@ export class AuthService {
     const resetUrl = `${frontendUrl}/reset-password?token=${token}`;
 
     await this.emailService.sendPasswordResetEmail({
-      to: normalizedEmail,
+      to: storedEmail,
       resetUrl,
       employeeName: user.employee?.firstName,
     });

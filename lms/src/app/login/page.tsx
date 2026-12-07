@@ -6,6 +6,8 @@ import axios from 'axios';
 import { errMsg, hasSession, saveSession, unwrap } from '@/lib/api';
 import { btnPrimary, card, input } from '@/components/ui';
 
+const TEMP_PASSWORD_MSG = 'You signed in with a temporary password. Set your own password in the HR portal first, then sign in here.';
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -16,6 +18,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (hasSession()) router.replace('/');
+    else if (new URLSearchParams(window.location.search).get('reason') === 'password') setError(TEMP_PASSWORD_MSG);
   }, [router]);
 
   const submit = async (e: React.FormEvent) => {
@@ -25,7 +28,14 @@ export default function LoginPage() {
     try {
       // Same account as the HR portal (shared API).
       const res = await axios.post('/api/v1/auth/login', { email: email.trim(), password });
-      saveSession(unwrap(res));
+      const data: any = unwrap(res);
+      if (data?.user?.mustChangePass) {
+        // A temporary password is replaced in the HR portal; the API refuses everything else until then.
+        axios.post('/api/v1/auth/logout', { refreshToken: data.refreshToken }, { headers: { Authorization: `Bearer ${data.accessToken}` } }).catch(() => {});
+        setError(TEMP_PASSWORD_MSG);
+        return;
+      }
+      saveSession(data);
       router.replace('/');
     } catch (err) {
       setError(errMsg(err, 'Sign-in failed'));
@@ -51,7 +61,14 @@ export default function LoginPage() {
             {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
-        {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
+        {error && (
+          <p className="text-sm text-red-600 mt-3" role="alert">
+            {error}
+            {error === TEMP_PASSWORD_MSG && process.env.NEXT_PUBLIC_HR_URL && (
+              <> <a className="underline font-semibold" href={process.env.NEXT_PUBLIC_HR_URL}>Open the HR portal</a></>
+            )}
+          </p>
+        )}
         <button className={`${btnPrimary} w-full mt-5`} disabled={busy}>
           {busy && <Loader2 className="w-4 h-4 animate-spin" />} Sign in
         </button>

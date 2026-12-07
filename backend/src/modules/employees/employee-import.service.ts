@@ -1,3 +1,5 @@
+import { employeeCodePrefix } from '../../common/employee-code';
+import { findUserByEmail } from '../../common/security/user-email';
 import { generateTempPassword } from '../../common/security/temp-password';
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { LearningSyncService } from '../learning/learning-sync.service';
@@ -216,6 +218,7 @@ export class EmployeeImportService {
 
     // Build counts per year for sequence generation
     const countsByYear: Record<number, number> = {};
+    const codePrefix = employeeCodePrefix((await this.prisma.organization.findUnique({ where: { id: orgId }, select: { settings: true } }))?.settings);
     for (const e of employees) {
       if (e.joiningDate) {
         const y = new Date(e.joiningDate).getFullYear();
@@ -402,7 +405,7 @@ export class EmployeeImportService {
           do {
             count++;
             const seq = String(count).padStart(3, '0');
-            employeeCode = `IB_${typeCode}${loc}${m}${y}${seq}`;
+            employeeCode = `${codePrefix}${typeCode}${loc}${m}${y}${seq}`;
           } while (codeSet.has(employeeCode));
           countsByYear[y] = count;
         }
@@ -486,7 +489,7 @@ export class EmployeeImportService {
 
         if (!options.dryRun) {
           let userId: string | undefined = undefined;
-          const existingUser = await this.prisma.user.findUnique({ where: { email } });
+          const existingUser: any = await findUserByEmail(this.prisma, email);
           if (existingUser) {
             // Never attach another organization's login to this org's employee.
             if (existingUser.orgId !== orgId) throw new Error('This work email is already used by a login in another organization');

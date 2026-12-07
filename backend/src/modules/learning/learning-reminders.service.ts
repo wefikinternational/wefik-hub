@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, Logger, NotFoundException } from '@nes
 import { Cron } from '@nestjs/schedule';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { EmailService } from '../email/email.service';
 
 const DAY = 86_400_000;
 
@@ -63,11 +64,19 @@ type Candidate = ReminderState & {
   mandatory: boolean;
   progressPct: number;
   course: { title: string };
-  employee: { firstName: string; lastName: string | null; userId: string | null; reportsTo: { userId: string | null } | null };
+  org: { name: string; logoUrl: string | null };
+  employee: {
+    firstName: string; lastName: string | null; userId: string | null; user: { email: string } | null;
+    reportsTo: { userId: string | null; firstName: string; user: { email: string } | null } | null;
+  };
 };
 
+const lmsUrl = () => (process.env.LMS_URL || 'http://localhost:3002').replace(/\/$/, '');
+const hrUrl = () => (process.env.FRONTEND_URL || 'http://localhost:3001').replace(/\/$/, '');
+
 /**
- * Due-soon and overdue reminders for course enrollments (in-app notifications).
+ * Due-soon and overdue reminders for course enrollments: in-app notifications, plus the same
+ * text by email when emails are on (EmailService.enabled).
  * Runs daily: from the in-process timer, or from cron-job.org via POST /jobs/learning-reminders
  * when CRON_MODE=http. Safe to run more than once a day: each reminder is claimed with a
  * conditional update before it is sent, so two runs never send the same one.
@@ -79,7 +88,16 @@ export class LearningRemindersService {
   constructor(
     private prisma: PrismaService,
     private notifications: NotificationsService,
+    private email: EmailService,
   ) {}
+
+  /** Email copy of a reminder; only when mail really goes out. Never throws. */
+  private async mail(to: string | undefined | null, name: string, subject: string, message: string, link: { url: string; text: string }, org?: { name: string; logoUrl: string | null }) {
+    if (!to || !this.email.enabled) return;
+    await this.email
+      .sendLearningEmail({ to, name, subject, message, actionUrl: link.url, actionText: link.text, companyName: org?.name, logoUrl: org?.logoUrl ?? undefined })
+      .catch((err) => this.logger.warn(`Reminder email failed: ${err?.message ?? err}`));
+  }
 
   @Cron('0 9 * * *') // 09:00 server time; only when the in-process scheduler is on
   async scheduled() {
@@ -105,7 +123,13 @@ export class LearningRemindersService {
           id: true, orgId: true, status: true, dueAt: true, mandatory: true, progressPct: true,
           reminderDueAt: true, dueSoonRemindedAt: true, overdueReminders: true, lastOverdueRemindAt: true,
           course: { select: { title: true } },
-          employee: { select: { firstName: true, lastName: true, userId: true, reportsTo: { select: { userId: true } } } },
+          org: { select: { name: true, logoUrl: true } },
+          employee: {
+            select: {
+              firstName: true, lastName: true, userId: true, user: { select: { email: true } },
+              reportsTo: { select: { userId: true, firstName: true, user: { select: { email: true } } } },
+            },
+          },
         },
       });
       for (const e of batch) {
@@ -129,7 +153,8 @@ export class LearningRemindersService {
       select: {
         status: true, dueAt: true, orgId: true, progressPct: true,
         course: { select: { title: true } },
-        employee: { select: { userId: true, status: true } },
+        org: { select: { name: true, logoUrl: true } },
+        employee: { select: { userId: true, status: true, firstName: true, user: { select: { email: true } } } },
       },
     });
     if (!e) throw new NotFoundException('Enrollment not found');
@@ -139,15 +164,17 @@ export class LearningRemindersService {
     }
     const now = new Date();
     const due = e.dueAt ? (e.dueAt <= now ? ` It was due on ${fmtDate(e.dueAt)}.` : ` It is due on ${fmtDate(e.dueAt)}.`) : '';
+    const message = `Please continue "${e.course.title}" (${e.progressPct}% done).${due}`;
     await this.notifications.createNotification({
       orgId: e.orgId,
       recipientId: e.employee.userId,
       title: 'Reminder: finish your course',
-      message: `Please continue "${e.course.title}" (${e.progressPct}% done).${due}`,
+      message,
       type: 'LEARNING',
       link: '/learning/open',
     });
-    return { sent: true };
+    await this.mail(e.employee.user?.email, e.employee.firstName, 'Reminder: finish your course', message, { url: lmsUrl(), text: 'Open WEFIK Learning' }, e.org);
+    return { sent: true, emailed: this.email.enabled && !!e.employee.user?.email };
   }
 
   /** Records the reminder only if nobody else has (another run, another server). */
@@ -185,19 +212,27 @@ export class LearningRemindersService {
         .createNotification({ orgId: e.orgId, recipientId, title: t, message, type: 'LEARNING', link })
         .catch((err) => this.logger.warn(`Reminder notification failed for enrollment ${e.id}: ${err?.message ?? err}`));
 
+    const learner = (t: string, message: string) =>
+      Promise.all([
+        notify(e.employee.userId!, t, message, '/learning/open'),
+        this.mail(e.employee.user?.email, e.employee.firstName, t, message, { url: lmsUrl(), text: 'Open WEFIK Learning' }, e.org),
+      ]);
+
     if (kind === 'DUE_SOON') {
       const d = daysUntil(e.dueAt!, now);
       const when = d <= 1 ? 'tomorrow' : `in ${d} days`;
-      await notify(e.employee.userId!, 'Course due soon', `"${title}" is due ${when} (${due}). You are ${e.progressPct}% done.`, '/learning/open');
+      await learner('Course due soon', `"${title}" is due ${when} (${due}). You are ${e.progressPct}% done.`);
       return;
     }
-    await notify(e.employee.userId!, 'Course overdue', `"${title}" was due on ${due} and is not finished yet (${e.progressPct}% done). Please complete it soon.`, '/learning/open');
+    await learner('Course overdue', `"${title}" was due on ${due} and is not finished yet (${e.progressPct}% done). Please complete it soon.`);
     // The manager hears about it once per due date: on the first overdue reminder of a required course.
     const firstOverdue = !e.reminderDueAt || e.reminderDueAt.getTime() !== e.dueAt!.getTime() || e.overdueReminders === 0;
     const managerId = e.employee.reportsTo?.userId;
     if (firstOverdue && e.mandatory && managerId && managerId !== e.employee.userId) {
       const name = `${e.employee.firstName} ${e.employee.lastName ?? ''}`.trim();
-      await notify(managerId, 'Team member overdue on a course', `${name} has not finished the required course "${title}" (due ${due}, ${e.progressPct}% done).`);
+      const message = `${name} has not finished the required course "${title}" (due ${due}, ${e.progressPct}% done).`;
+      await notify(managerId, 'Team member overdue on a course', message);
+      await this.mail(e.employee.reportsTo?.user?.email, e.employee.reportsTo!.firstName, 'Team member overdue on a course', message, { url: `${hrUrl()}/dashboard`, text: 'Open WefikHR' }, e.org);
     }
   }
 }

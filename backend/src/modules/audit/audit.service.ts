@@ -34,7 +34,7 @@ export type AuditEntity =
   | 'Organization' | 'User' | 'Shift'
   | 'PfSettings' | 'CompanyProfile'
   | 'Course' | 'LearningPath' | 'AssignmentRule' | 'Enrollment' | 'Quiz' | 'LessonProgress'
-  | 'AssignmentSubmission' | 'QuestionBank';
+  | 'AssignmentSubmission' | 'QuestionBank' | 'Certificate';
 
 /** Strip sensitive fields before storing */
 const SENSITIVE_FIELDS = ['password', 'passwordHash', 'token', 'refreshToken', 'secret'];

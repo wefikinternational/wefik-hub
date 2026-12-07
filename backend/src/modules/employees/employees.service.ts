@@ -1,3 +1,5 @@
+import { employeeCodePrefix } from '../../common/employee-code';
+import { findUserByEmail, isEmailTaken, normalizeEmail } from '../../common/security/user-email';
 import { generateTempPassword } from '../../common/security/temp-password';
 import { Injectable, Inject, NotFoundException, ForbiddenException, ConflictException, BadRequestException } from '@nestjs/common';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
@@ -57,11 +59,13 @@ export class EmployeesService {
             }
         });
 
+        const org = await this.prisma.organization.findUnique({ where: { id: orgId }, select: { settings: true } });
+        const prefix = employeeCodePrefix(org?.settings);
         let code = '';
         while (true) {
             count++;
             const seq = String(count).padStart(3, '0');
-            code = `IB_${typeCode}${loc}${month}${year}${seq}`;
+            code = `${prefix}${typeCode}${loc}${month}${year}${seq}`;
             const exists = await this.prisma.employee.findUnique({
                 where: { orgId_employeeCode: { orgId, employeeCode: code } },
             });
@@ -101,7 +105,7 @@ export class EmployeesService {
             if (!dto.password) {
                 dto.password = generateTempPassword();
             }
-            const existingUser = await this.prisma.user.findUnique({ where: { email: dto.email } });
+            const existingUser: any = await findUserByEmail(this.prisma, dto.email);
             if (existingUser) {
                 if (existingUser.orgId !== orgId) {
                     throw new ConflictException('User with this work email already exists in another organization');
@@ -503,19 +507,18 @@ export class EmployeesService {
 
         if (dto.email && dto.email !== emp.email) {
             const existingEmail = await this.prisma.employee.findFirst({
-                where: { orgId, email: dto.email.trim(), id: { not: id } },
+                where: { orgId, email: { equals: dto.email.trim(), mode: 'insensitive' }, id: { not: id } },
             });
             if (existingEmail) throw new ConflictException('Employee with this work email already exists');
 
             if (emp.userId) {
-                const existingUser = await this.prisma.user.findFirst({
-                    where: { email: dto.email.trim(), id: { not: emp.userId } },
-                });
-                if (existingUser) throw new ConflictException('User account with this work email already exists');
+                if (await isEmailTaken(this.prisma, dto.email, emp.userId)) {
+                    throw new ConflictException('User account with this work email already exists');
+                }
 
                 await this.prisma.user.update({
                     where: { id: emp.userId },
-                    data: { email: dto.email.trim() },
+                    data: { email: normalizeEmail(dto.email) },
                 });
             }
         }

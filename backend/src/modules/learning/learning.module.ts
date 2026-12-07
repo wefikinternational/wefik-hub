@@ -1,3 +1,4 @@
+import { LearningActivityService } from './learning-activity.service';
 import { LearningCertificatesService } from './learning-certificates.service';
 import { LearningRemindersService } from './learning-reminders.service';
 import { CertificateVerifyController } from './certificate-verify.controller';
@@ -15,7 +16,7 @@ import { NoApiKeyGuard } from './no-api-key.guard';
 @Module({
   imports: [PrismaModule, NotificationsModule],
   controllers: [LearningAdminController, LearnerController, CertificateVerifyController],
-  providers: [LearningAdminService, LearnerService, LearningProgressService, LearningSyncService, LearningCertificatesService, LearningRemindersService, NoApiKeyGuard],
+  providers: [LearningAdminService, LearnerService, LearningProgressService, LearningSyncService, LearningCertificatesService, LearningRemindersService, LearningActivityService, NoApiKeyGuard],
   // EmployeesModule calls LearningSyncService on create / job change / exit.
   // JobsModule runs the daily reminders.
   exports: [LearningSyncService, LearningRemindersService],

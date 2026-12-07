@@ -82,6 +82,7 @@ export class LearnerController {
   async myCertificatePdf(@CurrentUser() u: any, @Param('id', Id()) id: string, @Res() res: Response) {
     const l = await this.svc.learner(u);
     const c = await this.certificates.mustGet(l.orgId, id, l.employeeId);
+    this.certificates.assertNotRevoked(c);
     sendPdf(res, await this.certificates.renderPdf(c), this.certificates.fileName(c));
   }
 

@@ -9,7 +9,7 @@ import { fmtDate } from '@/lib/format';
 import VerifyFrame from '../VerifyFrame';
 import VerifyForm from '../VerifyForm';
 
-type Result = { valid: boolean; code?: string; employeeName?: string; courseTitle?: string; orgName?: string; completedAt?: string; issuedAt?: string };
+type Result = { valid: boolean; revoked?: boolean; revokedAt?: string; code?: string; employeeName?: string; courseTitle?: string; orgName?: string; completedAt?: string; issuedAt?: string };
 
 export default function VerifyResultPage() {
   const { code } = useParams<{ code: string }>();
@@ -38,6 +38,13 @@ export default function VerifyResultPage() {
               <dt className="text-slate-500">Completed on</dt><dd className="text-slate-900">{fmtDate(q.data.completedAt)}</dd>
               <dt className="text-slate-500">Certificate ID</dt><dd className="font-mono text-slate-900">{q.data.code}</dd>
             </dl>
+          </>
+        ) : q.data?.revoked ? (
+          <>
+            <div className="flex items-center gap-2 text-red-600"><XCircle className="w-6 h-6" /><h1 className="text-xl font-bold">Certificate revoked</h1></div>
+            <p className="text-sm text-slate-600 mt-2">
+              Certificate <span className="font-mono">{q.data.code}</span> was revoked by the issuing company on {fmtDate(q.data.revokedAt)} and is no longer valid.
+            </p>
           </>
         ) : (
           <>

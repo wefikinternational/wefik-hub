@@ -1,3 +1,5 @@
+import { cleanEmployeeCodePrefix, employeeCodePrefix } from '../../common/employee-code';
+import { isEmailTaken } from '../../common/security/user-email';
 import { getPlan, getPlanStatus, PLANS, isWithinLimit } from '../../common/plans/plans.config';
 import { EmailService } from '../email/email.service';
 import { RbacService } from '../rbac/rbac.service';
@@ -30,7 +32,7 @@ export class OrganizationsService {
     if (existing) throw new ConflictException('Organization slug already taken');
 
     // Check the admin account before creating anything, so a clash cannot leave an org without an admin.
-    const emailTaken = await this.prisma.user.findUnique({ where: { email: dto.adminEmail } });
+    const emailTaken = await isEmailTaken(this.prisma, dto.adminEmail);
     if (emailTaken) throw new ConflictException('User with this email already exists');
 
     // Organization + admin together: both are created or neither is.
@@ -134,6 +136,7 @@ export class OrganizationsService {
     const org = await this.findOne(orgId);
     const current = (org.settings as Record<string, any>) || {};
     const merged = { ...current, ...settings };
+    if ('employeeCodePrefix' in (settings ?? {})) merged.employeeCodePrefix = cleanEmployeeCodePrefix(settings.employeeCodePrefix);
     return this.prisma.organization.update({
       where: { id: orgId },
       data: { settings: merged },
@@ -155,6 +158,7 @@ export class OrganizationsService {
         requireShiftForCheckIn: true,    // default: shift required for check-in
         allowSelfCheckIn: true,           // default: employees can check in
         ...settings,
+        employeeCodePrefix: employeeCodePrefix(settings),
       },
     };
   }

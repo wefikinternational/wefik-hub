@@ -53,14 +53,7 @@ bash deploy.sh
 
 ---
 
-## Demo Credentials
 
-| Role        | Email                    | Password        |
-|-------------|--------------------------|-----------------|
-| Super Admin | superadmin@wefikhr.test   | SuperAdmin@123  |
-| Org Admin   | admin@acmecorp.com       | Admin@123456    |
-| HR Manager  | hr@acmecorp.com          | HRManager@123   |
-| Employee    | rahul.v@acmecorp.com     | Employee@123    |
 
 ### Super Admin Seeder
 If you want to create or update only the Super Admin without seeding other demo data, you can run the standalone Super Admin seeder:

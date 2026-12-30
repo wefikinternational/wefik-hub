@@ -817,7 +817,7 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
                                     <Input value={form.previousCollege || ''} onChange={e => set('previousCollege', e.target.value)} className={ic} placeholder="University Name" />
                                 </Field>
                                 <Field label="Previous Company Name">
-                                    <Input value={form.previousCompanyName || ''} onChange={e => set('previousCompanyName', e.target.value)} className={ic} placeholder="Acme Corp" />
+                                    <Input value={form.previousCompanyName || ''} onChange={e => set('previousCompanyName', e.target.value)} className={ic} placeholder="Company name" />
                                 </Field>
                                 <Field label="Years of Experience">
                                     <Input type="number" step="0.1" value={form.yearsOfExperience || ''} onChange={e => set('yearsOfExperience', e.target.value)} className={ic} placeholder="2.5" />

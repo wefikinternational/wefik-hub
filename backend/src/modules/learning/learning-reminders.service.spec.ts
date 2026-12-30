@@ -75,10 +75,10 @@ function setup(rows: any[], emailOn = false) {
 
 const row = (over: any = {}) => ({
   id: 'en1', orgId: 'o1', mandatory: true, progressPct: 40, course: { title: 'Safety' },
-  org: { name: 'Acme', logoUrl: null },
+  org: { name: 'WEFIK', logoUrl: null },
   employee: {
-    firstName: 'Ana', lastName: 'G', userId: 'u-emp', user: { email: 'ana@acme.test' },
-    reportsTo: { userId: 'u-mgr', firstName: 'Mo', user: { email: 'mo@acme.test' } },
+    firstName: 'Ana', lastName: 'G', userId: 'u-emp', user: { email: 'ana@wefik.in' },
+    reportsTo: { userId: 'u-mgr', firstName: 'Mo', user: { email: 'mo@wefik.in' } },
   },
   ...state(), ...over,
 });
@@ -135,9 +135,9 @@ describe('LearningRemindersService.run', () => {
     const { service, mails } = setup([row({ dueAt: at(-1) })], true);
     await service.run(NOW);
     expect(mails.map((m) => [m.to, m.subject])).toEqual([
-      ['ana@acme.test', 'Course overdue'],
-      ['mo@acme.test', 'Team member overdue on a course'],
+      ['ana@wefik.in', 'Course overdue'],
+      ['mo@wefik.in', 'Team member overdue on a course'],
     ]);
-    expect(mails[0]).toMatchObject({ name: 'Ana', companyName: 'Acme', actionText: 'Open WEFIK Learning' });
+    expect(mails[0]).toMatchObject({ name: 'Ana', companyName: 'WEFIK', actionText: 'Open WEFIK Learning' });
   });
 });

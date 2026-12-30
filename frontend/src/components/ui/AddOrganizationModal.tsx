@@ -218,7 +218,7 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
                     <Input
                       value={form.name}
                       onChange={e => set('name', e.target.value)}
-                      placeholder="Acme Corporation"
+                      placeholder="WEFIK"
                       className={inputClass}
                     />
                   </Field>
@@ -239,7 +239,7 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
                           set('slug', val);
                         }}
                         className="flex-1 px-3.5 py-2.5 bg-transparent text-sm text-fg focus:outline-none"
-                        placeholder="acme-corporation"
+                        placeholder="wefik"
                       />
                       <div className="flex items-center justify-center pr-3.5">
                         {checkingSlug && <Loader2 className="w-4 h-4 text-brand-600 animate-spin" />}
@@ -318,7 +318,7 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
                       type="email"
                       value={form.adminEmail}
                       onChange={e => set('adminEmail', e.target.value)}
-                      placeholder="admin@acme.com"
+                      placeholder="admin@wefik.in"
                       className={`${inputClass} pl-10`}
                       autoComplete="new-email"
                     />

@@ -23,7 +23,7 @@ describe('certificate PDF', () => {
     const svc = new LearningCertificatesService({} as any, {} as any);
     const pdf = await svc.renderPdf({
       code: 'WFK-7K3M-Q9TD', employeeName: 'Rahul Verma', courseTitle: 'Onboarding Basics',
-      orgName: 'Acme Corp', completedAt: new Date('2026-12-06T10:00:00Z'),
+      orgName: 'WEFIK', completedAt: new Date('2026-12-06T10:00:00Z'),
     });
     expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
     expect(pdf.length).toBeGreaterThan(1500);
@@ -33,7 +33,7 @@ describe('certificate PDF', () => {
     const pdf = await svc.renderPdf({
       code: 'WFK-7K3M-Q9TD', employeeName: 'Venkata Satya Narayana Murthy Subrahmanyam Chakravarthy',
       courseTitle: 'Advanced Workplace Safety, Fire Drill Procedures and Emergency Evacuation Planning for Multi-Storey Office Buildings (2026 edition)',
-      orgName: 'Acme Corporation Private Limited', completedAt: new Date('2026-12-06T10:00:00Z'),
+      orgName: 'WEFIK Private Limited', completedAt: new Date('2026-12-06T10:00:00Z'),
     });
     expect((pdf.toString('latin1').match(/\/Type \/Page(?!s)/g) ?? []).length).toBe(1);
   });
@@ -46,7 +46,7 @@ describe('certificate PDF', () => {
 
 describe('certificate extras', () => {
   const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
-  const cert = { orgId: 'o1', code: 'WFK-7K3M-Q9TD', employeeName: 'Rahul Verma', courseTitle: 'Onboarding', orgName: 'Acme', completedAt: new Date('2026-12-06T10:00:00Z') };
+  const cert = { orgId: 'o1', code: 'WFK-7K3M-Q9TD', employeeName: 'Rahul Verma', courseTitle: 'Onboarding', orgName: 'WEFIK', completedAt: new Date('2026-12-06T10:00:00Z') };
 
   it('puts the company logo on the PDF and still renders without one', async () => {
     const svc = new LearningCertificatesService({} as any, {} as any);

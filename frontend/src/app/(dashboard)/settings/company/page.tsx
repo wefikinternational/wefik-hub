@@ -106,7 +106,7 @@ export default function CompanyProfilePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="col-span-1 sm:col-span-2">
               <Field label="Company Name" required>
-                <Input value={form.name} onChange={e => set('name', e.target.value)} className={ic} placeholder="Acme Corporation" />
+                <Input value={form.name} onChange={e => set('name', e.target.value)} className={ic} placeholder="WEFIK" />
               </Field>
             </div>
             <Field label="Industry">

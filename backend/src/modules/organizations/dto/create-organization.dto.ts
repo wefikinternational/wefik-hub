@@ -2,11 +2,11 @@ import { IsString, IsOptional, IsEmail, MinLength, Matches, IsIn } from 'class-v
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateOrganizationDto {
-  @ApiProperty({ example: 'Acme Corp' })
+  @ApiProperty({ example: 'WEFIK' })
   @IsString() @MinLength(2)
   name: string;
 
-  @ApiProperty({ example: 'acme-corp' })
+  @ApiProperty({ example: 'wefik' })
   @IsString()
   @Matches(/^[a-z0-9-]+$/, { message: 'Slug must be lowercase alphanumeric with hyphens' })
   slug: string;

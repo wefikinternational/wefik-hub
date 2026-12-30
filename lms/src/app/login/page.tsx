@@ -50,7 +50,16 @@ export default function LoginPage() {
       eyebrow="Sign in"
       title="Welcome back"
       subtitle="Use the same email and password as the HR portal."
-      footer={<p className="text-[13px] text-fg-muted">Forgot your password? Reset it from the HR portal.</p>}
+      footer={
+        <p className="text-[13px] text-fg-muted">
+          Forgot your password?{' '}
+          {process.env.NEXT_PUBLIC_HR_URL ? (
+            <a className="underline font-medium" href={`${process.env.NEXT_PUBLIC_HR_URL.replace(/\/$/, '')}/forgot-password`}>Get a reset link</a>
+          ) : (
+            'Reset it from the HR portal.'
+          )}
+        </p>
+      }
     >
       <form onSubmit={submit} className="space-y-5">
         <AuthField label="Work email">

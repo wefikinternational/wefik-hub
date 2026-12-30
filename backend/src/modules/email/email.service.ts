@@ -8,7 +8,9 @@ export class EmailService {
 
   constructor() {
     const host = process.env.SMTP_HOST;
-    if (!host) {
+    // Without a password nothing can be sent, so stay "off": HR then sees temporary
+    // passwords on screen instead of being told they were emailed.
+    if (!host || !process.env.SMTP_PASS) {
       this.logger.warn('SMTP not configured — emails will be logged to console only');
       return;
     }
@@ -34,7 +36,7 @@ export class EmailService {
       return;
     }
 
-    const from = process.env.SMTP_FROM ?? 'WefikHR <noreply@wefik.in>';
+    const from = process.env.SMTP_FROM ?? 'WEFIK <info@wefik.in>';
     if (!this.transporter) {
       this.logger.log(`[EMAIL] To: ${opts.to} | Subject: ${opts.subject}`);
       this.logger.debug(opts.html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim());

@@ -36,12 +36,12 @@ services:
         value: 30d
       - key: TRUST_PROXY_HOPS       # Render's load balancer
         value: "1"
-      - key: ENABLE_EMAILS          # off: HR is shown each temporary password once and hands it over.
-        value: "false"               # Set "true" (plus SMTP_PASS / SMTP_FROM) once Resend + a domain are set up.
+      - key: ENABLE_EMAILS          # Emails go out only once SMTP_PASS is also set. Until then HR is
+        value: "true"                # shown each temporary password once and hands it over.
       - key: SMTP_HOST
         value: smtp.resend.com
       - key: SMTP_PORT
-        value: "465"
+        value: "2465"                # Render's free plan blocks 25, 465 and 587; Resend also listens on 2465.
       - key: SMTP_SECURE
         value: "true"
       - key: SMTP_USER
@@ -73,10 +73,10 @@ services:
         sync: false
       - key: CLOUDINARY_URL         # cloudinary://<key>:<secret>@<cloud>
         sync: false
-      - key: SMTP_PASS              # Resend API key
+      - key: SMTP_PASS              # Resend API key (wefik.in must be a verified domain in Resend)
         sync: false
       - key: SMTP_FROM
-        sync: false
+        value: WEFIK <info@wefik.in>
       - key: API_URL
         sync: false
       - key: BACKEND_URL

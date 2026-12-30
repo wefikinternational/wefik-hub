@@ -2,31 +2,17 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
-import { ChevronDown, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import AuthShell, { AuthField } from '@/components/auth/AuthShell';
 import Input from '@/components/ui/Input';
 import { toast } from 'sonner';
 import { Button } from '@/components/common/Button';
-
-const isDev = process.env.NEXT_PUBLIC_APP_ENV === 'development';
-
-// Demo accounts from prisma/seed.ts — local development only. NEXT_PUBLIC_APP_ENV is
-// inlined at build time, so production bundles contain none of these values.
-// No Super Admin entry: that account's credentials never belong in client code.
-const DEMOS = isDev
-	? [
-		{ role: 'Org Admin', email: 'admin@acmecorp.com', pass: 'Admin@123456' },
-		{ role: 'HR Manager', email: 'hr@acmecorp.com', pass: 'HRManager@123' },
-		{ role: 'Employee', email: 'rahul.v@acmecorp.com', pass: 'Employee@123' },
-	]
-	: [];
 
 export default function LoginPage() {
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
 	const [error, setError] = useState('');
 	const [loading, setLoading] = useState(false);
-	const [showDemo, setShowDemo] = useState(false);
 	const [showPassword, setShowPassword] = useState(false);
 	const { login, isAuthenticated, loading: authLoading } = useAuth();
 	const router = useRouter();
@@ -55,28 +41,9 @@ export default function LoginPage() {
 			eyebrow="Sign in"
 			title="Welcome back"
 			subtitle="Sign in with your work email to continue."
-			footer={isDev && DEMOS.length > 0 ? (
-				<div>
-					<button onClick={() => setShowDemo(d => !d)}
-						className="w-full flex items-center justify-between eyebrow hover:text-fg transition-colors">
-						<span>Demo accounts · dev only</span>
-						<ChevronDown className={`w-3 h-3 transition-transform ${showDemo ? 'rotate-180' : ''}`} />
-					</button>
-					{showDemo && (
-						<div className="grid grid-cols-3 gap-px mt-3 bg-line border border-line">
-							{DEMOS.map(d => (
-								<button key={d.role} onClick={() => { setEmail(d.email); setPassword(d.pass); }}
-									className="text-left px-3 py-2.5 bg-surface hover:bg-surface-3 transition-colors">
-									<p className="text-[13px] text-fg leading-none">{d.role}</p>
-									<p className="text-[11px] font-mono text-fg-subtle mt-1 truncate">{d.email}</p>
-								</button>
-							))}
-						</div>
-					)}
-				</div>
-			) : (
+			footer={
 				<p className="text-[13px] text-fg-muted">No account yet? Your HR team creates it and shares your first password.</p>
-			)}
+			}
 		>
 			<form onSubmit={handleSubmit} className="space-y-5">
 				<AuthField label="Work email">

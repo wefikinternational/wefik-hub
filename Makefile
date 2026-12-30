@@ -23,7 +23,7 @@ help:
 	@echo "║                                                       ║"
 	@echo "║  OTHER:                                               ║"
 	@echo "║    make db-stop      Stop Postgres                   ║"
-	@echo "║    make seed         Re-run demo data seeder         ║"
+	@echo "║    make seed         Re-run the starter data seeder  ║"
 	@echo "║    make clean        Wipe Docker volumes             ║"
 	@echo "╚═══════════════════════════════════════════════════════╝"
 	@echo ""
@@ -71,7 +71,7 @@ setup-local:
 	@echo "🗄️  Running database migrations..."
 	cd backend && npx prisma migrate dev --name init --config prisma.config.ts
 	@echo ""
-	@echo "🌱 Seeding demo data..."
+	@echo "🌱 Adding starter data (no logins)..."
 	cd backend && npx ts-node --transpile-only -r tsconfig-paths/register prisma/seed.ts
 	@echo ""
 	@echo "📦 Installing frontend dependencies..."

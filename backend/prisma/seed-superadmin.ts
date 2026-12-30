@@ -22,8 +22,11 @@ const prisma = createPrismaClient();
 async function main() {
   console.log('🌱 Seeding Super Admin...');
 
-  const email = process.env.SUPER_ADMIN_EMAIL || 'superadmin@wefikhr.test';
-  const plainPassword = process.env.SUPER_ADMIN_PASSWORD || 'SuperAdmin@123';
+  // No built-in account or password: both must be given.
+  const email = (process.env.SUPER_ADMIN_EMAIL ?? '').trim().toLowerCase();
+  const plainPassword = process.env.SUPER_ADMIN_PASSWORD ?? '';
+  if (!email.endsWith('@wefik.in')) throw new Error('Set SUPER_ADMIN_EMAIL to a @wefik.in address in backend/.env');
+  if (plainPassword.length < 12) throw new Error('Set SUPER_ADMIN_PASSWORD (at least 12 characters) in backend/.env');
 
   // Delete any other SUPER_ADMIN accounts (including the default one)
   await prisma.user.deleteMany({

@@ -361,6 +361,13 @@ export class AuthService {
     // The reset token is tied to the address exactly as stored on the login.
     const storedEmail: string = user.email;
 
+    // One email every two minutes per account, so nobody can flood an inbox.
+    const recent = await this.prisma.passwordResetToken.findFirst({
+      where: { email: storedEmail, createdAt: { gt: new Date(Date.now() - 2 * 60 * 1000) } },
+      select: { id: true },
+    });
+    if (recent) return generic;
+
     const token = crypto.randomBytes(32).toString('hex');
     const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
 
@@ -379,7 +386,8 @@ export class AuthService {
     const frontendUrl = process.env.CORS_ORIGINS?.split(',')[0] || 'http://localhost:3001';
     const resetUrl = `${frontendUrl}/reset-password?token=${token}`;
 
-    await this.emailService.sendPasswordResetEmail({
+    // Not awaited: a slower answer would reveal that the account exists. Failures are logged by the service.
+    void this.emailService.sendPasswordResetEmail({
       to: storedEmail,
       resetUrl,
       employeeName: user.employee?.firstName,

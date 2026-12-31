@@ -54,8 +54,8 @@ export default function Calendar({ month, setMonth, open, setOpen, onEdit }: { m
 				<div className="grid grid-cols-7 gap-0.5">{days.slice(0, weeks * 7).map(d => {
 					const k = dayKey(d), its = items.get(k) ?? [], out = !isSameMonth(d, month);
 					return <button key={k} type="button" aria-pressed={pick === k} aria-label={`${format(d, 'EEEE, d MMMM')}${its.length ? `: ${its.map(i => i.title).join(', ')}` : ''}`} onClick={() => setPick(pick === k ? null : k)}
-						className={cn('flex min-h-[54px] min-w-0 flex-col items-center gap-1 rounded-2xl py-1.5 transition-colors sm:min-h-[84px] sm:items-stretch sm:p-1.5', pick === k ? 'bg-surface-4' : 'hover:bg-surface-2', out && 'opacity-40')}>
-						<span className={cn('grid h-7 min-w-7 place-items-center self-center rounded-full px-1 text-[15px]', isToday(d) ? 'bg-pick font-semibold text-on-pick' : 'text-fg')}>{d.getDate()}</span>
+						className={cn('flex min-h-[54px] min-w-0 flex-col items-center gap-1 rounded-2xl py-1.5 transition-colors sm:min-h-[84px] sm:items-stretch sm:p-1.5', pick === k ? 'bg-surface-4' : 'hover:bg-surface-2')}>
+						<span className={cn('grid h-7 min-w-7 place-items-center self-center rounded-full px-1 text-[15px]', isToday(d) ? 'bg-pick font-semibold text-on-pick' : out ? 'text-fg-muted' : 'text-fg')}>{d.getDate()}</span>
 						<span className="flex gap-1 sm:hidden">{its.slice(0, 3).map(i => <span key={i.key} className={cn('h-1.5 w-1.5 rounded-full', DOT[i.area])} />)}</span>
 						<span className="hidden space-y-0.5 sm:block">{its.slice(0, 2).map(i => <span key={i.key} className={cn('area block truncate rounded-md px-1.5 text-left text-[12px] leading-5', i.area)}>{i.title}</span>)}{its.length > 2 && <span className="block text-center text-[12px] text-fg-muted">{its.length - 2} more</span>}</span>
 					</button>;
@@ -100,19 +100,19 @@ function EventSheet({ e, onClose, onEdit }: { e: Ev; onClose: () => void; onEdit
 	);
 }
 
-export function EventForm({ start, onClose }: { start?: Ev; onClose: () => void }) {
+export function EventForm({ start, preset, hint, onSaved, onClose }: { start?: Ev; preset?: { title: string; text: string; audience: Audience }; hint?: string; onSaved?: () => void; onClose: () => void }) {
 	const qc = useQueryClient(), s = start && new Date(start.startsAt), en = start?.endsAt ? new Date(start.endsAt) : null;
-	const [f, setF] = useState({ title: start?.title ?? '', text: start?.text ?? '', place: start?.place ?? '', link: start?.link ?? '', day: s ? dayKey(s) : '', from: s ? format(s, 'HH:mm') : '', lastDay: en ? dayKey(en) : '', to: en ? format(en, 'HH:mm') : '' });
-	const [audience, setAudience] = useState<Audience>(start?.audience ?? ALL);
+	const [f, setF] = useState({ title: start?.title ?? preset?.title ?? '', text: start?.text ?? preset?.text ?? '', place: start?.place ?? '', link: start?.link ?? '', day: s ? dayKey(s) : '', from: s ? format(s, 'HH:mm') : '', lastDay: en ? dayKey(en) : '', to: en ? format(en, 'HH:mm') : '' });
+	const [audience, setAudience] = useState<Audience>(start?.audience ?? preset?.audience ?? ALL);
 	const set = (x: Partial<typeof f>) => setF(o => ({ ...o, ...x }));
 	const at = (d: string, t: string) => (d && t ? new Date(`${d}T${t}`).toISOString() : undefined);
 	const save = useMutation({
 		mutationFn: (): Promise<any> => { const b = { title: f.title, text: f.text, place: f.place, link: f.link, audience, startsAt: at(f.day, f.from), endsAt: at(f.lastDay || f.day, f.to) }; return start ? api.patch(`/hub/events/${start.id}`, b) : api.post('/hub/events', b); },
-		onSuccess: () => { toast.success(start ? 'Saved' : 'Planned. Everybody it is for gets an alert'); qc.invalidateQueries({ queryKey: ['hub-calendar'] }); onClose(); },
+		onSuccess: () => { toast.success(start ? 'Saved' : 'Planned. Everybody it is for gets an alert'); qc.invalidateQueries({ queryKey: ['hub-calendar'] }); onSaved?.(); onClose(); },
 	});
 	const ready = f.title.trim() && f.day && f.from && (audience.kind === 'ALL' || audience.targets.length > 0);
 	return (
-		<Sheet wide title={start ? 'Change the event' : 'Plan an event'} onClose={onClose} footer={<Btn size="lg" disabled={!ready || save.isPending} onClick={() => save.mutate()}>{start ? 'Save' : 'Plan it'}</Btn>}>
+		<Sheet wide title={start ? 'Change the event' : preset ? 'Plan an interview' : 'Plan an event'} text={hint} onClose={onClose} footer={<Btn size="lg" disabled={!ready || save.isPending} onClick={() => save.mutate()}>{start ? 'Save' : 'Plan it'}</Btn>}>
 			<div className="space-y-5">
 				<Field label="Name"><input value={f.title} maxLength={150} onChange={e => set({ title: e.target.value })} className={cn(field, 'h-12')} /></Field>
 				<Field label="Day"><input type="date" value={f.day} min={start ? undefined : dayKey(new Date())} onChange={e => set({ day: e.target.value })} className={cn(field, 'h-12')} /></Field>

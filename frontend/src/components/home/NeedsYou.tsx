@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlarmClockOff, CalendarDays, CheckCircle2, Clock, KeyRound, PencilLine, Play, Wallet } from 'lucide-react';
+import { AlarmClockOff, CalendarDays, CheckCircle2, Clock, KeyRound, PencilLine, Play, Wallet, MessagesSquare, UserPlus } from 'lucide-react';
+import { useQuestions } from '@/components/hub/Ask';
 import { format, isSameDay } from 'date-fns';
 import { toast } from 'sonner';
 import { Btn, buttonClasses, Skeleton } from '@/components/ui/primitives';
@@ -47,6 +48,8 @@ export default function NeedsYou({ data, admin, loading }: { data: any; admin: b
 	const [details, setDetails] = useState<any>(null);
 	const [decline, setDecline] = useState<{ kind: 'leave' | 'overtime'; item: any } | null>(null);
 	const overtime = useOvertime(true);
+	const questions = useQuestions(admin).data?.filter(q => !q.mine && q.waiting) ?? [];
+	const fresh = useQuery<number>({ queryKey: ['candidates-fresh'], queryFn: () => api.get('/hub/careers/fresh').then(r => r.data.data.fresh), enabled: admin, staleTime: 300_000 }).data ?? 0;
 	const board = useBoard(admin), fixes = useFixRequests(true), reviews = useReviews(admin);
 	const [codeFor, setCodeFor] = useState<Person | null>(null);
 	const [review, setReview] = useState<any>(null);
@@ -103,6 +106,8 @@ export default function NeedsYou({ data, admin, loading }: { data: any; admin: b
 			approve: () => answer.mutate({ kind: 'overtime', item: o, ok: true }),
 			decline: () => setDecline({ kind: 'overtime', item: o }),
 		})),
+		...(questions.length ? [{ key: 'ask', icon: MessagesSquare, area: 'leave', title: questions.length === 1 ? `${questions[0].person.firstName} has a question` : `${questions.length} people have a question`, text: 'They wait for an answer from HR.', href: '/ask', act: 'Answer' }] : []),
+		...(admin && fresh ? [{ key: 'candidates', icon: UserPlus, area: 'learning', title: fresh === 1 ? 'One new candidate' : `${fresh} new candidates`, text: 'They applied for a job at WEFIK.', href: '/jobs/candidates', act: 'Look' }] : []),
 		...(admin && missing.payroll ? [{ key: 'pay', icon: Wallet, area: 'pay', title: missing.payroll === 1 ? 'One person has no salary set' : `${missing.payroll} people have no salary set`, text: 'They are left out when you run payroll', href: '/payroll/salaries', act: missing.payroll === 1 ? 'Set salary' : 'Set salaries' }] : []),
 		...(admin && missing.employeeLogins ? [{ key: 'login', icon: KeyRound, area: 'people', title: missing.employeeLogins === 1 ? 'One person cannot sign in yet' : `${missing.employeeLogins} people cannot sign in yet`, text: 'They need a login for HR and Learning', href: '/employees', act: missing.employeeLogins === 1 ? 'Create login' : 'Create logins' }] : []),
 	];

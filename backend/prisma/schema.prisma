@@ -90,6 +90,11 @@ model Organization {
   optionalHolidays       Int                     @default(0) @map("optional_holidays")
   events                 Event[]
   vaultItems             VaultItem[]
+  jobRewards             JobReward[]
+  referrals              Referral[]
+  hrQuestions            HrQuestion[]
+  onboardSteps           OnboardStep[]
+  onboardItems           OnboardItem[]
 
   @@map("organizations")
 }
@@ -320,6 +325,13 @@ model Employee {
   clockPermits            ClockPermit[]
   noticeVotes             NoticeVote[]
   eventReplies            EventReply[]
+  /// The code in the personal link to our jobs
+  refCode                 String?                   @unique @map("ref_code")
+  /// When the list for the first days was started
+  firstDaysAt             DateTime?                 @map("first_days_at")
+  referrals               Referral[]
+  hrQuestions             HrQuestion[]
+  onboardItems            OnboardItem[]
 
   @@unique([orgId, employeeCode])
   @@unique([orgId, email])
@@ -1500,6 +1512,108 @@ model Note {
 
   @@index([userId, updatedAt(sort: Desc)])
   @@map("notes")
+}
+
+/// What a colleague gets when the friend they recommended is hired for this job (rupees).
+model JobReward {
+  orgId     String       @map("org_id")
+  slug      String
+  amount    Int
+  updatedAt DateTime     @updatedAt @map("updated_at")
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@id([orgId, slug])
+  @@map("job_rewards")
+}
+
+/// A candidate on wefik.in who came through a colleague. `id` is the application there; no contact details here.
+model Referral {
+  id         String       @id
+  orgId      String       @map("org_id")
+  employeeId String       @map("employee_id")
+  jobSlug    String?      @map("job_slug")
+  jobTitle   String       @map("job_title")
+  firstName  String?      @map("first_name")
+  stage      String       @default("new")
+  amount     Int?
+  hiredAt    DateTime?    @map("hired_at")
+  paidAt     DateTime?    @map("paid_at")
+  paidBy     String?      @map("paid_by")
+  createdAt  DateTime     @default(now()) @map("created_at")
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  employee   Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, employeeId])
+  @@map("referrals")
+}
+
+model HrQuestion {
+  id           String       @id @default(uuid())
+  orgId        String       @map("org_id")
+  employeeId   String       @map("employee_id")
+  topic        String
+  status       String       @default("OPEN")
+  lastFromHr   Boolean      @default(false) @map("last_from_hr")
+  personSeenAt DateTime?    @map("person_seen_at")
+  hrSeenAt     DateTime?    @map("hr_seen_at")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  lastAt       DateTime     @default(now()) @map("last_at")
+  messages     HrMessage[]
+  org          Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, status, lastAt(sort: Desc)])
+  @@map("hr_questions")
+}
+
+model HrMessage {
+  id         String     @id
+  questionId String     @map("question_id")
+  fromHr     Boolean    @map("from_hr")
+  name       String
+  /// Encrypted
+  box        String
+  at         DateTime   @default(now())
+  question   HrQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId, at])
+  @@map("hr_messages")
+}
+
+/// The list every new joiner gets a copy of.
+model OnboardStep {
+  id    String       @id @default(uuid())
+  orgId String       @map("org_id")
+  title String
+  text  String?
+  link  String?
+  /// PERSON: the new joiner does it. HR: HR does it.
+  who   String       @default("PERSON")
+  /// Days after the first day
+  day   Int          @default(0)
+  sort  Int          @default(0)
+  org   Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, sort])
+  @@map("onboard_steps")
+}
+
+model OnboardItem {
+  id         String       @id @default(uuid())
+  orgId      String       @map("org_id")
+  employeeId String       @map("employee_id")
+  title      String
+  text       String?
+  link       String?
+  who        String
+  dueOn      DateTime     @map("due_on") @db.Date
+  sort       Int          @default(0)
+  doneAt     DateTime?    @map("done_at")
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  employee   Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, employeeId])
+  @@map("onboard_items")
 }
 
 model Appreciation {

@@ -42,7 +42,7 @@ export function Pills<T extends string>({ label, value, set, items, cols = 'grid
 }
 
 /** Who something is for: everybody, kinds of staff, departments or single people. */
-export function AudiencePicker({ value, set, label = 'Who is it for?' }: { value: Audience; set: (a: Audience) => void; label?: string }) {
+export function AudiencePicker({ value, set, label = 'Who is it for?', only }: { value: Audience; set: (a: Audience) => void; label?: string; only?: boolean }) {
 	const [find, setFind] = useState('');
 	const departments = useQuery<any[]>({ queryKey: ['departments', 'hub'], queryFn: () => api.get('/departments').then(data), enabled: value.kind === 'DEPARTMENT' });
 	const people = useQuery<any[]>({ queryKey: ['employees-list', 'hub'], queryFn: () => api.get('/employees', { params: { limit: 500 } }).then(r => { const d = r.data.data?.data ?? r.data.data ?? r.data; return Array.isArray(d) ? d : []; }), enabled: value.kind === 'PERSON' });
@@ -52,7 +52,7 @@ export function AudiencePicker({ value, set, label = 'Who is it for?' }: { value
 	return (
 		<div>
 			<p className="mb-2 text-[15px] font-medium text-fg">{label}</p>
-			<Pills label={label} value={value.kind} set={k => k !== value.kind && set({ kind: k, targets: [] })} items={[['ALL', 'Everyone'], ['TYPE', 'Kinds of staff'], ['DEPARTMENT', 'Departments'], ['PERSON', 'People']]} />
+			{!only && <Pills label={label} value={value.kind} set={k => k !== value.kind && set({ kind: k, targets: [] })} items={[['ALL', 'Everyone'], ['TYPE', 'Kinds of staff'], ['DEPARTMENT', 'Departments'], ['PERSON', 'People']]} />}
 			{(value.kind === 'TYPE' || value.kind === 'DEPARTMENT') && <div className="mt-3 flex flex-wrap gap-2">
 				{groups.map(([id, name]) => <button key={id} type="button" aria-pressed={value.targets.includes(id)} onClick={() => toggle(id)} className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[15px] transition-colors', value.targets.includes(id) ? 'bg-pick font-medium text-on-pick' : 'bg-surface-3 text-fg-2')}>{value.targets.includes(id) && <Check className="h-4 w-4" aria-hidden />}{name}</button>)}
 				{value.kind === 'DEPARTMENT' && departments.isSuccess && groups.length === 0 && <p className="text-[15px] text-fg-muted">There are no departments yet.</p>}

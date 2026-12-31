@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import api from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import {
-	AlarmClock, BarChart3, Lock, Megaphone, NotebookPen, BookOpen, Building, Building2, Calendar, CalendarDays, CircleHelp, Clock, Database, DoorOpen,
+	AlarmClock, BarChart3, Briefcase, ListTodo, Lock, MessagesSquare, UserPlus, UserSearch, Megaphone, NotebookPen, BookOpen, Building, Building2, Calendar, CalendarDays, CircleHelp, Clock, Database, DoorOpen,
 	FileText, GraduationCap, House, Key as KeyIcon, Laptop, Layers, PartyPopper, Receipt, Settings, Shield, ShieldCheck, Sliders, User, Users, Wallet,
 } from 'lucide-react';
 
@@ -31,6 +31,7 @@ export const NAV_GROUPS: NavGroup[] = [
 	{
 		label: 'People', icon: Users, area: 'people', items: [
 			{ href: '/employees', label: 'Employees', icon: Users, roles: ADMIN_HR },
+			{ href: '/first-days', label: 'First days', icon: ListTodo, roles: ADMIN_HR },
 			{ href: '/settings/org-structure', label: 'Departments and roles', icon: Building2, roles: ADMIN_HR },
 		],
 	},
@@ -77,6 +78,14 @@ export const NAV_GROUPS: NavGroup[] = [
 		label: 'News', icon: Megaphone, area: 'people', items: [
 			{ href: '/notices', label: 'Notices', icon: Megaphone, roles: ALL_ORG },
 			{ href: '/calendar', label: 'Calendar', icon: Calendar, roles: ALL_ORG },
+			{ href: '/ask', label: 'Ask HR', icon: MessagesSquare, roles: ALL_ORG },
+		],
+	},
+	{
+		label: 'Jobs', icon: Briefcase, area: 'learning', items: [
+			{ href: '/jobs', label: 'Jobs', icon: Briefcase, roles: ALL_ORG },
+			{ href: '/jobs/referrals', label: 'My referrals', icon: UserPlus, roles: STAFF },
+			{ href: '/jobs/candidates', label: 'Candidates', icon: UserSearch, roles: ADMIN_HR },
 		],
 	},
 	{
@@ -190,7 +199,7 @@ export function useNavGroups() {
 			items: g.items.filter(i => {
 
 				if (role === 'SUPER_ADMIN') {
-					if (i.href === '/profile' || i.href === '/settings/work-policy' || i.href === '/conference-booking' || i.href === '/assets' || i.href.startsWith('/learning') || ['/notices', '/calendar', '/vault', '/notes', '/leaves/holidays'].includes(i.href)) return false;
+					if (i.href === '/profile' || i.href === '/settings/work-policy' || i.href === '/conference-booking' || i.href === '/assets' || i.href.startsWith('/learning') || ['/notices', '/calendar', '/vault', '/notes', '/leaves/holidays', '/ask', '/first-days', '/jobs', '/jobs/referrals', '/jobs/candidates'].includes(i.href)) return false;
 					return true;
 				}
 				if (i.roles.some(r => effectiveRoles.has(r)) && customPerms.length === 0) return true;
@@ -225,7 +234,7 @@ export function useNavGroups() {
 		.filter(g => g.items.length > 0);
 
 	const displayRole = customRoleName ?? ROLE_LABEL[role] ?? role;
-	const itemLabel = (item: NavItem) => item.href === '/assets' && role !== 'ORG_ADMIN' && role !== 'HR_MANAGER' ? 'My equipment' : item.label;
+	const itemLabel = (item: NavItem) => item.href === '/ask' && (role === 'ORG_ADMIN' || role === 'HR_MANAGER') ? 'Questions' : item.href === '/assets' && role !== 'ORG_ADMIN' && role !== 'HR_MANAGER' ? 'My equipment' : item.label;
 	const activeGroup = visibleGroups.find(g => g.items.some(i => isActive(i.href)));
 	const activeItem = activeGroup?.items.find(i => isActive(i.href));
 	/** The menu without the account pages. */

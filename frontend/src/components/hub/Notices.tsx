@@ -115,7 +115,7 @@ export function NoticeForm({ start, onClose }: { start?: Notice; onClose: () => 
 export function NoticeRow({ n, onOpen, hr }: { n: Notice; onOpen: () => void; hr?: boolean }) {
 	const fresh = isNew(n);
 	return (
-		<button type="button" onClick={onOpen} className={cn('flex w-full items-start gap-3 px-5 py-4 text-left transition-colors hover:bg-surface-2 sm:px-6', n.ended && 'opacity-60')}>
+		<button type="button" onClick={onOpen} className={cn('flex w-full items-start gap-3 px-5 py-4 text-left transition-colors hover:bg-surface-2 sm:px-6')}>
 			<span aria-hidden className={cn('mt-[9px] h-2 w-2 shrink-0 rounded-full', fresh ? 'bg-brand-500' : 'bg-transparent')} />
 			<span className="min-w-0 flex-1">
 				<span className="flex items-start gap-2"><span className={cn('min-w-0 flex-1 text-[17px] text-fg', fresh ? 'font-semibold' : 'font-medium')}>{fresh && <span className="sr-only">New: </span>}{n.title}</span>{n.pinned && <Pin className="mt-1 h-4 w-4 shrink-0 text-fg-subtle" aria-label="Pinned" />}</span>

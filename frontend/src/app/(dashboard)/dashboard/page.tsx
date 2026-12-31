@@ -11,7 +11,9 @@ import { EmployeeAppreciationsWidget } from '@/components/ui/EmployeeAppreciatio
 import DashboardNotices from '@/components/ui/DashboardNotices';
 import AddEmployeeModal from '@/components/ui/AddEmployeeModal';
 import CreateAppreciationModal from '@/components/modal/CreateAppreciationModal';
+import { MyFirstDays } from '@/components/hub/FirstDays';
 import { NoticeForm } from '@/components/hub/Notices';
+import Shortcuts from '@/components/hub/Shortcuts';
 import AdminMoney from '@/components/home/AdminMoney';
 import AwaySoon from '@/components/home/AwaySoon';
 import PhoneSetup from '@/components/clock/PhoneSetup';
@@ -75,6 +77,8 @@ function HrHome({ admin }: { admin?: boolean }) {
             <div className={page}>
                 <ClockCard quiet />
                 <PhoneSetup />
+                <MyFirstDays />
+                <Shortcuts />
                 <NeedsYou data={data} admin={runs} loading={isLoading} />
                 <div className="grid gap-5 lg:grid-cols-2">
                     <InToday data={data} link />
@@ -105,6 +109,8 @@ function TeamHome() {
             <div className={page}>
                 <ClockCard quiet />
                 <PhoneSetup />
+                <MyFirstDays />
+                <Shortcuts />
                 <NeedsYou data={data} admin={false} loading={isLoading} />
                 <div className="grid gap-5 lg:grid-cols-2">
                     <InToday data={data} managerId={me} link />
@@ -134,6 +140,8 @@ function EmployeeHome() {
                 )}
                 <ClockCard />
                 <PhoneSetup />
+                <MyFirstDays />
+                <Shortcuts />
                 <MyThings holidays={data?.upcomingHolidays} />
                 <MyMonth />
                 <div className="grid items-start gap-5 lg:grid-cols-2">

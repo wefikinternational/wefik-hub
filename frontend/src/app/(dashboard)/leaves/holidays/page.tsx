@@ -42,7 +42,7 @@ export default function HolidaysPage() {
 					<section key={m}><h3 className="mb-2 px-1 text-[17px] font-semibold text-fg">{format(asDay(`${m}-01`), 'MMMM')}</h3>
 						<ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface">{list.filter(h => h.date.startsWith(m)).map(h => {
 							const past = h.date < today, inner = <><span className={cn('area grid h-13 w-13 shrink-0 place-items-center rounded-2xl text-center leading-none', h.optional ? 'area-leave' : 'area-time')}><span><b className="block text-[20px] font-semibold">{+h.date.slice(8)}</b><span className="text-[12px]">{format(asDay(h.date), 'EEE')}</span></span></span><span className="min-w-0 flex-1"><span className="block text-[17px] font-medium text-fg">{h.name}</span><span className="block text-[14px] text-fg-muted">{h.optional ? (h.chosen ? 'Optional, you are off' : 'Optional') : 'Off for everybody'}</span></span></>;
-							return <li key={h.id} className={cn('flex min-h-[76px] items-center gap-3 pr-4', past && 'opacity-55')}>
+							return <li key={h.id} className={cn('flex min-h-[76px] items-center gap-3 pr-4', past && '[&_.area]:grayscale')}>
 								{may ? <button type="button" onClick={() => setEdit(h)} aria-label={`Change ${h.name}`} className="flex min-w-0 flex-1 items-center gap-4 py-3 pl-4 text-left hover:bg-surface-2 sm:pl-5">{inner}</button> : <div className="flex min-w-0 flex-1 items-center gap-4 py-3 pl-4 sm:pl-5">{inner}</div>}
 								{h.optional && !past && h.date !== today && user?.employeeId && (h.chosen || !!o?.left) && <Btn variant={h.chosen ? 'primary' : 'secondary'} disabled={choose.isPending} aria-pressed={h.chosen} onClick={() => choose.mutate(h)}>{h.chosen ? <><Check className="h-[18px] w-[18px]" />Chosen</> : 'Choose'}</Btn>}
 							</li>;

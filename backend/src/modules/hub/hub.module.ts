@@ -4,6 +4,9 @@ import { NotificationsModule } from '../notifications/notifications.module';
 import { StorageModule } from '../storage/storage.module';
 import { BoxService } from './box.service';
 import { EventsService } from './events.service';
+import { SpaceController } from './space.controller';
+import { VaultService } from './vault.service';
+import { NotesService } from './notes.service';
 import { HubController } from './hub.controller';
 import { KeysService } from './keys.service';
 import { NoticesService } from './notices.service';
@@ -11,8 +14,8 @@ import { PeopleService } from './people.service';
 
 @Module({
   imports: [NotificationsModule, StorageModule, EmailModule],
-  controllers: [HubController],
-  providers: [KeysService, BoxService, PeopleService, NoticesService, EventsService],
-  exports: [EventsService],
+  controllers: [HubController, SpaceController],
+  providers: [KeysService, BoxService, PeopleService, NoticesService, EventsService, VaultService, NotesService],
+  exports: [EventsService, VaultService],
 })
 export class HubModule {}

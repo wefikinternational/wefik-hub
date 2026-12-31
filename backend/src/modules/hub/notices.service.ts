@@ -3,7 +3,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { EmailService } from '../email/email.service';
 import { audienceText, inAudience, Someone } from './audience';
 import { BoxService, HubFile, shown, Upload } from './box.service';
-import { day, httpLink, isHr, PeopleService, text } from './people.service';
+import { day, httpLink, isHr, PeopleService, text, WORKING } from './people.service';
 import { cleanPoll, Poll, pollResult } from './rules';
 import { todayDate } from '../attendance/clock/clock.service';
 
@@ -20,7 +20,7 @@ export class NoticesService {
     const mine = rows.filter((r) => hr || inAudience(r.audience as any, me));
     if (!hr) return mine.map((r) => this.view(r, user, me));
     const names = await this.people.names(user.orgId, mine.map((r) => r.audience as any));
-    const staff = await this.prisma.employee.findMany({ where: { orgId: user.orgId, status: { in: ['ACTIVE', 'ON_NOTICE'] as any } }, select: { id: true, employmentType: true, departmentId: true } });
+    const staff = await this.prisma.employee.findMany({ where: { orgId: user.orgId, ...WORKING }, select: { id: true, employmentType: true, departmentId: true } });
     return mine.map((r) => {
       const to = staff.filter((s) => inAudience(r.audience as any, s));
       return { ...this.view(r, user, me), forMe: inAudience(r.audience as any, me), audience: r.audience ?? { kind: 'ALL', targets: [] }, audienceText: audienceText(r.audience as any, names), ended: !!r.endsOn && r.endsOn < today, readCount: to.filter((s) => r.readBy.includes(s.id)).length, total: to.length };

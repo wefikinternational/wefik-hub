@@ -20,6 +20,7 @@ import { LearningRemindersService } from '../learning/learning-reminders.service
 import { LearningCertificatesService } from '../learning/learning-certificates.service';
 import { LearningLibraryService } from '../learning/learning-library.service';
 import { EventsService } from '../hub/events.service';
+import { VaultService } from '../hub/vault.service';
 import { OvertimeCronService } from '../overtime/overtime-cron.service';
 
 /**
@@ -49,10 +50,11 @@ export class JobsController {
     certificates: LearningCertificatesService,
     library: LearningLibraryService,
     events: EventsService,
+    vault: VaultService,
   ) {
     this.jobs = {
       // every 10 min (also keeps the API awake), with reminders to clock out and of events and the removal of old photos
-      'auto-clock-out': async () => { await attendance.handleAutoClockOut(); await clock.housekeeping(); await events.remind(); },
+      'auto-clock-out': async () => { await attendance.handleAutoClockOut(); await clock.housekeeping(); await events.remind(); await vault.housekeeping(); },
       birthdays: () => employees.handleBirthdayNotifications(), // daily 08:00
       'overtime-evaluation': () => overtime.evaluateOvertime(), // daily 12:00
       'leave-carry-forward': () => leaves.handleAnnualCarryForward(), // 1 Jan 00:00

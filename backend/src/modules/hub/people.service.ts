@@ -5,7 +5,7 @@ import { Audience, audienceWhere, cleanAudience, Someone } from './audience';
 
 export const PERSON = { id: true, firstName: true, lastName: true, profilePhoto: true } as const;
 export const isHr = (u: any) => ['ORG_ADMIN', 'HR_MANAGER'].includes(u?.role);
-export const WORKING = { status: { in: ['ACTIVE', 'ON_NOTICE'] as any } };
+export const WORKING = { status: { in: ['ACTIVE', 'ON_NOTICE', 'ON_LEAVE'] as any } };
 
 export function httpLink(v: any): string | null {
   const s = String(v ?? '').trim();
@@ -28,7 +28,7 @@ export class PeopleService {
   constructor(private prisma: PrismaService, private notifications: NotificationsService) {}
 
   async me(user: any): Promise<Someone> {
-    return user?.employeeId ? this.prisma.employee.findFirst({ where: { id: user.employeeId, orgId: user.orgId }, select: { id: true, employmentType: true, departmentId: true } }) : null;
+    return user?.employeeId ? this.prisma.employee.findFirst({ where: { id: user.employeeId, orgId: user.orgId, ...WORKING }, select: { id: true, employmentType: true, departmentId: true } }) : null;
   }
 
   /** Cleaned, and every person and department belongs to this company. */
@@ -56,5 +56,5 @@ export class PeopleService {
   async tell(orgId: string, userIds: (string | undefined | null)[], n: { title: string; message: string; type: string; link: string }, except?: string) {
     for (const recipientId of new Set(userIds)) if (recipientId && recipientId !== except) await this.notifications.createNotification({ orgId, recipientId, ...n }).catch(() => null);
   }
-  async hrUserIds(orgId: string) { return (await this.prisma.user.findMany({ where: { orgId, role: { in: ['ORG_ADMIN', 'HR_MANAGER'] }, isActive: true }, select: { id: true } })).map((u) => u.id); }
+  async hrUserIds(orgId: string) { return (await this.prisma.user.findMany({ where: { orgId, role: { in: ['ORG_ADMIN', 'HR_MANAGER'] }, active: true }, select: { id: true } })).map((u) => u.id); }
 }

@@ -4,7 +4,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { dayKey, isWorkDayKey } from '../../common/work-calendar';
 import { todayDate } from '../attendance/clock/clock.service';
 import { audienceText, inAudience } from './audience';
-import { day, httpLink, isHr, PeopleService, PERSON, text } from './people.service';
+import { day, httpLink, isHr, PeopleService, PERSON, text, WORKING } from './people.service';
 import { optionalChoice } from './rules';
 
 const OPTIONAL = 'OPTIONAL_HOLIDAY';
@@ -29,7 +29,7 @@ export class EventsService {
       this.prisma.holiday.findMany({ where: { orgId, date: { gte: from, lte: to } }, orderBy: { date: 'asc' } }),
       this.prisma.event.findMany({ where: { orgId, startsAt: { lt: new Date(+to + 2 * 86_400_000) }, OR: [{ startsAt: { gte: new Date(+from - 86_400_000) } }, { endsAt: { gte: new Date(+from - 86_400_000) } }] }, include: { replies: true }, orderBy: { startsAt: 'asc' } }),
       me ? this.prisma.leaveRequest.findMany({ where: { orgId, employeeId: me.id, status: { in: ['APPROVED', 'PENDING'] }, fromDate: { lte: to }, toDate: { gte: from } }, select: { id: true, leaveType: true, fromDate: true, toDate: true, status: true, isHalfDay: true } }) : [],
-      this.prisma.employee.findMany({ where: { orgId, status: { in: ['ACTIVE', 'ON_NOTICE'] as any }, dob: { not: null } }, select: { ...PERSON, dob: true } }),
+      this.prisma.employee.findMany({ where: { orgId, ...WORKING, dob: { not: null } }, select: { ...PERSON, dob: true } }),
       this.prisma.organization.findUniqueOrThrow({ where: { id: orgId }, select: { optionalHolidays: true } }),
       me ? this.chosen(this.prisma, me.id, year) : 0,
     ]);

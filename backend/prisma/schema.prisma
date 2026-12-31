@@ -89,6 +89,7 @@ model Organization {
   /// Optional holidays a person may choose per year
   optionalHolidays       Int                     @default(0) @map("optional_holidays")
   events                 Event[]
+  vaultItems             VaultItem[]
 
   @@map("organizations")
 }
@@ -204,6 +205,7 @@ model User {
   customRoles           UserCustomRole[]
   org                   Organization?      @relation(fields: [orgId], references: [id])
   pushSubscriptions     PushSubscription[]
+  notes Note[]
 
   @@index([orgId, role])
   @@map("users")
@@ -1448,6 +1450,56 @@ model EventReply {
 
   @@id([eventId, employeeId])
   @@map("event_replies")
+}
+
+/// One thing in the vault. `ownerId` set: private to that account. Not set: from HR, for the people in `audience`.
+model VaultItem {
+  id        String       @id
+  orgId     String       @map("org_id")
+  ownerId   String?      @map("owner_id")
+  kind      String
+  title     String
+  /// Encrypted JSON: username, password, url, text
+  box       String?
+  file      Json?
+  size      Int          @default(0)
+  audience  Json?
+  createdBy String?      @map("created_by")
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+  opens     VaultOpen[]
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, ownerId])
+  @@map("vault_items")
+}
+
+/// Who opened something HR put into the vault.
+model VaultOpen {
+  id     String    @id @default(uuid())
+  itemId String    @map("item_id")
+  name   String
+  at     DateTime  @default(now())
+  item   VaultItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId, at(sort: Desc)])
+  @@map("vault_opens")
+}
+
+model Note {
+  id        String   @id
+  userId    String   @map("user_id")
+  /// Encrypted JSON: title, text, list
+  box       String
+  color     String?
+  pinned    Boolean  @default(false)
+  version   Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("notes")
 }
 
 model Appreciation {

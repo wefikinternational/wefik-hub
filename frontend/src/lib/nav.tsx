@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import api from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import {
-	AlarmClock, BarChart3, Megaphone, BookOpen, Building, Building2, Calendar, CalendarDays, CircleHelp, Clock, Database, DoorOpen,
+	AlarmClock, BarChart3, Lock, Megaphone, NotebookPen, BookOpen, Building, Building2, Calendar, CalendarDays, CircleHelp, Clock, Database, DoorOpen,
 	FileText, GraduationCap, House, Key as KeyIcon, Laptop, Layers, PartyPopper, Receipt, Settings, Shield, ShieldCheck, Sliders, User, Users, Wallet,
 } from 'lucide-react';
 
@@ -77,6 +77,12 @@ export const NAV_GROUPS: NavGroup[] = [
 		label: 'News', icon: Megaphone, area: 'people', items: [
 			{ href: '/notices', label: 'Notices', icon: Megaphone, roles: ALL_ORG },
 			{ href: '/calendar', label: 'Calendar', icon: Calendar, roles: ALL_ORG },
+		],
+	},
+	{
+		label: 'My space', icon: Lock, area: 'pay', items: [
+			{ href: '/vault', label: 'Vault', icon: Lock, roles: ALL_ORG },
+			{ href: '/notes', label: 'Notes', icon: NotebookPen, roles: ALL_ORG },
 		],
 	},
 	{
@@ -184,7 +190,7 @@ export function useNavGroups() {
 			items: g.items.filter(i => {
 
 				if (role === 'SUPER_ADMIN') {
-					if (i.href === '/profile' || i.href === '/settings/work-policy' || i.href === '/conference-booking' || i.href === '/assets' || i.href.startsWith('/learning')) return false;
+					if (i.href === '/profile' || i.href === '/settings/work-policy' || i.href === '/conference-booking' || i.href === '/assets' || i.href.startsWith('/learning') || ['/notices', '/calendar', '/vault', '/notes', '/leaves/holidays'].includes(i.href)) return false;
 					return true;
 				}
 				if (i.roles.some(r => effectiveRoles.has(r)) && customPerms.length === 0) return true;

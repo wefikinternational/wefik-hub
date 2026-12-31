@@ -28,7 +28,9 @@ export function useClock() {
 		refetchOnWindowFocus: 'always', refetchOnReconnect: 'always',
 	});
 	const refresh = () => Promise.all(CLOCK_KEYS.map(k => qc.invalidateQueries({ queryKey: [k] })));
-	const send = (path: string, done?: string) => ({ mutationFn: (d?: FormData | object) => api.post(`/attendance/${path}`, d ?? {}), onSuccess: async () => { await refresh(); if (done) toast.success(done); } });
+	const send = (path: string, done?: string) => ({ mutationFn: (d?: FormData | object) => api.post(`/attendance/${path}`, d ?? {}), onSuccess: async () => { await refresh(); if (done) toast.success(done); },
+		// HR may have changed the rules since the page was opened: show what is needed now.
+		onError: () => void qc.invalidateQueries({ queryKey: KEY }) });
 	const start = useMutation<any, any, any>(send('check-in', 'You are clocked in'));
 	const stop = useMutation<any, any, any>(send('check-out', 'You are clocked out. Well done today'));
 	const pause = useMutation<any, any, any>(send('clock/pause'));

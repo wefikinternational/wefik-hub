@@ -1,213 +1,49 @@
 'use client';
-
-import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Bell, Check, Clock, Trash2 } from 'lucide-react';
-import { formatDistanceToNow, format } from 'date-fns';
 import { useRouter } from 'next/navigation';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { format, formatDistanceToNowStrict, isToday, isYesterday } from 'date-fns';
+import { Bell, CalendarDays, Clock, GraduationCap, Megaphone, Receipt, Trash2, Wallet } from 'lucide-react';
 import Topbar from '@/components/layout/Topbar';
+import { Btn, Skeleton } from '@/components/ui/primitives';
 import api from '@/lib/api';
-import { toast } from 'sonner';
-import { getAvatarUrl } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
-
-interface Notification {
-  id: string;
-  title: string;
-  message: string;
-  type: string;
-  link: string | null;
-  avatar?: string;
-  isRead: boolean;
-  createdAt: string;
-}
+type Note = { id: string; title: string; message: string; type: string; link: string | null; isRead: boolean; createdAt: string };
+const LOOK: [RegExp, any, string][] = [[/CLOCK|ATTEND|OVERTIME|SHIFT/i, Clock, 'time'], [/LEAVE/i, CalendarDays, 'leave'], [/PAY|SALARY/i, Wallet, 'pay'], [/EXPENSE/i, Receipt, 'pay'], [/LEARN|COURSE/i, GraduationCap, 'learning'], [/NOTICE|ANNOUNCE/i, Megaphone, 'office']];
+const dayName = (d: Date) => (isToday(d) ? 'Today' : isYesterday(d) ? 'Yesterday' : format(d, 'EEEE, d MMMM'));
 
 export default function NotificationsPage() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const [expandedNotifs, setExpandedNotifs] = useState<Set<string>>(new Set());
-
-  const toggleExpand = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setExpandedNotifs((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
-  };
-
-  const { data, isLoading } = useQuery<{ data: Notification[]; meta: { total: number } }>({
-    queryKey: ['notifications', 'page'],
-    queryFn: async () => {
-      const res = await api.get('/notifications?limit=100'); // Fetching a good amount for the page
-      return res.data;
-    },
-  });
-
-  const notifications = data?.data || [];
-
-  const markAsRead = useMutation({
-    mutationFn: async (id: string) => api.put(`/notifications/${id}/read`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    },
-  });
-
-  const deleteNotification = useMutation({
-    mutationFn: async (id: string) => api.delete(`/notifications/${id}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      toast.success('Notification deleted');
-    },
-  });
-
-  const markAllAsRead = useMutation({
-    mutationFn: async () => api.put('/notifications/read-all'),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      toast.success('All notifications marked as read');
-    },
-  });
-
-  const clearAllNotifications = useMutation({
-    mutationFn: async () => api.delete('/notifications/clear-all'),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      toast.success('All notifications cleared');
-    },
-  });
-
-  const handleNotificationClick = (notification: Notification) => {
-    if (!notification.isRead) {
-      markAsRead.mutate(notification.id);
-    }
-    if (notification.link) {
-      router.push(notification.link);
-    } else {
-      router.push('/dashboard');
-    }
-  };
-
-  return (
-    <div className="flex flex-col min-h-screen">
-      <Topbar title="Notifications" />
-
-      <main className="flex-1 p-0 sm:p-6 md:p-8 w-full">
-        <div className="bg-surface rounded-2xl overflow-hidden border border-line">
-          {notifications.length > 0 && (
-            <div className="border-b border-line flex justify-between items-center px-4 sm:px-6 lg:px-8 py-3 bg-surface-2/50">
-              <span className="text-sm font-medium text-fg-2">Recent Notifications</span>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => markAllAsRead.mutate()}
-                  disabled={markAllAsRead.isPending}
-                  className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors flex items-center gap-1.5 px-3 py-1.5 rounded-md hover:bg-blue-50"
-                >
-                  <Check className="w-3.5 h-3.5" />
-                  {markAllAsRead.isPending ? 'Marking...' : 'Mark all as read'}
-                </button>
-                <button 
-                  onClick={() => {
-                    if (confirm('Are you sure you want to clear all notifications?')) {
-                      clearAllNotifications.mutate();
-                    }
-                  }}
-                  disabled={clearAllNotifications.isPending}
-                  className="text-xs font-semibold text-red-600 hover:text-red-700 transition-colors flex items-center gap-1.5 px-3 py-1.5 rounded-md hover:bg-red-50"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  {clearAllNotifications.isPending ? 'Clearing...' : 'Clear All'}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {isLoading ? (
-            <div className="p-8 text-center text-fg-muted font-medium">Loading notifications...</div>
-          ) : notifications.length === 0 ? (
-            <div className="px-6 py-12 md:py-16 text-center flex flex-col items-center">
-              <div className="w-16 h-16 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mb-4">
-                <Bell className="w-8 h-8" />
-              </div>
-              <h3 className="text-lg font-semibold text-fg mb-1">All caught up!</h3>
-              <p className="text-fg-muted">You don't have any notifications right now.</p>
-            </div>
-          ) : (
-            <div className="divide-y divide-line">
-              {notifications.map((notif) => (
-                <div
-                  key={notif.id}
-                  onClick={() => handleNotificationClick(notif)}
-                  className={`px-4 sm:px-6 lg:px-8 py-4 flex gap-3 sm:gap-4 cursor-pointer transition-colors ${notif.isRead ? 'bg-surface hover:bg-surface-2' : 'bg-brand-50/40 hover:bg-brand-50/70'}`}
-                >
-                  <div className="shrink-0 pt-1">
-                    {notif.avatar ? (
-                      <img
-                        src={notif.avatar.startsWith('/') || notif.avatar.startsWith('http') ? notif.avatar : getAvatarUrl(notif.avatar)}
-                        alt="Avatar"
-                        className="w-10 h-10 rounded-md object-cover"
-                      />
-                    ) : (
-                      <div className="w-10 h-10 rounded-md bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-white shadow-sm overflow-hidden">
-                        <Bell className="w-4 h-4" />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex justify-between items-start">
-                      <p className={`text-xs font-semibold ${notif.isRead ? 'text-fg-2' : 'text-fg'}`}>
-                        {notif.title}
-                      </p>
-                      <div className="flex items-center text-xs text-fg-subtle whitespace-nowrap shrink-0 pt-0.5">
-                        <Clock className="w-3.5 h-3.5 mr-1" />
-
-                        {formatDistanceToNow(new Date(notif.createdAt), { addSuffix: true })}
-                      </div>
-                    </div>
-                    <div className="mt-1">
-                      <p className={`text-2xs ${notif.isRead ? 'text-fg-muted' : 'text-fg-2'} ${!expandedNotifs.has(notif.id) && notif.message.length > 150 ? 'line-clamp-2' : ''}`}>
-                        {notif.message}
-                      </p>
-                      {notif.message.length > 150 && (
-                        <button
-                          onClick={(e) => toggleExpand(notif.id, e)}
-                          className="text-2xs text-blue-600 hover:text-blue-800 font-medium mt-0.5"
-                        >
-                          {expandedNotifs.has(notif.id) ? 'View less' : 'View all'}
-                        </button>
-                      )}
-                    </div>
-                    <p className="text-2xs text-fg-subtle mt-1">
-                      {format(new Date(notif.createdAt), 'MMM d, yyyy h:mm a')}
-                    </p>
-                  </div>
-
-                  <div className="shrink-0 flex items-center gap-2 pl-2">
-                    {!notif.isRead && (
-                      <div className="w-2.5 h-2.5 rounded-full bg-blue-600 shadow-sm" />
-                    )}
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        deleteNotification.mutate(notif.id);
-                      }}
-                      className="p-1.5 text-fg-subtle hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
-                      title="Delete notification"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </main>
-    </div>
-  );
+	const router = useRouter();
+	const qc = useQueryClient();
+	const q = useQuery<Note[]>({ queryKey: ['notifications', 'page'], queryFn: () => api.get('/notifications?limit=100').then(r => (Array.isArray(r.data?.data) ? r.data.data : r.data?.data?.data ?? [])) });
+	const change = useMutation({ mutationFn: ({ how, url }: { how: 'put' | 'delete'; url: string }): Promise<unknown> => api[how](`/notifications/${url}`), onSuccess: () => qc.invalidateQueries({ queryKey: ['notifications'] }) });
+	const notes = q.data ?? [], unread = notes.filter(n => !n.isRead).length;
+	const days = [...new Set(notes.map(n => dayName(new Date(n.createdAt))))];
+	const open = (n: Note) => { if (!n.isRead) change.mutate({ how: 'put', url: `${n.id}/read` }); router.push(n.link || '/dashboard'); };
+	return (
+		<div>
+			<Topbar title="Notifications" subtitle={q.data ? (unread ? `${unread} new` : 'Nothing new') : undefined} actions={notes.length > 0 && <>
+				{unread > 0 && <Btn variant="secondary" disabled={change.isPending} onClick={() => change.mutate({ how: 'put', url: 'read-all' })}>Mark all as read</Btn>}
+				<Btn variant="ghost" disabled={change.isPending} onClick={() => confirm('Delete all notifications?') && change.mutate({ how: 'delete', url: 'clear-all' })}>Delete all</Btn></>} />
+			<div className="max-w-3xl space-y-6 px-4 pb-6 pt-3 sm:px-6">
+				{q.isLoading ? <Skeleton className="h-80 rounded-2xl" /> : notes.length === 0 ? <p className="rounded-2xl bg-surface px-6 py-16 text-center text-[16px] text-fg-muted">You have no notifications.</p> : days.map(d => (
+					<section key={d}><h2 className="mb-2 px-1 text-[15px] font-medium text-fg-muted">{d}</h2>
+						<ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface">
+							{notes.filter(n => dayName(new Date(n.createdAt)) === d).map(n => {
+								const [, Icon, area] = LOOK.find(([r]) => r.test(n.type)) ?? [null, Bell, 'office'];
+								return (
+									<li key={n.id} className="flex items-start gap-1 pr-2">
+										<button type="button" onClick={() => open(n)} className="flex min-w-0 flex-1 items-start gap-3.5 py-4 pl-4 text-left sm:pl-6">
+											<span className={cn('area relative grid h-11 w-11 shrink-0 place-items-center rounded-full', `area-${area}`)}><Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />{!n.isRead && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-surface bg-brand-500" role="img" aria-label="New" />}</span>
+											<span className="min-w-0"><span className={cn('block text-[16px] text-fg', n.isRead ? 'font-medium' : 'font-semibold')}>{n.title}</span><span className="block text-[15px] text-fg-muted">{n.message}</span><span className="mt-0.5 block text-[13px] text-fg-subtle">{formatDistanceToNowStrict(new Date(n.createdAt), { addSuffix: true })}</span></span>
+										</button>
+										<button type="button" aria-label={`Delete: ${n.title}`} onClick={() => change.mutate({ how: 'delete', url: n.id })} className="mt-3 grid h-11 w-11 shrink-0 place-items-center rounded-full text-fg-subtle hover:bg-surface-3 hover:text-red-600"><Trash2 className="h-[18px] w-[18px]" /></button>
+									</li>
+								);
+							})}
+						</ul></section>
+				))}
+			</div>
+		</div>
+	);
 }

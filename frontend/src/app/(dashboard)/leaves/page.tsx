@@ -334,8 +334,12 @@ export default function LeavesPage() {
         enabled: !!user?.employeeId,
     });
 
+    // Requests for next year are kept in next year's list.
+    const nextYear = new Date().getFullYear() + 1;
+    const { data: later } = useQuery({ queryKey: ['my-leaves', nextYear], queryFn: () => api.get('/leaves/my', { params: { year: nextYear } }).then(r => r.data.data || r.data), enabled: !!user?.employeeId });
+
     const balances: any[] = myData?.balances || [];
-    const requests: any[] = myData?.requests || [];
+    const requests: any[] = [...new Map([...(later?.requests || []), ...(myData?.requests || [])].map((r: any) => [r.id, r])).values()];
     const policies: any[] = myData?.policies || [];
     const holidaysData: any[] = myData?.holidays || [];
 

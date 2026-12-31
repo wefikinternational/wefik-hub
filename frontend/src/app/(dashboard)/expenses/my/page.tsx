@@ -197,7 +197,7 @@ export default function MyExpensesPage() {
 
                 {/* Top Stats Cards */}
                 {expenses.length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         {/* Pending */}
                         <div className="bg-surface rounded-2xl p-5 border border-line flex items-start gap-4">
                             <div className="w-12 h-12 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
@@ -433,8 +433,8 @@ export default function MyExpensesPage() {
                 {isModalOpen && (
                     <div className="relative z-50">
                         <div className="fixed inset-0 z-50 bg-black/40" aria-hidden="true" onClick={() => setIsModalOpen(false)} />
-                        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
-                            <div className="mx-auto w-full max-w-3xl rounded-none sm:rounded-md bg-surface relative z-10 overflow-hidden min-h-screen sm:min-h-0 my-0 sm:my-8 flex flex-col">
+                        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 sm:overflow-y-auto">
+                            <div className="mx-auto w-full max-w-3xl rounded-t-[28px] sm:rounded-3xl bg-surface relative z-10 max-sm:overflow-y-auto sm:overflow-hidden max-h-[92dvh] sm:max-h-none max-sm:!pb-2 sheet my-0 sm:my-8 flex flex-col">
                                 <div className="flex justify-between items-center px-4 sm:px-8 py-4 sm:py-5 border-b border-line bg-surface">
                                     <h2 className="text-lg sm:text-xl font-semibold text-fg">Submit New Claim</h2>
                                     <button type="button" onClick={() => setIsModalOpen(false)} className="text-fg-subtle hover:text-fg-2 bg-surface-2 hover:bg-surface-3 p-2 rounded-full transition-colors"><XIcon className="w-5 h-5" /></button>
@@ -540,8 +540,8 @@ export default function MyExpensesPage() {
                 {viewingExpense && (
                     <div className="relative z-50">
                         <div className="fixed inset-0 z-50 bg-black/30" aria-hidden="true" onClick={() => setViewingExpense(null)} />
-                        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
-                            <div className="mx-auto w-full max-w-lg rounded-none sm:rounded-md bg-surface shadow-xl relative z-10 flex flex-col min-h-screen sm:min-h-0 sm:max-h-[90vh]">
+                        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 sm:overflow-y-auto">
+                            <div className="mx-auto w-full max-w-lg rounded-t-[28px] sm:rounded-3xl bg-surface relative z-10 flex flex-col max-h-[92dvh] sm:max-h-[90vh] sheet">
                                 <div className="flex justify-between items-center p-4 sm:p-6 border-b border-line shrink-0">
                                     <div>
                                         <h3 className="text-lg font-semibold text-fg">Expense Details</h3>

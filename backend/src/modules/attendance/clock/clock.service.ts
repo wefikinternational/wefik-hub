@@ -132,8 +132,12 @@ export class ClockService {
     return { id: p.id, status: p.status };
   }
 
+  private lastTidy = 0;
+
   async status(employeeId: string | null, orgId: string) {
     if (!employeeId) return null;
+    // Reminders and the removal of old photos also run when the outside scheduler does not: at most once in ten minutes.
+    if (Date.now() - this.lastTidy > 600_000) { this.lastTidy = Date.now(); void this.housekeeping().catch((e) => this.logger.warn(`Housekeeping: ${e?.message}`)); }
     const person = await this.prisma.employee.findFirst({ where: { id: employeeId, orgId }, select: PERSON });
     if (!person) return null;
     const now = new Date(), date = todayDate(now);

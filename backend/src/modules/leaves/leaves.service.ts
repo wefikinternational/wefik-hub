@@ -957,8 +957,9 @@ export class LeavesService {
       this.prisma.leaveRequest.findMany({
         where: {
           employeeId: targetEmpId,
-          fromDate: { gte: start },
-          toDate: { lte: end },
+          // Also a leave that runs over New Year, in both years.
+          fromDate: { lte: end },
+          toDate: { gte: start },
         },
         include: { employee: true },
         orderBy: { createdAt: "desc" },

@@ -257,7 +257,7 @@ function TakeQuiz({ attempt, onSubmitted }: { attempt: Attempt; onSubmitted: (a:
         </fieldset>
       </div>
 
-      <div className="mt-5 flex items-center gap-3">
+      <div className="mt-5 flex items-center gap-3 max-sm:sticky max-sm:bottom-[calc(72px+env(safe-area-inset-bottom))] max-sm:z-10 max-sm:-mx-4 max-sm:bg-canvas/90 max-sm:px-4 max-sm:py-3 max-sm:backdrop-blur">
         {at > 0 && <button className={btnGhost} onClick={() => go(at - 1)}><ArrowLeft className="h-4 w-4" />Back</button>}
         <span className="flex-1" />
         {last ? (

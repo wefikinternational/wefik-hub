@@ -57,7 +57,7 @@ const EMPLOYEE: RoleGuide = {
   role: "EMPLOYEE",
   label: "Employee",
   intro:
-    "Everything you can do for yourself: mark attendance, apply for leave, see payslips, claim expenses, book rooms and see the assets assigned to you.",
+    "Everything you can do for yourself: clock in and out, apply for leave, see payslips, claim expenses, book rooms and see the assets assigned to you.",
   sections: [
     {
       id: "emp-start",
@@ -81,9 +81,12 @@ const EMPLOYEE: RoleGuide = {
       summary: "Clock in / out, see your calendar and understand the statuses.",
       blocks: [
         steps(
-          "On **Home**, press **Check in** when you start work and **Check out** when you finish. Use a computer for this.",
+          "On **Home**, tap **Clock in** when you start work and **Clock out** when you finish. Your phone is enough.",
+          "Tap **Pause** for a break and **Resume** when you go on. The timer stands still in between, and breaks do not count as work.",
+          "HR can ask for a **daily code**, an **approval** or a **photo** before you start. Home tells you what is needed. Your paid time starts when you clock in, not when you ask.",
+          "Put WEFIK on your home screen: Android, the browser menu, **Add to Home screen**; iPhone, **Share**, **Add to Home Screen**. Then switch on alerts under **Account settings**.",
           "Open **Attendance** to see your month: Present, Absent, Half Day, On Leave, Holiday and Weekend.",
-          "If a day is wrong, tell HR. Only HR can correct attendance.",
+          "If a day is wrong or missing, open **Time**, tap **Fix my time**, and say what happened. HR approves it and you get a notice.",
         ),
         bullets(
           "Night shifts: you clock in on one date and out on the next. The record belongs to the **day the shift started**.",
@@ -364,6 +367,14 @@ const HR: RoleGuide = {
       title: "Shifts, attendance and overtime",
       summary: "Shifts, roster, manual edits and the joining-date rule.",
       blocks: [
+        p("**Who may start, and how.** Under **Time → Clock-in rules** you decide for everyone, a kind of staff, a department or one person:"),
+        bullets(
+          "**Just clock in**, a **daily code** you make for that person (works once, 15 minutes), or **HR approves** each start.",
+          "A live **photo** when clocking in or out, a short **note** at the end of the day, and whether there is a **Pause** button.",
+          "Requests show up on **Home** and under **Attendance → Today**, where you also see who is working or on a break right now.",
+          "Somebody who forgot to clock out appears on Home as **Check hours**: enter when they really stopped.",
+          "Photos are seen by HR, admins, the person's manager and the person, and are deleted after 60 days. Tell your staff before you switch photos on.",
+        ),
         steps(
           "**Time → Shifts**: create shifts with start/end time, grace minutes, break and minimum hours. A shift that ends earlier than it starts is a night shift.",
           "**Shift Roster**: assign shifts to employees with effective dates.",
@@ -447,7 +458,7 @@ const HR: RoleGuide = {
           "Make one earning (usually Special Allowance) the **Balance** so that all earnings add up exactly to the gross.",
           "On each earning tick **Include in PF wage** and **Include in ESI wage** where that component counts as wages for those schemes. Choose **Round to** 2 decimals or whole rupee.",
           "Under **Deductions** add only genuine extra deductions (fixed amounts etc.).",
-          "In the **Live CTC Engine Simulator** enter a **Test Annual CTC** and calculate. Check basic, gross, PF, ESI and take-home look right.",
+          "Under **Example** enter a package a year. Check basic, gross, PF, ESI and take-home look right.",
           "Press **Save & Publish Template**. Templates are versioned, so editing later does not rewrite history.",
         ),
         warn(

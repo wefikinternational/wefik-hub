@@ -1,7 +1,8 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, Search } from 'lucide-react';
+import { Check, ChevronDown, Search } from 'lucide-react';
+import Sheet from './Sheet';
 
 interface Option {
 	value: string;
@@ -39,6 +40,7 @@ export default function Select({
 	const [mounted, setMounted] = useState(false);
 	const [searchQuery, setSearchQuery] = useState('');
 	const [coords, setCoords] = useState({ top: 0, bottom: 0, left: 0, width: 0 });
+	const [phone, setPhone] = useState(false);
 	const [openUpward, setOpenUpward] = useState(false);
 	const ref = useRef<HTMLDivElement>(null);
 	const dropdownRef = useRef<HTMLDivElement>(null);
@@ -64,6 +66,7 @@ export default function Select({
 
 	const handleOpen = () => {
 		if (disabled) return;
+		setPhone(matchMedia('(max-width: 639px)').matches);
 		if (!open) {
 			updateCoords();
 			setSearchQuery('');
@@ -74,6 +77,7 @@ export default function Select({
 	};
 
 	useEffect(() => {
+		if (phone) return; // the sheet closes itself
 		const handleClickOutside = (event: MouseEvent) => {
 			const target = event.target as Node;
 			if (open && ref.current && !ref.current.contains(target)) {
@@ -108,7 +112,7 @@ export default function Select({
 			window.removeEventListener('scroll', handleScroll, true);
 			window.removeEventListener('resize', handleResize);
 		};
-	}, [open, direction]);
+	}, [open, direction, phone]);
 
 	const selectedOption = options.find(o => o.value === value);
 	const filteredOptions = options.filter(o => o.label.toLowerCase().includes(searchQuery.toLowerCase()));
@@ -171,9 +175,27 @@ export default function Select({
 		</div>
 	);
 
+	// Phones: the choices come up from the bottom, large enough for a thumb.
+	const phoneMenu = (
+		<Sheet title={placeholder.replace(/(\.\.\.|…)$/, '')} onClose={() => setOpen(false)}>
+			{options.length > 8 && <input type="search" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search" aria-label="Search" className="mb-2 h-12 w-full rounded-full bg-surface-3 px-5 text-fg placeholder:text-fg-muted focus:outline-none focus:ring-2 focus:ring-brand-500" />}
+			<ul role="listbox" className="-mx-2">
+				{[...(!required && !searchQuery ? [{ value: '', label: placeholder }] : []), ...filteredOptions].map(o => (
+					<li key={o.value}><button type="button" role="option" aria-selected={value === o.value} onClick={() => { onChange(o.value); setOpen(false); }}
+						className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-2xl px-4 text-left text-[17px] ${value === o.value ? 'bg-pick font-medium text-on-pick' : 'text-fg'}`}>{o.label}{value === o.value && <Check className="h-5 w-5 shrink-0" aria-hidden />}</button></li>
+				))}
+				{filteredOptions.length === 0 && <li className="px-4 py-8 text-center text-[16px] text-fg-muted">Nothing found</li>}
+			</ul>
+		</Sheet>
+	);
+
 	return (
 		<div className={`relative w-full ${className}`} ref={ref}>
-			<div
+			<button
+				type="button"
+				disabled={disabled}
+				aria-haspopup="listbox"
+				aria-expanded={open}
 				className={`flex items-center justify-between w-full h-[42px] px-3 bg-surface border border-line-strong rounded-md shadow-xs cursor-pointer hover:border-fg-subtle/60 transition-[border-color,box-shadow] ${disabled ? 'opacity-50 cursor-not-allowed' : ''
 					} ${open ? '!border-brand-500 ring-[3px] ring-brand-500/15' : ''} ${triggerClassName || ''}`}
 				onClick={handleOpen}
@@ -185,9 +207,10 @@ export default function Select({
 					</span>
 				</div>
 				<ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-			</div>
+			</button>
 
-			{open && (
+			{open && phone && phoneMenu}
+			{open && !phone && (
 				usePortal && mounted
 					? createPortal(dropdownMenu, document.body)
 					: dropdownMenu

@@ -120,13 +120,13 @@ export default function OvertimeApprovalsPage() {
 	return (
 		<div>
 			<Topbar title="Overtime Approvals" breadcrumb={['Attendance', 'Overtime']} />
-			<div className="p-4 sm:p-6 space-y-6 sm:space-y-8 min-h-screen">
+			<div className="flex flex-col gap-6 p-4 sm:gap-8 sm:p-6">
 
 				<div>
 					<p className="text-sm text-fg-muted mt-1">Review and approve overtime submitted by your team.</p>
 				</div>
 
-				<div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+				<div className="grid grid-cols-1 gap-4 max-sm:order-last xl:grid-cols-3">
 					<div className="bg-surface rounded-2xl p-6 border border-line">
 						<div className="flex items-center gap-2 mb-6">
 							<div className="w-1 h-4 bg-brand-600 rounded-full"></div>

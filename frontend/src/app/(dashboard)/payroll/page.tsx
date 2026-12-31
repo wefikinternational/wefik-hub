@@ -154,7 +154,7 @@ export default function PayrollPage() {
 				{isHR && (
 					<>
 						{/* Stats */}
-						<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+						<div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
 							<div className="rounded-2xl bg-surface px-5 py-4 flex items-center gap-4 hover:shadow-md hover:border-line-strong hover:border-line-strong transition-all duration-300 group border border-line">
 								<div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 area area-learning ">
 									<DollarSign className="w-5 h-5 " />

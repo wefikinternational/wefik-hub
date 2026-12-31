@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { Award, BriefcaseBusiness, Loader2, LogOut, Moon, NotebookPen, Sun } from 'lucide-react';
+import BottomBar from '@/components/BottomBar';
 import { Brand } from '@/components/Brand';
 import api, { clearSession, errMsg, hasSession, unwrap } from '@/lib/api';
 import { cn } from '@/lib/format';
@@ -62,7 +63,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <AccountMenu me={me.data} onLogout={logout} />
         </div>
       </header>
-      <main id="content" className="mx-auto max-w-[1220px] px-4 pb-20 pt-8 animate-page-in sm:px-6 sm:pt-12">{children}</main>
+      <main id="content" className="mx-auto max-w-[1220px] px-4 pb-32 pt-6 animate-page-in sm:px-6 sm:pb-20 sm:pt-12">{children}</main>
+      <BottomBar />
     </div>
   );
 }

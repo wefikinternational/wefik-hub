@@ -9,8 +9,8 @@ import { ArrowLeft, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { getAvatarUrl } from '@/lib/utils';
 
 const LEAVE_COLORS = [
-    'bg-blue-500', 'bg-emerald-500', 'bg-amber-500', 'bg-pink-500',
-    'bg-purple-500', 'bg-teal-500', 'bg-orange-500', 'bg-cyan-500',
+    'bg-blue-700', 'bg-emerald-700', 'bg-amber-700', 'bg-pink-700',
+    'bg-purple-700', 'bg-teal-700', 'bg-orange-700', 'bg-cyan-700',
 ];
 
 export default function LeaveCalendarPage() {
@@ -80,23 +80,36 @@ export default function LeaveCalendarPage() {
 
     return (
         <div className=" min-h-[calc(100vh-64px)]">
-            <Topbar title="Team Leave Calendar" />
-            <div className="px-5 py-6">
+            <Topbar title="Team calendar" />
+            <div className="px-4 py-4 sm:px-6">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5">
                     <div className="flex items-center py-1 justify-between gap-2 bg-surface border border-line rounded-2xl overflow-hidden px-1 w-full sm:w-auto">
-                        <button onClick={prev} className="p-2 hover:bg-surface-2 text-fg-subtle transition-colors rounded-lg">
+                        <button onClick={prev} aria-label="Month before" className="p-2 hover:bg-surface-2 text-fg-subtle transition-colors rounded-lg">
                             <ChevronLeft className="w-4 h-4" />
                         </button>
                         <span className="text-sm font-semibold text-fg-2 flex-1 sm:flex-none sm:min-w-[150px] text-center">
                             {monthNames[month - 1]} {year}
                         </span>
-                        <button onClick={next} className="p-2 hover:bg-surface-2 text-fg-subtle transition-colors rounded-lg">
+                        <button onClick={next} aria-label="Month after" className="p-2 hover:bg-surface-2 text-fg-subtle transition-colors rounded-lg">
                             <ChevronRight className="w-4 h-4" />
                         </button>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                {/* Phones: only the days with something on them. */}
+                <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface sm:hidden">
+                    {[...Array(daysInMonth)].map((_, i) => i + 1).filter(d => holidayMap[d] || dayLeaveMap[d]?.length).map(d => (
+                        <li key={d} className={`flex gap-4 px-5 py-4 ${isCurrentMonth && d < today ? 'opacity-55' : ''}`}>
+                            <span className="w-11 shrink-0 text-center"><span className={`block text-[24px] font-semibold leading-none ${isCurrentMonth && d === today ? 'text-brand-600' : 'text-fg'}`}>{d}</span><span className="text-[13px] text-fg-muted">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][(firstDow + d - 1) % 7]}</span></span>
+                            <span className="min-w-0 flex-1 space-y-2">
+                                {holidayMap[d] && <span className="area area-pay inline-flex min-h-8 items-center rounded-full px-3.5 text-[14px] font-medium">{holidayMap[d]}</span>}
+                                {(dayLeaveMap[d] ?? []).map(l => <span key={l.id} className="flex items-center gap-2.5 text-[16px] text-fg"><img src={l.employee.profilePhoto || getAvatarUrl(`${l.employee.firstName} ${l.employee.lastName ?? ''}`)} alt="" className="h-8 w-8 rounded-full object-cover" /><span className="truncate">{l.employee.firstName} {l.employee.lastName}</span></span>)}
+                            </span>
+                        </li>
+                    ))}
+                    {!Object.keys(holidayMap).length && !Object.keys(dayLeaveMap).length && <li className="px-6 py-14 text-center text-[16px] text-fg-muted">Nobody is away and there are no holidays this month.</li>}
+                </ul>
+                <div className="hidden grid-cols-1 gap-6 sm:grid lg:grid-cols-4">
                     {/* Calendar grid */}
                     <div className="lg:col-span-3 bg-surface rounded-2xl shadow overflow-hidden border border-line">
                         <div className="overflow-x-auto">

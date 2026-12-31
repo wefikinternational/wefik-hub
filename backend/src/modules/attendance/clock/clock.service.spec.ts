@@ -196,3 +196,15 @@ describe('photos', () => {
     await expect(see({ role: 'REPORTING_MANAGER', employeeId: 'neel' })).rejects.toThrow();
   });
 });
+
+describe('old photos', () => {
+  it('are deleted after 60 days, newer ones stay', async () => {
+    const day = (n: number) => new Date(+todayDate() - n * 86_400_000);
+    files.set('old', JPEG); files.set('new', JPEG);
+    await db.attendance.create({ data: { date: day(61), checkInPhoto: 'old', checkIn: day(61), checkOut: day(61) } });
+    await db.attendance.create({ data: { date: day(59), checkInPhoto: 'new', checkIn: day(59), checkOut: day(59) } });
+    await svc.housekeeping();
+    expect([...files.keys()]).toEqual(['new']);
+    expect(db.attendance.rows.map((r: any) => r.checkInPhoto)).toEqual([null, 'new']);
+  });
+});

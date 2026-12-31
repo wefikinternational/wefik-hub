@@ -104,7 +104,7 @@ export default function TeamMonth({ canEdit, viewAll, me }: { canEdit: boolean; 
 				{q.isLoading ? <div className="p-5"><Skeleton className="h-64" /></div> : rows.length === 0 ? <p className="px-6 py-14 text-center text-[15px] text-fg-muted">No one to show for this month.</p> : (
 					<div ref={scroller} className="relative overflow-x-auto">
 						<TooltipProvider delayDuration={80}>
-							<table className="w-full border-separate border-spacing-0">
+							<table data-keep className="w-full border-separate border-spacing-0">
 								<thead>
 									<tr>
 										<th scope="col" className="sticky left-0 z-20 bg-surface py-2 pl-4 pr-3 text-left sm:pl-6">

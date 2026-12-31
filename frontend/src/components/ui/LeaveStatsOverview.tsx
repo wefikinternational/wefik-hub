@@ -103,7 +103,7 @@ export default function LeaveStatsOverview() {
     return (
         <div className="space-y-4 mb-6">
             {/* Top 4 Summary Cards */}
-            <div className="overflow-hidden rounded-2xl"><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-line">
+            <div className="overflow-hidden rounded-2xl"><div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-line">
                 {/* Total Requests Card */}
                 <div className="bg-surface p-5 flex items-center justify-between">
                     <div>

@@ -58,7 +58,7 @@ export default function MyLeave({ balances, requests, holidays }: { balances: an
 
 			<div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
 				<Panel title="What you asked for" bodyClassName="!px-0 !pb-2">
-					{requests.length === 0 ? <p className="px-6 pb-6 text-[15px] text-fg-muted">Nothing yet this year.</p> : (
+					{requests.length === 0 ? <p className="px-6 pb-6 text-[15px] text-fg-muted">Nothing yet.</p> : (
 						<ul className="divide-y divide-line">
 							{shown.map(r => {
 								const s = STATUS[r.status] ?? STATUS.CANCELLED;

@@ -639,7 +639,7 @@ export default function ShiftRosterPage() {
                         </div>
                     )}
                     <div className="overflow-auto scrollbar-none min-h-[300px]">
-                        <table className="w-full border-collapse text-sm" style={{ minWidth: 900 }}>
+                        <table data-keep className="w-full border-collapse text-sm" style={{ minWidth: 900 }}>
                             <thead>
                                 <tr className="bg-surface-2 border-b border-line">
                                     {/* Employee column header */}

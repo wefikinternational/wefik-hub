@@ -148,6 +148,14 @@ export default function LessonPlayer({ videoId, title, credit, watchedTo, done, 
     return () => document.removeEventListener('fullscreenchange', change);
   }, []);
 
+  // The phone must not fall asleep during a video.
+  useEffect(() => {
+    if (!playing || !('wakeLock' in navigator)) return;
+    let lock: any, over = false;
+    void (navigator as any).wakeLock.request('screen').then((l: any) => { if (over) void l.release(); else lock = l; }).catch(() => {});
+    return () => { over = true; void lock?.release().catch(() => {}); };
+  }, [playing]);
+
   const toggle = () => {
     if (phase !== 'on') return;
     if (playing) player.current?.pauseVideo(); else { setNote(null); player.current?.playVideo(); }
@@ -155,7 +163,13 @@ export default function LessonPlayer({ videoId, title, credit, watchedTo, done, 
   const back = () => player.current?.seekTo(Math.max(0, player.current.getCurrentTime() - 10));
   const loud = (v: number) => { setVolume(v); if (v) player.current?.unMute(); player.current?.setVolume(v); };
   const mute = () => loud(volume ? 0 : 100);
-  const screen = () => (document.fullscreenElement ? document.exitFullscreen() : shell.current?.requestFullscreen?.());
+  const screen = async () => {
+    if (document.fullscreenElement) return document.exitFullscreen();
+    // iPhones cannot show a part of a page full screen, so there the player covers the page.
+    if (!shell.current?.requestFullscreen) return setFull((f) => !f);
+    await shell.current.requestFullscreen();
+    await (window.screen.orientation as any)?.lock?.('landscape').catch(() => {});
+  };
   const jump = (e: React.MouseEvent<HTMLDivElement>) => {
     if (phase !== 'on' || !time.of) return;
     const box = e.currentTarget.getBoundingClientRect();
@@ -175,7 +189,7 @@ export default function LessonPlayer({ videoId, title, credit, watchedTo, done, 
   return (
     <div>
       <div ref={shell} role="region" aria-label={`Video lesson: ${title}`} tabIndex={-1} onKeyDown={keys}
-        className={cn('flex flex-col overflow-hidden bg-[#151413] text-[#fbf8f3] outline-none', full ? 'h-full justify-center' : 'rounded-3xl dark:ring-1 dark:ring-white/10')}>
+        className={cn('flex flex-col overflow-hidden bg-[#151413] text-[#fbf8f3] outline-none', full ? 'fixed inset-0 z-[60] h-[100dvh] justify-center' : 'rounded-3xl dark:ring-1 dark:ring-white/10')}>
         <div className={cn('relative w-full overflow-hidden bg-black', full ? 'min-h-0 flex-1' : 'aspect-video')}>
           <div ref={host} className={cn('absolute inset-0 [&_iframe]:h-full [&_iframe]:w-full', !tap && 'pointer-events-none')} />
 

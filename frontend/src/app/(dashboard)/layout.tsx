@@ -8,6 +8,7 @@ import { keepAlerts } from '@/lib/phone';
 import Sidebar from '@/components/layout/Sidebar';
 import BottomBar from '@/components/layout/BottomBar';
 import PlanBanner from '@/components/layout/PlanBanner';
+import PhoneFit from '@/components/layout/PhoneFit';
 import ModalScrollLock from '@/components/layout/ModalScrollLock';
 import { LayoutProvider } from '@/lib/LayoutContext';
 
@@ -63,6 +64,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 			<LayoutProvider>
 				<div className="flex min-h-screen">
 					<ModalScrollLock />
+					<PhoneFit />
 					<CredentialsHost />
 					<ChangePasswordModal />
 					<CommandPalette />

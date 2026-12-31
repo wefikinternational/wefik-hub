@@ -12,9 +12,13 @@ const ext = localFont({ src: '../fonts/GoogleSansFlex-ext.woff2', weight: '1 100
 export const metadata: Metadata = {
   title: 'WEFIK Learning',
   description: 'Courses, quizzes and training for WEFIK employees',
+  manifest: '/manifest.json',
+  appleWebApp: { capable: true, title: 'Learning', statusBarStyle: 'default' },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
+  viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#f5f5f7' },
     { media: '(prefers-color-scheme: dark)', color: '#121311' },

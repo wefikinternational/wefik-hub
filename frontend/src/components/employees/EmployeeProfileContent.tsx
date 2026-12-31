@@ -150,12 +150,10 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 							<div>
 								<h2 className="text-[24px] font-semibold leading-tight tracking-[-0.018em] text-fg">
 									{emp.firstName} {emp.lastName}
-									{emp.employeeCode && (
-										<span className="text-fg-muted font-normal ml-2 text-lg">({emp.employeeCode})</span>
-									)}
+									
 								</h2>
 								<p className="text-sm text-fg-muted mt-0.5">
-									{emp.designation?.name || 'Employee'}
+									{[emp.designation?.name ?? 'Employee', emp.employeeCode].filter(Boolean).join(', ')}
 								</p>
 							</div>
 						</div>
@@ -173,10 +171,10 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 					</div>
 
 					{/* Tabs */}
-					<div role="tablist" aria-label="Profile" className="flex flex-wrap gap-1">
+					<div role="tablist" aria-label="Profile" className="scrollbar-none -mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
 						{tabs.map(tab => (
 							<button key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}
-								className={cn('h-10 rounded-full px-4 text-[14px] font-medium transition-colors', activeTab === tab.id ? 'bg-pick text-on-pick' : 'text-fg-2 hover:bg-surface-3')}>{tab.label}</button>
+								className={cn('h-10 shrink-0 rounded-full px-4 text-[14px] font-medium transition-colors', activeTab === tab.id ? 'bg-pick text-on-pick' : 'text-fg-2 hover:bg-surface-3')}>{tab.label}</button>
 						))}
 					</div>
 				</div>

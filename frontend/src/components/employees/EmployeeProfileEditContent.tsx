@@ -374,7 +374,7 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
     };
 
     if (isLoading || permsLoading) return (
-        <div><Topbar title="Edit Employee" />
+        <div><Topbar title={isProfileMode ? 'Edit my profile' : 'Edit employee'} />
             <div className="p-6"><div className="h-64 bg-surface-3 rounded-xl animate-pulse" /></div>
         </div>
     );
@@ -382,7 +382,7 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
     if (isError) {
         return (
             <div>
-                <Topbar title="Edit Employee" />
+                <Topbar title={isProfileMode ? 'Edit my profile' : 'Edit employee'} />
                 <div className="p-12 text-center flex flex-col items-center justify-center bg-surface rounded-2xl shadow-sm border border-line min-h-[400px]">
                     <div className="w-16 h-16 bg-surface-2 rounded-full flex items-center justify-center mb-4">
                         <User className="w-8 h-8 text-fg-subtle" />
@@ -397,7 +397,7 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
     if (!hasAccess) {
         return (
             <div>
-                <Topbar title="Edit Employee" />
+                <Topbar title={isProfileMode ? 'Edit my profile' : 'Edit employee'} />
                 <div className="p-6"><NoPermission action="edit this employee" /></div>
             </div>
         );
@@ -406,7 +406,7 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
     if (!emp) {
         return (
             <div>
-                <Topbar title="Edit Employee" />
+                <Topbar title={isProfileMode ? 'Edit my profile' : 'Edit employee'} />
                 <div className="p-12 text-center flex flex-col items-center justify-center bg-surface rounded-2xl shadow-sm border border-line min-h-[400px]">
                     <div className="w-16 h-16 bg-surface-2 rounded-full flex items-center justify-center mb-4">
                         <User className="w-8 h-8 text-fg-subtle" />
@@ -420,15 +420,10 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
 
     return (
         <div className="min-h-screen pb-10">
-            <Topbar title="Edit Employee" />
+            <Topbar title={isProfileMode ? 'Edit my profile' : 'Edit employee'} />
 
             {/* Top Header Section */}
             <div className="mx-4 mt-3 overflow-hidden rounded-3xl bg-surface sm:mx-6">
-                <div className='px-4 pt-4'>
-                    <Link href={isProfileMode ? '/profile' : `/employees/${id}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-2 hover:text-fg px-4 py-2">
-                        <ArrowLeft className="w-4 h-4" /> Back to profile
-                    </Link>
-                </div>
                 <div className="px-4 sm:px-8 pt-4 pb-4">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0 mb-6">
                         <div className="flex items-center gap-4">
@@ -463,9 +458,7 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
                             <div>
                                 <h1 className="text-xl font-semibold text-fg">
                                     {emp?.firstName} {emp?.lastName}
-                                    {emp?.employeeCode && (
-                                        <span className="text-fg-muted font-normal ml-2 text-lg">({emp.employeeCode})</span>
-                                    )}
+                                    
                                 </h1>
                                 <div className="flex items-center gap-3">
                                     <p className="text-sm text-fg-muted">
@@ -481,11 +474,11 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-3 w-full sm:w-auto mt-2 sm:mt-0">
+                        <div className="flex items-center gap-3 w-full sm:w-auto mt-2 sm:mt-0 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[calc(64px+env(safe-area-inset-bottom))] max-sm:z-20 max-sm:bg-gradient-to-t max-sm:from-canvas max-sm:px-4 max-sm:pb-3 max-sm:pt-6">
                             <Button
                                 onClick={handleSave}
                                 disabled={mutation.isPending}
-                                label={mutation.isPending ? 'Saving…' : saved ? '✓ Saved!' : 'Save Changes'}
+                                label={mutation.isPending ? 'Saving…' : saved ? 'Saved' : 'Save'}
                                 icon={<Save className="w-4" />}
                                 className='text-white sm:w-auto w-full'
                             />
@@ -493,19 +486,10 @@ export function EmployeeProfileEditContent({ employeeId: id, isProfileMode = fal
                     </div>
 
                     {/* Tabs */}
-                    <div className="flex items-center gap-6 overflow-x-auto w-full pb-1 border-b border-transparent scrollbar-thin">
+                    <div role="tablist" aria-label="Profile" className="scrollbar-none -mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
                         {TABS.map(t => {
-                            const hasErr = tabHasError(t.key);
-                            return (
-                                <button key={t.key} onClick={() => setTab(t.key)}
-                                    className={`shrink-0 pb-3 text-sm font-medium transition-colors border-b-2 whitespace-nowrap flex items-center gap-1.5 ${tab === t.key
-                                        ? hasErr ? 'border-red-600 text-red-600' : 'border-brand-600 text-brand-600'
-                                        : hasErr ? 'border-transparent text-red-500 hover:text-red-700 hover:border-red-300' : 'border-transparent text-fg-muted hover:text-fg hover:border-line-strong'
-                                        }`}>
-                                    <t.icon className="w-4 h-4 shrink-0" />
-                                    <span>{t.label}</span>
-                                </button>
-                            );
+                            const wrong = tabHasError(t.key);
+                            return <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={`h-10 shrink-0 rounded-full px-4 text-[14px] font-medium transition-colors ${tab === t.key ? 'bg-pick text-on-pick' : 'text-fg-2 hover:bg-surface-3'} ${wrong ? '!text-red-600' : ''}`}>{t.label}{wrong && <span className="sr-only"> (please check)</span>}</button>;
                         })}
                     </div>
                 </div>

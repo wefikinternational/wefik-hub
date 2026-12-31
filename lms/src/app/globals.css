@@ -345,3 +345,9 @@ p.text-emerald-600, span.text-emerald-600, p.text-emerald-500, span.text-emerald
 /* The confetti of a finished course (components/Celebrate). */
 @keyframes confetti { from { transform: translate3d(0, 0, 0) rotate(0); } 80% { opacity: 1; } to { transform: translate3d(var(--drift), 105vh, 0) rotate(720deg); opacity: 0; } }
 .confetti { animation: confetti 3s cubic-bezier(.25, .4, .6, 1) both; }
+
+/* Hidden labels (.sr-only) inside a sideways strip must scroll with it, or they widen the whole page. */
+:where(.overflow-x-auto, .overflow-y-auto) { position: relative; }
+
+/* Below 16px an iPhone zooms the whole page when a field is touched. */
+@media (max-width: 639px) { input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea { font-size: 16px !important; } }

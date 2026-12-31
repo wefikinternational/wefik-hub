@@ -12,6 +12,7 @@ import {
 import { ApiExcludeController } from '@nestjs/swagger';
 import * as crypto from 'crypto';
 import { IS_PUBLIC_KEY } from '../../common/guards/jwt-auth.guard';
+import { ClockService } from '../attendance/clock/clock.service';
 import { AttendanceCronService } from '../attendance/attendance-cron.service';
 import { EmployeesCronService } from '../employees/employees-cron.service';
 import { LeavesCronService } from '../leaves/leaves-cron.service';
@@ -39,6 +40,7 @@ export class JobsController {
 
   constructor(
     attendance: AttendanceCronService,
+    clock: ClockService,
     employees: EmployeesCronService,
     leaves: LeavesCronService,
     overtime: OvertimeCronService,
@@ -47,7 +49,8 @@ export class JobsController {
     library: LearningLibraryService,
   ) {
     this.jobs = {
-      'auto-clock-out': () => attendance.handleAutoClockOut(), // every 10 min (also keeps the API awake)
+      // every 10 min (also keeps the API awake), with reminders to clock out and the removal of old photos
+      'auto-clock-out': async () => { await attendance.handleAutoClockOut(); await clock.housekeeping(); },
       birthdays: () => employees.handleBirthdayNotifications(), // daily 08:00
       'overtime-evaluation': () => overtime.evaluateOvertime(), // daily 12:00
       'leave-carry-forward': () => leaves.handleAnnualCarryForward(), // 1 Jan 00:00

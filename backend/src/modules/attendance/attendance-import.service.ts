@@ -709,7 +709,7 @@ export class AttendanceImportService {
       // Upsert for both cases: safe even if the day was added or removed between preview and import.
       await this.prisma.attendance.upsert({
         where,
-        update: { ...common, sessionStart: null },
+        update: { ...common, sessionStart: null, workedSec: null, pausedAt: null, needsReview: false },
         create: {
           employeeId: c.employeeId,
           orgId,

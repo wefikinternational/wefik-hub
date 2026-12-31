@@ -20,6 +20,8 @@ import { memoryStorage } from "multer";
 import { ApiTags, ApiBearerAuth, ApiOperation } from "@nestjs/swagger";
 import { AttendanceService } from "./attendance.service";
 import { AttendanceImportService } from "./attendance-import.service";
+import { ClockService } from "./clock/clock.service";
+import { PHOTO } from "./clock/clock.controller";
 import { CheckInDto } from "./dto/checkin.dto";
 import { RegularizeDto, ReviewRegularizeDto } from "./dto/regularize.dto";
 import {
@@ -48,6 +50,7 @@ export class AttendanceController {
   constructor(
     private service: AttendanceService,
     private importService: AttendanceImportService,
+    private clock: ClockService,
   ) {}
 
   private requireOrg(orgId: string) {
@@ -56,56 +59,32 @@ export class AttendanceController {
 
   @Post("check-in")
   @RequiresScope("attendance:read")
-  checkIn(
-    @CurrentUser() user: any,
-    @OrgId() orgId: string,
-    @Body() dto: CheckInDto,
-    @Req() req: any,
-  ) {
+  @UseInterceptors(PHOTO)
+  checkIn(@CurrentUser() user: any, @OrgId() orgId: string, @Body() dto: CheckInDto, @Req() req: any, @UploadedFile() photo?: Express.Multer.File) {
     this.requireOrg(orgId);
-    const ip = (req.headers["x-forwarded-for"] || req.ip)
-      ?.toString()
-      .split(",")[0]
-      .trim();
-    if (
-      dto.employeeId &&
-      dto.employeeId !== user.employeeId &&
-      ![Role.ORG_ADMIN, Role.HR_MANAGER].includes(user.role)
-    ) {
-      throw new ForbiddenException(
-        "Not allowed to check in on behalf of others",
-      );
-    }
-    dto.ipAddress = dto.ipAddress || ip;
-    const targetEmployeeId = dto.employeeId || user.employeeId;
-    return this.service.checkIn(targetEmployeeId, orgId, dto);
+    return this.forOthers(user, dto, req)
+      ? this.service.checkIn(dto.employeeId || user.employeeId, orgId, dto)
+      : this.clock.start(user.employeeId, orgId, dto, photo?.buffer);
   }
 
   @Post("check-out")
   @RequiresScope("attendance:read")
-  checkOut(
-    @CurrentUser() user: any,
-    @OrgId() orgId: string,
-    @Body() dto: CheckInDto,
-    @Req() req: any,
-  ) {
+  @UseInterceptors(PHOTO)
+  checkOut(@CurrentUser() user: any, @OrgId() orgId: string, @Body() dto: CheckInDto, @Req() req: any, @UploadedFile() photo?: Express.Multer.File) {
     this.requireOrg(orgId);
-    const ip = (req.headers["x-forwarded-for"] || req.ip)
-      ?.toString()
-      .split(",")[0]
-      .trim();
-    if (
-      dto.employeeId &&
-      dto.employeeId !== user.employeeId &&
-      ![Role.ORG_ADMIN, Role.HR_MANAGER].includes(user.role)
-    ) {
-      throw new ForbiddenException(
-        "Not allowed to check out on behalf of others",
-      );
-    }
-    dto.ipAddress = dto.ipAddress || ip;
-    const targetEmployeeId = dto.employeeId || user.employeeId;
-    return this.service.checkOut(targetEmployeeId, orgId, dto);
+    return this.forOthers(user, dto, req)
+      ? this.service.checkOut(dto.employeeId || user.employeeId, orgId, dto)
+      : this.clock.stop(user.employeeId, orgId, dto, photo?.buffer);
+  }
+
+  /** HR and API keys may clock in somebody else, without the checks for the person. Everybody else only themselves. */
+  private forOthers(user: any, dto: CheckInDto, req: any): boolean {
+    // The address comes from the proxy, never from the request body.
+    dto.ipAddress = (req.headers["x-forwarded-for"] || req.ip)?.toString().split(",")[0].trim();
+    const own = (!dto.employeeId || dto.employeeId === user.employeeId) && (!dto.email || dto.email.trim().toLowerCase() === String(user.email ?? "").toLowerCase());
+    if (own && !user.isApiKey) { dto.employeeId = undefined; dto.email = undefined; return false; }
+    if (!user.isApiKey && ![Role.ORG_ADMIN, Role.HR_MANAGER].includes(user.role)) throw new ForbiddenException("You can only clock in and out for yourself");
+    return true;
   }
 
   @Get("mobile/status")

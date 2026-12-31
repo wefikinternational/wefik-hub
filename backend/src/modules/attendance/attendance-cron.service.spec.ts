@@ -76,4 +76,23 @@ describe('AttendanceCronService.handleAutoClockOut', () => {
     expect(calls.workDay).toBe(1);
     expect(updates.map((u) => u.status)).toEqual(['ABSENT', 'ABSENT', 'ABSENT']);
   });
+
+  it('marks a forgotten clock-out for HR, and stops at the break when the person was on one', async () => {
+    const date = day(old.toISOString().slice(0, 10));
+    const { service, updates } = setup(
+      [{ id: 'a1', orgId: 'o1', employeeId: 'e1', date, checkIn: old, checkOut: null, shift: null, pausedAt: new Date(+old + 3_600_000), breakSec: 0 }],
+      [],
+    );
+    await service.handleAutoClockOut();
+    expect(updates[0]).toMatchObject({ needsReview: true, pausedAt: null, totalMinutes: 60 });
+    expect(+updates[0].checkOut).toBe(+old + 3_600_000);
+  });
+
+  it('never records an end before the start (someone who came in after the shift)', async () => {
+    const late = new Date(old); late.setHours(20, 0, 0, 0);
+    const { service, updates } = setup([{ id: 'a1', orgId: 'o1', employeeId: 'e1', date: day(late.toISOString().slice(0, 10)), checkIn: late, checkOut: null, shift: shift('Day') }], []);
+    await service.handleAutoClockOut();
+    expect(+updates[0].checkOut).toBe(+late);
+    expect(updates[0].totalMinutes).toBe(0);
+  });
 });

@@ -1,6 +1,7 @@
 import { Injectable, forwardRef, Inject } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsGateway } from './notifications.gateway';
+import { PushService } from './push.service';
 
 @Injectable()
 export class NotificationsService {
@@ -8,6 +9,7 @@ export class NotificationsService {
     private prisma: PrismaService,
     @Inject(forwardRef(() => NotificationsGateway))
     private gateway: NotificationsGateway,
+    private push: PushService,
   ) { }
 
   async createNotification(data: {
@@ -36,6 +38,7 @@ export class NotificationsService {
     });
 
     this.gateway.sendNotificationToUser(data.recipientId, notif);
+    void this.push.send(data.recipientId, notif);
 
     return notif;
   }

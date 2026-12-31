@@ -1,4 +1,4 @@
-import { workedMinutes } from './attendance-time';
+import { breakSeconds, dayStatus, workedMinutes, workedSeconds } from './attendance-time';
 import { dayKey, eachDayKey, isWorkDayKey } from '../../common/work-calendar';
 import { assertShiftsInOrg } from '../../common/tenant/tenant.util';
 import {
@@ -9,12 +9,15 @@ import { CheckInDto } from './dto/checkin.dto';
 import { RegularizeDto, ReviewRegularizeDto } from './dto/regularize.dto';
 import { AttendanceStatus } from '@prisma/client';
 import { TrackerIntegrationService } from './tracker-integration.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { checkFix } from './clock/fix-time';
 
 @Injectable()
 export class AttendanceService {
 	constructor(
 		private prisma: PrismaService,
-		private trackerIntegrationService: TrackerIntegrationService
+		private trackerIntegrationService: TrackerIntegrationService,
+		private notifications: NotificationsService,
 	) { }
 
 	private async getEmployeeShift(employeeId: string) {
@@ -157,7 +160,8 @@ export class AttendanceService {
 			throw new BadRequestException('Already checked in for today. Please check out before checking in again.');
 		}
 
-		const isWorkDay = await this.isWorkingDay(orgId, now);
+		// The local date: early in the morning the UTC date is still yesterday.
+		const isWorkDay = await this.isWorkingDay(orgId, date);
 		if (!isWorkDay) {
 			throw new BadRequestException('Today is a designated weekend off. Clock in is not allowed on non-working days.');
 		}
@@ -182,6 +186,10 @@ export class AttendanceService {
 					...(existing.checkIn ? {} : { checkIn: now, lateMark }),
 					sessionStart: now,
 					totalMinutes: workedSoFar,
+					workedSec: existing.workedSec ?? workedSoFar * 60,
+					pausedAt: null,
+					needsReview: false,
+					remindedAt: null,
 					checkOut: null,
 					source: dto.source || 'web',
 					...(dto.note ? { note: dto.note } : {}),
@@ -194,6 +202,7 @@ export class AttendanceService {
 			});
 		}
 
+		// Two taps at once: the second one finds the day already there.
 		return this.prisma.attendance.create({
 			data: {
 				employeeId: targetEmpId, orgId, date,
@@ -206,6 +215,9 @@ export class AttendanceService {
 				location: dto.location,
 				shiftId: assignment?.shiftId || null,
 			},
+		}).catch((e) => {
+			if (e?.code === 'P2002') throw new BadRequestException('Already checked in for today. Please check out before checking in again.');
+			throw e;
 		});
 	}
 
@@ -270,35 +282,17 @@ export class AttendanceService {
 		const workMinutes = Math.max(0, totalMinutes);
 		const overtimeMinutes = isWorkDay ? Math.max(0, workMinutes - minHours * 60) : workMinutes;
 
-		let status: AttendanceStatus = AttendanceStatus.PRESENT;
-		let halfDay = false;
-
-		if (isWorkDay) {
-			try {
-				const strictPolicy = await this.prisma.strictAttendancePolicy.findUnique({
-					where: { orgId }
-				});
-
-				if (strictPolicy?.enabled) {
-					const workHours = workMinutes / 60;
-					if (workHours <= strictPolicy.absentThreshold) {
-						status = AttendanceStatus.ABSENT;
-						halfDay = false;
-					} else if (workHours < strictPolicy.halfDayThreshold) {
-						status = AttendanceStatus.HALF_DAY;
-						halfDay = true;
-					}
-				}
-			} catch (e) {
-				// Ignore if policy table doesn't exist yet
-			}
-		}
+		const policy = isWorkDay ? await this.prisma.strictAttendancePolicy.findUnique({ where: { orgId } }) : null;
+		const { status, halfDay } = dayStatus(policy, workMinutes);
 
 		const updatedRecord = await this.prisma.attendance.update({
 			where: { id: record.id },
 			data: {
 				checkOut: now,
 				totalMinutes: workMinutes,
+				workedSec: workedSeconds(record, now),
+				breakSec: breakSeconds(record, now),
+				pausedAt: null,
 				overtimeMinutes,
 				status,
 				halfDay,
@@ -381,7 +375,6 @@ export class AttendanceService {
 
 	async getMyShiftInfo(employeeId: string | null) {
 		if (!employeeId) {
-			console.log('[AttendanceService] getMyShiftInfo: No employeeId provided');
 			return null;
 		}
 		let assignment = await this.getEmployeeShift(employeeId);
@@ -394,7 +387,6 @@ export class AttendanceService {
 				orderBy: { effectiveFrom: 'asc' },
 			});
 		}
-		console.log(`[AttendanceService] getMyShiftInfo for ${employeeId}:`, JSON.stringify(assignment));
 		return assignment;
 	}
 
@@ -511,8 +503,10 @@ export class AttendanceService {
 		let cOut: Date | null | undefined = checkOut === null ? null : (checkOut ? new Date(checkOut) : undefined);
 		let totalMinutes: number | null | undefined = undefined;
 
+		const before = await this.prisma.attendance.findUnique({ where: { employeeId_date: { employeeId, date: d } } });
 		if (cIn && cOut) {
-			totalMinutes = Math.floor((cOut.getTime() - cIn.getTime()) / 60000);
+			// Breaks the person took stay out of the working time.
+			totalMinutes = Math.max(0, Math.floor((cOut.getTime() - cIn.getTime()) / 60000 - (before?.breakSec ?? 0) / 60));
 		} else if (cIn === null || cOut === null) {
 			totalMinutes = null;
 		}
@@ -529,13 +523,12 @@ export class AttendanceService {
 			}
 		} else {
 			// If there's an existing record, we shouldn't implicitly clear lateMark if we're not providing a new checkIn
-			const existing = await this.prisma.attendance.findUnique({ where: { employeeId_date: { employeeId, date: d } } });
-			if (existing) lateMark = existing.lateMark;
+			if (before) lateMark = before.lateMark;
 		}
 
 		return this.prisma.attendance.upsert({
 			where: { employeeId_date: { employeeId, date: d } },
-			update: { status, note, checkIn: cIn, checkOut: cOut, sessionStart: null, totalMinutes, lateMark, ...(shiftId !== undefined && { shiftId }) },
+			update: { status, note, checkIn: cIn, checkOut: cOut, sessionStart: null, workedSec: null, pausedAt: null, needsReview: false, totalMinutes, lateMark, ...(shiftId !== undefined && { shiftId }) },
 			create: { employeeId, orgId, date: d, status, note, checkIn: cIn, checkOut: cOut, totalMinutes, lateMark, shiftId: shiftId || null },
 		});
 	}
@@ -613,35 +606,48 @@ export class AttendanceService {
 
 		const employee = await this.prisma.employee.findUnique({
 			where: { id: employeeId },
-			select: { status: true },
+			select: { status: true, firstName: true, joiningDate: true },
 		});
 		if (!employee) throw new NotFoundException('Employee profile not found');
 		if (employee.status === 'INACTIVE' || employee.status === 'SEPARATED') {
 			throw new BadRequestException('Inactive or separated employees cannot perform attendance operations.');
 		}
 
-		const record = await this.prisma.attendance.findUnique({ where: { id: dto.attendanceId } });
-		if (!record || record.employeeId !== employeeId) throw new NotFoundException('Attendance record not found');
-		return this.prisma.regularizationRequest.upsert({
-			where: { attendanceId: dto.attendanceId },
-			update: {
-				requestedIn: dto.requestedIn ? new Date(dto.requestedIn) : undefined,
-				requestedOut: dto.requestedOut ? new Date(dto.requestedOut) : undefined,
-				reason: dto.reason, status: 'PENDING',
-			},
-			create: {
-				attendanceId: dto.attendanceId, employeeId, orgId,
-				requestedIn: dto.requestedIn ? new Date(dto.requestedIn) : undefined,
-				requestedOut: dto.requestedOut ? new Date(dto.requestedOut) : undefined,
-				reason: dto.reason,
-			},
+		let record = dto.attendanceId
+			? await this.prisma.attendance.findUnique({ where: { id: dto.attendanceId } })
+			: dto.date ? await this.prisma.attendance.findUnique({ where: { employeeId_date: { employeeId, date: new Date(`${dto.date}T00:00:00.000Z`) } } }) : null;
+		if (record ? record.employeeId !== employeeId : !dto.date) throw new NotFoundException('Attendance record not found');
+		const date = record ? dayKey(record.date) : dto.date!;
+		const wrong = checkFix({ date, requestedIn: dto.requestedIn, requestedOut: dto.requestedOut });
+		if (wrong) throw new BadRequestException(wrong);
+		const joined = this.joinDay(employee.joiningDate);
+		if (joined && date < joined) throw new BadRequestException('That day is before you joined');
+		// A day nobody recorded: it stays absent until HR approves.
+		record ??= await this.prisma.attendance.create({ data: { employeeId, orgId, date: new Date(`${date}T00:00:00.000Z`), status: AttendanceStatus.ABSENT, source: 'request' } });
+		const wish = {
+			requestedIn: dto.requestedIn ? new Date(dto.requestedIn) : null,
+			requestedOut: dto.requestedOut ? new Date(dto.requestedOut) : null,
+			reason: dto.reason, status: 'PENDING' as const, reviewedBy: null, reviewNote: null,
+		};
+		const saved = await this.prisma.regularizationRequest.upsert({
+			where: { attendanceId: record.id },
+			update: wish,
+			create: { attendanceId: record.id, employeeId, orgId, ...wish },
 		});
+		await this.tell(orgId, { hr: true }, `${employee.firstName} asks to fix ${date.split('-').reverse().join('.')}`, dto.reason);
+		return saved;
+	}
+
+	/** Notices about corrections. A notice that fails must not undo the work. */
+	private async tell(orgId: string, to: { hr?: boolean; userId?: string | null }, title: string, message: string) {
+		const ids = to.hr ? (await this.prisma.user.findMany({ where: { orgId, active: true, role: { in: ['ORG_ADMIN', 'HR_MANAGER'] } }, select: { id: true } })).map((u) => u.id) : to.userId ? [to.userId] : [];
+		for (const recipientId of ids) await this.notifications.createNotification({ orgId, recipientId, title, message, type: 'CLOCK', link: to.hr ? '/dashboard' : '/attendance?view=mine' }).catch(() => null);
 	}
 
 	async reviewRegularization(id: string, reviewerId: string, orgId: string, dto: ReviewRegularizeDto, actor?: any, perms: string[] = []) {
 		const req = await this.prisma.regularizationRequest.findFirst({
 			where: { id, orgId },
-			include: { employee: { select: { reportsToId: true } } },
+			include: { attendance: true, employee: { select: { reportsToId: true, userId: true } } },
 		});
 		if (!req) throw new NotFoundException('Request not found');
 		if (req.status !== 'PENDING') throw new BadRequestException('This request has already been reviewed');
@@ -663,43 +669,15 @@ export class AttendanceService {
 		if (claimed.count === 0) throw new BadRequestException('This request has already been reviewed');
 		const updated = await this.prisma.regularizationRequest.findUnique({ where: { id } });
 		if (dto.status === 'APPROVED') {
-			const updates: any = {};
-			if (req.requestedIn) updates.checkIn = req.requestedIn;
-			if (req.requestedOut) {
-				updates.checkOut = req.requestedOut;
-				if (req.requestedIn) {
-					// Same rule as a normal checkout: time between check-in and check-out
-					// (no fixed break deduction), as one session.
-					updates.sessionStart = null;
-					updates.totalMinutes = workedMinutes({ checkIn: req.requestedIn }, req.requestedOut);
-				}
-			}
-			if (Object.keys(updates).length) {
-				if (updates.totalMinutes !== undefined) {
-					try {
-						const strictPolicy = await this.prisma.strictAttendancePolicy.findUnique({
-							where: { orgId }
-						});
-						if (strictPolicy?.enabled) {
-							const workHours = updates.totalMinutes / 60;
-							if (workHours <= strictPolicy.absentThreshold) {
-								updates.status = AttendanceStatus.ABSENT;
-								updates.halfDay = false;
-							} else if (workHours < strictPolicy.halfDayThreshold) {
-								updates.status = AttendanceStatus.HALF_DAY;
-								updates.halfDay = true;
-							} else {
-								updates.status = AttendanceStatus.PRESENT;
-								updates.halfDay = false;
-							}
-						}
-					} catch (e) {
-						// Ignore if policy table doesn't exist yet
-					}
-				}
-				await this.prisma.attendance.update({ where: { id: req.attendanceId }, data: updates });
-			}
+			// What was not asked for stays as it was recorded. One rule for all corrections: markManual.
+			const from = req.requestedIn ?? req.attendance.checkIn, to = req.requestedOut ?? req.attendance.checkOut;
+			const minutes = from && to ? Math.max(0, (to.getTime() - from.getTime()) / 60000 - (req.attendance.breakSec ?? 0) / 60) : null;
+			const policy = minutes !== null && (await this.isWorkingDay(orgId, req.attendance.date)) ? await this.prisma.strictAttendancePolicy.findUnique({ where: { orgId } }) : null;
+			const { status, halfDay } = dayStatus(policy, minutes ?? 0);
+			const day = await this.markManual(orgId, req.employeeId, dayKey(req.attendance.date), status, req.attendance.note ?? undefined, from?.toISOString(), to?.toISOString());
+			await this.prisma.attendance.update({ where: { id: day.id }, data: { halfDay } });
 		}
+		await this.tell(orgId, { userId: req.employee?.userId }, dto.status === 'APPROVED' ? 'Your time is fixed' : 'Your time was not changed', dto.reviewNote || (dto.status === 'APPROVED' ? 'HR approved your correction.' : 'HR declined your correction.'));
 		return updated;
 	}
 
@@ -711,7 +689,7 @@ export class AttendanceService {
 		return this.prisma.regularizationRequest.findMany({
 			where: whereClause,
 			include: {
-				employee: { select: { id: true, firstName: true, lastName: true, employeeCode: true } },
+				employee: { select: { id: true, firstName: true, lastName: true, employeeCode: true, profilePhoto: true } },
 				attendance: true,
 			},
 			orderBy: { createdAt: 'desc' },

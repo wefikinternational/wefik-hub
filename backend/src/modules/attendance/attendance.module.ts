@@ -4,15 +4,21 @@ import { AttendanceService } from "./attendance.service";
 import { AttendanceCronService } from "./attendance-cron.service";
 import { TrackerIntegrationService } from "./tracker-integration.service";
 import { AttendanceImportService } from "./attendance-import.service";
+import { NotificationsModule } from "../notifications/notifications.module";
+import { StorageModule } from "../storage/storage.module";
+import { ClockController } from "./clock/clock.controller";
+import { ClockService } from "./clock/clock.service";
 
 @Module({
-  controllers: [AttendanceController],
+  imports: [NotificationsModule, StorageModule],
+  controllers: [ClockController, AttendanceController],
   providers: [
     AttendanceService,
     AttendanceCronService,
     TrackerIntegrationService,
     AttendanceImportService,
+    ClockService,
   ],
-  exports: [AttendanceService, TrackerIntegrationService, AttendanceCronService],
+  exports: [ClockService, AttendanceService, TrackerIntegrationService, AttendanceCronService],
 })
 export class AttendanceModule {}

@@ -85,6 +85,7 @@ model Organization {
   users                  User[]
   specialWorkingDays     SpecialWorkingDay[]
   workPolicy             WorkPolicy?
+  clockRules             ClockRule[]
 
   @@map("organizations")
 }
@@ -177,28 +178,29 @@ model Designation {
 }
 
 model User {
-  id                    String           @id @default(uuid())
-  orgId                 String?          @map("org_id")
-  email                 String           @unique
-  passwordHash          String           @map("password_hash")
-  role                  Role             @default(EMPLOYEE)
-  active                Boolean          @default(true)
-  lastLoginAt           DateTime?        @map("last_login_at")
-  createdAt             DateTime         @default(now()) @map("created_at")
-  updatedAt             DateTime         @updatedAt @map("updated_at")
-  inviteExpiresAt       DateTime?        @map("invite_expires_at")
-  inviteToken           String?          @map("invite_token")
-  mustChangePass        Boolean          @default(false) @map("must_change_pass")
+  id                    String             @id @default(uuid())
+  orgId                 String?            @map("org_id")
+  email                 String             @unique
+  passwordHash          String             @map("password_hash")
+  role                  Role               @default(EMPLOYEE)
+  active                Boolean            @default(true)
+  lastLoginAt           DateTime?          @map("last_login_at")
+  createdAt             DateTime           @default(now()) @map("created_at")
+  updatedAt             DateTime           @updatedAt @map("updated_at")
+  inviteExpiresAt       DateTime?          @map("invite_expires_at")
+  inviteToken           String?            @map("invite_token")
+  mustChangePass        Boolean            @default(false) @map("must_change_pass")
   /// Wrong passwords in a row; reset on success. At the limit the account is locked until lockedUntil.
-  failedLogins          Int              @default(0) @map("failed_logins")
-  lockedUntil           DateTime?        @map("locked_until")
-  emailPreferences      Json             @default("{\"leaves\": true, \"payslips\": true, \"expenses\": true, \"announcements\": true}") @map("email_preferences")
+  failedLogins          Int                @default(0) @map("failed_logins")
+  lockedUntil           DateTime?          @map("locked_until")
+  emailPreferences      Json               @default("{\"leaves\": true, \"payslips\": true, \"expenses\": true, \"announcements\": true}") @map("email_preferences")
   employee              Employee?
-  receivedNotifications Notification[]   @relation("ReceivedNotifications")
-  sentNotifications     Notification[]   @relation("SentNotifications")
+  receivedNotifications Notification[]     @relation("ReceivedNotifications")
+  sentNotifications     Notification[]     @relation("SentNotifications")
   refreshTokens         RefreshToken[]
   customRoles           UserCustomRole[]
-  org                   Organization?    @relation(fields: [orgId], references: [id])
+  org                   Organization?      @relation(fields: [orgId], references: [id])
+  pushSubscriptions     PushSubscription[]
 
   @@index([orgId, role])
   @@map("users")
@@ -309,7 +311,8 @@ model Employee {
   inventoryAssetEvents    InventoryAssetEvent[]
   enrollments             Enrollment[]
   certificates            Certificate[]
-  lessonNotes LessonNote[]
+  lessonNotes             LessonNote[]
+  clockPermits            ClockPermit[]
 
   @@unique([orgId, employeeCode])
   @@unique([orgId, email])
@@ -483,6 +486,19 @@ model Attendance {
   location              String?
   shiftId               String?                @map("shift_id")
   workingFrom           String?                @default("Office") @map("working_from")
+  /// Set while the person is on a break; the working time stands still.
+  pausedAt              DateTime?              @map("paused_at")
+  /// Finished breaks of the day, in seconds.
+  breakSec              Int                    @default(0) @map("break_sec")
+  /// Worked before the running session, in seconds (totalMinutes is the rounded value).
+  workedSec             Int?                   @map("worked_sec")
+  /// Closed by the system because nobody clocked out: HR has to check the hours.
+  needsReview           Boolean                @default(false) @map("needs_review")
+  checkInPhoto          String?                @map("check_in_photo")
+  checkOutPhoto         String?                @map("check_out_photo")
+  /// What the person did today, in their own words.
+  dayNote               String?                @map("day_note")
+  remindedAt            DateTime?              @map("reminded_at")
   employee              Employee               @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   shift                 ShiftMaster?           @relation(fields: [shiftId], references: [id])
   regularizationRequest RegularizationRequest?
@@ -775,6 +791,76 @@ model OvertimePolicy {
   org            Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   @@map("overtime_policies")
+}
+
+/// What clocking in asks for. scope: ORG (target ""), TYPE (employment type), DEPARTMENT or PERSON (their id).
+/// An empty field is taken from the wider setting; see resolveClockRule.
+model ClockRule {
+  id         String   @id @default(uuid())
+  orgId      String   @map("org_id")
+  scope      String
+  target     String   @default("")
+  /// NONE, CODE or APPROVAL
+  permission String?
+  photoIn    Boolean? @map("photo_in")
+  photoOut   Boolean? @map("photo_out")
+  pause      Boolean?
+  dayNote    Boolean? @map("day_note")
+  updatedBy  String?  @map("updated_by")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, scope, target])
+  @@map("clock_rules")
+}
+
+/// A person's permission to start work on one day: a one-time code or an approval by HR.
+model ClockPermit {
+  id          String    @id @default(uuid())
+  orgId       String    @map("org_id")
+  employeeId  String    @map("employee_id")
+  date        DateTime  @db.Date
+  /// CODE or APPROVAL
+  kind        String
+  /// PENDING, APPROVED, DECLINED, USED or REPLACED
+  status      String    @default("PENDING")
+  codeHash    String?   @map("code_hash")
+  attempts    Int       @default(0)
+  decidedById String?   @map("decided_by_id")
+  decidedAt   DateTime? @map("decided_at")
+  note        String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, date, status])
+  @@index([employeeId, date])
+  @@map("clock_permits")
+}
+
+/// A phone or computer that gets alerts.
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
+/// Keys the server makes for itself, encrypted with a key derived from JWT_SECRET.
+model ServerKey {
+  name      String   @id
+  value     String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("server_keys")
 }
 
 model OvertimeRequest {

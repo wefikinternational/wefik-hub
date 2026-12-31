@@ -1,4 +1,5 @@
-import { IsOptional, IsString, IsDateString, IsNumber } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, IsString, IsDateString, IsNumber, MaxLength } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CheckInDto {
@@ -28,11 +29,11 @@ export class CheckInDto {
   ipAddress?: string;
 
   @ApiPropertyOptional({ description: 'GPS latitude (mobile check-in)', example: 28.6139 })
-  @IsOptional() @IsNumber()
+  @IsOptional() @Type(() => Number) @IsNumber()
   latitude?: number;
 
   @ApiPropertyOptional({ description: 'GPS longitude (mobile check-in)', example: 77.2090 })
-  @IsOptional() @IsNumber()
+  @IsOptional() @Type(() => Number) @IsNumber()
   longitude?: number;
 
   @ApiPropertyOptional({ description: 'Device name or user-agent string', example: 'iPhone 15 / iOS 17' })
@@ -46,4 +47,12 @@ export class CheckInDto {
   @ApiPropertyOptional()
   @IsOptional() @IsString()
   location?: string;
+
+  @ApiPropertyOptional({ description: 'One-time code from HR, when the rules ask for it' })
+  @IsOptional() @IsString() @MaxLength(12)
+  code?: string;
+
+  @ApiPropertyOptional({ description: 'At check-out: what was done today' })
+  @IsOptional() @IsString() @MaxLength(1000)
+  dayNote?: string;
 }

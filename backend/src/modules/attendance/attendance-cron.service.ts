@@ -1,4 +1,4 @@
-import { workedMinutes } from './attendance-time';
+import { breakSeconds, dayStatus, workedMinutes, workedSeconds } from './attendance-time';
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -112,35 +112,26 @@ export class AttendanceCronService {
 
         // Trigger auto clock out if current time is past limit
         if (now > autoClockOutTime) {
+          // On a break when it was forgotten: the day ended there. Never before the start.
+          if (record.pausedAt && record.pausedAt < checkoutTime) checkoutTime = record.pausedAt;
+          if (checkoutTime < record.checkIn) checkoutTime = record.checkIn;
           const totalMinutes = workedMinutes(record, checkoutTime);
           const workMinutes = Math.max(0, totalMinutes);
           const overtimeMinutes = Math.max(0, workMinutes - minHours * 60);
 
-          let status: AttendanceStatus = AttendanceStatus.PRESENT;
-          let halfDay = false;
-
-          try {
-            const strictPolicy = await strictPolicyOf(record.orgId);
-            // Working-day check only matters when the strict policy is on.
-            if (strictPolicy?.enabled && (await isWorkDay(record.orgId, record.date))) {
-              const workHours = workMinutes / 60;
-              if (workHours <= strictPolicy.absentThreshold) {
-                status = AttendanceStatus.ABSENT;
-                halfDay = false;
-              } else if (workHours < strictPolicy.halfDayThreshold) {
-                status = AttendanceStatus.HALF_DAY;
-                halfDay = true;
-              }
-            }
-          } catch (e) {
-            // Ignore if policy table doesn't exist yet
-          }
+          const policy = await strictPolicyOf(record.orgId);
+          // Working-day check only matters when the strict policy is on.
+          const { status, halfDay } = dayStatus(policy?.enabled && (await isWorkDay(record.orgId, record.date)) ? policy : null, workMinutes);
 
           await this.prisma.attendance.update({
             where: { id: record.id },
             data: {
               checkOut: checkoutTime,
               totalMinutes: workMinutes,
+              workedSec: workedSeconds(record, checkoutTime),
+              breakSec: breakSeconds(record, checkoutTime),
+              pausedAt: null,
+              needsReview: true,
               overtimeMinutes,
               status,
               halfDay,

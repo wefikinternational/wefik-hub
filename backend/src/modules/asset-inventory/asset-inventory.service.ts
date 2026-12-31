@@ -46,7 +46,7 @@ function cleanDetails(details?: { key: string; value?: string }[]) {
 }
 
 export function formatTag(n: number): string {
-  return `AST-${String(n).padStart(4, "0")}`;
+  return `WFK-AST-${String(n).padStart(5, "0")}`;
 }
 
 const ymd = (d: Date | null | undefined) =>
@@ -347,8 +347,8 @@ export class AssetInventoryService {
       // One tag sequence per organisation; the lock makes concurrent bulk adds get distinct numbers.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"asset-tag:" + orgId}))`;
       const rows: any[] = await tx.$queryRaw`
-        SELECT COALESCE(MAX(CAST(SUBSTRING(tag_no FROM 5) AS INTEGER)), 0) AS n
-        FROM inventory_assets WHERE org_id = ${orgId} AND tag_no ~ '^AST-[0-9]+$'`;
+        SELECT COALESCE(MAX(CAST(SUBSTRING(tag_no FROM 9) AS INTEGER)), 0) AS n
+        FROM inventory_assets WHERE org_id = ${orgId} AND tag_no ~ '^WFK-AST-[0-9]+$'`;
       let next = Number(rows?.[0]?.n ?? 0);
       const assets: any[] = [];
       const events: any[] = [];

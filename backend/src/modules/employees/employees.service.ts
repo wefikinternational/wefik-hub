@@ -1,4 +1,4 @@
-import { employeeCodePrefix } from '../../common/employee-code';
+import { nextEmployeeCode } from '../../common/employee-code';
 import { findUserByEmail, isEmailTaken, normalizeEmail } from '../../common/security/user-email';
 import { generateTempPassword } from '../../common/security/temp-password';
 import { Injectable, Inject, NotFoundException, ForbiddenException, ConflictException, BadRequestException } from '@nestjs/common';
@@ -29,51 +29,6 @@ export class EmployeesService {
         @Inject(CACHE_MANAGER) private cacheManager: Cache,
     ) { }
 
-    private async generateEmployeeCode(orgId: string, dto: CreateEmployeeDto): Promise<string> {
-        // Determine Type letter
-        let typeCode = 'P';
-        if (dto.employmentType === 'INTERN') typeCode = 'INT';
-        else if (dto.employmentType === 'CONTRACT') typeCode = 'C';
-        else if (dto.employmentType === 'PART_TIME') typeCode = 'PT';
-
-        // Determine Location letter
-        let loc = (dto.workLocation || dto.city || 'K').trim().charAt(0).toUpperCase();
-        if (!loc) loc = 'K';
-
-        // Determine Month and Year based on joiningDate
-        const joiningDate = dto.joiningDate ? new Date(dto.joiningDate) : new Date();
-        const month = String(joiningDate.getMonth() + 1).padStart(2, '0');
-        const year = String(joiningDate.getFullYear());
-
-        // Count how many recruits this respective year
-        const startOfYear = new Date(joiningDate.getFullYear(), 0, 1);
-        const endOfYear = new Date(joiningDate.getFullYear(), 11, 31, 23, 59, 59, 999);
-
-        let count = await this.prisma.employee.count({
-            where: {
-                orgId,
-                joiningDate: {
-                    gte: startOfYear,
-                    lte: endOfYear
-                }
-            }
-        });
-
-        const org = await this.prisma.organization.findUnique({ where: { id: orgId }, select: { settings: true } });
-        const prefix = employeeCodePrefix(org?.settings);
-        let code = '';
-        while (true) {
-            count++;
-            const seq = String(count).padStart(3, '0');
-            code = `${prefix}${typeCode}${loc}${month}${year}${seq}`;
-            const exists = await this.prisma.employee.findUnique({
-                where: { orgId_employeeCode: { orgId, employeeCode: code } },
-            });
-            if (!exists) break;
-        }
-        return code;
-    }
-
     async create(orgId: string, dto: CreateEmployeeDto) {
         const existing = await this.prisma.employee.findUnique({
             where: { orgId_email: { orgId, email: dto.email } },
@@ -95,7 +50,7 @@ export class EmployeesService {
             if (existingPersonalEmail) throw new ConflictException('Employee with this personal email already exists');
         }
 
-        const employeeCode = await this.generateEmployeeCode(orgId, dto);
+        const employeeCode = await nextEmployeeCode(this.prisma, orgId);
 
         let userId: string | undefined;
         // Temporary password of a newly created login; returned once to HR (shown with a Copy button),

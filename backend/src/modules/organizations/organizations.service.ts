@@ -1,4 +1,3 @@
-import { cleanEmployeeCodePrefix, employeeCodePrefix } from '../../common/employee-code';
 import { isEmailTaken } from '../../common/security/user-email';
 import { getPlan, getPlanStatus, PLANS, isWithinLimit } from '../../common/plans/plans.config';
 import { EmailService } from '../email/email.service';
@@ -136,7 +135,6 @@ export class OrganizationsService {
     const org = await this.findOne(orgId);
     const current = (org.settings as Record<string, any>) || {};
     const merged = { ...current, ...settings };
-    if ('employeeCodePrefix' in (settings ?? {})) merged.employeeCodePrefix = cleanEmployeeCodePrefix(settings.employeeCodePrefix);
     return this.prisma.organization.update({
       where: { id: orgId },
       data: { settings: merged },
@@ -158,7 +156,6 @@ export class OrganizationsService {
         requireShiftForCheckIn: true,    // default: shift required for check-in
         allowSelfCheckIn: true,           // default: employees can check in
         ...settings,
-        employeeCodePrefix: employeeCodePrefix(settings),
       },
     };
   }

@@ -1,4 +1,4 @@
-import { employeeCodePrefix } from '../../common/employee-code';
+import { EMPLOYEE_CODE, nextEmployeeCode } from '../../common/employee-code';
 import { findUserByEmail } from '../../common/security/user-email';
 import { generateTempPassword } from '../../common/security/temp-password';
 import { Injectable, BadRequestException } from '@nestjs/common';
@@ -12,7 +12,7 @@ export const IMPORT_COLUMNS = [
   // Required Basics
   { key: 'firstName', label: 'First Name', required: true },
   { key: 'lastName', label: 'Last Name', required: true },
-  { key: 'employeeCode', label: 'Employee Code', required: false },
+  { key: 'employeeCode', label: 'Employee Code', required: false, hint: 'Leave empty: everyone gets a WEFIK code such as WFK-EMP-26-00001' },
 
   // Personal Details
   { key: 'email', label: 'Work Email', required: true },
@@ -127,7 +127,7 @@ export class EmployeeImportService {
 
     const sample = {
       // Basics
-      'First Name': 'Rahul', 'Last Name': 'Verma', 'Employee Code': 'EMP001',
+      'First Name': 'Rahul', 'Last Name': 'Verma', 'Employee Code': '',
       // Personal
       'Work Email': 'rahul.v@company.com', 'Personal Email': 'rahul.personal@gmail.com', 'Mobile': '+91 98765 43210',
       'Gender': 'MALE', 'Date of Birth': '10/05/1995', 'Father Name': 'Mr. Verma', 'Mother Name': 'Mrs. Verma', 'Marital Status': 'MARRIED',
@@ -215,16 +215,6 @@ export class EmployeeImportService {
       return row ? `${kind} "${value}" is already used in row ${row} of this file — skipped` : fallback;
     };
     const deptDesigSet = new Set(deptDesigs.map(dd => `${dd.departmentId}_${dd.designationId}`));
-
-    // Build counts per year for sequence generation
-    const countsByYear: Record<number, number> = {};
-    const codePrefix = employeeCodePrefix((await this.prisma.organization.findUnique({ where: { id: orgId }, select: { settings: true } }))?.settings);
-    for (const e of employees) {
-      if (e.joiningDate) {
-        const y = new Date(e.joiningDate).getFullYear();
-        countsByYear[y] = (countsByYear[y] || 0) + 1;
-      }
-    }
 
     const parseDate = (val: string | undefined | null, fieldName: string, allowFuture = true): Date | null => {
       if (!val) return null;
@@ -385,29 +375,10 @@ export class EmployeeImportService {
           reportsToId = (mgr as any).id;
         }
 
-        // Generate employee code
-        let employeeCode = row['Employee Code']?.trim();
-        if (!employeeCode) {
-          const typeVal = row['Employment Type']?.trim() || '';
-          let typeCode = 'P';
-          const tLower = typeVal.toLowerCase();
-          if (tLower === 'intern' || tLower === 'internship') typeCode = 'INT';
-          else if (tLower === 'contract' || tLower === 'contractor') typeCode = 'C';
-          else if (tLower === 'part time' || tLower === 'part-time') typeCode = 'PT';
-
-          const locVal = row['Work Location']?.trim() || '';
-          const loc = locVal.charAt(0).toUpperCase() || 'K';
-
-          const m = String(joiningDate.getMonth() + 1).padStart(2, '0');
-          const y = joiningDate.getFullYear();
-          let count = countsByYear[y] || 0;
-
-          do {
-            count++;
-            const seq = String(count).padStart(3, '0');
-            employeeCode = `${codePrefix}${typeCode}${loc}${m}${y}${seq}`;
-          } while (codeSet.has(employeeCode));
-          countsByYear[y] = count;
+        // A WEFIK code in the file is kept (moving people between systems); anything else gets the next one.
+        let employeeCode = row['Employee Code']?.trim().toUpperCase() ?? '';
+        if (!EMPLOYEE_CODE.test(employeeCode) || codeSet.has(employeeCode)) {
+          do employeeCode = await nextEmployeeCode(this.prisma, orgId); while (codeSet.has(employeeCode));
         }
         codeSet.add(employeeCode);
 

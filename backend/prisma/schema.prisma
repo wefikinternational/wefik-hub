@@ -54,6 +54,7 @@ model Organization {
   employeeAssignments    EmployeeAssignment[]
   employeeCapabilities   EmployeeCapability[]
   employeeDocuments      EmployeeDocument[]
+  employeeCodeCounters   EmployeeCodeCounter[]
   employees              Employee[]
   holidays               Holiday[]
   lateDeductionPolicy    LateDeductionPolicy?
@@ -2116,4 +2117,16 @@ model Certificate {
   @@index([employeeId])
   @@index([courseId])
   @@map("lms_certificates")
+}
+
+/// Last employee number given per company and year (common/employee-code.ts). Only moves forward.
+model EmployeeCodeCounter {
+  orgId String @map("org_id")
+  year  Int
+  last  Int
+
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@id([orgId, year])
+  @@map("employee_code_counters")
 }

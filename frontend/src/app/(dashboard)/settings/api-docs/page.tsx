@@ -526,7 +526,7 @@ export default function ApiDocsPage() {
                                 { name: 'departmentId', type: 'string', desc: 'Filter by department UUID' },
                                 { name: 'search', type: 'string', desc: 'Search by employee name or code' },
                             ]}
-                            resp={`{\n  "success": true,\n  "data": [{\n    "id": "uuid",\n    "employeeCode": "EMP0001",\n    "firstName": "Rahul",\n    "lastName": "Verma",\n    "email": "rahul@company.com",\n    "status": "ACTIVE",\n    "employmentType": "FULL_TIME",\n    "joiningDate": "2023-01-15T00:00:00.000Z",\n    "department": { "id": "uuid", "name": "Engineering" }\n  }],\n  "meta": { "total": 42, "page": 1, "limit": 50 }\n}`}
+                            resp={`{\n  "success": true,\n  "data": [{\n    "id": "uuid",\n    "employeeCode": "WFK-EMP-26-00001",\n    "firstName": "Rahul",\n    "lastName": "Verma",\n    "email": "rahul@company.com",\n    "status": "ACTIVE",\n    "employmentType": "FULL_TIME",\n    "joiningDate": "2023-01-15T00:00:00.000Z",\n    "department": { "id": "uuid", "name": "Engineering" }\n  }],\n  "meta": { "total": 42, "page": 1, "limit": 50 }\n}`}
                             searchQuery={search}
                         />
                         <Endpoint
@@ -544,7 +544,7 @@ export default function ApiDocsPage() {
                             params={[
                                 { name: 'email', type: 'string', desc: 'Work or personal email address of target employee', required: true },
                             ]}
-                            resp={`{\n  "id": "uuid",\n  "employeeCode": "IB_P092026013",\n  "firstName": "Ejaj",\n  "lastName": "Alam",\n  "email": "employee@company.com",\n  "personalEmail": "personal@gmail.com",\n  "mobile": "+919876543210",\n  "status": "ACTIVE",\n  "employmentType": "FULL_TIME",\n  "joiningDate": "2024-01-15T00:00:00.000Z",\n  "department": { "id": "uuid", "name": "Engineering" },\n  "designation": { "id": "uuid", "name": "Software Engineer" }\n}`}
+                            resp={`{\n  "id": "uuid",\n  "employeeCode": "WFK-EMP-26-00013",\n  "firstName": "Ejaj",\n  "lastName": "Alam",\n  "email": "employee@company.com",\n  "personalEmail": "personal@gmail.com",\n  "mobile": "+919876543210",\n  "status": "ACTIVE",\n  "employmentType": "FULL_TIME",\n  "joiningDate": "2024-01-15T00:00:00.000Z",\n  "department": { "id": "uuid", "name": "Engineering" },\n  "designation": { "id": "uuid", "name": "Software Engineer" }\n}`}
                             searchQuery={search}
                         />
                         <Endpoint

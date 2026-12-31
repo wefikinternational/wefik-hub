@@ -48,7 +48,7 @@ describe('audit redact', () => {
     });
   });
   it('keeps ordinary fields such as employeeCode and leaves primitives alone', () => {
-    expect(redact({ employeeCode: 'IB_1' })).toEqual({ employeeCode: 'IB_1' });
+    expect(redact({ employeeCode: 'WFK-EMP-26-00001' })).toEqual({ employeeCode: 'WFK-EMP-26-00001' });
     expect(redact('text')).toBe('text');
   });
 });

@@ -1,17 +1,26 @@
-import { BadRequestException } from '@nestjs/common';
+/** WEFIK's own numbering, the same style as its documents (WFK-CRS-26-00001). */
+export const EMPLOYEE_CODE = /^WFK-EMP-\d{2}-\d{5,}$/;
 
-/** Prefix used before every new employee code, e.g. IB_PK092026001. Kept as IB_ unless the company sets its own. */
-export const DEFAULT_EMPLOYEE_CODE_PREFIX = 'IB_';
-const PREFIX_RE = /^[A-Za-z0-9_-]{0,10}$/;
+export const formatEmployeeCode = (year: number, serial: number) =>
+  `WFK-EMP-${String(year % 100).padStart(2, '0')}-${String(serial).padStart(5, '0')}`;
 
-export function employeeCodePrefix(settings: unknown): string {
-  const p = (settings as any)?.employeeCodePrefix;
-  return typeof p === 'string' && PREFIX_RE.test(p) ? p : DEFAULT_EMPLOYEE_CODE_PREFIX;
-}
+type Db = { $queryRaw: (q: TemplateStringsArray, ...v: any[]) => Promise<any> };
 
-/** Validates (and trims) a prefix sent by the company settings page. Empty is allowed: codes then start with the type letter. */
-export function cleanEmployeeCodePrefix(value: unknown): string {
-  const p = String(value ?? '').trim().toUpperCase();
-  if (!PREFIX_RE.test(p)) throw new BadRequestException('Employee code prefix: up to 10 letters, digits, "_" or "-"');
-  return p;
+/**
+ * The next employee code of a company, e.g. WFK-EMP-26-00001. The year is the one the person is added in.
+ * The counter only moves forward and is raised in one step, so two people never get the same code and the code
+ * of someone who was deleted is never given to somebody else.
+ */
+export async function nextEmployeeCode(db: Db, orgId: string, now = new Date()): Promise<string> {
+  const year = now.getFullYear();
+  for (;;) {
+    const rows = await db.$queryRaw`
+      INSERT INTO "employee_code_counters" ("org_id", "year", "last") VALUES (${orgId}, ${year}, 1)
+      ON CONFLICT ("org_id", "year") DO UPDATE SET "last" = "employee_code_counters"."last" + 1
+      RETURNING "last"`;
+    const code = formatEmployeeCode(year, Number(rows[0].last));
+    // An imported file may have brought this code already.
+    const taken = await db.$queryRaw`SELECT 1 AS x FROM "employees" WHERE "org_id" = ${orgId} AND "employee_code" = ${code}`;
+    if (!taken.length) return code;
+  }
 }

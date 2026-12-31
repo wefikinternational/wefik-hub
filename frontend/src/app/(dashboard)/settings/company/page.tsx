@@ -227,41 +227,14 @@ export default function CompanyProfilePage() {
   );
 }
 
-/** Prefix for new employee codes (company setting, saved on its own). Existing codes never change. */
+/** How new employees are numbered. Fixed for everyone, so there is nothing to set. */
 function EmployeeCodeSection() {
-  const qc = useQueryClient();
-  const { data } = useQuery({
-    queryKey: ['org-settings'],
-    queryFn: () => api.get('/organizations/current/settings').then(r => r.data.data || r.data),
-  });
-  const [prefix, setPrefix] = useState<string | null>(null);
-  const current: string = data?.settings?.employeeCodePrefix ?? 'IB_';
-  const value = prefix ?? current;
-  const valid = /^[A-Za-z0-9_-]{0,10}$/.test(value.trim());
-  const save = useMutation({
-    mutationFn: () => api.patch('/organizations/current/settings', { employeeCodePrefix: value.trim() }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['org-settings'] }); setPrefix(null); },
-  });
-  const example = `${value.trim().toUpperCase()}PK${String(new Date().getMonth() + 1).padStart(2, '0')}${new Date().getFullYear()}001`;
   return (
     <Section title="Employee Codes" icon={Hash}>
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="w-48">
-          <Field label="Code prefix" hint="Letters, digits, _ or -, up to 10">
-            <Input value={value} maxLength={10} aria-label="Employee code prefix" onChange={(e: any) => setPrefix(e.target.value)} className={ic} />
-          </Field>
-        </div>
-        <button onClick={() => save.mutate()} disabled={!valid || save.isPending || value.trim().toUpperCase() === current}
-          className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white text-sm font-medium px-4 py-2 rounded-lg mb-5">
-          <Save className="w-4 h-4" /> {save.isPending ? 'Saving…' : 'Save prefix'}
-        </button>
-      </div>
-      <p className="text-xs text-fg-muted">
-        New employees get codes like <span className="font-mono">{example}</span> (prefix, type, location, joining month and year, number).
-        Existing codes are not changed. A code given in an import file is used as it is.
+      <p className="text-sm text-fg-2">
+        Every new employee gets the next WEFIK code, such as <span className="font-mono">WFK-EMP-{String(new Date().getFullYear()).slice(2)}-00001</span>: the year they are added, then a number.
+        A code is never changed or used twice.
       </p>
-      {save.isError && <p className="text-xs text-red-600 mt-1">{(save.error as any)?.response?.data?.message || 'Save failed'}</p>}
-      {save.isSuccess && prefix === null && <p className="text-xs text-emerald-600 mt-1">Prefix saved.</p>}
     </Section>
   );
 }

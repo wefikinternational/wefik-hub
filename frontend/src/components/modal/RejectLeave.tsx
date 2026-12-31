@@ -1,55 +1,20 @@
-import Textarea from '@/components/ui/Textarea';
-import { useState, useEffect } from 'react';
-import { Button } from '../common/Button';
+'use client';
+import { useState } from 'react';
+import { Btn } from '@/components/ui/primitives';
+import Sheet from '@/components/ui/Sheet';
 
-interface RejectLeaveModalProps {
-    isOpen: boolean;
-    isPending: boolean;
-    onClose: () => void;
-    onSubmit: (note: string) => void;
-    what?: 'leave' | 'overtime';
+type Props = { isOpen: boolean; isPending: boolean; onClose: () => void; onSubmit: (note: string) => void; what?: string };
+
+/** Asks for the reason before something is declined. */
+export function RejectLeave(p: Props) {
+	return p.isOpen ? <Ask {...p} /> : null;
 }
-
-export function RejectLeave({ isOpen, isPending, onClose, onSubmit, what = 'leave' }: RejectLeaveModalProps) {
-    const [note, setNote] = useState('');
-
-    useEffect(() => {
-        if (isOpen) {
-            setNote('');
-        }
-    }, [isOpen]);
-
-    if (!isOpen) return null;
-
-    return (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[100] p-4">
-            <div className="bg-surface animate-scale-up rounded-3xl max-w-md w-full p-6 animate-in fade-in zoom-in-95 border border-line">
-                <h2 className="text-lg font-semibold text-fg mb-2">Decline this {what === 'leave' ? 'leave' : 'overtime'}?</h2>
-                <p className="text-sm text-fg-2 mb-4">Say why, so that they understand. You can leave this empty.</p>
-                <Textarea
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder="Reason"
-                    rows={3}
-                    className="w-full px-3 py-2 border border-line-strong rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 resize-none mb-5"
-                />
-                <div className="flex gap-3">
-                    <Button
-                        onClick={onClose}
-                        disabled={isPending}
-                        label='Cancel'
-                        variant="secondary" size="lg" className="flex-1"
-                    />
-
-                    <Button
-                        onClick={() => onSubmit(note)}
-                        disabled={isPending}
-                        loading={isPending}
-                        label={isPending ? 'Declining' : 'Decline'}
-                        variant="danger" size="lg" className="flex-1"
-                    />
-                </div>
-            </div>
-        </div>
-    );
+function Ask({ isPending, onClose, onSubmit, what = 'leave' }: Props) {
+	const [note, setNote] = useState('');
+	return (
+		<Sheet title={`Decline this ${what}?`} text="Say why, so that they understand. You can leave this empty." onClose={onClose}
+			footer={<><Btn size="lg" variant="secondary" disabled={isPending} onClick={onClose}>Cancel</Btn><Btn size="lg" variant="danger" disabled={isPending} onClick={() => onSubmit(note.trim())}>Decline</Btn></>}>
+			<textarea value={note} onChange={e => setNote(e.target.value)} rows={3} maxLength={300} placeholder="Reason" aria-label="Reason" className="w-full rounded-2xl border border-line-strong bg-surface px-4 py-3 text-[16px] text-fg placeholder:text-fg-subtle focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-500/20" />
+		</Sheet>
+	);
 }

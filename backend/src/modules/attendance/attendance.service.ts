@@ -1,4 +1,4 @@
-import { breakSeconds, dayStatus, workedMinutes, workedSeconds } from './attendance-time';
+import { breakSeconds, dayStatus, movedStart, workedMinutes, workedSeconds } from './attendance-time';
 import { dayKey, eachDayKey, isWorkDayKey } from '../../common/work-calendar';
 import { assertShiftsInOrg } from '../../common/tenant/tenant.util';
 import {
@@ -444,7 +444,7 @@ export class AttendanceService {
 			onLeave: records.filter(r => r.status === 'ON_LEAVE').length,
 			totalOT: records.reduce((s, r) => s + r.overtimeMinutes, 0),
 		};
-		return { records, stats };
+		return { records: records.map(({ checkInPhoto, checkOutPhoto, ...r }) => ({ ...r, photoIn: !!checkInPhoto, photoOut: !!checkOutPhoto })), stats };
 	}
 
 	async getOrgAttendance(orgId: string, date: string, page = 1, limit = 30, managerId?: string) {
@@ -526,9 +526,11 @@ export class AttendanceService {
 			if (before) lateMark = before.lateMark;
 		}
 
+		// The person is working right now: the timer, with its breaks, goes on.
+		const running = before?.checkIn && !before.checkOut && cIn && !cOut ? { ...movedStart(before, cIn), pausedAt: before.pausedAt } : {};
 		return this.prisma.attendance.upsert({
 			where: { employeeId_date: { employeeId, date: d } },
-			update: { status, note, checkIn: cIn, checkOut: cOut, sessionStart: null, workedSec: null, pausedAt: null, needsReview: false, totalMinutes, lateMark, ...(shiftId !== undefined && { shiftId }) },
+			update: { status, note, checkIn: cIn, checkOut: cOut, sessionStart: null, workedSec: null, pausedAt: null, needsReview: false, totalMinutes, lateMark, ...running, ...(shiftId !== undefined && { shiftId }) },
 			create: { employeeId, orgId, date: d, status, note, checkIn: cIn, checkOut: cOut, totalMinutes, lateMark, shiftId: shiftId || null },
 		});
 	}
@@ -733,7 +735,8 @@ export class AttendanceService {
 			this.prisma.attendance.findMany({
 				where: { orgId, employeeId: { in: empIds }, date: { gte: from, lte: to } },
 				select: {
-					employeeId: true, date: true, status: true,
+					id: true, employeeId: true, date: true, status: true,
+					breakSec: true, dayNote: true, needsReview: true, checkInPhoto: true, checkOutPhoto: true, workingFrom: true,
 					checkIn: true, checkOut: true, lateMark: true, halfDay: true,
 					checkInIp: true, checkOutIp: true, totalMinutes: true, note: true,
 					isOfflineSync: true, shiftId: true, shift: { select: { name: true } }
@@ -803,10 +806,12 @@ export class AttendanceService {
 			const cells = days.map(day => {
 				const leaveData = empLeaves?.get(day.date);
 				const att = empAtt?.get(day.date);
+				const more = att && { recordId: att.id, breakSec: att.breakSec, dayNote: att.dayNote, needsReview: att.needsReview, photoIn: !!att.checkInPhoto, photoOut: !!att.checkOutPhoto, workingFrom: att.workingFrom };
 
 				if (leaveData && att && (att.status === 'PRESENT' || att.status === 'HALF_DAY')) {
 					if (leaveData.status === 'REJECTED') {
 						return {
+							...more,
 							status: 'PRESENT_ON_REJECTED_LEAVE',
 							code: 'PRL',
 							leaveType: leaveData.leaveType,
@@ -814,7 +819,6 @@ export class AttendanceService {
 							checkIn: att.checkIn,
 							checkOut: att.checkOut,
 							lateMark: att.lateMark,
-							recordId: att.id,
 							checkInIp: att.checkInIp,
 							checkOutIp: att.checkOutIp,
 							totalMinutes: att.totalMinutes,
@@ -823,6 +827,7 @@ export class AttendanceService {
 						};
 					}
 					return {
+						...more,
 						status: 'PRESENT_ON_LEAVE',
 						code: 'PL',
 						leaveType: leaveData.leaveType,
@@ -830,7 +835,6 @@ export class AttendanceService {
 						checkIn: att.checkIn,
 						checkOut: att.checkOut,
 						lateMark: att.lateMark,
-						recordId: att.id,
 						checkInIp: att.checkInIp,
 						checkOutIp: att.checkOutIp,
 						totalMinutes: att.totalMinutes,
@@ -852,7 +856,7 @@ export class AttendanceService {
 					let status = att.status;
 
 					return {
-						status, code,
+						...more, status, code,
 						checkIn: att.checkIn,
 						checkOut: att.checkOut,
 						lateMark: att.lateMark,
@@ -884,7 +888,7 @@ export class AttendanceService {
 				}
 
 				return {
-					status: att.status, code: 'A',
+					...more, status: att.status, code: 'A',
 					checkIn: att.checkIn,
 					checkOut: att.checkOut,
 					lateMark: att.lateMark,

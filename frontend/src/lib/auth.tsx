@@ -2,6 +2,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, AuthTokens } from '@/types';
 import api from './api';
+import { dropAlerts } from './phone';
 import { useQueryClient } from '@tanstack/react-query';
 
 interface AuthContextType {
@@ -64,6 +65,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
+    // The alerts of this phone stop first; a slow connection must not keep anybody signed in.
+    await Promise.race([dropAlerts(), new Promise(r => setTimeout(r, 1500))]);
     // Read the tokens before clearing storage: the request is sent asynchronously.
     // The API also clears the refresh cookie; an old localStorage refresh token is sent if still there.
     const accessToken = localStorage.getItem('accessToken');

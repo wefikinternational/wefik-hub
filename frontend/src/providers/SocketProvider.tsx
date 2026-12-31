@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
+import { CLOCK_KEYS } from '@/components/clock/useClock';
 
 interface SocketContextProps {
   socket: Socket | null;
@@ -46,6 +47,8 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
 
       // Invalidate queries to refresh UI
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      // Somebody asked to start, or HR answered: show it at once.
+      if (notification.type === 'CLOCK') CLOCK_KEYS.forEach(k => queryClient.invalidateQueries({ queryKey: [k] }));
     });
 
     socketInstance.on('forceLogout', (data: any) => {

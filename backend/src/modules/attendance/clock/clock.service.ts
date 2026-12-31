@@ -64,7 +64,10 @@ export class ClockService {
       return await this.prisma.attendance.update({ where: { id: record.id }, data: { checkInPhoto: key } });
     } catch (e) {
       if (key) await this.dropPhoto(key);
-      if (permit) await this.prisma.clockPermit.updateMany({ where: { id: permit, status: 'USED' }, data: { status: 'APPROVED' } });
+      // Give the permission back, unless another tap got in at the same moment.
+      if (permit && !(await this.prisma.attendance.findFirst({ where: { employeeId: person.id, date: todayDate(), checkIn: { not: null } } }))) {
+        await this.prisma.clockPermit.updateMany({ where: { id: permit, status: 'USED' }, data: { status: 'APPROVED' } });
+      }
       throw e;
     }
   }

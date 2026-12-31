@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
-import { ClockService } from './clock.service';
+import { ClockService, todayDate } from './clock.service';
 
 /** Just enough of Prisma for these tables: equality, lt, gt, in, not null and increment. */
 function table(rows: any[]) {
@@ -101,6 +101,17 @@ describe('starting work', () => {
     expect(files.size).toBe(0);
     failCheckIn = false;
     await start({ code }, JPEG);
+  });
+});
+
+describe('two taps at the same moment', () => {
+  it('the tap that loses does not hand the used code back when the other one is already in', async () => {
+    await rule({ permission: 'CODE' });
+    const { code } = await svc.createCode(hr, 'o', 'asha');
+    await db.attendance.create({ data: { employeeId: 'asha', orgId: 'o', date: todayDate(), checkIn: new Date(), checkOut: null } });
+    failCheckIn = true;
+    await expect(start({ code })).rejects.toThrow();
+    expect(db.clockPermit.rows[0].status).toBe('USED');
   });
 });
 

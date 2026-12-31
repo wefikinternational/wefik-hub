@@ -5,7 +5,7 @@ import api from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import {
 	AlarmClock, BarChart3, BookOpen, Building, Building2, Calendar, CalendarDays, CircleHelp, Clock, Database, DoorOpen,
-	FileText, GraduationCap, House, Key as KeyIcon, Laptop, Layers, PartyPopper, Receipt, Settings, Shield, Sliders, User, Users, Wallet,
+	FileText, GraduationCap, House, Key as KeyIcon, Laptop, Layers, PartyPopper, Receipt, Settings, Shield, ShieldCheck, Sliders, User, Users, Wallet,
 } from 'lucide-react';
 
 /** Navigation shared by the menu, the tabs on top of each page and the search box. */
@@ -37,6 +37,7 @@ export const NAV_GROUPS: NavGroup[] = [
 	{
 		label: 'Time', icon: Clock, area: 'time', items: [
 			{ href: '/attendance', label: 'Attendance', icon: Clock, roles: ALL_ORG },
+			{ href: '/attendance/rules', label: 'Clock-in rules', icon: ShieldCheck, roles: ADMIN_HR },
 			{ href: '/attendance/overtime', label: 'Overtime', icon: AlarmClock, roles: HR_ROLES },
 			{ href: '/shifts', label: 'Shifts', icon: Layers, roles: ADMIN_HR },
 			{ href: '/shifts/roster', label: 'Roster', icon: CalendarDays, roles: ADMIN_HR },

@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { format, isSameDay } from 'date-fns';
 import { Skeleton, StatCell, StatGrid } from '@/components/ui/primitives';
 import AttendanceDetailsModal from '@/components/ui/AttendanceDetailsModal';
+import FixSheet from '@/components/clock/FixSheet';
+import { Btn } from '@/components/ui/primitives';
 import { useAuth } from '@/lib/auth';
 import api from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -19,6 +21,7 @@ export default function MyMonth({ me }: { me: any }) {
 	const { user } = useAuth();
 	const [m, setM] = useState(thisMonth);
 	const [open, setOpen] = useState<{ date: Date; cell: any } | null>(null);
+	const [fix, setFix] = useState<{ date: string; checkIn?: string | null; checkOut?: string | null } | null>(null);
 	const workDay = useWorkDays();
 	const mine = useQuery({
 		queryKey: ['attendance-monthly-my', m.month, m.year],
@@ -52,7 +55,7 @@ export default function MyMonth({ me }: { me: any }) {
 		<div className="space-y-5">
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<MonthPicker value={m} onChange={setM} />
-				{run >= 3 && <p className="area area-learning inline-flex h-9 items-center rounded-full px-4 text-[14px] font-medium">{run} days on time in a row</p>}
+				<div className="flex flex-wrap items-center gap-2">{run >= 3 && <p className="area area-learning inline-flex h-9 items-center rounded-full px-4 text-[14px] font-medium">{run} days on time in a row</p>}<Btn variant="secondary" onClick={() => setFix({ date: key(new Date()) })}>Fix my time</Btn></div>
 			</div>
 			<StatGrid>
 				<StatCell label="Days worked" value={t.came} hint={t.due ? `of ${t.due} so far` : undefined} accent />
@@ -68,9 +71,9 @@ export default function MyMonth({ me }: { me: any }) {
 						{Array.from({ length: lead }, (_, i) => <span key={`x${i}`} />)}
 						{days.map(({ date, cell, note }) => {
 							const k = kindOf(cell), meta = KINDS[k], io = inOut(cell), min = minutesOf(cell), isToday = isSameDay(date, today), quiet = k === 'off' || k === 'none';
-							const can = !!cell.id;
+							const can = !!cell.id || k === 'absent';
 							return (
-								<button key={+date} type="button" disabled={!can} onClick={() => setOpen({ date, cell: { ...cell, date: `${key(date)}T00:00:00.000Z` } })}
+								<button key={+date} type="button" disabled={!can} onClick={() => (!cell.id ? setFix({ date: key(date) }) : setOpen({ date, cell: { ...cell, date: `${key(date)}T00:00:00.000Z` } }))}
 									aria-label={`${format(date, 'd MMMM')}: ${note ?? meta.label}${io ? `, ${io}` : ''}`}
 									className={cn('flex aspect-square min-w-0 flex-col rounded-xl p-1.5 text-left transition-transform sm:aspect-auto sm:min-h-[104px] sm:rounded-2xl sm:p-3', quiet ? 'bg-surface-2' : meta.soft, can && 'hover:scale-[1.02]', isToday && 'ring-2 ring-brand-500')}>
 									<span className={cn('text-[15px] font-semibold sm:text-[17px]', quiet && 'text-fg-muted')}>{date.getDate()}</span>
@@ -84,7 +87,8 @@ export default function MyMonth({ me }: { me: any }) {
 					<Legend kinds={['present', 'late', 'half', 'leave', 'absent', 'holiday']} className="mt-4 px-1 sm:hidden" soft />
 				</div>
 			)}
-			{open && <AttendanceDetailsModal isOpen onClose={() => setOpen(null)} record={{ ...open.cell, employee: me }} user={{ ...me, isMe: true }} myEmployeeData={me} date={open.date} />}
+			{open && <AttendanceDetailsModal isOpen onClose={() => setOpen(null)} record={{ ...open.cell, employee: me }} user={{ ...me, isMe: true }} myEmployeeData={me} date={open.date} onFix={+today - +open.date < 31 * 86_400_000 ? () => { setFix({ date: key(open.date), checkIn: open.cell.checkIn, checkOut: open.cell.checkOut }); setOpen(null); } : undefined} />}
+			{fix && <FixSheet day={fix} onClose={() => setFix(null)} />}
 		</div>
 	);
 }

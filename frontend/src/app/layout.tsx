@@ -10,11 +10,15 @@ const main = localFont({ src: '../fonts/GoogleSansFlex.woff2', weight: '1 1000',
 const ext = localFont({ src: '../fonts/GoogleSansFlex-ext.woff2', weight: '1 1000', variable: '--font-main-ext', display: 'swap', preload: false, adjustFontFallback: false });
 
 export const metadata: Metadata = {
-  title: 'WefikHR — Enterprise HRMS',
-  description: 'Complete HR management platform',
+  title: 'WEFIK HR',
+  description: 'Clock in, leave, payslips and more for the WEFIK team.',
+  manifest: '/manifest.json',
+  appleWebApp: { capable: true, title: 'WEFIK HR', statusBarStyle: 'default' },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
+  viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#f5f5f7' },
     { media: '(prefers-color-scheme: dark)', color: '#121311' },

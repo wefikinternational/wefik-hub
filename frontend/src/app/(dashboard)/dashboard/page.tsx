@@ -14,7 +14,8 @@ import CreateAppreciationModal from '@/components/modal/CreateAppreciationModal'
 import AddNoticeModal from '@/components/modal/AddNoticeModal';
 import AdminMoney from '@/components/home/AdminMoney';
 import AwaySoon from '@/components/home/AwaySoon';
-import MyDay from '@/components/home/MyDay';
+import PhoneSetup from '@/components/clock/PhoneSetup';
+import ClockCard from '@/components/clock/ClockCard';
 import NeedsYou, { leaveName, useOvertime } from '@/components/home/NeedsYou';
 import { InToday, LastDays } from '@/components/home/Today';
 import { useAuth } from '@/lib/auth';
@@ -72,7 +73,8 @@ function HrHome({ admin }: { admin?: boolean }) {
                 <Btn size="lg" onClick={() => setOpen('employee')}><UserPlus className="h-[18px] w-[18px]" />Add employee</Btn>
             </>} />
             <div className={page}>
-                <MyDay again quiet />
+                <ClockCard quiet />
+                <PhoneSetup />
                 <NeedsYou data={data} admin={runs} loading={isLoading} />
                 <div className="grid gap-5 lg:grid-cols-2">
                     <InToday data={data} link />
@@ -101,7 +103,8 @@ function TeamHome() {
         <div>
             <Topbar title={hello} subtitle={`${today()}.`} />
             <div className={page}>
-                <MyDay quiet />
+                <ClockCard quiet />
+                <PhoneSetup />
                 <NeedsYou data={data} admin={false} loading={isLoading} />
                 <div className="grid gap-5 lg:grid-cols-2">
                     <InToday data={data} managerId={me} link />
@@ -129,7 +132,8 @@ function EmployeeHome() {
                 {profile?.status === 'INACTIVE' && (
                     <p className="flex gap-3 rounded-2xl bg-red-50 px-5 py-4 text-[15px] text-red-700"><AlertCircle className="h-5 w-5 shrink-0" />Your account is set to inactive, so some pages, such as attendance and leave, may not work. Ask HR if this is a mistake.</p>
                 )}
-                <MyDay />
+                <ClockCard />
+                <PhoneSetup />
                 <MyThings holidays={data?.upcomingHolidays} />
                 <MyMonth />
                 <div className="grid items-start gap-5 lg:grid-cols-2">

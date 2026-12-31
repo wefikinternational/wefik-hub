@@ -1,6 +1,8 @@
 'use client';
 import { useAuth } from '@/lib/auth';
 import { useState, useEffect } from 'react';
+import { Btn } from '@/components/ui/primitives';
+import { useAlerts } from '@/lib/phone';
 import api from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
@@ -84,6 +86,8 @@ export default function AccountSettingsPage() {
                     )}
                 </div>
 
+                <AlertsCard />
+
                 {user?.orgId && (
                 <div className="bg-surface rounded-2xl overflow-hidden border border-line">
                     <div className="px-6 pt-6 flex items-center gap-3 sm:px-7">
@@ -143,6 +147,22 @@ export default function AccountSettingsPage() {
                 )}
             </div>
         </div>
+    );
+}
+
+function AlertsCard() {
+    const a = useAlerts();
+    const text: Record<string, string> = {
+        on: 'This device shows HR’s answers, notices and reminders.', off: 'Get HR’s answers, notices and reminders on this device.',
+        blocked: 'Alerts are blocked in the settings of your browser. Allow them for this site there first.',
+        'needs-app': 'On an iPhone: tap Share, then “Add to Home Screen”, and open WEFIK from there. Then switch alerts on here.', impossible: 'This browser cannot show alerts. Try Chrome.', loading: '',
+    };
+    return (
+        <section className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-surface px-6 py-6 sm:px-7">
+            <div className="min-w-0 flex-[1_1_260px]"><h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Alerts on this device</h2><p className="mt-0.5 text-[15px] text-fg-muted">{text[a.state]}</p></div>
+            {a.state === 'off' && <Btn disabled={a.busy} onClick={a.turnOn}>Switch on</Btn>}
+            {a.state === 'on' && <Btn variant="secondary" disabled={a.busy} onClick={a.turnOff}>Switch off</Btn>}
+        </section>
     );
 }
 

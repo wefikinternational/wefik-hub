@@ -4,6 +4,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth';
 import api from '@/lib/api';
+import { keepAlerts } from '@/lib/phone';
 import Sidebar from '@/components/layout/Sidebar';
 import BottomBar from '@/components/layout/BottomBar';
 import PlanBanner from '@/components/layout/PlanBanner';
@@ -33,6 +34,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 		staleTime: 2 * 60 * 1000,
 		retry: false,
 	});
+
+	useEffect(() => { if (user?.id) void keepAlerts(); }, [user?.id]);
 
 	const isHardLocked = planData?.planStatus?.isHardLocked === true;
 	const isOnLockPage = pathname === '/account-locked';

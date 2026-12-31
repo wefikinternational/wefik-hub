@@ -344,3 +344,9 @@ p.text-amber-500, span.text-amber-500 { color: #a35200; }
 p.text-emerald-600, span.text-emerald-600, p.text-emerald-500, span.text-emerald-500 { color: var(--color-emerald-700); }
 .dark p.text-amber-500, .dark span.text-amber-500 { color: var(--color-amber-300); }
 .dark p.text-emerald-600, .dark span.text-emerald-600, .dark p.text-emerald-500, .dark span.text-emerald-500 { color: var(--color-emerald-300); }
+
+/* Sheets (components/ui/Sheet) rise from the bottom on phones. */
+@media (max-width: 639px) { .sheet { animation: sheet-up .32s cubic-bezier(.22, .9, .3, 1); } }
+@media (min-width: 640px) { .sheet { animation: scale-up .18s ease-out; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }

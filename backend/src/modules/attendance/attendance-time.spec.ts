@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { breakSeconds, workedMinutes, workedSeconds } from './attendance-time';
+import { breakSeconds, movedStart, workedMinutes, workedSeconds } from './attendance-time';
 
 const t = (hhmm: string) => new Date(`2026-12-01T${hhmm}:00Z`);
 
@@ -39,5 +39,19 @@ describe('pauses', () => {
   it('the running break counts as break time', () => {
     expect(breakSeconds({ breakSec: 600, pausedAt: t('12:00') }, t('12:05'))).toBe(900);
     expect(breakSeconds({ breakSec: 600 }, t('12:05'))).toBe(600);
+  });
+});
+
+describe('movedStart: HR corrects the start of a day that is still running', () => {
+  it('keeps breaks out of the time and adds the difference', () => {
+    const day = { checkIn: t('10:00'), sessionStart: t('12:30'), workedSec: 2 * 3600, totalMinutes: 120, breakSec: 1800 };
+    const moved = { ...day, ...movedStart(day, t('09:00')), checkIn: t('09:00') };
+    expect(workedMinutes(moved, t('13:30'))).toBe(240); // 09-12, break, 12:30-13:30
+  });
+  it('a day without a break needs nothing but the new start', () => {
+    expect(movedStart({ checkIn: t('10:00') }, t('09:00'))).toEqual({ sessionStart: null, workedSec: null, totalMinutes: null });
+  });
+  it('never goes below zero', () => {
+    expect(movedStart({ checkIn: t('10:00'), sessionStart: t('12:00'), workedSec: 600 }, t('11:55')).workedSec).toBe(0);
   });
 });

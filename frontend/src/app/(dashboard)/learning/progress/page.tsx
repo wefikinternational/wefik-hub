@@ -598,7 +598,7 @@ function GradeSubmission({ id, onClose }: { id: string; onClose: () => void }) {
 }
 
 type CertRow = {
-  id: string; code: string; employeeName: string; courseTitle: string; completedAt: string; issuedAt: string;
+  id: string; code: string; number?: string | null; employeeName: string; courseTitle: string; completedAt: string; issuedAt: string;
   revokedAt: string | null; revokeReason: string | null;
   employee: { id: string; employeeCode: string | null; department: { name: string } | null } | null;
 };
@@ -652,7 +652,7 @@ function Certificates({ canManage }: { canManage: boolean }) {
                 <td className="px-4 py-2 text-fg-2">{c.courseTitle}</td>
                 <td className="px-4 py-2 text-fg-2">{fmtDate(c.completedAt)}</td>
                 <td className="px-4 py-2">
-                  <p className={cn('font-mono', c.revokedAt ? 'text-fg-subtle line-through' : 'text-fg-2')}>{c.code}</p>
+                  <p className={cn('font-mono', c.revokedAt ? 'text-fg-subtle line-through' : 'text-fg-2')}>{c.number ?? c.code}</p>
                   {c.revokedAt && (
                     <p className="text-xs text-red-600" title={c.revokeReason ?? undefined}>
                       Revoked {fmtDate(c.revokedAt)}{c.revokeReason ? `: ${c.revokeReason}` : ''}

@@ -1681,6 +1681,9 @@ model Course {
   status             CourseStatus @default(DRAFT)
   estimatedMinutes   Int?         @map("estimated_minutes")
   sequential         Boolean      @default(false)
+  /// Set on courses from the WEFIK course library (learning-library.service).
+  librarySlug        String?      @map("library_slug")
+  libraryVersion     Int?         @map("library_version")
   /// Issue a PDF certificate when an employee completes the course.
   certificateEnabled Boolean      @default(true) @map("certificate_enabled")
   createdById        String?      @map("created_by_id")
@@ -1729,6 +1732,8 @@ model Lesson {
   content        String?
   durationSec    Int?                 @map("duration_sec")
   completionRule LessonCompletionRule @default(OPENED) @map("completion_rule")
+  /// Who made the video, shown under the player when it is not ours.
+  credit         String?
   /// Assignments only: optional marks out of maxScore; passing needs at least passScore.
   maxScore       Int?                 @map("max_score")
   passScore      Int?                 @map("pass_score")
@@ -2086,8 +2091,12 @@ model Certificate {
   enrollmentId String    @unique @map("enrollment_id")
   employeeId   String    @map("employee_id")
   courseId     String    @map("course_id")
-  /// Random public code printed on the PDF, e.g. WFK-7K3M-Q9TD; used by the verify page.
+  /// Random public code, e.g. WFK-7K3M-Q9TD; used by the LMS verify page and to ask wefik.in for the number.
   code         String    @unique
+  /// WEFIK document number (WFK-CRS-26-00001) and security code from the register at wefik.in.
+  /// Empty until the register has answered, and for other companies.
+  number       String?   @unique
+  verifyCode   String?   @map("verify_code")
   employeeName String    @map("employee_name")
   courseTitle  String    @map("course_title")
   orgName      String    @map("org_name")

@@ -43,6 +43,8 @@ async function bootstrap() {
   // Public certificate check: codes are random, this only slows down guessing.
   limit('/api/v1/learning/verify', 60, 15 * 60_000, 'Too many requests. Please try again later.', 'GET');
 
+  limit('/api/v1/learning/library', 60, 15 * 60_000, 'Too many requests. Please try again later.', 'GET');
+
   app.enableCors({
     origin: config.get<string[]>('cors.origins'),
     credentials: true,

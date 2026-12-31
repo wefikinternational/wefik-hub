@@ -146,7 +146,7 @@ export const LESSON_TYPES = [
 ];
 
 export const COMPLETION_RULES: Record<string, { label: string; types: string[] }> = {
-  VIDEO_WATCHED_90: { label: 'Watched 90% of the video', types: ['YOUTUBE'] },
+  VIDEO_WATCHED_90: { label: 'Watched the whole video', types: ['YOUTUBE'] },
   OPENED: { label: 'Opened', types: ['YOUTUBE', 'DRIVE', 'EXTERNAL_LINK', 'FILE', 'TEXT'] },
   ACKNOWLEDGED: { label: 'Learner clicks "Mark as done"', types: ['YOUTUBE', 'DRIVE', 'EXTERNAL_LINK', 'FILE', 'TEXT'] },
   SELF_REPORT_WITH_PROOF: { label: 'Upload proof, HR approves', types: ['UDEMY', 'EXTERNAL_LINK', 'FILE', 'DRIVE', 'YOUTUBE', 'TEXT'] },

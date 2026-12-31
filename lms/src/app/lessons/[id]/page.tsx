@@ -6,7 +6,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ArrowLeft, ArrowRight, CheckCircle2, Download, ExternalLink, Loader2, Upload } from 'lucide-react';
 import Shell from '@/components/Shell';
-import YouTubePlayer, { WatchReport } from '@/components/YouTubePlayer';
+import LessonPlayer, { WatchReport, WatchResult } from '@/components/LessonPlayer';
+import Reading from '@/components/Reading';
 import { Eyebrow, Panel, Progress, StatusPill, btnGhost, btnPrimary, input } from '@/components/ui';
 import api, { downloadFile, errMsg, unwrap } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
@@ -20,7 +21,7 @@ export default function LessonPage() {
 }
 
 const RULE_HINT: Record<string, string> = {
-  VIDEO_WATCHED_90: 'Completes automatically once you have watched 90% of the video. Skipping ahead does not count.',
+  VIDEO_WATCHED_90: 'Completes when you have watched the whole video. Skipping ahead does not count.',
   OPENED: 'Completes when you open it.',
   ACKNOWLEDGED: 'Click “Mark as done” when you have finished.',
   SELF_REPORT_WITH_PROOF: 'Finish it, then upload your certificate or a screenshot. A trainer approves it.',
@@ -52,7 +53,6 @@ function LessonBody() {
   });
   const [status, setStatus] = useState<string | null>(null);
   const [watched, setWatched] = useState<number | null>(null);
-  const [startAt, setStartAt] = useState<number | null>(null);
   const opened = useRef(false);
 
   const refreshCourse = () => {
@@ -72,7 +72,6 @@ function LessonBody() {
   useEffect(() => {
     if (!lesson || opened.current) return;
     opened.current = true;
-    setStartAt(progress?.lastPositionSec ?? 0);
     // Inline content counts as opened on view; outside links count when clicked.
     if (['YOUTUBE', 'DRIVE', 'TEXT', 'ASSIGNMENT'].includes(lesson.type)) {
       api.post(`/learning/me/lessons/${lesson.id}/open`).then((r) => apply(unwrap(r))).catch(() => {});
@@ -86,13 +85,14 @@ function LessonBody() {
     onError: (e) => toast.error(errMsg(e)),
   });
 
-  const report = (r: WatchReport) => {
-    api.post(`/learning/me/lessons/${id}/video-progress`, r).then((res) => {
-      const out = unwrap(res);
-      const wasDone = current === 'COMPLETED';
+  const report = async (r: WatchReport): Promise<WatchResult> => {
+    try {
+      const out = unwrap<any>(await api.post(`/learning/me/lessons/${id}/video-progress`, r));
       apply(out);
-      if (!wasDone && out?.lessonStatus === 'COMPLETED') toast.success('Lesson completed');
-    }).catch(() => {});
+      return { completed: out?.lessonStatus === 'COMPLETED', watchedToSec: out?.watchedToSec ?? 0 };
+    } catch {
+      return null;
+    }
   };
 
   const openExternal = () => {
@@ -120,6 +120,8 @@ function LessonBody() {
     const n = items[i + 1];
     if (n && !n.locked) nextHref = n.href;
   }
+  // The lesson's own quiz, as soon as the server has opened it.
+  const openQuiz = course.data?.quizzes?.find((x: any) => x.lessonId === id && !x.locked && !x.passed);
   const watchedPct = watched ?? progress?.watchedPct ?? 0;
   const ytId = lesson.type === 'YOUTUBE' ? lesson.providerId : null;
   const preview = lesson.type === 'DRIVE' ? drivePreview(lesson.url, lesson.providerId) : null;
@@ -137,11 +139,12 @@ function LessonBody() {
         <StatusPill status={current} />
       </div>
 
-      {ytId && startAt !== null && (
+      {ytId && (
         <>
-          <YouTubePlayer videoId={ytId} startAt={startAt} onReport={report} />
+          <LessonPlayer key={id} videoId={ytId} title={lesson.title} credit={lesson.credit} watchedTo={progress?.watchedToSec ?? 0} done={current === 'COMPLETED'}
+            nextHref={openQuiz ? `/quizzes/${openQuiz.id}` : nextHref} nextLabel={openQuiz ? 'Go to the questions' : 'Next lesson'} onReport={report} />
           {lesson.completionRule === 'VIDEO_WATCHED_90' && current !== 'COMPLETED' && (
-            <div className="flex items-center gap-3 mt-3"><Progress pct={watchedPct} className="max-w-sm" /><span className="font-mono text-[11px] text-fg-muted">{watchedPct}% watched · 90% needed</span></div>
+            <div className="flex items-center gap-3 mt-3"><Progress pct={watchedPct} className="max-w-sm" /><span className="font-mono text-[11px] text-fg-muted">{watchedPct}% watched</span></div>
           )}
         </>
       )}
@@ -175,8 +178,8 @@ function LessonBody() {
       {lesson.content && (
         <Panel className="mt-4" title={lesson.type === 'ASSIGNMENT'
           ? `Instructions${lesson.maxScore ? ` · scored out of ${lesson.maxScore}${lesson.passScore != null ? `, pass mark ${lesson.passScore}` : ''}` : ''}`
-          : 'Reading'} bodyClassName="p-6 sm:p-7 prose-lesson text-[15px] text-fg">
-          {String(lesson.content).split(/\n{2,}/).map((p: string, i: number) => <p key={i} className="whitespace-pre-line">{p}</p>)}
+          : 'Reading'} bodyClassName="p-6 sm:p-8">
+          <Reading text={String(lesson.content)} />
         </Panel>
       )}
 
@@ -206,10 +209,9 @@ function LessonBody() {
         )}
         {current === 'COMPLETED' && <span className="text-sm text-green-700 font-medium flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> Completed</span>}
         <div className="flex-1" />
-        {q.data.quizzes?.filter((x: any) => !x.locked && !x.passed).map((x: any) => (
-          <Link key={x.id} href={`/quizzes/${x.id}`} className={btnGhost}>Take quiz: {x.title}</Link>
-        ))}
-        {nextHref && <Link href={nextHref} className={btnPrimary}>Next <ArrowRight className="w-4 h-4" /></Link>}
+        {openQuiz
+          ? <Link href={`/quizzes/${openQuiz.id}`} className={btnPrimary}>Go to the questions <ArrowRight className="w-4 h-4" /></Link>
+          : nextHref && <Link href={nextHref} className={btnPrimary}>Next <ArrowRight className="w-4 h-4" /></Link>}
       </div>
     </>
   );

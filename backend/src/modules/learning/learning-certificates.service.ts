@@ -1,7 +1,10 @@
-import { BadRequestException, GoneException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, GoneException, Injectable, Logger, NotFoundException, Optional, ServiceUnavailableException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { randomBytes } from 'crypto';
+import { join } from 'path';
+import { readFileSync } from 'fs';
 import PDFDocument from 'pdfkit';
+import * as QRCode from 'qrcode';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { EmailService } from '../email/email.service';
@@ -27,6 +30,17 @@ export function normalizeCertificateCode(input: string): string | null {
 }
 
 const lmsUrl = () => (process.env.LMS_URL || 'http://localhost:3002').replace(/\/$/, '');
+
+/** Where WEFIK's own document register lives. It gives certificates their number and verifies them. */
+const REGISTER = 'https://www.wefik.in';
+/** Only WEFIK's own certificates belong in WEFIK's register. The register checks this again. */
+export const isWefik = (orgName?: string | null) => /^\s*wefik\b/i.test(orgName ?? '');
+export const registerUrl = (number: string, code: string) => `${REGISTER}/verify?n=${encodeURIComponent(number)}&c=${encodeURIComponent(code)}`;
+
+const ART = join(process.cwd(), 'assets', 'certificates');
+let layout: any;
+const artLayout = () => (layout ??= JSON.parse(readFileSync(join(ART, 'layout.json'), 'utf8')));
+
 const fmtDate = (d: Date) =>
   d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: process.env.TZ || 'Asia/Kolkata' });
 
@@ -87,7 +101,57 @@ export class LearningCertificatesService {
     return cert;
   }
 
+  /**
+   * Gets the WEFIK number (WFK-CRS-26-00001) and security code from the register at wefik.in, once.
+   * We send only our random code; the register asks our public verify page whether it is real.
+   * Returns null when there is none (another company, withdrawn, or the register can't be reached).
+   */
+  async ensureNumber(certificateId: string): Promise<{ number: string; verifyCode: string } | null> {
+    const c = await this.prisma.certificate.findUnique({
+      where: { id: certificateId },
+      select: { id: true, code: true, orgName: true, number: true, verifyCode: true, revokedAt: true },
+    });
+    if (!c || c.revokedAt || !isWefik(c.orgName)) return null;
+    if (c.number && c.verifyCode) return { number: c.number, verifyCode: c.verifyCode };
+    const r = await this.askRegister(c.code);
+    if (!r?.number || !r?.code) return null;
+    await this.prisma.certificate.update({ where: { id: c.id }, data: { number: r.number, verifyCode: r.code } });
+    return { number: r.number, verifyCode: r.code };
+  }
+
+  /** Tells the register that a certificate was withdrawn. An empty verifyCode marks that it knows. */
+  private async cancelNumber(c: { id: string; code: string }) {
+    const r = await this.askRegister(c.code);
+    if (r?.cancelled) await this.prisma.certificate.update({ where: { id: c.id }, data: { verifyCode: null } });
+  }
+
+  private async askRegister(code: string): Promise<any> {
+    try {
+      const res = await fetch(`${REGISTER}/api/learning/certificate`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ code }),
+        signal: AbortSignal.timeout(40_000),
+      });
+      if (!res.ok) throw new Error(`answered ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      this.logger.warn(`Certificate register: ${(err as Error).message}`);
+      return null;
+    }
+  }
+
+  /** Daily: numbers and cancellations that the register could not take at the time. */
+  async syncRegister() {
+    const wefik = { orgName: { startsWith: 'wefik', mode: 'insensitive' as const } };
+    const missing = await this.prisma.certificate.findMany({ where: { ...wefik, number: null, revokedAt: null }, select: { id: true }, take: 100 });
+    for (const { id } of missing) await this.ensureNumber(id);
+    const withdrawn = await this.prisma.certificate.findMany({ where: { ...wefik, verifyCode: { not: null }, revokedAt: { not: null } }, select: { id: true, code: true }, take: 100 });
+    for (const c of withdrawn) await this.cancelNumber(c);
+  }
+
   private async notifyIssued(certificateId: string, recipientId: string) {
+    const given = await this.ensureNumber(certificateId).catch(() => null);
     try {
       const c = await this.prisma.certificate.findUnique({
         where: { id: certificateId },
@@ -113,7 +177,7 @@ export class LearningCertificatesService {
           name: c.employee.firstName,
           subject: 'Certificate earned',
           message: `Well done! You completed "${c.courseTitle}".
-Your certificate (ID ${c.code}) is ready to download on WEFIK Learning.`,
+Your certificate (${given ? `number ${given.number}` : `ID ${c.code}`}) is ready to download on WEFIK Learning.`,
           actionUrl: lmsUrl(),
           actionText: 'Open WEFIK Learning',
           companyName: c.org?.name,
@@ -131,21 +195,27 @@ Your certificate (ID ${c.code}) is ready to download on WEFIK Learning.`,
     if (c.revokedAt) throw new BadRequestException('This certificate is already revoked');
     const why = reason?.trim();
     if (!why) throw new BadRequestException('Give a reason for revoking');
-    return this.prisma.certificate.update({
+    const out = await this.prisma.certificate.update({
       where: { id },
       data: { revokedAt: new Date(), revokedById: user.id ?? null, revokeReason: why.slice(0, 500) },
       select: { id: true, code: true, employeeName: true, courseTitle: true, revokedAt: true, revokeReason: true },
     });
+    if (c.number) void this.cancelNumber(c).catch(() => {}); // the daily job tries again
+    return out;
   }
 
   async restore(orgId: string, id: string) {
     const c = await this.mustGet(orgId, id);
     if (!c.revokedAt) throw new BadRequestException('This certificate is not revoked');
-    return this.prisma.certificate.update({
+    // A cancelled number is never used again: a restored certificate gets a new one.
+    const cancelled = !!c.number && !c.verifyCode;
+    const out = await this.prisma.certificate.update({
       where: { id },
-      data: { revokedAt: null, revokedById: null, revokeReason: null },
+      data: { revokedAt: null, revokedById: null, revokeReason: null, ...(cancelled ? { number: null } : {}) },
       select: { id: true, code: true, employeeName: true, courseTitle: true, revokedAt: true },
     });
+    void this.ensureNumber(id).catch(() => {});
+    return out;
   }
 
   /** For downloads: a revoked certificate is no longer handed out. */
@@ -169,10 +239,13 @@ Your certificate (ID ${c.code}) is ready to download on WEFIK Learning.`,
 
   async listForEmployee(orgId: string, employeeId: string) {
     await this.backfill({ orgId, employeeId });
+    const missing = await this.prisma.certificate.findMany({ where: { orgId, employeeId, number: null, revokedAt: null }, select: { id: true }, take: 5 });
+    // Wait a moment for the number, but never hold the page for long.
+    await Promise.race([Promise.all(missing.map((m) => this.ensureNumber(m.id).catch(() => null))), new Promise((ok) => setTimeout(ok, 6000).unref?.())]);
     return this.prisma.certificate.findMany({
       where: { orgId, employeeId },
       orderBy: { issuedAt: 'desc' },
-      select: { id: true, code: true, courseId: true, courseTitle: true, completedAt: true, issuedAt: true, revokedAt: true },
+      select: { id: true, code: true, number: true, verifyCode: true, courseId: true, courseTitle: true, completedAt: true, issuedAt: true, revokedAt: true },
     });
   }
 
@@ -187,6 +260,7 @@ Your certificate (ID ${c.code}) is ready to download on WEFIK Learning.`,
         { employeeName: { contains: s, mode: 'insensitive' } },
         { courseTitle: { contains: s, mode: 'insensitive' } },
         { code: { contains: s.toUpperCase() } },
+        { number: { contains: s.toUpperCase() } },
       ];
     }
     return this.prisma.certificate.findMany({
@@ -194,7 +268,7 @@ Your certificate (ID ${c.code}) is ready to download on WEFIK Learning.`,
       orderBy: { issuedAt: 'desc' },
       take: 1000,
       select: {
-        id: true, code: true, employeeName: true, courseTitle: true, completedAt: true, issuedAt: true,
+        id: true, code: true, number: true, employeeName: true, courseTitle: true, completedAt: true, issuedAt: true,
         revokedAt: true, revokeReason: true,
         employee: { select: { id: true, employeeCode: true, department: { select: { name: true } } } },
       },
@@ -224,9 +298,9 @@ Your certificate (ID ${c.code}) is ready to download on WEFIK Learning.`,
     return { valid: true, ...shown };
   }
 
-  fileName(c: { courseTitle: string; code: string }) {
+  fileName(c: { courseTitle: string; code: string; number?: string | null }) {
     const slug = c.courseTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'course';
-    return `certificate-${slug}-${c.code}.pdf`;
+    return `certificate-${slug}-${c.number ?? c.code}.pdf`;
   }
 
   /** The company logo (Company Profile > Logo URL) for the PDF, or null when there is none or it cannot be fetched. */
@@ -239,7 +313,56 @@ Your certificate (ID ${c.code}) is ready to download on WEFIK Learning.`,
     });
   }
 
-  /** A4 landscape PDF. Uses the built-in Helvetica/Times fonts (Latin characters). */
+  /** The PDF people download. WEFIK's own certificates carry their number, so they wait for one. */
+  async pdf(c: { id: string; orgId: string; courseId: string; code: string; employeeName: string; courseTitle: string; orgName: string; completedAt: Date }) {
+    if (!isWefik(c.orgName)) return { buffer: await this.renderPdf(c), name: this.fileName(c) };
+    const given = await this.ensureNumber(c.id);
+    if (!given) throw new ServiceUnavailableException('Your certificate number is not ready yet. Please try again in a minute.');
+    const course = await this.prisma.course.findUnique({ where: { id: c.courseId }, select: { librarySlug: true } });
+    return { buffer: await this.renderWefikPdf({ ...c, ...given, slug: course?.librarySlug ?? null }), name: this.fileName({ ...c, number: given.number }) };
+  }
+
+  /** WEFIK's certificate design: the course's artwork with name, date, number and QR code on top. */
+  async renderWefikPdf(c: { slug: string | null; employeeName: string; courseTitle: string; completedAt: Date; number: string; verifyCode: string }): Promise<Buffer> {
+    const { mm, nameColour } = artLayout();
+    const slug = c.slug && nameColour[c.slug] ? c.slug : 'other';
+    const box = mm[slug === 'other' ? 'other' : 'course'];
+    const url = registerUrl(c.number, c.verifyCode);
+    const qr = QRCode.create(url, { errorCorrectionLevel: 'M' }).modules;
+    return new Promise((resolve, reject) => {
+      const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 0, info: { Title: `${c.courseTitle} - ${c.employeeName}`, Author: 'WEFIK', Subject: `Certificate ${c.number}` } });
+      const chunks: Buffer[] = [];
+      doc.on('data', (b: Buffer) => chunks.push(b));
+      doc.on('end', () => resolve(Buffer.concat(chunks)));
+      doc.on('error', reject);
+      const u = doc.page.width / 297; // points per millimetre
+      doc.registerFont('Name', join(ART, 'Name.ttf')).registerFont('Text', join(ART, 'Text.ttf')).registerFont('Mono', join(ART, 'Mono.ttf'));
+      doc.image(join(ART, `${slug}.jpg`), 0, 0, { width: doc.page.width, height: doc.page.height });
+
+      /** One line that shrinks to fit, standing on the bottom of its box. */
+      const line = (text: string, [x, y, w, h]: number[], font: string, size: number, colour: string, up = 0) => {
+        doc.font(font).fontSize(size * u);
+        const wide = doc.widthOfString(text);
+        if (wide > w * u) doc.fontSize((size * u * w * u) / wide * 0.99);
+        doc.fillColor(colour).text(text, x * u, (y + h - up) * u - doc.currentLineHeight(), { lineBreak: false });
+      };
+      line(c.employeeName, box.name, 'Name', 21, nameColour[slug], 0.5);
+      if (slug === 'other') line(c.courseTitle, box.award, 'Name', 8.6, '#51731A');
+      line(fmtDate(c.completedAt), box.date, 'Text', 4.5, '#191817', 2.2);
+      line(c.number, box.id, 'Mono', 3.9, '#191817', 4.2);
+      line(`Code ${c.verifyCode.slice(0, 3)}-${c.verifyCode.slice(3)}`, box.id, 'Mono', 2.9, '#5d584f', 0.6);
+
+      const [qx, qy, qw] = box.qr;
+      const cell = (qw * u) / qr.size;
+      doc.fillColor('#191817');
+      for (let r = 0; r < qr.size; r++) for (let k = 0; k < qr.size; k++) if (qr.get(r, k)) doc.rect(qx * u + k * cell, qy * u + r * cell, cell + 0.05, cell + 0.05);
+      doc.fill();
+      doc.link(qx * u, qy * u, qw * u, qw * u, url);
+      doc.end();
+    });
+  }
+
+  /** The plain certificate for other companies. A4 landscape, built-in Helvetica/Times fonts (Latin characters). */
   async renderPdf(c: { orgId?: string; code: string; employeeName: string; courseTitle: string; orgName: string; completedAt: Date }): Promise<Buffer> {
     const logo = c.orgId ? await this.orgLogo(c.orgId) : null;
     return new Promise((resolve, reject) => {

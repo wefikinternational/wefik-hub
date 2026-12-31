@@ -16,6 +16,8 @@ import { AttendanceCronService } from '../attendance/attendance-cron.service';
 import { EmployeesCronService } from '../employees/employees-cron.service';
 import { LeavesCronService } from '../leaves/leaves-cron.service';
 import { LearningRemindersService } from '../learning/learning-reminders.service';
+import { LearningCertificatesService } from '../learning/learning-certificates.service';
+import { LearningLibraryService } from '../learning/learning-library.service';
 import { OvertimeCronService } from '../overtime/overtime-cron.service';
 
 /**
@@ -41,13 +43,20 @@ export class JobsController {
     leaves: LeavesCronService,
     overtime: OvertimeCronService,
     learning: LearningRemindersService,
+    certificates: LearningCertificatesService,
+    library: LearningLibraryService,
   ) {
     this.jobs = {
       'auto-clock-out': () => attendance.handleAutoClockOut(), // every 10 min (also keeps the API awake)
       birthdays: () => employees.handleBirthdayNotifications(), // daily 08:00
       'overtime-evaluation': () => overtime.evaluateOvertime(), // daily 12:00
       'leave-carry-forward': () => leaves.handleAnnualCarryForward(), // 1 Jan 00:00
-      'learning-reminders': () => learning.run(), // daily 09:00
+      // daily 09:00, with whatever the certificate register or the course library could not do earlier
+      'learning-reminders': async () => {
+        await certificates.syncRegister().catch((e) => this.logger.warn(`Certificate register: ${e.message}`));
+        await library.sync().catch((e) => this.logger.warn(`Course library: ${e.message}`));
+        await learning.run();
+      },
     };
   }
 

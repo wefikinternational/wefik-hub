@@ -88,7 +88,8 @@ export class LearningAdminController {
   @RequireAnyPermission(REPORTS, MANAGE, GRADE)
   async certificatePdf(@CurrentUser() u: any, @Param('id', Id()) id: string, @Res() res: Response) {
     const c = await this.certificates.mustGet(u.orgId, id);
-    sendPdf(res, await this.certificates.renderPdf(c), this.certificates.fileName(c));
+    const file = await this.certificates.pdf(c);
+    sendPdf(res, file.buffer, file.name);
   }
 
   @Post('certificates/:id/revoke')

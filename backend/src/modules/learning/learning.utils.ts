@@ -109,7 +109,7 @@ export function normalizeLesson(input: {
 
   // What each provider can actually prove (docs/LMS-PLAN.md §4).
   if (completionRule === 'VIDEO_WATCHED_90' && type !== 'YOUTUBE') {
-    throw new BadRequestException('"Watched 90%" can only be tracked for YouTube lessons');
+    throw new BadRequestException('"Watched in full" can only be tracked for YouTube lessons');
   }
   if (completionRule === 'TRAINER_GRADED' && type !== 'ASSIGNMENT') {
     throw new BadRequestException('Only assignments are graded by a trainer');
@@ -149,6 +149,16 @@ export function mergeSegments(a: number[][], b: number[][]): number[][] {
 
 export function coveredSeconds(segments: number[][], durationSec: number) {
   return segments.reduce((sum, [s, e]) => sum + Math.max(0, Math.min(e, durationSec) - Math.min(s, durationSec)), 0);
+}
+
+/** How far the learner has watched without a gap, from the start. They may jump back, never past this. */
+export function watchedFromStart(segments: number[][]) {
+  return segments[0] && segments[0][0] <= 1 ? segments[0][1] : 0;
+}
+
+/** The whole video, except three seconds (players round, and the last frames often don't report). */
+export function watchedInFull(segments: number[][], durationSec: number) {
+  return durationSec > 0 && durationSec - coveredSeconds(segments, durationSec) <= 3;
 }
 
 /** Derived status: OVERDUE is never stored. */

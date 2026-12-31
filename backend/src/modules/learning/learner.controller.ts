@@ -83,7 +83,8 @@ export class LearnerController {
     const l = await this.svc.learner(u);
     const c = await this.certificates.mustGet(l.orgId, id, l.employeeId);
     this.certificates.assertNotRevoked(c);
-    sendPdf(res, await this.certificates.renderPdf(c), this.certificates.fileName(c));
+    const file = await this.certificates.pdf(c);
+    sendPdf(res, file.buffer, file.name);
   }
 
   @Get()

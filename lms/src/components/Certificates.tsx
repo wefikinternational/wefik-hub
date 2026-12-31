@@ -7,7 +7,7 @@ import { btnGhost, btnPrimary } from '@/components/ui';
 import api, { downloadFile, errMsg, unwrap } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 
-export type Certificate = { id: string; code: string; courseId: string; courseTitle: string; completedAt: string; issuedAt: string; revokedAt?: string | null };
+export type Certificate = { id: string; code: string; number?: string | null; verifyCode?: string | null; courseId: string; courseTitle: string; completedAt: string; issuedAt: string; revokedAt?: string | null };
 
 export const useMyCertificates = (enabled = true) =>
   useQuery({
@@ -17,7 +17,7 @@ export const useMyCertificates = (enabled = true) =>
     staleTime: 0, // a course finished a moment ago must show its certificate
   });
 
-const fileName = (c: Certificate) => `certificate-${c.code}.pdf`;
+const fileName = (c: Certificate) => `certificate-${c.number ?? c.code}.pdf`;
 
 export function DownloadCertificateButton({ cert, primary }: { cert: Certificate; primary?: boolean }) {
   const [busy, setBusy] = useState(false);
@@ -52,7 +52,10 @@ export function MyCertificates() {
             <span className="w-9 h-9 rounded-full border border-line flex items-center justify-center text-brand-500 shrink-0"><Award className="w-4 h-4" /></span>
             <div className="flex-1 min-w-[200px]">
               <p className="text-[15px] text-fg">{c.courseTitle}</p>
-              <p className="text-xs text-fg-muted">Completed {fmtDate(c.completedAt)} · ID <span className="font-mono">{c.code}</span></p>
+              <p className="text-xs text-fg-muted">Completed {fmtDate(c.completedAt)} · {c.number ? 'Number' : 'ID'} <span className="font-mono">{c.number ?? c.code}</span></p>
+              {c.number && c.verifyCode && !c.revokedAt && (
+                <p className="text-xs text-fg-muted mt-0.5">Security code <span className="font-mono">{c.verifyCode.slice(0, 3)}-{c.verifyCode.slice(3)}</span> · <a className="underline" target="_blank" rel="noopener noreferrer" href={`https://www.wefik.in/verify?n=${c.number}&c=${c.verifyCode}`}>Verify</a></p>
+              )}
               {c.revokedAt && <p className="text-xs text-red-600 mt-0.5">Revoked by your company on {fmtDate(c.revokedAt)}. Ask HR if you think this is a mistake.</p>}
             </div>
             <DownloadCertificateButton cert={c} />

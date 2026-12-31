@@ -16,8 +16,7 @@ import {
   safeHttpUrl,
   bestScoreAverages,
   buildAttemptQuestions,
-  SnapQuestion,
-} from './learning.utils';
+  SnapQuestion, watchedFromStart, watchedInFull } from './learning.utils';
 
 /** Seconds of slack after a timed quiz expires (network latency). */
 const SUBMIT_GRACE_SEC = 30;
@@ -150,12 +149,13 @@ export class LearnerService {
       lesson: {
         id: lesson.id, courseId: lesson.courseId, moduleId: lesson.moduleId, title: lesson.title, type: lesson.type,
         url: lesson.url, providerId: lesson.providerId, content: lesson.content, durationSec: lesson.durationSec,
-        completionRule: lesson.completionRule, maxScore: lesson.maxScore, passScore: lesson.passScore,
+        completionRule: lesson.completionRule, credit: lesson.credit, maxScore: lesson.maxScore, passScore: lesson.passScore,
       },
       progress: {
         status: p?.status ?? 'NOT_STARTED',
         lastPositionSec: p?.lastPositionSec ?? 0,
         watchedPct: ls.watchedPct,
+        watchedToSec: watchedFromStart((p?.watchedSegments as number[][]) ?? []),
         proofUrl: p?.proofUrl ?? null,
         hasProofFile: !!p?.proofFileKey,
         proofNote: p?.proofNote ?? null,
@@ -223,9 +223,9 @@ export class LearnerService {
     }
 
     const p = await this.upsertProgress(enrollment, lesson.id);
-    // Each heartbeat may only claim a range no longer than wall-clock time allows (×2 for 2x speed, +5 s slack).
+    // Each heartbeat may only claim a range no longer than wall-clock time allows (normal speed, +5 s slack).
     const sinceLast = (Date.now() - p.updatedAt.getTime()) / 1000;
-    const budget = Math.max(0, sinceLast) * 2 + 5;
+    const budget = Math.max(0, sinceLast) * 1.1 + 5;
     let claimed = 0;
     const incoming: number[][] = [];
     for (const seg of dto.segments ?? []) {
@@ -246,13 +246,13 @@ export class LearnerService {
       openedAt: p.openedAt ?? new Date(),
     };
     if (p.status === 'NOT_STARTED') data.status = 'IN_PROGRESS';
-    if (lesson.completionRule === 'VIDEO_WATCHED_90' && pct >= 0.9 && p.status !== 'COMPLETED') {
+    if (lesson.completionRule === 'VIDEO_WATCHED_90' && watchedInFull(merged, duration) && p.status !== 'COMPLETED') {
       data.status = 'COMPLETED';
       data.completedAt = new Date();
     }
     await this.prisma.lessonProgress.update({ where: { id: p.id }, data });
     const out = await this.afterChange(enrollment.id, lessonId);
-    return { ...out, watchedPct: Math.min(100, Math.round(pct * 100)) };
+    return { ...out, watchedPct: Math.min(100, Math.floor(pct * 100)), watchedToSec: watchedFromStart(merged) };
   }
 
   async submitProof(user: any, lessonId: string, dto: ProofLinkDto, file?: Express.Multer.File) {

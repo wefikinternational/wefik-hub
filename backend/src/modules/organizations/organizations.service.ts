@@ -172,21 +172,8 @@ export class OrganizationsService {
     const org = await this.prisma.organization.findUnique({ where: { id } });
     if (!org) throw new NotFoundException('Organization not found');
 
-    // Delete in correct order to avoid FK constraint errors
-    // 1. Nullify orgId on Users first (so they can be deleted), then delete them
-    const users = await this.prisma.user.findMany({ where: { orgId: id }, select: { id: true } });
-    const userIds = users.map(u => u.id);
-
-    if (userIds.length) {
-      // Delete refresh tokens first
-      await this.prisma.refreshToken.deleteMany({ where: { userId: { in: userIds } } });
-      // Delete users
-      await this.prisma.user.deleteMany({ where: { id: { in: userIds } } });
-    }
-
-    // 2. Delete the org (cascades: employees, departments, designations, shifts,
-    //    attendance, leaves, payroll, etc. via onDelete: Cascade in schema)
-    await this.prisma.organization.delete({ where: { id } });
+    // One database function removes every record of the company, or nothing at all.
+    await this.prisma.$transaction((tx) => tx.$executeRaw`SELECT "purge_organization"(${id})`, { timeout: 60_000 });
     return { message: `Organization "${org.name}" and all associated data deleted` };
   }
 

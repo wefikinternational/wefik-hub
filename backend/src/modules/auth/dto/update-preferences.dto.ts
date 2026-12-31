@@ -22,6 +22,12 @@ export class UpdatePreferencesDto {
   @IsBoolean()
   announcements?: boolean;
 
+  /** HR only: a message when somebody starts or finishes work. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  starts?: boolean;
+
   @ApiPropertyOptional({ enum: ['WORK', 'PERSONAL', 'BOTH'] })
   @IsOptional()
   preferredEmail?: 'WORK' | 'PERSONAL' | 'BOTH';

@@ -24,7 +24,8 @@ export default function AccountSettingsPage() {
         leaves: true,
         payslips: true,
         expenses: true,
-        announcements: true
+        announcements: true,
+        starts: true
     };
 
     // Safely parse JSON if stringified in DB
@@ -39,6 +40,7 @@ export default function AccountSettingsPage() {
         payslips: String(dbPrefs?.payslips ?? defaultPrefs.payslips) === 'true',
         expenses: String(dbPrefs?.expenses ?? defaultPrefs.expenses) === 'true',
         announcements: String(dbPrefs?.announcements ?? defaultPrefs.announcements) === 'true',
+        starts: String(dbPrefs?.starts ?? defaultPrefs.starts) === 'true',
         preferredEmail: dbPrefs?.preferredEmail || 'WORK',
     };
 
@@ -87,6 +89,7 @@ export default function AccountSettingsPage() {
                 </div>
 
                 <AlertsCard />
+                {['ORG_ADMIN', 'HR_MANAGER'].includes(user?.role ?? '') && <div className="mb-6 overflow-hidden rounded-2xl bg-surface"><PreferenceRow title="When people start and finish work" description="A short message each time somebody clocks in or out. Requests always come through." checked={preferences.starts} onChange={() => handleToggle('starts')} disabled={updatePrefs.isPending} /></div>}
 
                 {user?.orgId && (
                 <div className="bg-surface rounded-2xl overflow-hidden border border-line">

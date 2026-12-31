@@ -1,8 +1,11 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { useAuth } from '@/lib/auth';
+import { announce } from '@/lib/announce';
 import { useQueryClient } from '@tanstack/react-query';
 import { CLOCK_KEYS } from '@/components/clock/useClock';
 
@@ -17,6 +20,9 @@ export const useSocket = () => useContext(SocketContext);
 export function SocketProvider({ children }: { children: React.ReactNode }) {
   const [socket, setSocket] = useState<Socket | null>(null);
   const queryClient = useQueryClient();
+  const router = useRouter(), role = useAuth().user?.role;
+  const tell = useRef<(n: any) => void>(() => {});
+  tell.current = n => announce(n, role === 'ORG_ADMIN' || role === 'HR_MANAGER', link => router.push(link));
 
   useEffect(() => {
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
@@ -40,15 +46,14 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     });
 
     socketInstance.on('newNotification', (notification: any) => {
-      // Show toast
-      toast.success(notification.title, {
-        description: notification.message,
-      });
+      tell.current(notification);
 
       // Invalidate queries to refresh UI
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
       // Somebody asked to start, or HR answered: show it at once.
-      if (notification.type === 'CLOCK') CLOCK_KEYS.forEach(k => queryClient.invalidateQueries({ queryKey: [k] }));
+      if (/^CLOCK/.test(notification.type)) CLOCK_KEYS.forEach(k => queryClient.invalidateQueries({ queryKey: [k] }));
+      if (notification.type === 'QUESTION') queryClient.invalidateQueries({ queryKey: ['question'] });
+      for (const k of ['hr-board', 'questions', 'overtime-requests', 'dashboard-hr-manager', 'notices', 'candidates-fresh', 'my-referrals']) queryClient.invalidateQueries({ queryKey: [k] });
     });
 
     socketInstance.on('forceLogout', (data: any) => {

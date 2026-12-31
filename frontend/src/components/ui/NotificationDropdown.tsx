@@ -7,6 +7,8 @@ import { formatDistanceToNow } from 'date-fns';
 import { useRouter } from 'next/navigation';
 import { getAvatarUrl } from '@/lib/utils';
 import api from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { announce } from '@/lib/announce';
 
 interface Notification {
     id: string;
@@ -36,6 +38,9 @@ export default function NotificationDropdown() {
 
     const notifications = data?.data || [];
     const unreadCount = data?.unreadCount || 0;
+    const role = useAuth().user?.role;
+    // Also when the live line is down: what is new in the list is shown once.
+    useEffect(() => { for (const n of [...(data?.data ?? [])].reverse()) announce(n, role === 'ORG_ADMIN' || role === 'HR_MANAGER', link => router.push(link)); }, [data, role, router]);
 
     const markAsRead = useMutation({
         mutationFn: async (id: string) => api.put(`/notifications/${id}/read`),

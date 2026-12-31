@@ -11,6 +11,7 @@ import { CareersService } from './careers.service';
 import { FirstDaysService } from './first-days.service';
 import { QuestionsService } from './questions.service';
 import { HrLinkController, TeamController } from './team.controller';
+import { BoardService } from './board.service';
 import { HubController } from './hub.controller';
 import { KeysService } from './keys.service';
 import { NoticesService } from './notices.service';
@@ -19,7 +20,7 @@ import { PeopleService } from './people.service';
 @Module({
   imports: [NotificationsModule, StorageModule, EmailModule],
   controllers: [HubController, SpaceController, TeamController, HrLinkController],
-  providers: [KeysService, BoxService, PeopleService, NoticesService, EventsService, VaultService, NotesService, CareersService, QuestionsService, FirstDaysService],
+  providers: [KeysService, BoxService, PeopleService, NoticesService, EventsService, VaultService, NotesService, CareersService, QuestionsService, FirstDaysService, BoardService],
   exports: [EventsService, VaultService, CareersService, FirstDaysService],
 })
 export class HubModule {}

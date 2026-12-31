@@ -15,10 +15,12 @@ import { MyFirstDays } from '@/components/hub/FirstDays';
 import { NoticeForm } from '@/components/hub/Notices';
 import Shortcuts from '@/components/hub/Shortcuts';
 import AdminMoney from '@/components/home/AdminMoney';
+import { LiveToday, TodayNumbers } from '@/components/home/Board';
+import { useClock } from '@/components/clock/useClock';
 import AwaySoon from '@/components/home/AwaySoon';
 import PhoneSetup from '@/components/clock/PhoneSetup';
 import ClockCard from '@/components/clock/ClockCard';
-import NeedsYou, { leaveName, useOvertime } from '@/components/home/NeedsYou';
+import NeedsYou, { leaveName, useNeeds } from '@/components/home/NeedsYou';
 import { InToday, LastDays } from '@/components/home/Today';
 import { useAuth } from '@/lib/auth';
 import api from '@/lib/api';
@@ -64,9 +66,10 @@ function HrHome({ admin }: { admin?: boolean }) {
     const [open, setOpen] = useState<'employee' | 'notice' | 'thanks' | null>(null);
     const runs = user?.role === 'HR_MANAGER' || user?.role === 'ORG_ADMIN';
     const { data, isLoading } = useQuery({ queryKey: ['dashboard-hr-manager', undefined], queryFn: get('/dashboard/hr-manager'), refetchInterval: 60_000 });
-    const overtime = useOvertime(true);
-    const n = (data?.overview?.pendingLeaves ?? 0) + (overtime.data?.length ?? 0) + (data?.pendingApprovals?.payroll ? 1 : 0) + (data?.pendingApprovals?.employeeLogins ? 1 : 0);
+    const waiting = useNeeds({ data, admin: runs }).rows.length, n = waiting + Math.max(0, (data?.overview?.pendingLeaves ?? 0) - (data?.pendingLeaveList?.length ?? 0));
     const close = () => setOpen(null);
+    // The own clock is on top only until HR has clocked in; after that the team comes first.
+    const { mine, clock } = useClock(), started = !mine || !!clock?.record?.checkIn;
     return (
         <div>
             <Topbar title={hello} subtitle={`${today()}. ${isLoading ? '' : needs(n)}`} actions={runs && <>
@@ -75,19 +78,21 @@ function HrHome({ admin }: { admin?: boolean }) {
                 <Btn size="lg" onClick={() => setOpen('employee')}><UserPlus className="h-[18px] w-[18px]" />Add employee</Btn>
             </>} />
             <div className={page}>
-                <ClockCard quiet />
-                <PhoneSetup />
-                <MyFirstDays />
-                <Shortcuts />
+                {!started && <ClockCard quiet />}
+                {runs && <TodayNumbers />}
                 <NeedsYou data={data} admin={runs} loading={isLoading} />
-                <div className="grid gap-5 lg:grid-cols-2">
-                    <InToday data={data} link />
-                    <LastDays data={data} link />
+                <PhoneSetup />
+                <Shortcuts />
+                <div className="grid items-start gap-5 lg:grid-cols-2">
+                    {runs ? <LiveToday /> : <InToday data={data} link />}
+                    <div className="space-y-5"><LastDays data={data} link /><DashboardNotices isManager={runs} /></div>
                 </div>
+                {started && <ClockCard quiet />}
+                <MyFirstDays />
                 {admin && <AdminMoney />}
                 <div className="grid items-start gap-5 lg:grid-cols-2">
-                    <div className="space-y-5"><DashboardNotices isManager={runs} />{!admin && <PayrollOverviewWidget />}</div>
-                    <div className="space-y-5"><EmployeeAppreciationsWidget isHr={runs} /><AwaySoon /><UpcomingBirthdaysWidget birthdays={data?.upcomingBirthdays} isLoading={isLoading} /></div>
+                    <div className="space-y-5">{!admin && <PayrollOverviewWidget />}<UpcomingBirthdaysWidget birthdays={data?.upcomingBirthdays} isLoading={isLoading} /></div>
+                    <div className="space-y-5"><EmployeeAppreciationsWidget isHr={runs} /><AwaySoon /></div>
                 </div>
             </div>
             {open === 'employee' && <AddEmployeeModal isOpen onClose={close} />}

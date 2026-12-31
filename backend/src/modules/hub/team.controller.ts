@@ -5,6 +5,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { IS_PUBLIC_KEY, JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
+import { BoardService } from './board.service';
 import { CareersService } from './careers.service';
 import { FirstDaysService } from './first-days.service';
 import { Id, SignedInGuard } from './hub.controller';
@@ -26,7 +27,9 @@ export class HrLinkController {
 @UseGuards(JwtAuthGuard, RolesGuard, SignedInGuard)
 @Controller('hub')
 export class TeamController {
-  constructor(private careers: CareersService, private questions: QuestionsService, private days: FirstDaysService) {}
+  constructor(private careers: CareersService, private questions: QuestionsService, private days: FirstDaysService, private board: BoardService) {}
+
+  @Get('board') @Roles(...HR) everything(@CurrentUser() u: any) { return this.board.today(u.orgId); }
 
   @Get('careers') jobs(@CurrentUser() u: any) { return this.careers.jobs(u); }
   @Post('careers/jobs') @Roles(...HR) job(@CurrentUser() u: any, @Body() d: any) { return this.careers.saveJob(u, d); }

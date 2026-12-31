@@ -711,6 +711,7 @@ export class LeavesService {
             message: `${employee.firstName} ${employee.lastName} has applied for ${days} day(s) leave.`,
             type: "LEAVE_APPLIED",
             link: "/leaves/all-requests",
+            ask: true,
             senderId: employee.userId,
           })
           .catch((e) => console.error("Failed to send notification", e));

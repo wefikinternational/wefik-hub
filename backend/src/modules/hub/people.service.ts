@@ -53,7 +53,7 @@ export class PeopleService {
     return new Map([...e.map((x) => [x.id, `${x.firstName} ${x.lastName ?? ''}`.trim()] as const), ...d.map((x) => [x.id, x.name] as const)]);
   }
   /** One failed alert must not stop the others. */
-  async tell(orgId: string, userIds: (string | undefined | null)[], n: { title: string; message: string; type: string; link: string }, except?: string) {
+  async tell(orgId: string, userIds: (string | undefined | null)[], n: { title: string; message: string; type: string; link: string; ask?: boolean }, except?: string) {
     for (const recipientId of new Set(userIds)) if (recipientId && recipientId !== except) await this.notifications.createNotification({ orgId, recipientId, ...n }).catch(() => null);
   }
   async hrUserIds(orgId: string) { return (await this.prisma.user.findMany({ where: { orgId, role: { in: ['ORG_ADMIN', 'HR_MANAGER'] }, active: true }, select: { id: true } })).map((u) => u.id); }

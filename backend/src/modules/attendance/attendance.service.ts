@@ -643,7 +643,7 @@ export class AttendanceService {
 	/** Notices about corrections. A notice that fails must not undo the work. */
 	private async tell(orgId: string, to: { hr?: boolean; userId?: string | null }, title: string, message: string) {
 		const ids = to.hr ? (await this.prisma.user.findMany({ where: { orgId, active: true, role: { in: ['ORG_ADMIN', 'HR_MANAGER'] } }, select: { id: true } })).map((u) => u.id) : to.userId ? [to.userId] : [];
-		for (const recipientId of ids) await this.notifications.createNotification({ orgId, recipientId, title, message, type: 'CLOCK', link: to.hr ? '/dashboard' : '/attendance?view=mine' }).catch(() => null);
+		for (const recipientId of ids) await this.notifications.createNotification({ orgId, recipientId, title, message, type: 'CLOCK', link: to.hr ? '/dashboard' : '/attendance?view=mine', ask: to.hr }).catch(() => null);
 	}
 
 	async reviewRegularization(id: string, reviewerId: string, orgId: string, dto: ReviewRegularizeDto, actor?: any, perms: string[] = []) {

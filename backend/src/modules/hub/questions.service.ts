@@ -62,7 +62,7 @@ export class QuestionsService {
   }
   /** The text stays out of alerts: they show up on locked screens. */
   private async tellHr(user: any, id: string, title: string) {
-    await this.people.tell(user.orgId, await this.people.hrUserIds(user.orgId), { title, message: 'Open it to read and answer.', type: 'QUESTION', link: `/ask?open=${id}` }, user.id);
+    await this.people.tell(user.orgId, await this.people.hrUserIds(user.orgId), { title, message: 'Open it to read and answer.', type: 'QUESTION', link: `/ask?open=${id}`, ask: true }, user.id);
   }
   async solve(user: any, id: string, solved: boolean) {
     await this.one(user, id);

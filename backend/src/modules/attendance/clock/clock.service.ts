@@ -58,7 +58,10 @@ export class ClockService {
     try {
       key = photo ? await this.keepPhoto(orgId, photo) : null;
       const { code: _code, dayNote: _note, ...rest } = dto;
+      const again = await this.prisma.attendance.findFirst({ where: { employeeId: person.id, date: todayDate(), checkIn: { not: null } }, select: { id: true } });
       const record: any = await this.attendance.checkIn(person.id, orgId, rest);
+      // Only the first start of the day is news.
+      if (record.checkIn && !again) void this.news(orgId, person, 'CLOCK_IN', `${this.nameOf(person)} is in`, `At ${this.clockText(new Date(record.checkIn))}${record.lateMark ? ', late' : ''}${record.workingFrom && record.workingFrom !== 'Office' ? `, from ${String(record.workingFrom).toLowerCase()}` : ''}`);
       if (!key) return record;
       // The first photo of the day stays; one from a second clock-in would hide it.
       if (record.checkInPhoto) { void this.dropPhoto(key); return record; }
@@ -112,6 +115,7 @@ export class ClockService {
       if (key) await this.dropPhoto(key);
       throw e;
     }
+    void this.news(orgId, person, 'CLOCK_OUT', `${this.nameOf(person)} is done for today`, `${Math.floor((record.totalMinutes ?? 0) / 60)} h ${(record.totalMinutes ?? 0) % 60} min${dayNote ? `: ${dayNote.slice(0, 150)}` : ''}`);
     if (!key && !dayNote) return record;
     const old = record.checkOutPhoto;
     const saved = await this.prisma.attendance.update({ where: { id: record.id }, data: { ...(key ? { checkOutPhoto: key } : {}), ...(dayNote ? { dayNote } : {}) } });
@@ -398,12 +402,22 @@ export class ClockService {
     return this.storage.delete(key).catch((e: any) => this.logger.warn(`Photo not deleted: ${e?.message}`));
   }
 
-  private async tell(orgId: string, userId: string | null | undefined, senderId: string | undefined, title: string, message: string, link: string) {
+  private nameOf(p: { firstName: string; lastName?: string | null }) { return `${p.firstName} ${p.lastName ?? ''}`.trim(); }
+  private clockText(d: Date) { return d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).toUpperCase(); }
+  /** For HR to know, not to answer. Everybody in HR can switch it off for themselves. */
+  private async news(orgId: string, person: any, type: string, title: string, message: string) {
+    try {
+      const hr = await this.prisma.user.findMany({ where: { orgId, role: { in: ['ORG_ADMIN', 'HR_MANAGER'] }, active: true }, select: { id: true, emailPreferences: true } });
+      for (const u of hr) if (String((u.emailPreferences as any)?.starts) !== 'false') await this.notifications.createNotification({ orgId, recipientId: u.id, senderId: person.userId ?? undefined, title, message, type, link: '/attendance?view=today', quiet: true });
+    } catch (e: any) { this.logger.warn(`Notice not sent: ${e?.message}`); }
+  }
+
+  private async tell(orgId: string, userId: string | null | undefined, senderId: string | undefined, title: string, message: string, link: string, ask = false) {
     if (!userId) return;
-    await this.notifications.createNotification({ orgId, recipientId: userId, senderId, title, message, type: 'CLOCK', link }).catch((e: any) => this.logger.warn(`Notice not sent: ${e?.message}`));
+    await this.notifications.createNotification({ orgId, recipientId: userId, senderId, title, message, type: 'CLOCK', link, ask }).catch((e: any) => this.logger.warn(`Notice not sent: ${e?.message}`));
   }
   private async tellHr(orgId: string, from: string | null | undefined, title: string, message: string, link: string) {
     const hr = await this.prisma.user.findMany({ where: { orgId, role: { in: ['ORG_ADMIN', 'HR_MANAGER'] }, active: true }, select: { id: true } });
-    for (const u of hr) await this.tell(orgId, u.id, from ?? undefined, title, message, link);
+    for (const u of hr) await this.tell(orgId, u.id, from ?? undefined, title, message, link, true);
   }
 }

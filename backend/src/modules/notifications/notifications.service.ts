@@ -20,6 +20,10 @@ export class NotificationsService {
     message: string;
     type: string;
     link?: string;
+    /** Only to know: it pops up and stays in the list, but does not count as unread. */
+    quiet?: boolean;
+    /** Somebody waits for an answer: the app shows a card with buttons instead of a short message. */
+    ask?: boolean;
   }) {
     if (data.senderId && data.senderId === data.recipientId) {
       return null;
@@ -34,10 +38,11 @@ export class NotificationsService {
         message: data.message,
         type: data.type,
         link: data.link,
+        isRead: data.quiet === true,
       },
     });
 
-    this.gateway.sendNotificationToUser(data.recipientId, notif);
+    this.gateway.sendNotificationToUser(data.recipientId, data.ask ? { ...notif, ask: true } : notif);
     void this.push.send(data.recipientId, notif);
 
     return notif;

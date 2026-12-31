@@ -16,6 +16,7 @@ import { SocketProvider } from '@/providers/SocketProvider';
 import CredentialsHost from '@/components/employees/CredentialsDialog';
 import ChangePasswordModal from '@/components/auth/ChangePasswordModal';
 import CommandPalette from '@/components/layout/CommandPalette';
+import HrAlerts from '@/components/home/HrAlerts';
 import AppHeader from '@/components/layout/AppHeader';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -68,6 +69,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 					<CredentialsHost />
 					<ChangePasswordModal />
 					<CommandPalette />
+					<HrAlerts />
 					<AppHeader />
 					<Sidebar />
 					<BottomBar />

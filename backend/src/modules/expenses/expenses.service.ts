@@ -57,7 +57,7 @@ export class ExpensesService {
     // Fetch employee's current department to snapshot it
     const employee = await this.prisma.employee.findUnique({
       where: { id: user.employeeId },
-      select: { departmentId: true }
+      select: { departmentId: true, firstName: true, lastName: true }
     });
 
     const expense = await this.prisma.expenseRequest.create({
@@ -83,8 +83,9 @@ export class ExpensesService {
       await this.notifications.createNotification({
         orgId: user.orgId,
         recipientId: admin.id,
-        title: 'New Expense Claim',
-        message: `${user.firstName} ${user.lastName} submitted a new expense claim for ₹${dto.amount}.`,
+        title: 'New expense claim',
+        message: `${employee?.firstName ?? 'Somebody'} ${employee?.lastName ?? ''} claims ₹${dto.amount}.`,
+        ask: true,
         type: 'EXPENSE_REQUEST',
         link: '/expenses/approvals'
       }).catch(e => console.error(e));

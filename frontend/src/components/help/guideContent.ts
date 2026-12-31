@@ -365,6 +365,8 @@ const HR: RoleGuide = {
           "**Optional holidays**: switch a holiday to **Optional** and set how many each person may choose a year. A chosen one is an approved, paid day off.",
           "**News → Notices → Post a notice**: for everyone, kinds of staff, departments or single people, with files, a link, an end date and a question. **Important** asks everybody to confirm; **See who** shows who has not, and **Remind them** sends an alert.",
           "**Jobs**: add or close a job and set the reward for a referral; wefik.in shows the same jobs. **Candidates** is the same list as in the portal of wefik.in: move people through the stages, open the resume, plan an interview, and mark a reward as paid.",
+          "**Home** is your board: first what **needs you**, then the team in six numbers (tap one to see the names), and **Today, as it happens** with every clock-in, sign-in and request.",
+          "A new request comes up as a card on every page, with **Approve** and **Decline**. It stays until you answer or close it. When somebody clocks in or out you get a short message; you can switch that off under **Account settings**.",
           "**News → Questions**: answer what people asked. Only HR and the person can read it.",
           "**People → First days**: the list for new joiners. Everybody who joins gets a copy by itself; tick your own parts here.",
           "**My space → Vault → Add → For others**: give a password, document or link to a person, a department or everyone. They can open it but not change it, and **Who opened it** shows when. You never see what people keep in their own vault. When somebody leaves, change the shared passwords they knew.",

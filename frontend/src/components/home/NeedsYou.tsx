@@ -21,7 +21,7 @@ export const range = (from: string, to: string) => {
 	const a = day(from), b = day(to);
 	return isSameDay(a, b) ? format(a, 'd MMMM') : a.getMonth() === b.getMonth() ? `${format(a, 'd')} to ${format(b, 'd MMMM')}` : `${format(a, 'd MMM')} to ${format(b, 'd MMM')}`;
 };
-export const leaveName = (t: string) => { const x = (t ?? '').replace(/_/g, ' ').toLowerCase(); return x.includes('leave') ? x : `${x} leave`; };
+export const leaveName = (t: string) => { const x = (t ?? '').replace(/_/g, ' ').toLowerCase(); return x.includes('leave') || x.includes('holiday') ? x : `${x} leave`; };
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 type Row = { key: string; icon: any; area: string; title: string; text: string; open?: () => void; approve?: () => void; decline?: () => void; href?: string; act?: string; yes?: string; busy?: boolean };

@@ -44,6 +44,7 @@ import { EmployeeAssetsModule } from "./modules/employee-assets/employee-assets.
 import { ConferenceBookingModule } from "./modules/conference-booking/conference-booking.module";
 import { AssetInventoryModule } from "./modules/asset-inventory/asset-inventory.module";
 import { LearningModule } from "./modules/learning/learning.module";
+import { HubModule } from "./modules/hub/hub.module";
 import { HealthModule } from "./modules/health/health.module";
 import { CacheModule } from "@nestjs/cache-manager";
 import { createKeyv } from "@keyv/redis";
@@ -99,6 +100,7 @@ import { createKeyv } from "@keyv/redis";
     AppreciationsModule,
     OvertimeModule,
     LevelsModule,
+    HubModule,
     HealthModule,
   ],
   providers: [

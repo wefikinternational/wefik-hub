@@ -86,6 +86,9 @@ model Organization {
   specialWorkingDays     SpecialWorkingDay[]
   workPolicy             WorkPolicy?
   clockRules             ClockRule[]
+  /// Optional holidays a person may choose per year
+  optionalHolidays       Int                     @default(0) @map("optional_holidays")
+  events                 Event[]
 
   @@map("organizations")
 }
@@ -313,6 +316,8 @@ model Employee {
   certificates            Certificate[]
   lessonNotes             LessonNote[]
   clockPermits            ClockPermit[]
+  noticeVotes             NoticeVote[]
+  eventReplies            EventReply[]
 
   @@unique([orgId, employeeCode])
   @@unique([orgId, email])
@@ -1366,7 +1371,21 @@ model Announcement {
   createdAt DateTime     @default(now()) @map("created_at")
   createdBy String?      @map("created_by")
   readBy    String[]     @default([]) @map("read_by")
+  /// { kind: ALL | TYPE | DEPARTMENT | PERSON, targets: [] }; empty means everybody
+  audience  Json?
+  pinned    Boolean      @default(false)
+  /// Asks for "I have read this"
+  important Boolean      @default(false)
+  endsOn    DateTime?    @map("ends_on") @db.Date
+  link      String?
+  files     Json?
+  /// { question, options: [] }
+  poll      Json?
+  remindedAt DateTime?   @map("reminded_at")
+  votes     NoticeVote[]
   org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, createdAt(sort: Desc)])
 
   @@map("announcements")
 }
@@ -1387,6 +1406,48 @@ model Notification {
 
   @@index([orgId, recipientId, isRead])
   @@map("notifications")
+}
+
+model NoticeVote {
+  noticeId   String       @map("notice_id")
+  employeeId String       @map("employee_id")
+  choice     Int
+  notice     Announcement @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  employee   Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@id([noticeId, employeeId])
+  @@map("notice_votes")
+}
+
+model Event {
+  id         String       @id @default(uuid())
+  orgId      String       @map("org_id")
+  title      String
+  text       String?
+  startsAt   DateTime     @map("starts_at")
+  endsAt     DateTime?    @map("ends_at")
+  place      String?
+  link       String?
+  audience   Json?
+  createdBy  String?      @map("created_by")
+  createdAt  DateTime     @default(now()) @map("created_at")
+  remindedAt DateTime?    @map("reminded_at")
+  replies    EventReply[]
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, startsAt])
+  @@map("events")
+}
+
+model EventReply {
+  eventId    String   @map("event_id")
+  employeeId String   @map("employee_id")
+  coming     Boolean
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, employeeId])
+  @@map("event_replies")
 }
 
 model Appreciation {

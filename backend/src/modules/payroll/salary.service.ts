@@ -1139,6 +1139,7 @@ export class SalaryService {
       leavePolicies.filter((p) => p.isPaid).map((p) => p.leaveType),
     );
     paidLeaveTypes.add("COMP_OFF");
+    paidLeaveTypes.add("OPTIONAL_HOLIDAY");
     paidLeaveTypes.add("Compensatory Leave");
 
     const exemptLateSet = new Set(dto.exemptLateArrivalIds || []);

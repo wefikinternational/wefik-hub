@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import api from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import {
-	AlarmClock, BarChart3, BookOpen, Building, Building2, Calendar, CalendarDays, CircleHelp, Clock, Database, DoorOpen,
+	AlarmClock, BarChart3, Megaphone, BookOpen, Building, Building2, Calendar, CalendarDays, CircleHelp, Clock, Database, DoorOpen,
 	FileText, GraduationCap, House, Key as KeyIcon, Laptop, Layers, PartyPopper, Receipt, Settings, Shield, ShieldCheck, Sliders, User, Users, Wallet,
 } from 'lucide-react';
 
@@ -48,7 +48,7 @@ export const NAV_GROUPS: NavGroup[] = [
 			{ href: '/leaves', label: 'My leave', icon: CalendarDays, roles: STAFF },
 			{ href: '/leaves/all-requests', label: 'Requests', icon: FileText, roles: HR_ROLES },
 			{ href: '/leaves/calendar', label: 'Team calendar', icon: Calendar, roles: ALL_ORG },
-			{ href: '/leaves/holidays', label: 'Holidays', icon: PartyPopper, roles: ADMIN_HR },
+			{ href: '/leaves/holidays', label: 'Holidays', icon: PartyPopper, roles: ALL_ORG },
 			{ href: '/leaves/policies', label: 'Policies', icon: Sliders, roles: ADMIN_HR },
 		],
 	},
@@ -71,6 +71,12 @@ export const NAV_GROUPS: NavGroup[] = [
 			{ href: '/payroll/components', label: 'Components', icon: Layers, roles: ADMIN_HR },
 			{ href: '/payroll/templates', label: 'Templates', icon: Sliders, roles: ADMIN_HR },
 			{ href: '/payroll/settings', label: 'Pay settings', icon: Settings, roles: ADMIN_HR },
+		],
+	},
+	{
+		label: 'News', icon: Megaphone, area: 'people', items: [
+			{ href: '/notices', label: 'Notices', icon: Megaphone, roles: ALL_ORG },
+			{ href: '/calendar', label: 'Calendar', icon: Calendar, roles: ALL_ORG },
 		],
 	},
 	{
@@ -160,7 +166,7 @@ export function useNavGroups() {
 				if (i.href === '/settings/org-structure' && (customPerms.includes('departments:view') || customPerms.includes('designations:view') || customPerms.includes('org_structure:view'))) return true;
 				if (i.href.startsWith('/shifts') && customPerms.includes('shifts:view')) return true;
 				if (i.href === '/leaves/all-requests' && (customPerms.includes('leaves:view') || customPerms.includes('leaves:view_team'))) return true;
-				if ((i.href === '/leaves/holidays' || i.href === '/leaves/policies') && customPerms.includes('leaves:manage')) return true;
+				if (i.href === '/leaves/policies' && customPerms.includes('leaves:manage')) return true;
 				if ((i.href.startsWith('/payroll') && !i.href.includes('/settings')) && customPerms.includes('payroll:view')) return true;
 				if (i.href === '/payroll/settings' && customPerms.includes('payroll:settings')) return true;
 				if (i.href === '/reports' && customPerms.includes('reports:view')) return true;
@@ -189,7 +195,7 @@ export function useNavGroups() {
 					if (i.href === '/settings/org-structure') return customPerms.includes('departments:view') || customPerms.includes('designations:view') || customPerms.includes('org_structure:view');
 					if (i.href.startsWith('/shifts')) return customPerms.includes('shifts:view');
 					if (i.href === '/leaves/all-requests') return customPerms.includes('leaves:view') || customPerms.includes('leaves:view_team');
-					if (i.href === '/leaves/holidays' || i.href === '/leaves/policies') return customPerms.includes('leaves:manage');
+					if (i.href === '/leaves/policies') return customPerms.includes('leaves:manage');
 					if (i.href === '/payroll' || i.href === '/payroll/runs') return customPerms.includes('payroll:view');
 					if (i.href === '/payroll/settings') return customPerms.includes('payroll:settings');
 					if (i.href === '/reports') return customPerms.includes('reports:view');

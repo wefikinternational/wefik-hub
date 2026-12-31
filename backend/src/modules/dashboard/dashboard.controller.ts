@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Delete, Param, Body, UseGuards, ForbiddenException, Query } from '@nestjs/common';
+import { Controller, Get, UseGuards, ForbiddenException, Query } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { DashboardService } from './dashboard.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -29,8 +29,7 @@ export class DashboardController {
   @ApiQuery({ name: 'reportsToId', required: false, description: 'Filter stats for a specific manager team' })
   getHRManagerDash(@CurrentUser() user: any, @Query('reportsToId') reportsToId?: string) {
     if (!user.orgId) throw new ForbiddenException('No organization context');
-    const identifier = user.employeeId || user.id;
-    return this.service.getHRManagerStats(user.orgId, reportsToId, identifier);
+    return this.service.getHRManagerStats(user.orgId, reportsToId);
   }
 
   @Get('hr')
@@ -58,34 +57,5 @@ export class DashboardController {
   getEmployeeStats(@CurrentUser() user: any) {
     if (!user.orgId) throw new ForbiddenException('No organization context');
     return this.service.getEmployeeDashboardStats(user.orgId, user.employeeId);
-  }
-
-  @Post('announcements')
-  @Roles(Role.HR_MANAGER, Role.ORG_ADMIN)
-  @ApiOperation({ summary: 'Create a new announcement' })
-  createAnnouncement(@CurrentUser() user: any, @Body() data: any) {
-    if (!user.orgId) throw new ForbiddenException('No organization context');
-
-    // Format role like "HR_MANAGER" -> "HR Manager"
-    const roleName = user.role ? user.role.split('_').map((w: string) => w.charAt(0) + w.slice(1).toLowerCase()).join(' ') : 'Admin';
-
-    return this.service.createAnnouncement(user.orgId, data, roleName);
-  }
-
-  @Post('announcements/:id/read')
-  @Roles(Role.HR_MANAGER, Role.ORG_ADMIN, Role.EMPLOYEE, Role.REPORTING_MANAGER)
-  @ApiOperation({ summary: 'Mark an announcement as read' })
-  markAnnouncementAsRead(@CurrentUser() user: any, @Param('id') id: string) {
-    if (!user.orgId) throw new ForbiddenException('No organization context');
-    const identifier = user.employeeId || user.id;
-    return this.service.markAnnouncementAsRead(user.orgId, id, identifier);
-  }
-
-  @Delete('announcements/:id')
-  @Roles(Role.HR_MANAGER, Role.ORG_ADMIN)
-  @ApiOperation({ summary: 'Delete an announcement' })
-  deleteAnnouncement(@CurrentUser() user: any, @Param('id') id: string) {
-    if (!user.orgId) throw new ForbiddenException('No organization context');
-    return this.service.deleteAnnouncement(user.orgId, id);
   }
 }

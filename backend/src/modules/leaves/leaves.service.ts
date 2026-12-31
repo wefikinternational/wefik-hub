@@ -1402,8 +1402,8 @@ export class LeavesService {
 
   async getHolidays(orgId: string, year?: number) {
     const y = year || new Date().getFullYear();
-    const start = new Date(y, 0, 1);
-    const end = new Date(y, 11, 31);
+    const start = new Date(Date.UTC(y, 0, 1));
+    const end = new Date(Date.UTC(y, 11, 31));
     return this.prisma.holiday.findMany({
       where: { orgId, date: { gte: start, lte: end } },
       orderBy: { date: "asc" },
@@ -1416,7 +1416,12 @@ export class LeavesService {
     date: string,
     restricted = false,
   ) {
-    const d = new Date(date);
+    const d = new Date(`${String(date).slice(0, 10)}T00:00:00.000Z`);
+    name = String(name ?? "").trim().slice(0, 100);
+    if (!name || Number.isNaN(+d)) throw new BadRequestException("Give the holiday a name and a date");
+    restricted = restricted === true;
+    // A day that is now off for everybody no longer uses up somebody's optional holiday.
+    if (!restricted) await this.dropOptionalHoliday(orgId, d);
     return this.prisma.holiday.upsert({
       where: { orgId_date: { orgId, date: d } },
       update: { name, restricted },
@@ -1427,8 +1432,13 @@ export class LeavesService {
   async removeHoliday(id: string, orgId: string) {
     const h = await this.prisma.holiday.findFirst({ where: { id, orgId } });
     if (!h) throw new NotFoundException("Holiday not found");
+    await this.dropOptionalHoliday(orgId, h.date);
     await this.prisma.holiday.delete({ where: { id } });
     return { message: "Holiday removed" };
+  }
+
+  private dropOptionalHoliday(orgId: string, date: Date) {
+    return this.prisma.leaveRequest.deleteMany({ where: { orgId, leaveType: "OPTIONAL_HOLIDAY", fromDate: date, toDate: { gte: new Date(Date.now() - 86_400_000) } } });
   }
 
   // ── Team Calendar ─────────────────────────────────────────────────────────

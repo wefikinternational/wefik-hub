@@ -266,7 +266,7 @@ export class DashboardService {
       orderBy: { date: 'asc' },
     });
 
-    const [upcomingBirthdays, employeesByDept, todaysJoiningsAndAnniversaries, upcomingHolidays, upcomingLeaves, announcements] = await Promise.all([
+    const [upcomingBirthdays, employeesByDept, todaysJoiningsAndAnniversaries, upcomingHolidays, upcomingLeaves] = await Promise.all([
       this.getUpcomingBirthdays(orgId, reportsToId),
       this.getEmployeesByDept(orgId, reportsToId),
       this.getTodaysJoiningsAndAnniversaries(orgId, reportsToId),
@@ -284,11 +284,6 @@ export class DashboardService {
         include: { employee: { select: { firstName: true, lastName: true } } },
         orderBy: { fromDate: 'asc' },
       }),
-      this.prisma.announcement.findMany({
-        where: { orgId },
-        orderBy: { createdAt: 'desc' },
-        take: 10,
-      })
     ]);
 
     return {
@@ -314,7 +309,6 @@ export class DashboardService {
       todaysJoiningsAndAnniversaries,
       upcomingHolidays,
       upcomingLeaves,
-      announcements: announcements.map(a => ({ ...a, isRead: employeeId ? a.readBy.includes(employeeId) : false })),
       employeesByDept,
       pendingApprovals: {
         leaves: pendingLeaves,
@@ -426,79 +420,6 @@ export class DashboardService {
     return grouped
       .map(g => ({ department: deptMap.get(g.departmentId ?? '') ?? 'Unassigned', count: g._count.id }))
       .sort((a, b) => b.count - a.count);
-  }
-
-  async createAnnouncement(orgId: string, data: any, creatorName: string) {
-    const announcement = await this.prisma.announcement.create({
-      data: {
-        orgId,
-        title: data.title,
-        message: data.message,
-        type: data.type || 'INFO',
-        createdAt: data.date ? new Date(data.date) : undefined,
-        createdBy: creatorName,
-      },
-    });
-
-    // Send emails
-    try {
-      const org = await this.prisma.organization.findUnique({ where: { id: orgId }, select: { logoUrl: true, name: true } });
-      const employees = await this.prisma.employee.findMany({
-        where: { orgId, status: 'ACTIVE' },
-        select: { personalEmail: true, user: { select: { id: true, email: true, emailPreferences: true } } }
-      });
-
-      for (const emp of employees) {
-        const prefs: any = emp.user?.emailPreferences || {};
-        const sendsAnnouncement = String(prefs.announcements) !== 'false';
-
-        if (sendsAnnouncement) {
-          let targetEmails: string[] = [];
-          if (prefs.preferredEmail === 'PERSONAL' && emp.personalEmail) {
-            targetEmails.push(emp.personalEmail);
-          } else if (prefs.preferredEmail === 'BOTH') {
-            if (emp.user?.email) targetEmails.push(emp.user.email);
-            if (emp.personalEmail) targetEmails.push(emp.personalEmail);
-          } else {
-            if (emp.user?.email) targetEmails.push(emp.user.email);
-          }
-
-          targetEmails = [...new Set(targetEmails)];
-          for (const email of targetEmails) {
-            this.emailService.sendAnnouncementEmail({
-              to: email,
-              title: announcement.title,
-              content: announcement.message,
-              actionUrl: `${process.env.CORS_ORIGINS?.split(',')[0] || 'http://localhost:3001'}/dashboard`,
-              logoUrl: org?.logoUrl ?? undefined,
-              companyName: org?.name ?? undefined
-            }).catch(e => console.error('Failed to send announcement email:', e));
-          }
-        }
-
-        // Send In-App Notification
-        if (emp.user && emp.user.id) {
-          await this.notifications.createNotification({
-            orgId,
-            recipientId: emp.user.id,
-            title: announcement.title,
-            message: announcement.message || announcement.title,
-            type: announcement.type,
-            link: '/dashboard',
-          }).catch(e => console.error('Failed to send in-app announcement notification:', e));
-        }
-      }
-    } catch (e) {
-      console.error('Error sending announcement emails:', e);
-    }
-
-    return announcement;
-  }
-
-  async deleteAnnouncement(orgId: string, id: string) {
-    return this.prisma.announcement.deleteMany({
-      where: { orgId, id },
-    });
   }
 
   async getEmployeeDashboardStats(orgId: string, employeeId: string) {
@@ -696,19 +617,5 @@ export class DashboardService {
         total: totalElapsedWorkingDays,
       }
     };
-  }
-
-  async markAnnouncementAsRead(orgId: string, id: string, identifier: string) {
-    const announcement = await this.prisma.announcement.findFirst({
-      where: { id, orgId }
-    });
-    if (!announcement) return null;
-    if (!announcement.readBy.includes(identifier)) {
-      return this.prisma.announcement.update({
-        where: { id },
-        data: { readBy: [...announcement.readBy, identifier] }
-      });
-    }
-    return announcement;
   }
 }

@@ -13,6 +13,8 @@ export interface StoredFile {
 const CLD_PREFIX = 'cloudinary:';
 /** The same for pictures only our API may show (clock-in photos). */
 const CLD_PRIVATE = 'cloudinary-private:';
+/** Files our API encrypted before they left the server. */
+const CLD_FILE = 'cloudinary-file:';
 /** Raster images only: SVG can carry scripts, so it never goes to the public CDN. */
 const CLD_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
@@ -78,10 +80,16 @@ export class StorageService {
     return this.uploadCloudinary(buffer, `${folder}/${crypto.randomBytes(12).toString('hex')}`, mimeType, true);
   }
 
+  /** Bytes that are already encrypted; Cloudinary keeps them as a private raw file. */
+  async uploadPrivateFile(buffer: Buffer, folder: string): Promise<StoredFile> {
+    if (!this.cld) throw new Error('Cloudinary is not connected');
+    return this.uploadCloudinary(buffer, `${folder}/${crypto.randomBytes(12).toString('hex')}.bin`, 'application/octet-stream', true, 'raw');
+  }
+
   /** Get a readable stream or buffer for download */
   async getBuffer(key: string): Promise<Buffer> {
-    if (key.startsWith(CLD_PREFIX) || key.startsWith(CLD_PRIVATE)) {
-      const res = await fetch(key.startsWith(CLD_PRIVATE) ? this.privateUrl(key) : this.publicUrl(key)!);
+    if (key.startsWith(CLD_PREFIX) || key.startsWith(CLD_PRIVATE) || key.startsWith(CLD_FILE)) {
+      const res = await fetch(!key.startsWith(CLD_PREFIX) ? this.privateUrl(key) : this.publicUrl(key)!);
       if (!res.ok) throw new Error(`Cloudinary fetch failed: ${res.status}`);
       return Buffer.from(await res.arrayBuffer());
     }
@@ -95,7 +103,7 @@ export class StorageService {
 
   /** Delete a file */
   async delete(key: string): Promise<void> {
-    if (key.startsWith(CLD_PRIVATE)) return this.deletePrivateImage(key);
+    if (key.startsWith(CLD_PRIVATE) || key.startsWith(CLD_FILE)) return this.deletePrivateImage(key);
     if (key.startsWith(CLD_PREFIX)) {
       await this.deleteCloudinary(key);
       return;
@@ -119,8 +127,8 @@ export class StorageService {
 
   private privateUrl(key: string): string {
     if (!this.cld) throw new Error('Cloudinary is not connected');
-    const file = key.slice(CLD_PRIVATE.length);
-    return `https://res.cloudinary.com/${this.cld.cloud}/image/authenticated/${signedPath(file, this.cld.secret)}/v1/${file}`;
+    const raw = key.startsWith(CLD_FILE), file = key.slice((raw ? CLD_FILE : CLD_PRIVATE).length);
+    return `https://res.cloudinary.com/${this.cld.cloud}/${raw ? 'raw' : 'image'}/authenticated/${signedPath(file, this.cld.secret)}/v1/${file}`;
   }
 
   getDriver(): string { return this.driver; }
@@ -198,17 +206,17 @@ export class StorageService {
     return crypto.createHash('sha1').update(toSign + this.cld!.secret).digest('hex');
   }
 
-  private async uploadCloudinary(buffer: Buffer, publicId: string, mimeType: string, isPrivate = false): Promise<StoredFile> {
+  private async uploadCloudinary(buffer: Buffer, publicId: string, mimeType: string, isPrivate = false, kind: 'image' | 'raw' = 'image'): Promise<StoredFile> {
     const params: Record<string, string> = { public_id: publicId, timestamp: String(Math.floor(Date.now() / 1000)), ...(isPrivate ? { type: 'authenticated' } : {}) };
     const form = new FormData();
     form.append('file', new Blob([new Uint8Array(buffer)], { type: mimeType }));
     for (const [k, v] of Object.entries(params)) form.append(k, v);
     form.append('api_key', this.cld!.key);
     form.append('signature', this.sign(params));
-    const res = await fetch(`https://api.cloudinary.com/v1_1/${this.cld!.cloud}/image/upload`, { method: 'POST', body: form, signal: AbortSignal.timeout(20_000) });
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${this.cld!.cloud}/${kind}/upload`, { method: 'POST', body: form, signal: AbortSignal.timeout(kind === 'raw' ? 60_000 : 20_000) });
     const body: any = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(`Cloudinary upload failed: ${body?.error?.message ?? res.status}`);
-    const key = `${isPrivate ? CLD_PRIVATE : CLD_PREFIX}${body.public_id}.${body.format}`;
+    const key = kind === 'raw' ? `${CLD_FILE}${body.public_id}` : `${isPrivate ? CLD_PRIVATE : CLD_PREFIX}${body.public_id}.${body.format}`;
     this.logger.log(`Uploaded to cloudinary: ${body.public_id}`);
     return { key, driver: 'cloudinary', url: isPrivate ? undefined : body.secure_url };
   }
@@ -216,12 +224,13 @@ export class StorageService {
   /** Unlike the public ones, a private picture that could not be deleted must be reported, so that it is tried again. */
   private async deletePrivateImage(key: string): Promise<void> {
     if (!this.cld) throw new Error('Picture not deleted: Cloudinary is not connected');
-    const params = { invalidate: 'true', public_id: key.slice(CLD_PRIVATE.length).replace(/\.[a-z0-9]+$/i, ''), timestamp: String(Math.floor(Date.now() / 1000)), type: 'authenticated' };
+    const raw = key.startsWith(CLD_FILE);
+    const params = { invalidate: 'true', public_id: raw ? key.slice(CLD_FILE.length) : key.slice(CLD_PRIVATE.length).replace(/\.[a-z0-9]+$/i, ''), timestamp: String(Math.floor(Date.now() / 1000)), type: 'authenticated' };
     const form = new FormData();
     for (const [k, v] of Object.entries(params)) form.append(k, v);
     form.append('api_key', this.cld.key);
     form.append('signature', this.sign(params));
-    const res = await fetch(`https://api.cloudinary.com/v1_1/${this.cld.cloud}/image/destroy`, { method: 'POST', body: form, signal: AbortSignal.timeout(20_000) });
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${this.cld.cloud}/${raw ? 'raw' : 'image'}/destroy`, { method: 'POST', body: form, signal: AbortSignal.timeout(20_000) });
     const body: any = await res.json().catch(() => ({}));
     if (!res.ok || !['ok', 'not found'].includes(body?.result)) throw new Error(`Picture not deleted: ${body?.error?.message ?? body?.result ?? res.status}`);
   }

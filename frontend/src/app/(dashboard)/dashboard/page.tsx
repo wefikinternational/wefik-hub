@@ -11,7 +11,7 @@ import { EmployeeAppreciationsWidget } from '@/components/ui/EmployeeAppreciatio
 import DashboardNotices from '@/components/ui/DashboardNotices';
 import AddEmployeeModal from '@/components/ui/AddEmployeeModal';
 import CreateAppreciationModal from '@/components/modal/CreateAppreciationModal';
-import AddNoticeModal from '@/components/modal/AddNoticeModal';
+import { NoticeForm } from '@/components/hub/Notices';
 import AdminMoney from '@/components/home/AdminMoney';
 import AwaySoon from '@/components/home/AwaySoon';
 import PhoneSetup from '@/components/clock/PhoneSetup';
@@ -82,13 +82,13 @@ function HrHome({ admin }: { admin?: boolean }) {
                 </div>
                 {admin && <AdminMoney />}
                 <div className="grid items-start gap-5 lg:grid-cols-2">
-                    <div className="space-y-5"><DashboardNotices notices={data?.announcements || []} isManager={runs} />{!admin && <PayrollOverviewWidget />}</div>
+                    <div className="space-y-5"><DashboardNotices isManager={runs} />{!admin && <PayrollOverviewWidget />}</div>
                     <div className="space-y-5"><EmployeeAppreciationsWidget isHr={runs} /><AwaySoon /><UpcomingBirthdaysWidget birthdays={data?.upcomingBirthdays} isLoading={isLoading} /></div>
                 </div>
             </div>
             {open === 'employee' && <AddEmployeeModal isOpen onClose={close} />}
             {open === 'thanks' && <CreateAppreciationModal onClose={close} />}
-            {open === 'notice' && <AddNoticeModal onClose={close} />}
+            {open === 'notice' && <NoticeForm onClose={close} />}
         </div>
     );
 }
@@ -112,7 +112,7 @@ function TeamHome() {
                 </div>
                 <MyThings holidays={data?.upcomingHolidays} />
                 <div className="grid items-start gap-5 lg:grid-cols-2">
-                    <DashboardNotices notices={data?.announcements || []} isManager={false} />
+                    <DashboardNotices isManager={false} />
                     <div className="space-y-5"><EmployeeAppreciationsWidget isHr restrictToManagerId={me} /><AwaySoon /><UpcomingBirthdaysWidget birthdays={data?.upcomingBirthdays} isLoading={isLoading} /></div>
                 </div>
             </div>
@@ -137,7 +137,7 @@ function EmployeeHome() {
                 <MyThings holidays={data?.upcomingHolidays} />
                 <MyMonth />
                 <div className="grid items-start gap-5 lg:grid-cols-2">
-                    <DashboardNotices notices={data?.announcements || []} isManager={false} />
+                    <DashboardNotices isManager={false} />
                     <div className="space-y-5"><EmployeeAppreciationsWidget isHr={false} /><AwaySoon /><UpcomingBirthdaysWidget birthdays={data?.upcomingBirthdays} isLoading={isLoading} /></div>
                 </div>
             </div>
@@ -169,7 +169,7 @@ function MyThings({ holidays }: { holidays?: any[] }) {
                     </dl>
                 )}
             </Panel>
-            <Panel title="Next holiday">
+            <Panel title="Next holiday" action={<Link href="/calendar" className="text-[14px] font-medium text-brand-600 hover:underline">Calendar</Link>}>
                 {next ? <><p className="text-[24px] font-semibold tracking-[-0.02em] text-fg">{format(new Date(next.date), 'd MMMM')}</p><p className="mt-1 text-[15px] text-fg-muted">{next.name}, {format(new Date(next.date), 'EEEE')}</p></> : <p className="text-[15px] text-fg-muted">No holiday is planned yet.</p>}
             </Panel>
             {course && (

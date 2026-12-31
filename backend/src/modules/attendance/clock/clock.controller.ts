@@ -29,6 +29,7 @@ class RuleDto {
   @IsOptional() @IsBoolean() photoOut?: boolean | null;
   @IsOptional() @IsBoolean() pause?: boolean | null;
   @IsOptional() @IsBoolean() dayNote?: boolean | null;
+  @IsOptional() @IsISO8601() photoOffUntil?: string | null;
 }
 const Id = () => new ParseUUIDPipe({ version: undefined });
 

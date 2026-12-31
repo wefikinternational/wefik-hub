@@ -30,9 +30,9 @@ function table(rows: any[]) {
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(2000)]);
 const hr = { id: 'u-hr', role: 'HR_MANAGER', employeeId: 'aditi' };
 
-let db: any, svc: ClockService, calls: any[], files: Map<string, Buffer>, notes: any[], failCheckIn: boolean, connected: boolean, failDelete: boolean;
+let db: any, svc: ClockService, calls: any[], files: Map<string, Buffer>, notes: any[], failCheckIn: boolean, connected: boolean, failDelete: boolean, failUpload: boolean;
 beforeEach(() => {
-  calls = []; files = new Map(); notes = []; failCheckIn = false; connected = true; failDelete = false;
+  calls = []; files = new Map(); notes = []; failCheckIn = false; connected = true; failDelete = false; failUpload = false;
   db = {
     employee: table([
       { id: 'asha', orgId: 'o', userId: 'u-asha', firstName: 'Asha', lastName: 'Roy', status: 'ACTIVE', employmentType: 'INTERN', departmentId: null, reportsToId: 'tara' },
@@ -48,19 +48,26 @@ beforeEach(() => {
   };
   const storage: any = {
     keepsPrivateImages: () => connected,
-    uploadPrivateImage: async (buffer: Buffer, folder: string) => { const key = `${folder}/${files.size}`; files.set(key, buffer); return { key }; },
+    uploadPrivateImage: async (buffer: Buffer, folder: string) => { if (failUpload) throw new Error('down'); const key = `${folder}/${files.size}`; files.set(key, buffer); return { key }; },
     delete: async (k: string) => { if (failDelete) throw new Error('not deleted'); files.delete(k); }, getBuffer: async (k: string) => files.get(k),
   };
   const notify: any = { createNotification: async (n: any) => { notes.push(n); } };
   svc = new ClockService(db, attendance, storage, notify);
 });
 const rule = (r: object) => db.clockRule.create({ data: { orgId: 'o', scope: 'PERSON', target: 'asha', ...r } });
+const noPhotos = () => db.clockRule.create({ data: { orgId: 'o', scope: 'ORG', target: '', photoIn: false, photoOut: false } });
 const start = (dto: any = {}, photo?: Buffer) => svc.start('asha', 'o', dto, photo);
 
 describe('starting work', () => {
-  it('needs nothing by default', async () => {
-    await start();
+  it('needs only a photo by default', async () => {
+    await expect(start()).rejects.toThrow('Take a photo to clock in');
+    await start({}, JPEG);
     expect(calls).toHaveLength(1);
+  });
+  it('says so plainly when the photo could not be saved', async () => {
+    failUpload = true;
+    await expect(start({}, JPEG)).rejects.toThrow('could not be saved');
+    expect(calls).toHaveLength(0);
   });
   it('refuses without a photo when the rule asks for one, and keeps the photo when given', async () => {
     await rule({ photoIn: true });
@@ -73,6 +80,7 @@ describe('starting work', () => {
     await expect(start({}, Buffer.from('<svg onload=alert(1)>'.padEnd(2000)))).rejects.toThrow('photo');
   });
   it('a code works once and only for its person', async () => {
+    await noPhotos();
     await rule({ permission: 'CODE' });
     const { code } = await svc.createCode(hr, 'o', 'asha');
     await start({ code });
@@ -80,6 +88,7 @@ describe('starting work', () => {
     expect(JSON.stringify(db.clockPermit.rows)).not.toContain(code);
   });
   it('a new code ends the old one', async () => {
+    await noPhotos();
     await rule({ permission: 'CODE' });
     const first = await svc.createCode(hr, 'o', 'asha');
     let second = await svc.createCode(hr, 'o', 'asha');
@@ -88,6 +97,7 @@ describe('starting work', () => {
     await start({ code: second.code });
   });
   it('five wrong tries end a code', async () => {
+    await noPhotos();
     await rule({ permission: 'CODE' });
     const { code } = await svc.createCode(hr, 'o', 'asha');
     const wrong = code === '111111' ? '222222' : '111111';
@@ -107,6 +117,7 @@ describe('starting work', () => {
 
 describe('two taps at the same moment', () => {
   it('the tap that loses does not hand the used code back when the other one is already in', async () => {
+    await noPhotos();
     await rule({ permission: 'CODE' });
     const { code } = await svc.createCode(hr, 'o', 'asha');
     await db.attendance.create({ data: { employeeId: 'asha', orgId: 'o', date: todayDate(), checkIn: new Date(), checkOut: null } });
@@ -117,7 +128,7 @@ describe('two taps at the same moment', () => {
 });
 
 describe('asking HR', () => {
-  beforeEach(() => rule({ permission: 'APPROVAL' }));
+  beforeEach(async () => { await noPhotos(); await rule({ permission: 'APPROVAL' }); });
   it('ask, approve, start; HR and the person get a notice', async () => {
     await expect(start()).rejects.toThrow('Ask HR');
     const { id } = await svc.ask('asha', 'o');
@@ -218,6 +229,18 @@ describe('old photos', () => {
     failDelete = false;
     await svc.housekeeping();
     expect(db.attendance.rows[0].checkOutPhoto).toBeNull();
+  });
+});
+
+describe('photos for one person', () => {
+  it('HR pauses them for some days, and only for a person', async () => {
+    db.clockRule.upsert = async ({ create }: any) => db.clockRule.create({ data: create });
+    db.department = table([]);
+    const tomorrow = new Date(+todayDate() + 86_400_000).toISOString().slice(0, 10);
+    await svc.setRule(hr, 'o', { scope: 'PERSON', target: 'asha', photoOffUntil: tomorrow });
+    await start();
+    expect(calls).toHaveLength(1);
+    await expect(svc.setRule(hr, 'o', { scope: 'ORG', photoOffUntil: tomorrow })).rejects.toThrow('one person');
   });
 });
 

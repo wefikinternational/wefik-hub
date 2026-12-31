@@ -207,7 +207,7 @@ export class ClockService {
     return { rows, departments, people, photos: this.storage.keepsPrivateImages() };
   }
 
-  async setRule(user: any, orgId: string, dto: { scope: string; target?: string } & Partial<Record<keyof ClockRuleFields, any>>) {
+  async setRule(user: any, orgId: string, dto: { scope: string; target?: string; photoOffUntil?: string | null } & Partial<Record<keyof ClockRuleFields, any>>) {
     const target = dto.scope === 'ORG' ? '' : dto.target ?? '';
     if (dto.scope === 'PERSON') {
       const p = await this.prisma.employee.findFirst({ where: { id: target, orgId }, select: { id: true } });
@@ -216,7 +216,10 @@ export class ClockService {
     }
     if (dto.scope === 'DEPARTMENT' && !(await this.prisma.department.findFirst({ where: { id: target, orgId }, select: { id: true } }))) throw new NotFoundException('Department not found');
     if ((dto.photoIn || dto.photoOut) && !this.storage.keepsPrivateImages()) throw new BadRequestException('Connect Cloudinary first. Photos are kept there and nowhere else');
-    const data = { permission: dto.permission ?? null, photoIn: dto.photoIn ?? null, photoOut: dto.photoOut ?? null, pause: dto.pause ?? null, dayNote: dto.dayNote ?? null, updatedBy: user.id };
+    if (dto.photoOffUntil && dto.scope !== 'PERSON') throw new BadRequestException('Photos can be paused for one person only');
+    const photoOffUntil = dto.photoOffUntil ? new Date(`${String(dto.photoOffUntil).slice(0, 10)}T00:00:00.000Z`) : null;
+    if (photoOffUntil && (photoOffUntil < todayDate() || +photoOffUntil > +todayDate() + 366 * 86_400_000)) throw new BadRequestException('Choose a day from today on, at most a year ahead');
+    const data = { permission: dto.permission ?? null, photoIn: dto.photoIn ?? null, photoOut: dto.photoOut ?? null, pause: dto.pause ?? null, dayNote: dto.dayNote ?? null, photoOffUntil, updatedBy: user.id };
     const where = { orgId_scope_target: { orgId, scope: dto.scope, target } };
     const { updatedBy: _by, ...fields } = data;
     if (Object.values(fields).every((v) => v === null)) await this.prisma.clockRule.deleteMany({ where: { orgId, scope: dto.scope, target } });
@@ -244,7 +247,7 @@ export class ClockService {
     return {
       now, workDay,
       people: people.map((p) => {
-        const rule = resolveClockRule(rules as any, p), rec = dayOf.get(p.id), mine = permits.filter((x) => x.employeeId === p.id);
+        const rule = resolveClockRule(rules as any, p, date), rec = dayOf.get(p.id), mine = permits.filter((x) => x.employeeId === p.id);
         const leave = leaves.find((l) => l.employeeId === p.id);
         const asked = mine.find((x) => x.status === 'PENDING');
         const state = rec?.checkIn ? (rec.checkOut ? 'DONE' : rec.pausedAt ? 'BREAK' : 'WORKING') : asked ? 'ASKING' : leave ? 'LEAVE' : 'NOT_IN';
@@ -350,7 +353,7 @@ export class ClockService {
   }
 
   private async ruleOf(orgId: string, person: any) {
-    const rule = resolveClockRule((await this.prisma.clockRule.findMany({ where: { orgId } })) as any, person);
+    const rule = resolveClockRule((await this.prisma.clockRule.findMany({ where: { orgId } })) as any, person, todayDate());
     // Without a place for photos nobody is asked for one: a missing setting must not keep people from working.
     return this.storage.keepsPrivateImages() ? rule : { ...rule, photoIn: false, photoOut: false };
   }
@@ -384,8 +387,12 @@ export class ClockService {
   private async keepPhoto(orgId: string, buffer: Buffer) {
     const type = pictureType(buffer);
     if (!type) throw new BadRequestException('The photo did not arrive. Take it again');
-    const { key } = await this.storage.uploadPrivateImage(buffer, `orgs/${orgId}/attendance`, type.mime);
-    return key;
+    try {
+      return (await this.storage.uploadPrivateImage(buffer, `orgs/${orgId}/attendance`, type.mime)).key;
+    } catch (e: any) {
+      this.logger.error(`Photo not saved: ${e?.message}`);
+      throw new BadRequestException('Your photo could not be saved. Try again in a moment; if it keeps failing, tell HR');
+    }
   }
   private dropPhoto(key: string) {
     return this.storage.delete(key).catch((e: any) => this.logger.warn(`Photo not deleted: ${e?.message}`));

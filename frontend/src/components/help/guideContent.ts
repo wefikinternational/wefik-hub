@@ -83,7 +83,7 @@ const EMPLOYEE: RoleGuide = {
         steps(
           "On **Home**, tap **Clock in** when you start work and **Clock out** when you finish. Your phone is enough.",
           "Tap **Pause** for a break and **Resume** when you go on. The timer stands still in between, and breaks do not count as work.",
-          "HR can ask for a **daily code**, an **approval** or a **photo** before you start. Home tells you what is needed. Your paid time starts when you clock in, not when you ask.",
+          "HR can ask for a **daily code** or an **approval** before you start, and you take a live **photo** when you clock in and out. Home tells you what is needed. Your paid time starts when you clock in, not when you ask.",
           "Put WEFIK on your home screen: Android, the browser menu, **Add to Home screen**; iPhone, **Share**, **Add to Home Screen**. Then switch on alerts under **Account settings**.",
           "Open **Attendance** to see your month: Present, Absent, Half Day, On Leave, Holiday and Weekend.",
           "If a day is wrong or missing, open **Time**, tap **Fix my time**, and say what happened. HR approves it and you get a notice.",
@@ -370,10 +370,10 @@ const HR: RoleGuide = {
         p("**Who may start, and how.** Under **Time → Clock-in rules** you decide for everyone, a kind of staff, a department or one person:"),
         bullets(
           "**Just clock in**, a **daily code** you make for that person (works once, 15 minutes), or **HR approves** each start.",
-          "A live **photo** when clocking in or out, a short **note** at the end of the day, and whether there is a **Pause** button.",
+          "A live **photo** when clocking in and out is asked of **everybody**. For one person you can **pause** it (today, 7 or 30 days; it comes back by itself) or **stop** it: add the person under **Special rules for a person**. You can also ask for a short **note** at the end of the day, or take the Pause button away.",
           "Requests show up on **Home** and under **Attendance → Today**, where you also see who is working or on a break right now.",
           "Somebody who forgot to clock out appears on Home as **Check hours**: enter when they really stopped.",
-          "Photos are seen by HR, admins, the person's manager and the person, and are deleted after three days. They are kept in WEFIK's Cloudinary account, not on the server. Tell your staff before you switch photos on.",
+          "Photos are seen by HR, admins, the person's manager and the person, and are deleted after three days. They are kept in WEFIK's Cloudinary account, not on the server. Tell your staff about them.",
         ),
         steps(
           "**Time → Shifts**: create shifts with start/end time, grace minutes, break and minimum hours. A shift that ends earlier than it starts is a night shift.",

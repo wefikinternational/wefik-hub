@@ -806,6 +806,8 @@ model ClockRule {
   photoOut   Boolean? @map("photo_out")
   pause      Boolean?
   dayNote    Boolean? @map("day_note")
+  /// PERSON only: no photos up to and including this day; after it they are asked for again.
+  photoOffUntil DateTime? @map("photo_off_until") @db.Date
   updatedBy  String?  @map("updated_by")
   updatedAt  DateTime @updatedAt @map("updated_at")
 

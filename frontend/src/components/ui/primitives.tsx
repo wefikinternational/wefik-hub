@@ -94,16 +94,16 @@ export function Badge({ tone = 'neutral', dot, className, children }: { tone?: B
 	);
 }
 
-/* ── Segmented tabs ─────────────────────────────────────────────────────────── */
+/* ── Views of one page. On phones they sit under the tabs of the area, so there they look like one switch. ── */
 export function Tabs<T extends string>({ value, onChange, items, className }: { value: T; onChange: (v: T) => void; items: { value: T; label: React.ReactNode; count?: number }[]; className?: string }) {
 	return (
-		<div role="tablist" className={cn('inline-flex max-w-full items-center gap-1 overflow-x-auto', className)}>
+		<div role="tablist" className={cn('scrollbar-none inline-flex max-w-full items-center gap-1 overflow-x-auto max-lg:rounded-full max-lg:bg-surface max-lg:p-1', className)}>
 			{items.map(it => {
 				const active = it.value === value;
 				return (
 					<button key={it.value} role="tab" aria-selected={active} onClick={() => onChange(it.value)}
 						className={cn('inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[14px] font-medium transition-colors',
-							active ? 'bg-pick text-on-pick' : 'text-fg-2 hover:bg-surface-3')}>
+							active ? 'bg-pick text-on-pick max-lg:bg-surface-4 max-lg:text-fg' : 'text-fg-2 hover:bg-surface-3')}>
 						{it.label}
 						{it.count !== undefined && <span className={cn('text-2xs tabular-nums', !active && 'text-fg-muted')}>{it.count}</span>}
 					</button>

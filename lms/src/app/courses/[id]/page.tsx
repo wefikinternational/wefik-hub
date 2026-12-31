@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Check, ClipboardCheck, FileText, HelpCircle, Hourglass, Link2, Loader2, Lock, Play } from 'lucide-react';
 import Shell from '@/components/Shell';
+import Celebrate from '@/components/Celebrate';
 import Cover from '@/components/Cover';
 import { DownloadCertificateButton, useMyCertificates } from '@/components/Certificates';
 import { PageTitle, Progress, StatusPill, btnPrimary, card, heading } from '@/components/ui';
@@ -34,6 +35,7 @@ function CourseBody() {
 
   return (
     <>
+      {e.status === 'COMPLETED' && <Celebrate id={e.id} finishedAt={e.completedAt} />}
       <Link href="/" className={backLink}><ArrowLeft className="h-4 w-4" />My courses</Link>
 
       <div className="mt-3 grid items-center gap-6 md:grid-cols-[1fr_300px] md:gap-12">

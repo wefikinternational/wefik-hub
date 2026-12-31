@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Landmark, Plus, Trash2, RotateCcw, Save, Info } from 'lucide-react';
+import { Plus, Trash2, RotateCcw, Save, Info } from 'lucide-react';
 import api from '@/lib/api';
 
 type Cfg = {
@@ -22,12 +22,12 @@ type Cfg = {
 
 const PRESETS: Record<string, { label: string; help: string; flags: Partial<Cfg> }> = {
 	CTC_SHEET: {
-		label: 'CTC sheet (default)',
+		label: 'On top of in-hand pay (usual)',
 		help: 'Salary components add up to the in-hand pay. Employee + employer PF, PF admin and PT are paid out of CTC on top of it.',
 		flags: { employerShareFromGross: false, ptAsCompanyCost: true, ptDeductFromPay: false, employeeSharesFromCtc: true },
 	},
 	FROM_GROSS: {
-		label: 'Carved out of gross',
+		label: 'Out of gross pay',
 		help: 'Employee and employer PF / ESI shares and PT are deducted from the gross salary.',
 		flags: { employerShareFromGross: true, ptAsCompanyCost: false, ptDeductFromPay: false, employeeSharesFromCtc: false },
 	},
@@ -119,13 +119,10 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 
 	return (
 		<fieldset disabled={ro} className="space-y-4 mx-auto pb-10">
-			<div className="bg-surface rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-line">
+			<div className="bg-surface rounded-2xl p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-line">
 				<div className="flex items-center gap-4">
-					<div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0 border border-brand-100">
-						<Landmark className="w-5 h-5 text-brand-500" />
-					</div>
 					<div>
-						<p className="text-sm font-semibold text-fg">PF, ESI &amp; Professional Tax rules</p>
+						<p className="text-[18px] font-semibold text-fg">PF, ESI and professional tax</p>
 						<p className="text-xs text-fg-muted mt-0.5">
 							{data?.customised ? 'Your organisation has its own rules.' : 'Using the built-in defaults (West Bengal PT).'}
 							{' '}Changes apply to the next payroll run and to new salary assignments; payslips already generated do not change.
@@ -136,11 +133,11 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 					<div className="flex gap-2 shrink-0">
 						<button type="button" disabled={!data?.customised || reset.isPending}
 							onClick={() => { if (confirm('Reset PF / ESI / PT rules to the built-in defaults?')) reset.mutate(); }}
-							className="px-3 py-2 text-sm font-semibold rounded-lg border border-line text-fg-2 hover:bg-surface-2 disabled:opacity-40 flex items-center gap-1.5">
+							className="h-10 rounded-full bg-surface-3 px-4 text-[14px] font-medium text-fg hover:bg-surface-4 disabled:opacity-40 flex items-center gap-1.5">
 							<RotateCcw className="w-4 h-4" /> Reset to defaults
 						</button>
 						<button type="button" disabled={!dirty || save.isPending} onClick={() => save.mutate()}
-							className="px-4 py-2 text-sm font-semibold rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-40 flex items-center gap-1.5">
+							className="h-10 rounded-full bg-main px-5 text-[14px] font-medium text-on-main disabled:opacity-40 flex items-center gap-1.5">
 							<Save className="w-4 h-4" /> {save.isPending ? 'Saving…' : 'Save'}
 						</button>
 					</div>
@@ -150,8 +147,8 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 			{error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>}
 
 			{/* Money model */}
-			<div className="bg-surface rounded-2xl p-5 space-y-3 border border-line">
-				<p className="text-sm font-semibold text-fg">How CTC is split</p>
+			<div className="bg-surface rounded-2xl p-5 sm:p-7 space-y-3 border border-line">
+				<p className="text-sm font-semibold text-fg">Where the PF, ESI and tax shares come from</p>
 				<div className="grid sm:grid-cols-3 gap-2">
 					{[...Object.entries(PRESETS), ['CUSTOM', { label: 'Custom', help: 'Pick each rule yourself below.', flags: {} }] as const].map(([k, p]: any) => (
 						<label key={k} className={`border rounded-xl p-3 cursor-pointer ${model === k ? 'border-brand-500 bg-brand-50/40' : 'border-line hover:bg-surface-2'}`}>
@@ -177,8 +174,8 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 			</div>
 
 			{/* PF */}
-			<div className="bg-surface rounded-2xl p-5 space-y-4 border border-line">
-				<p className="text-sm font-semibold text-fg">Provident Fund</p>
+			<div className="bg-surface rounded-2xl p-5 sm:p-7 space-y-4 border border-line">
+				<p className="text-[18px] font-semibold text-fg">PF</p>
 				<div className="grid sm:grid-cols-3 gap-3">
 					<NumField label="PF rate (employee and employer, each)" value={form.pfRate} suffix="%" onChange={(v: any) => set('pfRate', v)} />
 					<NumField label="PF admin charge (incl. EDLI)" value={form.pfAdminRate} suffix="%" onChange={(v: any) => set('pfAdminRate', v)} />
@@ -213,8 +210,8 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 			</div>
 
 			{/* ESI */}
-			<div className="bg-surface rounded-2xl p-5 space-y-4 border border-line">
-				<p className="text-sm font-semibold text-fg">ESI</p>
+			<div className="bg-surface rounded-2xl p-5 sm:p-7 space-y-4 border border-line">
+				<p className="text-[18px] font-semibold text-fg">ESI</p>
 				<div className="grid sm:grid-cols-3 gap-3">
 					<NumField label="Employee rate" value={form.esiEmployeeRate} suffix="%" onChange={(v: any) => set('esiEmployeeRate', v)} />
 					<NumField label="Employer rate" value={form.esiEmployerRate} suffix="%" onChange={(v: any) => set('esiEmployerRate', v)} />
@@ -231,8 +228,8 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 			</div>
 
 			{/* PT */}
-			<div className="bg-surface rounded-2xl p-5 space-y-3 border border-line">
-				<p className="text-sm font-semibold text-fg">Professional Tax slabs (monthly)</p>
+			<div className="bg-surface rounded-2xl p-5 sm:p-7 space-y-3 border border-line">
+				<p className="text-[18px] font-semibold text-fg">Professional tax a month</p>
 				<p className="text-xs text-fg-muted flex items-start gap-1.5"><Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
 					The first slab whose upper limit is not below the monthly pay applies. The last slab covers everything above. For a state without PT, keep one slab with amount 0.</p>
 				<div className="space-y-2">

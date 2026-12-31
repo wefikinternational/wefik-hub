@@ -15,8 +15,8 @@ interface TopbarProps {
 }
 
 /**
- * The title of a page. A page that is a tab of its area shows the area's name and the tabs ("Leave": My leave, Requests ...);
- * a page below one of them shows its own title and the way back.
+ * The title of a page. On phones, where the menu is at the bottom, the pages of the area are tabs under the title;
+ * on computers they are in the menu. A page below one of them shows its own title and the way back.
  */
 export default function Topbar({ title, subtitle, actions }: TopbarProps) {
 	const { activeGroup, activeItem, itemLabel } = useNavGroups();
@@ -42,13 +42,13 @@ export default function Topbar({ title, subtitle, actions }: TopbarProps) {
 			)}
 			<div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
 				<div className="min-w-0">
-					<h1 className="text-[30px] font-semibold leading-[1.12] tracking-[-0.022em] text-fg sm:text-[38px]">{isTab ? activeGroup!.label : title}</h1>
+					<h1 className="text-[30px] font-semibold leading-[1.12] tracking-[-0.022em] text-fg sm:text-[38px]">{isTab ? itemLabel(activeItem!) : title}</h1>
 					{subtitle && <p className="mt-1.5 max-w-3xl text-[16px] text-fg-muted">{subtitle}</p>}
 				</div>
 				{actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
 			</div>
 			{isTab && (
-				<nav ref={strip} aria-label={activeGroup!.label} className="scrollbar-none -mx-4 mt-4 flex gap-1 overflow-x-auto px-4 sm:-mx-6 sm:px-6">
+				<nav ref={strip} aria-label={activeGroup!.label} className="scrollbar-none -mx-4 mt-4 flex lg:hidden gap-1 overflow-x-auto px-4 sm:-mx-6 sm:px-6">
 					{tabs.map(t => {
 						const on = t.href === activeItem!.href;
 						return (

@@ -1453,7 +1453,9 @@ export class LeavesService {
 
     return this.prisma.leaveRequest.findMany({
       where,
-      include: {
+      // Everyone can open the calendar: no reasons, files or notes of colleagues.
+      select: {
+        id: true, employeeId: true, leaveType: true, fromDate: true, toDate: true, days: true, isHalfDay: true, session: true, status: true,
         employee: {
           select: {
             id: true,

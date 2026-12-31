@@ -61,7 +61,7 @@ export default function AppHeader() {
 			<Link href="/dashboard" className="mr-auto rounded-lg md:mr-0 lg:w-[211px]"><Brand /></Link>
 			<button onClick={openCommandPalette} className="mr-auto hidden h-11 w-full max-w-[440px] items-center gap-3 rounded-full bg-surface pl-4 pr-3 text-[15px] text-fg-muted transition-colors hover:bg-surface-3 md:ml-4 md:flex lg:ml-0">
 				<Search className="h-[18px] w-[18px]" aria-hidden />
-				<span className="flex-1 text-left">Search pages and actions</span>
+				<span className="flex-1 text-left">Search</span>
 				<kbd className="kbd">{mac ? '⌘ K' : 'Ctrl K'}</kbd>
 			</button>
 			<button onClick={openCommandPalette} className={cn(round, 'md:hidden')} aria-label="Search"><Search className="h-[21px] w-[21px]" /></button>

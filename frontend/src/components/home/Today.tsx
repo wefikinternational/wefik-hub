@@ -24,7 +24,7 @@ export function InToday({ data, managerId, link }: { data: any; managerId?: stri
 		...away.slice(0, 2).map((l: any) => ({ id: l.id, e: l.employee, text: 'On leave', late: false })),
 	];
 	return (
-		<Panel title="In today" action={link && <Link className={more} href="/attendance">See everyone</Link>}>
+		<Panel title="In today" action={link && <Link className={more} href="/attendance?view=today">See everyone</Link>}>
 			<Big n={att?.present ?? 0}>of {att?.total ?? 0} {att?.total === 1 ? 'person is' : 'people are'} in{att?.late ? `, ${att.late} late` : ''}</Big>
 			{people.length === 0 ? <p className="py-8 text-center text-[15px] text-fg-muted">Nobody has checked in yet.</p> : (
 				<ul className="mt-3 space-y-1">
@@ -51,7 +51,7 @@ export function LastDays({ data, link }: { data: any; link: boolean }) {
 	const past = days.filter((d: any) => d.date !== today);
 	const avg = past.length ? Math.round(past.reduce((a: number, d: any) => a + d.pct, 0) / past.length) : null;
 	return (
-		<Panel title="Last days" action={link && <Link className={more} href="/attendance">Attendance</Link>}>
+		<Panel title="Last days" action={link && <Link className={more} href="/attendance?view=team">Attendance</Link>}>
 			{avg !== null ? <Big n={`${avg}%`}>present on average</Big> : <p className="text-[15px] text-fg-muted">No attendance yet.</p>}
 			<div className="mt-5 flex h-44 items-end justify-between gap-3">
 				{days.map((d: any) => (

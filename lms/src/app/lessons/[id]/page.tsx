@@ -6,6 +6,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ArrowLeft, ArrowRight, CheckCircle2, Download, ExternalLink, Loader2, Upload } from 'lucide-react';
 import Shell from '@/components/Shell';
+import LessonNotes from '@/components/LessonNotes';
+import LessonOutline from '@/components/LessonOutline';
 import LessonPlayer, { WatchReport, WatchResult } from '@/components/LessonPlayer';
 import Reading from '@/components/Reading';
 import { PageTitle, Panel, Progress, StatusPill, btnGhost, btnPrimary, card, input } from '@/components/ui';
@@ -127,7 +129,8 @@ function LessonBody() {
   const preview = lesson.type === 'DRIVE' ? drivePreview(lesson.url, lesson.providerId) : null;
 
   return (
-    <>
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="min-w-0">
       <Link href={`/courses/${lesson.courseId}`} className="inline-flex h-10 max-w-full items-center gap-1.5 text-[14px] font-medium text-fg-muted hover:text-fg">
         <ArrowLeft className="h-4 w-4 shrink-0" /><span className="truncate">{course.data?.course?.title ?? 'Course'}</span>
       </Link>
@@ -197,18 +200,22 @@ function LessonBody() {
         <ProofForm lessonId={id} status={current} progress={progress} onDone={apply} />
       )}
 
+      <LessonNotes key={id} lessonId={id} start={q.data.note ?? ''} />
+
       <div className="mt-8 flex flex-wrap items-center gap-3">
         {['ACKNOWLEDGED', 'OPENED'].includes(lesson.completionRule) && current !== 'COMPLETED' && (
           <button className={btnPrimary} disabled={ack.isPending} onClick={() => ack.mutate()}>
             {ack.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} Mark as done
           </button>
         )}
-                <div className="flex-1" />
+        <div className="flex-1" />
         {openQuiz
           ? <Link href={`/quizzes/${openQuiz.id}`} className={btnPrimary}>Go to the questions <ArrowRight className="w-4 h-4" /></Link>
           : nextHref && <Link href={nextHref} className={btnPrimary}>Next lesson <ArrowRight className="w-4 h-4" /></Link>}
       </div>
-    </>
+      </div>
+      {course.data && <LessonOutline data={course.data} lessonId={id} />}
+    </div>
   );
 }
 

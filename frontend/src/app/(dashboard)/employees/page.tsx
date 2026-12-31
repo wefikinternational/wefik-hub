@@ -31,6 +31,8 @@ export default function EmployeesPage() {
     const searchParams = useSearchParams();
     const [showImport, setShowImport] = useState(false);
     const [showAddModal, setShowAddModal] = useState(false);
+    // Search can open the form directly.
+    useEffect(() => { if (new URLSearchParams(window.location.search).has('add')) setShowAddModal(true); }, []);
     const { hasPermission } = usePermissions();
     const { canManageEmployees, canEditEmployees, canDeleteEmployees } = useEffectiveRole();
     const [search, setSearch] = useState('');

@@ -6,6 +6,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
   Res,
   UploadedFile,
   UseGuards,
@@ -22,7 +23,7 @@ import { Audit, AuditInterceptor } from '../../common/interceptors/audit.interce
 import { LearnerService } from './learner.service';
 import { LearningCertificatesService } from './learning-certificates.service';
 import { NoApiKeyGuard } from './no-api-key.guard';
-import { AssignmentSubmitDto, ProofLinkDto, SaveAnswersDto, VideoProgressDto } from './dto/learning.dto';
+import { AssignmentSubmitDto, LessonNoteDto, ProofLinkDto, SaveAnswersDto, VideoProgressDto } from './dto/learning.dto';
 
 const Id = () => new ParseUUIDPipe({ version: undefined });
 const PROOF_TYPES = ['.pdf', '.png', '.jpg', '.jpeg', '.webp'];
@@ -105,6 +106,16 @@ export class LearnerController {
   @Get('lessons/:id')
   lesson(@CurrentUser() u: any, @Param('id', Id()) id: string) {
     return this.svc.lesson(u, id);
+  }
+
+  @Get('notes')
+  notes(@CurrentUser() u: any) {
+    return this.svc.notes(u);
+  }
+
+  @Put('lessons/:id/note')
+  saveNote(@CurrentUser() u: any, @Param('id', Id()) id: string, @Body() dto: LessonNoteDto) {
+    return this.svc.saveNote(u, id, dto.text);
   }
 
   @Post('lessons/:id/open')

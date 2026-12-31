@@ -110,7 +110,8 @@ api.interceptors.response.use(
     }
 
     // Global HTTP Error Toast notifications for all API errors
-    if (error.response && typeof window !== 'undefined') {
+    // A page that shows the problem itself can switch the message off with { quiet: true }.
+    if (error.response && typeof window !== 'undefined' && !(error.config as any)?.quiet) {
       const status = error.response.status;
       const data = error.response.data as any;
       const rawMsg = data?.message || data?.error;

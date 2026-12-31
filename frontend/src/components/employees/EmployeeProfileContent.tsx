@@ -13,7 +13,7 @@ import JobChangeModal from '@/components/employees/JobChangeModal';
 import CustomFieldsForm from '@/components/ui/CustomFieldsForm';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { toast } from 'sonner';
-import { formatDate, getAvatarUrl, statusConfig, calculateProfileCompletion, getProfileCompletionHexColor } from '@/lib/utils';
+import { cn, formatDate, getAvatarUrl, statusConfig, calculateProfileCompletion, getProfileCompletionHexColor } from '@/lib/utils';
 import { ArrowLeft, Mail, Phone, MapPin, Calendar, Briefcase, User, Pencil, Award, DollarSign, FileText, Shield, Key, CheckCircle2, Lock, AlertCircle, X, Loader2, Package } from 'lucide-react';
 import Link from 'next/link';
 import { useEffectiveRole } from '@/lib/useEffectiveRole';
@@ -22,15 +22,10 @@ import { useAuth } from '@/lib/auth';
 import { Button } from '@/components/common/Button';
 import NoPermission from '@/components/ui/NoPermission';
 
-const InfoRow = ({ icon: Icon, label, value }: any) => (
-	<div className="flex items-start gap-3 py-0.5 sm:py-2 min-w-0">
-		<div className="w-7 h-7 bg-surface-3 rounded-lg flex items-center justify-center shrink-0 mt-0.5">
-			<Icon className="w-3.5 h-3.5 text-fg-muted" />
-		</div>
-		<div className="min-w-0 flex-1">
-			<p className="text-xs text-fg-subtle truncate">{label}</p>
-			<p className="text-sm text-fg font-medium break-words">{value || '—'}</p>
-		</div>
+const InfoRow = ({ label, value }: { icon?: any; label: string; value: any }) => (
+	<div className="min-w-0">
+		<p className="text-[14px] text-fg-muted">{label}</p>
+		<p className={cn('break-words text-[16px]', value && value !== '-' ? 'text-fg' : 'text-fg-subtle')}>{value && value !== '-' ? value : 'Not filled in'}</p>
 	</div>
 );
 
@@ -39,33 +34,6 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 	const router = useRouter();
 	const { canManageEmployees, canEditEmployees } = useEffectiveRole();
 	const [activeTab, setActiveTab] = useState('personal');
-	const tabsRef = useRef<HTMLDivElement>(null);
-	const [isDragging, setIsDragging] = useState(false);
-	const [startX, setStartX] = useState(0);
-	const [scrollLeft, setScrollLeft] = useState(0);
-
-	const handleMouseDown = (e: React.MouseEvent) => {
-		if (!tabsRef.current) return;
-		setIsDragging(true);
-		setStartX(e.pageX - tabsRef.current.offsetLeft);
-		setScrollLeft(tabsRef.current.scrollLeft);
-	};
-
-	const handleMouseLeave = () => {
-		setIsDragging(false);
-	};
-
-	const handleMouseUp = () => {
-		setIsDragging(false);
-	};
-
-	const handleMouseMove = (e: React.MouseEvent) => {
-		if (!isDragging || !tabsRef.current) return;
-		e.preventDefault();
-		const x = e.pageX - tabsRef.current.offsetLeft;
-		const walk = (x - startX) * 2;
-		tabsRef.current.scrollLeft = scrollLeft - walk;
-	};
 
 	const { user } = useAuth();
 	const { isLoading: permsLoading } = usePermissions();
@@ -143,17 +111,17 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 	);
 
 	const tabs = [
-		{ id: 'personal', label: 'Personal Details', icon: User },
-		{ id: 'job', label: 'Job Information', icon: Briefcase },
-		{ id: 'skills', label: 'Skill & Qualification', icon: Award },
-		{ id: 'finance', label: 'Finance', icon: DollarSign },
-		{ id: 'emergency', label: 'Emergency Contact', icon: Phone },
-		...((isProfileMode || canManageEmployees || canEditEmployees) ? [{ id: 'assets', label: isProfileMode ? 'My Assets' : 'Assets', icon: Package }] : []),
-		{ id: 'documents', label: 'Document', icon: FileText },
-		{ id: 'timeoff', label: 'Time Off', icon: Calendar },
-		{ id: 'history', label: 'Pay History', icon: Briefcase },
+		{ id: 'personal', label: 'Personal', icon: User },
+		{ id: 'job', label: 'Job', icon: Briefcase },
+		{ id: 'skills', label: 'Skills', icon: Award },
+		{ id: 'finance', label: 'Bank and tax', icon: DollarSign },
+		{ id: 'emergency', label: 'Emergency contact', icon: Phone },
+		...((isProfileMode || canManageEmployees || canEditEmployees) ? [{ id: 'assets', label: isProfileMode ? 'Equipment' : 'Equipment', icon: Package }] : []),
+		{ id: 'documents', label: 'Documents', icon: FileText },
+		{ id: 'timeoff', label: 'Leave', icon: Calendar },
+		{ id: 'history', label: 'Pay history', icon: Briefcase },
 		...((canManageEmployees || canEditEmployees) ? [{ id: 'security', label: 'Security', icon: Key }] : []),
-		{ id: 'custom_fields', label: 'Custom Field', icon: Shield },
+		{ id: 'custom_fields', label: 'More', icon: Shield },
 	];
 
 	return (
@@ -196,7 +164,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 							{(canEditEmployees || user?.employeeId === employeeId) && (
 								<Button
 									onClick={() => router.push(isProfileMode ? `/profile/edit` : `/employees/${employeeId}/edit`)}
-									label='Edit Profile'
+									label='Edit profile'
 									icon={<Pencil className="w-3.5" />}
 									className='text-white sm:w-auto w-full'
 								/>
@@ -205,33 +173,17 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 					</div>
 
 					{/* Tabs */}
-					<div
-						ref={tabsRef}
-						onMouseDown={handleMouseDown}
-						onMouseLeave={handleMouseLeave}
-						onMouseUp={handleMouseUp}
-						onMouseMove={handleMouseMove}
-						className={`flex items-center gap-6 overflow-x-auto w-full pb-1 border-b border-transparent scrollbar-hide ${isDragging ? 'cursor-grabbing select-none' : ''}`}
-					>
+					<div role="tablist" aria-label="Profile" className="flex flex-wrap gap-1">
 						{tabs.map(tab => (
-							<button
-								key={tab.id}
-								onClick={() => setActiveTab(tab.id)}
-								className={`shrink-0 pb-3 text-sm font-medium transition-colors border-b-2 whitespace-nowrap flex items-center gap-1.5 ${activeTab === tab.id
-									? 'border-brand-600 text-brand-600'
-									: 'border-transparent text-fg-muted hover:text-fg hover:border-line-strong'
-									}`}
-							>
-								<tab.icon className="w-4 h-4 shrink-0" />
-								{tab.label}
-							</button>
+							<button key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}
+								className={cn('h-10 rounded-full px-4 text-[14px] font-medium transition-colors', activeTab === tab.id ? 'bg-pick text-on-pick' : 'text-fg-2 hover:bg-surface-3')}>{tab.label}</button>
 						))}
 					</div>
 				</div>
 			</div>
 
 			{/* Tab Content */}
-			<div className="p-4 sm:p-8">
+			<div className="px-4 py-5 sm:px-6">
 				{activeTab === 'personal' && (
 					<>
 						<div className="bg-surface rounded-2xl p-4 sm:p-6 animate-fade-in border border-line">

@@ -15,6 +15,7 @@ import {
   mergeSegments,
   safeHttpUrl,
   bestScoreAverages,
+  learningWeek,
   buildAttemptQuestions,
   SnapQuestion, watchedFromStart, watchedInFull } from './learning.utils';
 
@@ -94,7 +95,13 @@ export class LearnerService {
     });
     const scores = bestScoreAverages(scoresRows);
     const n = (s: string) => courses.filter((c) => c.status === s).length;
+    // Enough history for the run of learning days; completions only, not every click.
+    const done = await this.prisma.lessonProgress.findMany({
+      where: { orgId: l.orgId, enrollment: { employeeId: l.employeeId }, completedAt: { gte: new Date(now.getTime() - 100 * 86_400_000) } },
+      select: { completedAt: true },
+    });
     return {
+      week: learningWeek(done.map((d) => d.completedAt!), now),
       stats: {
         assigned: courses.length,
         notStarted: n('NOT_STARTED'),
@@ -175,7 +182,31 @@ export class LearnerService {
             })
           : [],
       learner: { employeeId: l.employeeId },
+      note: (await this.prisma.lessonNote.findUnique({ where: { employeeId_lessonId: { employeeId: l.employeeId, lessonId } }, select: { text: true } }))?.text ?? '',
     };
+  }
+
+  /** The learner's own notes, newest first. Nobody else can read them. */
+  async notes(user: any) {
+    const l = await this.learner(user);
+    const rows = await this.prisma.lessonNote.findMany({
+      where: { employeeId: l.employeeId, orgId: l.orgId },
+      orderBy: { updatedAt: 'desc' },
+      select: { text: true, updatedAt: true, lesson: { select: { id: true, title: true, course: { select: { id: true, title: true } } } } },
+    });
+    return rows;
+  }
+
+  /** Saves the note of a lesson; an empty note is removed. Kept apart from the progress row, whose time stamp limits video progress. */
+  async saveNote(user: any, lessonId: string, text: string) {
+    const { l } = await this.lessonContext(user, lessonId, true);
+    const where = { employeeId_lessonId: { employeeId: l.employeeId, lessonId } };
+    if (!text.trim()) {
+      await this.prisma.lessonNote.deleteMany({ where: { employeeId: l.employeeId, lessonId } });
+      return { saved: true };
+    }
+    await this.prisma.lessonNote.upsert({ where, create: { orgId: l.orgId, employeeId: l.employeeId, lessonId, text }, update: { text } });
+    return { saved: true };
   }
 
   /** Learner opened the lesson. Completes OPENED lessons. */

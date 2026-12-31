@@ -3,7 +3,7 @@ import { useAuth } from '@/lib/auth';
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Mail, Loader2, KeyRound } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import ChangePasswordForm from '@/components/auth/ChangePasswordForm';
 import { toast } from 'sonner';
 import Topbar from '@/components/layout/Topbar';
@@ -62,23 +62,20 @@ export default function AccountSettingsPage() {
 
     return (
         <div className="min-h-screen">
-            <Topbar title="Account Settings" />
-            <div className="p-6 max-w-5xl mx-auto animate-fade-in">
-                <p className="mb-5 text-[16px] text-fg-muted">Manage your password and notification preferences.</p>
-
+            <Topbar title="Account settings" subtitle="Your password, and the emails you get." />
+            <div className="max-w-3xl px-4 pb-6 pt-3 sm:px-6">
                 <div className="bg-surface rounded-2xl overflow-hidden mb-6 border border-line">
-                    <div className="px-6 py-5 border-b border-line bg-surface-2 flex items-center gap-3">
-                        <KeyRound className="w-5 h-5 text-fg-muted" />
+                    <div className="px-6 pt-6 flex items-center gap-3 sm:px-7">
                         <div>
                             <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Password</h2>
                             <p className="text-xs text-fg-muted">Signed in as {user?.email}</p>
                         </div>
                     </div>
-                    <div className="px-6 py-5 max-w-md">
+                    <div className="px-6 py-4 sm:px-7 max-w-md">
                         <ChangePasswordForm onDone={() => toast.success('Password changed. Use your new password next time you sign in.')} />
                     </div>
                     {userData && !userData.employeeId && (
-                        <div className="px-6 py-5 border-t border-line max-w-md">
+                        <div className="px-6 py-4 sm:px-7 border-t border-line max-w-md">
                             <ChangeEmailForm currentEmail={user?.email ?? userData.email} onDone={async () => {
                                 await refreshUser();
                                 queryClient.invalidateQueries({ queryKey: ['me'] });
@@ -89,16 +86,15 @@ export default function AccountSettingsPage() {
 
                 {user?.orgId && (
                 <div className="bg-surface rounded-2xl overflow-hidden border border-line">
-                    <div className="px-6 py-5 border-b border-line bg-surface-2 flex items-center gap-3">
-                        <Mail className="w-5 h-5 text-fg-muted" />
-                        <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Email Notifications</h2>
+                    <div className="px-6 pt-6 flex items-center gap-3 sm:px-7">
+                        <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Emails</h2>
                     </div>
 
                     <div className="divide-y divide-line">
-                        <div className="px-6 py-5 flex items-center justify-between gap-4 hover:bg-surface-2/50 transition-colors">
+                        <div className="px-6 py-4 sm:px-7 flex items-center justify-between gap-4 hover:bg-surface-2/50 transition-colors">
                             <div>
-                                <p className="text-sm font-semibold text-fg">Preferred Email Address</p>
-                                <p className="text-xs text-fg-muted mt-1">Choose where you want to receive these notifications.</p>
+                                <p className="text-[16px] font-medium text-fg">Send them to</p>
+                                <p className="text-[14px] text-fg-muted">Your work or your own email address.</p>
                             </div>
                             <div className="w-48">
                                 <Select
@@ -107,37 +103,37 @@ export default function AccountSettingsPage() {
                                     disabled={updatePrefs.isPending}
                                     required
                                     options={[
-                                        { value: 'WORK', label: 'Work Email' },
-                                        { value: 'PERSONAL', label: 'Personal Email' },
-                                        { value: 'BOTH', label: 'Both Emails' }
+                                        { value: 'WORK', label: 'Work email' },
+                                        { value: 'PERSONAL', label: 'Personal email' },
+                                        { value: 'BOTH', label: 'Both' }
                                     ]}
                                 />
                             </div>
                         </div>
                         <PreferenceRow
-                            title="Leave Updates"
-                            description="Receive an email when your leave request is approved or rejected."
+                            title="Leave"
+                            description="When a request is approved or declined."
                             checked={preferences.leaves}
                             onChange={() => handleToggle('leaves')}
                             disabled={updatePrefs.isPending}
                         />
                         <PreferenceRow
                             title="Payslips"
-                            description="Receive an email when a new payslip is generated for you."
+                            description="When a new payslip is ready."
                             checked={preferences.payslips}
                             onChange={() => handleToggle('payslips')}
                             disabled={updatePrefs.isPending}
                         />
                         <PreferenceRow
-                            title="Expense Updates"
-                            description="Receive an email when your expense claim is approved or rejected."
+                            title="Expenses"
+                            description="When a claim is approved or declined."
                             checked={preferences.expenses}
                             onChange={() => handleToggle('expenses')}
                             disabled={updatePrefs.isPending}
                         />
                         <PreferenceRow
-                            title="Company Announcements"
-                            description="Receive an email for important company-wide announcements."
+                            title="Company news"
+                            description="When there is an important notice."
                             checked={preferences.announcements}
                             onChange={() => handleToggle('announcements')}
                             disabled={updatePrefs.isPending}
@@ -152,14 +148,15 @@ export default function AccountSettingsPage() {
 
 function PreferenceRow({ title, description, checked, onChange, disabled }: any) {
     return (
-        <div className="px-6 py-5 flex items-center justify-between gap-4 hover:bg-surface-2/50 transition-colors">
+        <div className="px-6 py-4 sm:px-7 flex items-center justify-between gap-4 hover:bg-surface-2/50 transition-colors">
             <div>
-                <p className="text-sm font-semibold text-fg">{title}</p>
-                <p className="text-xs text-fg-muted mt-1">{description}</p>
+                <p className="text-[16px] font-medium text-fg">{title}</p>
+                <p className="text-[14px] text-fg-muted">{description}</p>
             </div>
             <button
                 type="button"
                 role="switch"
+                aria-label={title}
                 aria-checked={checked}
                 onClick={onChange}
                 disabled={disabled}

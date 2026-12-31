@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Loader2, Lock, X } from 'lucide-react';
+import Celebrate from '@/components/Celebrate';
 import Shell from '@/components/Shell';
 import { PageTitle, Panel, Progress, btnGhost, btnPrimary, card, input } from '@/components/ui';
 import api, { errMsg, unwrap } from '@/lib/api';
@@ -275,15 +276,18 @@ function TakeQuiz({ attempt, onSubmitted }: { attempt: Attempt; onSubmitted: (a:
 
 function Result({ attempt, onBack, canRetry }: { attempt: Attempt; onBack: () => void; canRetry: boolean }) {
   const right = attempt.questions.filter((q) => q.isCorrect).length;
+  const course = useQuery({ queryKey: ['course', attempt.quiz.courseId], queryFn: async () => unwrap(await api.get(`/learning/me/courses/${attempt.quiz.courseId}`)), enabled: !!attempt.passed });
+  const finished = course.data?.enrollment?.status === 'COMPLETED';
   return (
     <div className="mx-auto mt-3 max-w-[760px]">
       <div className={cn('rounded-3xl px-6 py-12 text-center sm:py-14', attempt.passed ? 'bg-focus' : 'bg-surface')}>
         <span className={cn('mx-auto grid h-14 w-14 place-items-center rounded-full', attempt.passed ? 'bg-brand-600 text-white' : 'bg-surface-3 text-fg-2')}>{attempt.passed ? <Check className="h-7 w-7" strokeWidth={2.6} /> : <X className="h-7 w-7" />}</span>
         <h1 className="mt-5 text-[32px] font-semibold tracking-[-0.022em] text-fg sm:text-[40px]">{attempt.passed ? `Passed with ${attempt.scorePct}%` : `${attempt.scorePct}% this time`}</h1>
-        <p className="mt-2 text-[16px] text-fg-muted">{attempt.quiz.isExam ? `${attempt.score} of ${attempt.maxScore} points.` : `${right} of ${attempt.questions.length} right.`} {attempt.passed ? '' : `You need ${attempt.quiz.passMark}% to pass.`}</p>
+        <p className="mt-2 text-[16px] text-fg-muted">{attempt.quiz.isExam ? `${attempt.score} of ${attempt.maxScore} points.` : `${right} of ${attempt.questions.length} right.`} {attempt.passed ? '' : `You need ${attempt.quiz.passMark}% to pass.`}{finished && ' That was the last step: you have finished the course.'}</p>
+        {finished && <Celebrate id={course.data.enrollment.id} finishedAt={course.data.enrollment.completedAt} />}
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           {!attempt.passed && canRetry && <button className={btnPrimary} onClick={onBack}>Try again</button>}
-          <Link href={`/courses/${attempt.quiz.courseId}`} className={attempt.passed ? btnPrimary : btnGhost}>{attempt.passed ? 'Continue the course' : 'Back to the course'}</Link>
+          <Link href={`/courses/${attempt.quiz.courseId}`} className={attempt.passed ? btnPrimary : btnGhost}>{finished ? 'See your certificate' : attempt.passed ? 'Continue the course' : 'Back to the course'}</Link>
         </div>
       </div>
       {attempt.quiz.isExam ? (

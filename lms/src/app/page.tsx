@@ -41,6 +41,7 @@ function Home() {
     <>
       <PageTitle title={first ? `Welcome back, ${first}` : 'Welcome back'} subtitle={!items.length ? undefined : next ? undefined : 'You have finished every course. Well done.'} />
       {next && <Continue item={next} />}
+      {items.length > 0 && q.data?.week && <Week week={q.data.week} more={!!next} />}
 
       {items.length === 0 ? (
         <div className={cn(card, 'mt-8 px-6 py-16 text-center')}>
@@ -67,6 +68,27 @@ function Home() {
       )}
       <MyCertificates />
     </>
+  );
+}
+
+/** This week, day by day, and how many days in a row. */
+function Week({ week, more }: { more: boolean; week: { days: { date: string; active: boolean }[]; run: number; finished: number } }) {
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  return (
+    <section className={cn(card, 'mt-5 flex flex-wrap items-center justify-between gap-x-10 gap-y-5 px-6 py-5 sm:px-8')} aria-label="This week">
+      <div>
+        <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">{week.finished ? `${plural(week.finished, 'lesson')} finished this week` : 'Nothing finished yet this week'}</h2>
+        <p className="mt-0.5 text-[15px] text-fg-muted">{week.run > 1 ? `You have learned ${week.run} working days in a row.` : !more ? 'Nothing left to do. New courses show up here.' : week.finished ? 'Come back tomorrow to start a run.' : 'One lesson is a good start.'}</p>
+      </div>
+      <ol className="flex gap-2 sm:gap-3">
+        {week.days.map((d) => (
+          <li key={d.date} className="text-center">
+            <span className={cn('grid h-9 w-9 place-items-center rounded-full sm:h-10 sm:w-10', d.active ? 'bg-brand-400 text-[#191817]' : 'bg-surface-3', d.date === today && 'ring-2 ring-brand-500 ring-offset-2 ring-offset-surface')}>{d.active && <Check className="h-5 w-5" strokeWidth={3} aria-label="Learned" />}</span>
+            <span className="mt-1.5 block text-[13px] text-fg-muted">{new Date(`${d.date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 

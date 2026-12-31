@@ -13,6 +13,7 @@ import AddEmployeeModal from '@/components/ui/AddEmployeeModal';
 import CreateAppreciationModal from '@/components/modal/CreateAppreciationModal';
 import AddNoticeModal from '@/components/modal/AddNoticeModal';
 import AdminMoney from '@/components/home/AdminMoney';
+import AwaySoon from '@/components/home/AwaySoon';
 import MyDay from '@/components/home/MyDay';
 import NeedsYou, { leaveName, useOvertime } from '@/components/home/NeedsYou';
 import { InToday, LastDays } from '@/components/home/Today';
@@ -80,7 +81,7 @@ function HrHome({ admin }: { admin?: boolean }) {
                 {admin && <AdminMoney />}
                 <div className="grid items-start gap-5 lg:grid-cols-2">
                     <div className="space-y-5"><DashboardNotices notices={data?.announcements || []} isManager={runs} />{!admin && <PayrollOverviewWidget />}</div>
-                    <div className="space-y-5"><EmployeeAppreciationsWidget isHr={runs} /><UpcomingBirthdaysWidget birthdays={data?.upcomingBirthdays} isLoading={isLoading} /></div>
+                    <div className="space-y-5"><EmployeeAppreciationsWidget isHr={runs} /><AwaySoon /><UpcomingBirthdaysWidget birthdays={data?.upcomingBirthdays} isLoading={isLoading} /></div>
                 </div>
             </div>
             {open === 'employee' && <AddEmployeeModal isOpen onClose={close} />}
@@ -109,7 +110,7 @@ function TeamHome() {
                 <MyThings holidays={data?.upcomingHolidays} />
                 <div className="grid items-start gap-5 lg:grid-cols-2">
                     <DashboardNotices notices={data?.announcements || []} isManager={false} />
-                    <div className="space-y-5"><EmployeeAppreciationsWidget isHr restrictToManagerId={me} /><UpcomingBirthdaysWidget birthdays={data?.upcomingBirthdays} isLoading={isLoading} /></div>
+                    <div className="space-y-5"><EmployeeAppreciationsWidget isHr restrictToManagerId={me} /><AwaySoon /><UpcomingBirthdaysWidget birthdays={data?.upcomingBirthdays} isLoading={isLoading} /></div>
                 </div>
             </div>
         </div>
@@ -133,7 +134,7 @@ function EmployeeHome() {
                 <MyMonth />
                 <div className="grid items-start gap-5 lg:grid-cols-2">
                     <DashboardNotices notices={data?.announcements || []} isManager={false} />
-                    <div className="space-y-5"><EmployeeAppreciationsWidget isHr={false} /><UpcomingBirthdaysWidget birthdays={data?.upcomingBirthdays} isLoading={isLoading} /></div>
+                    <div className="space-y-5"><EmployeeAppreciationsWidget isHr={false} /><AwaySoon /><UpcomingBirthdaysWidget birthdays={data?.upcomingBirthdays} isLoading={isLoading} /></div>
                 </div>
             </div>
         </div>
@@ -152,7 +153,7 @@ function MyThings({ holidays }: { holidays?: any[] }) {
     const list: any[] = Array.isArray(balances.data) ? balances.data : [];
     return (
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            <Panel title="Leave left" action={<Link href="/leaves" className="text-[14px] font-medium text-brand-600 hover:underline">Ask for leave</Link>}>
+            <Panel title="Leave left" action={<Link href="/leaves?ask" className="text-[14px] font-medium text-brand-600 hover:underline">Ask for leave</Link>}>
                 {list.length === 0 ? <p className="text-[15px] text-fg-muted">HR has not set your leave yet.</p> : (
                     <dl className="space-y-2.5">
                         {list.slice(0, 4).map(b => (

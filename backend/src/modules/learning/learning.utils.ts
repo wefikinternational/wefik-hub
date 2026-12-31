@@ -243,3 +243,25 @@ export function bestScoreAverages(rows: { employeeId: string; _max: { scorePct: 
   const byEmployee = new Map([...per].map(([id, p]) => [id, Math.round(p.sum / p.n)]));
   return { byEmployee, overall: n ? Math.round(sum / n) : null };
 }
+
+const indiaDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+/**
+ * This week (Monday to Sunday, Indian time) and the run of days with learning.
+ * Weekends without learning do not break a run, and neither does today while it is still going.
+ */
+export function learningWeek(finished: Date[], now = new Date()) {
+  const active = new Set(finished.map(indiaDay));
+  const today = new Date(`${indiaDay(now)}T00:00:00Z`);
+  const key = (d: Date) => d.toISOString().slice(0, 10);
+  const shift = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
+  const monday = shift(today, -((today.getUTCDay() + 6) % 7));
+  const days = Array.from({ length: 7 }, (_, i) => key(shift(monday, i))).map((date) => ({ date, active: active.has(date) }));
+  let run = 0;
+  for (let i = 0; i < 366; i++) {
+    const d = shift(today, -i);
+    if (active.has(key(d))) run++;
+    else if (i > 0 && ![0, 6].includes(d.getUTCDay())) break;
+  }
+  return { days, run, finished: finished.filter((f) => indiaDay(f) >= key(monday)).length };
+}

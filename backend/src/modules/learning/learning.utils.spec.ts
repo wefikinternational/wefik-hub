@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { bestScoreAverages, buildAttemptQuestions, lessonScores, normalizeLesson } from './learning.utils';
+import { learningWeek, bestScoreAverages, buildAttemptQuestions, lessonScores, normalizeLesson } from './learning.utils';
 
 const row = (employeeId: string, best: number | null) => ({ employeeId, _max: { scorePct: best } });
 
@@ -74,5 +74,23 @@ describe('buildAttemptQuestions', () => {
     src.text = 'changed';
     expect(snapshot[0].text).toBe('f1');
     expect(snapshot[0].correct).toEqual(['a']);
+  });
+});
+
+describe('learningWeek', () => {
+  const at = (d: string) => new Date(`${d}T06:00:00Z`);
+  const thursday = at('2026-12-31');
+  it('shows Monday to Sunday and counts what was finished this week', () => {
+    const w = learningWeek([at('2026-12-28'), at('2026-12-28'), at('2026-12-31'), at('2026-12-25')], thursday);
+    expect(w.days.map((d) => d.date)).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']);
+    expect(w.days.map((d) => d.active)).toEqual([true, false, false, true, false, false, false]);
+    expect(w.finished).toBe(3);
+  });
+  it('a quiet weekend or a day that is still going does not break the run', () => {
+    expect(learningWeek([at('2026-12-25'), at('2026-12-28'), at('2026-12-29'), at('2026-12-30')], thursday).run).toBe(4);
+    expect(learningWeek([at('2026-12-28')], thursday).run).toBe(0);
+  });
+  it('uses the Indian day, not the UTC day', () => {
+    expect(learningWeek([new Date('2026-12-30T20:00:00Z')], thursday).days[3].active).toBe(true);
   });
 });

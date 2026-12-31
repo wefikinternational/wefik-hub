@@ -1,8 +1,11 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, Sun, Moon, Monitor, LogOut, Settings, CornerDownLeft, ArrowRight } from 'lucide-react';
+import { Search, Sun, Moon, Monitor, LogOut, Settings, CornerDownLeft, ArrowRight, CalendarPlus, UserPlus, UserRound } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import api from '@/lib/api';
 import { useNavGroups } from '@/lib/nav';
+import { useEffectiveRole } from '@/lib/useEffectiveRole';
 import { useTheme } from '@/lib/theme';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
@@ -19,7 +22,7 @@ interface Command {
 	run: () => void;
 }
 
-/** Cmd/Ctrl+K: jump to any page the user can see, switch theme, sign out. */
+/** Cmd/Ctrl+K: find a person, open a page, start an action, switch theme, sign out. */
 export default function CommandPalette() {
 	const [open, setOpen] = useState(false);
 	const [query, setQuery] = useState('');
@@ -29,7 +32,17 @@ export default function CommandPalette() {
 	const router = useRouter();
 	const { visibleGroups, itemLabel } = useNavGroups();
 	const { setPref } = useTheme();
-	const { logout } = useAuth();
+	const { logout, user } = useAuth();
+	const { canManageEmployees, permissions, isOrgAdmin } = useEffectiveRole();
+	const seesPeople = isOrgAdmin || permissions.some(p => ['employees:view', 'employees:view_team'].includes(p));
+	const [asked, setAsked] = useState('');
+	useEffect(() => { const t = setTimeout(() => setAsked(query.trim()), 250); return () => clearTimeout(t); }, [query]);
+	const people = useQuery({
+		queryKey: ['find-people', asked],
+		queryFn: () => api.get('/employees', { params: { search: asked, limit: 6 } }).then(r => { const d = r.data.data?.data ?? r.data.data ?? r.data; return Array.isArray(d) ? d : []; }),
+		enabled: open && seesPeople && asked.length > 1,
+		staleTime: 60_000,
+	});
 
 	useEffect(() => {
 		const onKey = (e: KeyboardEvent) => {
@@ -45,7 +58,8 @@ export default function CommandPalette() {
 	}, []);
 
 	useEffect(() => {
-		if (open) { setQuery(''); setIndex(0); }
+		// Emptied on closing, so that the next search starts clean from the first key.
+		if (!open) { setQuery(''); setIndex(0); }
 	}, [open]);
 
 	const commands = useMemo<Command[]>(() => {
@@ -54,7 +68,13 @@ export default function CommandPalette() {
 			id: i.href, label: itemLabel(i), group: g.label, icon: i.icon, hint: g.label,
 			run: () => { close(); router.push(i.href); },
 		})));
+		const go = (href: string) => () => { close(); if (window.location.pathname === href.split('?')[0]) window.location.assign(href); else router.push(href); };
+		const actions: Command[] = [
+			...(user?.employeeId ? [{ id: 'ask-leave', label: 'Ask for leave', group: 'Do', icon: CalendarPlus, run: go('/leaves?ask') }] : []),
+			...(canManageEmployees ? [{ id: 'add-employee', label: 'Add an employee', group: 'Do', icon: UserPlus, run: go('/employees?add') }] : []),
+		];
 		return [
+			...actions,
 			...nav,
 			{ id: 'theme-light', label: 'Switch to light theme', group: 'Preferences', icon: Sun, run: () => { setPref('light'); close(); } },
 			{ id: 'theme-dark', label: 'Switch to dark theme', group: 'Preferences', icon: Moon, run: () => { setPref('dark'); close(); } },
@@ -62,9 +82,9 @@ export default function CommandPalette() {
 			{ id: 'account', label: 'Account settings', group: 'Account', icon: Settings, run: () => { close(); router.push('/profile/settings'); } },
 			{ id: 'logout', label: 'Sign out', group: 'Account', icon: LogOut, run: () => { close(); logout(); } },
 		];
-	}, [visibleGroups, itemLabel, router, setPref, logout]);
+	}, [visibleGroups, itemLabel, router, setPref, logout, user?.employeeId, canManageEmployees]);
 
-	const results = useMemo(() => {
+	const found = useMemo(() => {
 		const q = query.trim().toLowerCase();
 		if (!q) return commands;
 		const words = q.split(/\s+/);
@@ -79,6 +99,15 @@ export default function CommandPalette() {
 			.sort((a, b) => a!.score - b!.score)
 			.map(r => r!.c);
 	}, [commands, query]);
+
+	// People first: whoever types a name wants the person.
+	const results = useMemo<Command[]>(() => {
+		const hits: Command[] = query.trim().length > 1 ? (people.data ?? []).map((e: any) => ({
+			id: `person-${e.id}`, label: `${e.firstName} ${e.lastName ?? ''}${e.designation?.name ? `, ${e.designation.name}` : ''}`, group: 'People', icon: UserRound,
+			run: () => { setOpen(false); router.push(`/employees/${e.id}`); },
+		})) : [];
+		return [...hits, ...found];
+	}, [found, people.data, query, router]);
 
 	useEffect(() => { setIndex(0); }, [query]);
 	useEffect(() => {
@@ -112,7 +141,7 @@ export default function CommandPalette() {
 						autoFocus
 						value={query}
 						onChange={e => setQuery(e.target.value)}
-						placeholder="Search pages and actions"
+						placeholder={seesPeople ? 'Search people, pages and actions' : 'Search pages and actions'}
 						className="flex-1 bg-transparent outline-none text-[18px] text-fg placeholder:text-fg-subtle"
 						aria-label="Search"
 					/>

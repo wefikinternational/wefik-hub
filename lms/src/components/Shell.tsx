@@ -3,13 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { Award, BriefcaseBusiness, Loader2, LogOut, Moon, Sun } from 'lucide-react';
+import { Award, BriefcaseBusiness, Loader2, LogOut, Moon, NotebookPen, Sun } from 'lucide-react';
 import { Brand } from '@/components/Brand';
 import api, { clearSession, errMsg, hasSession, unwrap } from '@/lib/api';
 import { cn } from '@/lib/format';
 import { useTheme } from '@/lib/theme';
 
-const NAV = [{ href: '/', label: 'My courses' }, { href: '/certificates', label: 'Certificates' }];
+const NAV = [{ href: '/', label: 'My courses' }, { href: '/notes', label: 'My notes' }, { href: '/certificates', label: 'Certificates' }];
 
 /** Signed-in frame: checks LMS access (active, not exited) via /learning/me. */
 export default function Shell({ children }: { children: React.ReactNode }) {
@@ -54,7 +54,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/" className="mr-6 rounded-lg"><Brand /></Link>
           <nav className="hidden gap-1 sm:flex" aria-label="Main">
             {NAV.map((n) => {
-              const on = n.href === '/' ? !path.startsWith('/certificates') : path.startsWith(n.href);
+              const on = n.href === '/' ? !NAV.some((x) => x.href !== '/' && path.startsWith(x.href)) : path.startsWith(n.href);
               return <Link key={n.href} href={n.href} aria-current={on ? 'page' : undefined} className={cn('rounded-full px-4 py-2 text-[14px] font-medium transition-colors', on ? 'bg-pick text-on-pick' : 'text-fg-2 hover:bg-surface-3')}>{n.label}</Link>;
             })}
           </nav>
@@ -94,6 +94,7 @@ function AccountMenu({ me, onLogout }: { me: any; onLogout: () => void }) {
             <p className="truncate text-[16px] font-semibold text-fg">{me?.firstName} {me?.lastName}</p>
             <p className="truncate text-[13px] text-fg-muted">{[me?.designation?.name ?? me?.department?.name, me?.employeeCode].filter(Boolean).join(', ')}</p>
           </div>
+          <Link href="/notes" onClick={() => setOpen(false)} className={cn(item, 'sm:hidden')}><NotebookPen className="h-5 w-5 text-fg-subtle" />My notes</Link>
           <Link href="/certificates" onClick={() => setOpen(false)} className={cn(item, 'sm:hidden')}><Award className="h-5 w-5 text-fg-subtle" />Certificates</Link>
           {hr && <a href={hr} className={item}><BriefcaseBusiness className="h-5 w-5 text-fg-subtle" />HR portal</a>}
           <button onClick={toggle} className={item}>{resolved === 'dark' ? <Sun className="h-5 w-5 text-fg-subtle" /> : <Moon className="h-5 w-5 text-fg-subtle" />}{resolved === 'dark' ? 'Light mode' : 'Dark mode'}</button>

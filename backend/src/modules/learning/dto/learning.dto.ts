@@ -257,6 +257,10 @@ export class VideoProgressDto {
   @IsOptional() @IsNumber() @Min(0) durationSec?: number;
 }
 
+export class LessonNoteDto {
+  @IsString() @MaxLength(20000) text: string;
+}
+
 export class ProofLinkDto {
   @IsOptional() @IsString() @MaxLength(2000) url?: string;
   @IsOptional() @IsString() @MaxLength(2000) note?: string;

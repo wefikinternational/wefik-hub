@@ -309,6 +309,7 @@ model Employee {
   inventoryAssetEvents    InventoryAssetEvent[]
   enrollments             Enrollment[]
   certificates            Certificate[]
+  lessonNotes LessonNote[]
 
   @@unique([orgId, employeeCode])
   @@unique([orgId, email])
@@ -1747,11 +1748,30 @@ model Lesson {
   progress    LessonProgress[]
   quizzes     Quiz[]
   submissions AssignmentSubmission[]
+  notes       LessonNote[]
 
   @@index([courseId])
   @@index([moduleId])
   @@index([orgId])
   @@map("lms_lessons")
+}
+
+/// A learner's own notes on a lesson. Only the learner can read them.
+model LessonNote {
+  id         String   @id @default(uuid())
+  orgId      String   @map("org_id")
+  employeeId String   @map("employee_id")
+  lessonId   String   @map("lesson_id")
+  text       String
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  lesson   Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, lessonId])
+  @@index([lessonId])
+  @@map("lms_lesson_notes")
 }
 
 model LearningPath {

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth';
@@ -20,6 +20,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 	const { isAuthenticated, loading, user } = useAuth();
 	const router = useRouter();
 	const pathname = usePathname();
+	// The first render must match the server's (the spinner), even when the sign-in check is already back.
+	const [started, setStarted] = useState(false);
+	useEffect(() => setStarted(true), []);
 
 	const isOrgUser = ['ORG_ADMIN', 'HR_MANAGER'].includes(user?.role ?? ''); // Only admins check plan status
 
@@ -43,7 +46,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 		if (!isHardLocked && isOnLockPage) router.push('/dashboard');
 	}, [isHardLocked, isOnLockPage, router]);
 
-	if (loading) {
+	if (loading || !started) {
 		return (
 			<div className="min-h-screen flex items-center justify-center">
 				<div className="animate-spin rounded-full h-6 w-6 border-2 border-brand-500 border-t-transparent" />

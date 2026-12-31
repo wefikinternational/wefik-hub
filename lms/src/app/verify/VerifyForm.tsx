@@ -11,7 +11,7 @@ export default function VerifyForm({ initial = '' }: { initial?: string }) {
       className="flex gap-2"
       onSubmit={(e) => { e.preventDefault(); const c = code.trim(); if (c) router.push(`/verify/${encodeURIComponent(c)}`); }}
     >
-      <input className={`${input} font-mono uppercase`} placeholder="WFK-XXXX-XXXX" value={code} onChange={(e) => setCode(e.target.value)} maxLength={40} aria-label="Certificate ID" />
+      <input className={`${input} tabular-nums`} placeholder="WFK-XXXX-XXXX" value={code} onChange={(e) => setCode(e.target.value)} maxLength={40} aria-label="Certificate ID" />
       <button className={btnPrimary} type="submit">Check</button>
     </form>
   );

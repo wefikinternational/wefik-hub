@@ -47,14 +47,13 @@ export default function LoginPage() {
 
   return (
     <AuthShell
-      eyebrow="Sign in"
-      title="Welcome back"
+      title="Sign in"
       subtitle="Use the same email and password as the HR portal."
       footer={
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[15px] text-fg-muted">
           Forgot your password?{' '}
           {process.env.NEXT_PUBLIC_HR_URL ? (
-            <a className="underline font-medium" href={`${process.env.NEXT_PUBLIC_HR_URL.replace(/\/$/, '')}/forgot-password`}>Get a reset link</a>
+            <a className="font-medium text-brand-600 underline underline-offset-2" href={`${process.env.NEXT_PUBLIC_HR_URL.replace(/\/$/, '')}/forgot-password`}>Get a reset link</a>
           ) : (
             'Reset it from the HR portal.'
           )}
@@ -63,25 +62,25 @@ export default function LoginPage() {
     >
       <form onSubmit={submit} className="space-y-5">
         <AuthField label="Work email">
-          <input className={`${input} h-11`} type="email" autoComplete="username" placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+          <input className={`${input} h-12`} type="email" autoComplete="username" placeholder="you@wefik.in" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
         </AuthField>
         <AuthField label="Password">
           <div className="relative">
-            <input className={`${input} h-11 pr-11`} type={show ? 'text' : 'password'} autoComplete="current-password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <input className={`${input} h-12 pr-11`} type={show ? 'text' : 'password'} autoComplete="current-password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
             <button type="button" className="absolute inset-y-0 right-0 px-3.5 flex items-center text-fg-subtle hover:text-fg-2" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'}>
               {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
         </AuthField>
         {error && (
-          <p className="text-[13px] text-red-600 border border-red-200 bg-red-50 px-3.5 py-3" role="alert">
+          <p className="rounded-lg bg-red-50 px-4 py-3 text-[14px] text-red-700" role="alert">
             {error}
             {error === TEMP_PASSWORD_MSG && process.env.NEXT_PUBLIC_HR_URL && (
-              <> <a className="underline font-medium" href={process.env.NEXT_PUBLIC_HR_URL}>Open the HR portal</a></>
+              <> <a className="font-medium text-brand-600 underline underline-offset-2" href={process.env.NEXT_PUBLIC_HR_URL}>Open the HR portal</a></>
             )}
           </p>
         )}
-        <button className={`${btnPrimary} w-full h-11 !mt-7`} disabled={busy}>
+        <button className={`${btnPrimary} h-12 w-full !mt-7`} disabled={busy}>
           {busy && <Loader2 className="w-4 h-4 animate-spin" />} Sign in
         </button>
       </form>

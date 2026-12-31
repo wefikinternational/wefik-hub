@@ -1,15 +1,20 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2, LogOut } from 'lucide-react';
-import { BrandMark, BrandName, ThemeToggle } from '@/components/Brand';
+import { Award, BriefcaseBusiness, Loader2, LogOut, Moon, Sun } from 'lucide-react';
+import { Brand } from '@/components/Brand';
 import api, { clearSession, errMsg, hasSession, unwrap } from '@/lib/api';
+import { cn } from '@/lib/format';
+import { useTheme } from '@/lib/theme';
+
+const NAV = [{ href: '/', label: 'My courses' }, { href: '/certificates', label: 'Certificates' }];
 
 /** Signed-in frame: checks LMS access (active, not exited) via /learning/me. */
 export default function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const path = usePathname();
   const [ready, setReady] = useState(false);
   useEffect(() => {
     if (!hasSession()) router.replace('/login');
@@ -30,48 +35,71 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   };
 
   if (!ready || me.isLoading) {
-    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-fg-subtle" /></div>;
+    return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-fg-subtle" aria-label="Loading" /></div>;
   }
   if (me.isError) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center text-center px-6">
-        <p className="font-semibold text-fg">{errMsg(me.error, 'You do not have access to WEFIK Learning')}</p>
-        <button className="mt-4 text-sm text-brand-600 underline" onClick={logout}>Sign in with another account</button>
+      <div className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
+        <p className="text-[17px] font-medium text-fg">{errMsg(me.error, 'You do not have access to WEFIK Learning')}</p>
+        <button className="mt-4 text-[15px] font-medium text-brand-600 underline" onClick={logout}>Sign in with another account</button>
       </div>
     );
   }
-  const m = me.data;
-  const initials = `${m?.firstName?.[0] ?? ''}${m?.lastName?.[0] ?? ''}`.toUpperCase();
-  const hrUrl = process.env.NEXT_PUBLIC_HR_URL;
 
   return (
     <div className="min-h-screen">
-      <header className="bg-canvas/85 backdrop-blur-md border-b border-line sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2.5 text-fg">
-            <BrandMark />
-            <BrandName />
-          </Link>
+      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-main focus:px-4 focus:py-2 focus:text-on-main">Go to the content</a>
+      <header className="sticky top-0 z-30 bg-surface/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-[1220px] items-center gap-2 px-4 sm:px-6">
+          <Link href="/" className="mr-6 rounded-lg"><Brand /></Link>
+          <nav className="hidden gap-1 sm:flex" aria-label="Main">
+            {NAV.map((n) => {
+              const on = n.href === '/' ? !path.startsWith('/certificates') : path.startsWith(n.href);
+              return <Link key={n.href} href={n.href} aria-current={on ? 'page' : undefined} className={cn('rounded-full px-4 py-2 text-[14px] font-medium transition-colors', on ? 'bg-pick text-on-pick' : 'text-fg-2 hover:bg-surface-3')}>{n.label}</Link>;
+            })}
+          </nav>
           <div className="flex-1" />
-          {hrUrl && (
-            <a href={hrUrl} className="hidden sm:inline-flex items-center h-9 px-3.5 rounded-full border border-line text-[13px] text-fg-muted hover:text-fg hover:border-line-strong transition-colors">
-              HR portal
-            </a>
-          )}
-          <ThemeToggle />
-          <div className="flex items-center gap-2 h-9 pl-1 pr-3 rounded-full border border-line bg-surface">
-            <span className="w-7 h-7 rounded-full bg-brand-500 text-white text-[11px] font-semibold flex items-center justify-center">{initials}</span>
-            <span className="hidden md:block leading-tight">
-              <span className="block text-[13px] text-fg">{m?.firstName} {m?.lastName}</span>
-              <span className="block font-mono text-[10px] uppercase tracking-[0.06em] text-fg-subtle">{m?.designation?.name ?? m?.department?.name ?? ''}</span>
-            </span>
-          </div>
-          <button onClick={logout} className="w-9 h-9 flex items-center justify-center rounded-full border border-line text-fg-muted hover:text-red-600 hover:border-red-200 transition-colors" aria-label="Sign out" title="Sign out">
-            <LogOut className="w-4 h-4" />
-          </button>
+          <AccountMenu me={me.data} onLogout={logout} />
         </div>
       </header>
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 animate-page-in">{children}</main>
+      <main id="content" className="mx-auto max-w-[1220px] px-4 pb-20 pt-8 animate-page-in sm:px-6 sm:pt-12">{children}</main>
+    </div>
+  );
+}
+
+function AccountMenu({ me, onLogout }: { me: any; onLogout: () => void }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const { resolved, toggle } = useTheme();
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+
+  const initials = `${me?.firstName?.[0] ?? ''}${me?.lastName?.[0] ?? ''}`.toUpperCase();
+  const hr = process.env.NEXT_PUBLIC_HR_URL;
+  const item = 'flex h-11 w-full items-center gap-3 rounded-lg px-3 text-[15px] text-fg-2 transition-colors hover:bg-surface-3';
+  return (
+    <div className="relative" ref={box}>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Your account" className="grid h-11 w-11 place-items-center rounded-full">
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-main text-[13px] font-semibold text-on-main">{initials}</span>
+      </button>
+      {open && (
+        <div className="absolute right-0 mt-2 w-72 origin-top-right rounded-2xl bg-surface p-2 shadow-xl animate-scale-up">
+          <div className="px-3 pb-3 pt-2">
+            <p className="truncate text-[16px] font-semibold text-fg">{me?.firstName} {me?.lastName}</p>
+            <p className="truncate text-[13px] text-fg-muted">{[me?.designation?.name ?? me?.department?.name, me?.employeeCode].filter(Boolean).join(', ')}</p>
+          </div>
+          <Link href="/certificates" onClick={() => setOpen(false)} className={cn(item, 'sm:hidden')}><Award className="h-5 w-5 text-fg-subtle" />Certificates</Link>
+          {hr && <a href={hr} className={item}><BriefcaseBusiness className="h-5 w-5 text-fg-subtle" />HR portal</a>}
+          <button onClick={toggle} className={item}>{resolved === 'dark' ? <Sun className="h-5 w-5 text-fg-subtle" /> : <Moon className="h-5 w-5 text-fg-subtle" />}{resolved === 'dark' ? 'Light mode' : 'Dark mode'}</button>
+          <button onClick={onLogout} className={item}><LogOut className="h-5 w-5 text-fg-subtle" />Sign out</button>
+        </div>
+      )}
     </div>
   );
 }

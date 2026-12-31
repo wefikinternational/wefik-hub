@@ -41,11 +41,11 @@ export default function HandoffPage() {
       <BrandMark className="h-10" />
       {error ? (
         <>
-          <p className="mt-6 text-[22px] font-light tracking-[-0.015em] text-fg">{error}</p>
+          <p className="mt-6 text-[22px] font-semibold tracking-[-0.015em] text-fg">{error}</p>
           <a href="/login" className={`${btnPrimary} mt-6`}>Sign in instead</a>
         </>
       ) : (
-        <p className="mt-6 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.06em] text-fg-muted"><Loader2 className="w-4 h-4 animate-spin text-brand-500" /> Signing you in…</p>
+        <p className="mt-6 flex items-center gap-2 text-[15px] text-fg-muted"><Loader2 className="w-4 h-4 animate-spin text-brand-600" /> Signing you in…</p>
       )}
     </div>
   );

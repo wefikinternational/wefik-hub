@@ -1,80 +1,52 @@
 'use client';
 import { statusLabel, statusStyle, cn } from '@/lib/format';
 
-export function StatusPill({ status }: { status: string }) {
-  return (
-    <span className={cn('inline-flex items-center gap-1.5 h-5 px-2 rounded-full text-[11px] font-medium ring-1 ring-inset ring-current/15', statusStyle[status] ?? 'bg-surface-3 text-fg-2')}>
-      <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
-      {statusLabel[status] ?? status}
-    </span>
-  );
+export function StatusPill({ status, className }: { status: string; className?: string }) {
+  return <span className={cn('inline-flex h-7 shrink-0 items-center rounded-full px-3 text-[13px] font-medium', statusStyle[status] ?? 'bg-surface-3 text-fg-2', className)}>{statusLabel[status] ?? status}</span>;
 }
 
-export function Progress({ pct, className }: { pct: number; className?: string }) {
+export function Progress({ pct, className, onFocus }: { pct: number; className?: string; onFocus?: boolean }) {
+  const v = Math.max(0, Math.min(100, Math.round(pct)));
   return (
-    <div className={cn('h-1.5 w-full bg-surface-3 overflow-hidden', className)}>
-      <div className="h-full bg-brand-500 transition-all duration-500" style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
+    <div role="progressbar" aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} className={cn('h-1.5 w-full overflow-hidden rounded-full', onFocus ? 'bg-focus-row' : 'bg-surface-4', className)}>
+      <div className="h-full rounded-full bg-brand-500 transition-[width] duration-500" style={{ width: `${v}%` }} />
     </div>
   );
 }
 
-/** Small mono-caps label with an orange square, as on cloudflare.com. */
-export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <p className={cn('eyebrow flex items-center gap-2', className)}><span className="w-1.5 h-1.5 bg-brand-500" aria-hidden />{children}</p>;
-}
-
-/** Page title block. */
-export function PageTitle({ eyebrow, title, subtitle, actions }: { eyebrow?: string; title: React.ReactNode; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
+/** Page title, with an optional line above it (where you are) and actions beside it. */
+export function PageTitle({ above, title, subtitle, actions }: { above?: React.ReactNode; title: React.ReactNode; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
       <div className="min-w-0">
-        {eyebrow && <Eyebrow className="mb-2">{eyebrow}</Eyebrow>}
-        <h1 className="text-[30px] sm:text-[34px] leading-[1.1] font-light tracking-[-0.025em] text-fg">{title}</h1>
-        {subtitle && <p className="text-[15px] text-fg-muted mt-1.5">{subtitle}</p>}
+        {above && <p className="mb-1.5 text-[14px] font-medium text-brand-600">{above}</p>}
+        <h1 className="text-[30px] font-semibold leading-[1.1] tracking-[-0.022em] text-fg sm:text-[40px]">{title}</h1>
+        {subtitle && <p className="mt-2.5 max-w-[60ch] whitespace-pre-line text-[16px] leading-relaxed text-fg-muted sm:text-[17px]">{subtitle}</p>}
       </div>
-      {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
 
-/** Framed grid of figures with square corner markers. */
-export function StatGrid({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <div className={cn('cf-frame bg-surface', className)}>
-      <span className="cf-corner-b" aria-hidden />
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-px bg-line">{children}</div>
-    </div>
-  );
-}
+export const heading = 'text-[21px] font-semibold tracking-[-0.015em] text-fg sm:text-[24px]';
 
-export function StatCell({ icon, label, value, accent }: { icon?: React.ReactNode; label: string; value: React.ReactNode; accent?: boolean }) {
-  return (
-    <div className="bg-surface p-4 sm:p-5">
-      <p className="flex items-center gap-2 text-fg-subtle [&>svg]:w-3.5 [&>svg]:h-3.5">{icon}<span className="eyebrow">{label}</span></p>
-      <p className={cn('mt-3 text-[30px] leading-none font-light tracking-[-0.03em] tabular-nums', accent ? 'text-brand-600' : 'text-fg')}>{value ?? 0}</p>
-    </div>
-  );
-}
-
-/** Framed panel with a mono-caps title row. */
 export function Panel({ title, action, children, className, bodyClassName }: { title?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; bodyClassName?: string }) {
   return (
-    <section className={cn('cf-frame bg-surface', className)}>
-      <span className="cf-corner-b" aria-hidden />
+    <section className={cn(card, 'overflow-hidden', className)}>
       {title && (
-        <div className="flex items-center justify-between gap-3 px-5 h-11 border-b border-line">
-          <Eyebrow>{title}</Eyebrow>
+        <div className="flex items-center justify-between gap-3 px-6 pt-5 sm:px-8 sm:pt-7">
+          <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">{title}</h2>
           {action}
         </div>
       )}
-      <div className={cn('p-5', bodyClassName)}>{children}</div>
+      <div className={bodyClassName ?? 'px-6 pb-6 pt-4 sm:px-8 sm:pb-8'}>{children}</div>
     </section>
   );
 }
 
-export const btn ='inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]';
-export const btnPrimary = `${btn} bg-brand-600 hover:bg-brand-700 text-white`;
-export const btnGhost = `${btn} border border-line-strong bg-transparent hover:bg-surface-3 hover:border-fg-subtle text-fg`;
-export const card = 'bg-surface border border-line rounded-lg';
+export const btn = 'inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[15px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50';
+export const btnPrimary = `${btn} bg-main text-on-main`;
+export const btnGhost = `${btn} bg-surface-3 text-fg hover:bg-surface-4`;
+export const card = 'rounded-3xl bg-surface';
 export const input =
-  'w-full px-3 py-2.5 bg-surface border border-line-strong rounded-md text-sm text-fg placeholder:text-fg-subtle hover:border-fg-subtle/60 focus:outline-none focus:border-brand-500 focus:ring-[3px] focus:ring-brand-500/15 transition-[border-color,box-shadow]';
+  'w-full rounded-lg border border-line-strong bg-surface px-4 py-3 text-[15px] text-fg placeholder:text-fg-subtle transition-[border-color,box-shadow] hover:border-fg-subtle focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-500/20';

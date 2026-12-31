@@ -2,95 +2,73 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, CheckCircle2, Circle, ClipboardCheck, Clock, FileText, HelpCircle, Hourglass, Link2, Loader2, Lock, PlayCircle } from 'lucide-react';
+import { ArrowLeft, Check, ClipboardCheck, FileText, HelpCircle, Hourglass, Link2, Loader2, Lock, Play } from 'lucide-react';
 import Shell from '@/components/Shell';
+import Cover from '@/components/Cover';
 import { DownloadCertificateButton, useMyCertificates } from '@/components/Certificates';
-import { Eyebrow, Progress, StatusPill } from '@/components/ui';
+import { PageTitle, Progress, StatusPill, btnPrimary, card, heading } from '@/components/ui';
 import api, { errMsg, unwrap } from '@/lib/api';
-import { cn, fmtDate, fmtDuration } from '@/lib/format';
+import { cn, fmtDate, fmtDuration, plural } from '@/lib/format';
 
 export default function CoursePage() {
-  return (
-    <Shell>
-      <CourseBody />
-    </Shell>
-  );
+  return <Shell><CourseBody /></Shell>;
 }
 
-const lessonIcon = (type: string) =>
-  type === 'YOUTUBE' ? PlayCircle : type === 'TEXT' ? FileText : type === 'ASSIGNMENT' ? ClipboardCheck : Link2;
+const backLink = 'inline-flex h-10 max-w-full items-center gap-1.5 rounded-full text-[14px] font-medium text-fg-muted hover:text-fg';
+
+const lessonIcon = (type: string) => (type === 'YOUTUBE' ? Play : type === 'TEXT' ? FileText : type === 'ASSIGNMENT' ? ClipboardCheck : Link2);
 
 function CourseBody() {
   const { id } = useParams<{ id: string }>();
   const q = useQuery({ queryKey: ['course', id], queryFn: async () => unwrap(await api.get(`/learning/me/courses/${id}`)) });
   const certs = useMyCertificates(q.data?.enrollment?.status === 'COMPLETED');
 
-  if (q.isLoading) return <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-fg-subtle" /></div>;
-  if (q.isError) return <p className="text-center py-20 text-fg-2">{errMsg(q.error)}</p>;
+  if (q.isLoading) return <div className="flex justify-center py-24"><Loader2 className="h-6 w-6 animate-spin text-fg-subtle" aria-label="Loading" /></div>;
+  if (q.isError) return <p className="py-24 text-center text-fg-2">{errMsg(q.error)}</p>;
   const d = q.data;
+  const e = d.enrollment;
   const cert = certs.data?.find((c) => c.courseId === d.course.id);
   const quizzesFor = (lessonId: string | null) => d.quizzes.filter((x: any) => x.lessonId === lessonId);
+  const steps = [...d.lessons.flatMap((l: any) => [{ href: `/lessons/${l.id}`, open: !l.locked && !['COMPLETED', 'PENDING_APPROVAL'].includes(l.status) }, ...quizzesFor(l.id).map((z: any) => ({ href: `/quizzes/${z.id}`, open: !z.locked && !z.passed }))]), ...quizzesFor(null).map((z: any) => ({ href: `/quizzes/${z.id}`, open: !z.locked && !z.passed }))];
+  const next = steps.find((s: any) => s.open);
 
   return (
     <>
-      <Link href="/" className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-fg-muted hover:text-fg"><ArrowLeft className="w-3.5 h-3.5" /> My learning</Link>
+      <Link href="/" className={backLink}><ArrowLeft className="h-4 w-4" />My courses</Link>
 
-      <div className="mt-5 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div className="min-w-0 max-w-3xl">
-          <Eyebrow>{d.course.category || 'Course'}</Eyebrow>
-          <h1 className="mt-2 text-[30px] sm:text-[38px] leading-[1.08] font-light tracking-[-0.03em] text-fg">{d.course.title}</h1>
-          {d.course.description && <p className="text-[15px] text-fg-muted mt-3 whitespace-pre-line">{d.course.description}</p>}
+      <div className="mt-3 grid items-center gap-6 md:grid-cols-[1fr_300px] md:gap-12">
+        <div>
+          <PageTitle title={d.course.title} subtitle={d.course.description} />
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            {cert ? <DownloadCertificateButton cert={cert} primary /> : next && <Link href={next.href} className={btnPrimary}>{d.totals.pct > 0 ? 'Continue' : 'Start the course'}</Link>}
+            <p className="text-[15px] text-fg-muted">
+              {e.status === 'COMPLETED' ? `Finished ${fmtDate(e.completedAt)}` : e.dueAt ? <span className={e.status === 'OVERDUE' ? 'font-medium text-red-600' : ''}>{e.status === 'OVERDUE' ? 'Was due' : 'Due'} {fmtDate(e.dueAt)}</span> : null}
+            </p>
+          </div>
+          <div className="mt-7 flex max-w-lg items-center gap-4"><Progress pct={d.totals.pct} /><span className="whitespace-nowrap text-[14px] text-fg-muted">{d.totals.done} of {d.totals.total} done</span></div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <StatusPill status={d.enrollment.status} />
-          {cert && <DownloadCertificateButton cert={cert} primary />}
-        </div>
+        <Cover course={d.course} className="hidden aspect-square rounded-3xl md:block" />
       </div>
 
-      {/* Progress strip */}
-      <div className="cf-frame bg-surface mt-7">
-        <span className="cf-corner-b" aria-hidden />
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-line">
-          <Fact label="Progress" value={<span className="text-brand-600">{d.totals.pct}%</span>} />
-          <Fact label="Items done" value={<>{d.totals.done}<span className="text-fg-subtle"> / {d.totals.total}</span></>} />
-          <Fact
-            label={d.enrollment.completedAt ? 'Completed' : 'Due'}
-            value={d.enrollment.completedAt ? fmtDate(d.enrollment.completedAt) : d.enrollment.dueAt ? fmtDate(d.enrollment.dueAt) : '—'}
-            small
-            danger={d.enrollment.status === 'OVERDUE'}
-          />
-          <Fact label="Order" value={d.course.sequential ? 'Unlock in order' : 'Any order'} small />
-        </div>
-        <div className="px-5 py-4 bg-surface border-t border-line"><Progress pct={d.totals.pct} /></div>
-      </div>
+      {d.course.sequential && e.status !== 'COMPLETED' && <p className="mt-10 text-[14px] text-fg-muted">Lessons open one after another. Pass the questions to open the next lesson.</p>}
 
-      <div className="mt-10 space-y-8">
-        {d.course.modules.map((m: any, mi: number) => {
+      <div className={cn('space-y-9', d.course.sequential && e.status !== 'COMPLETED' ? 'mt-5' : 'mt-12')}>
+        {d.course.modules.map((m: any) => {
           const lessons = d.lessons.filter((l: any) => l.moduleId === m.id);
           if (!lessons.length) return null;
           const done = lessons.filter((l: any) => l.status === 'COMPLETED').length;
           return (
             <section key={m.id}>
-              <div className="flex items-end justify-between gap-4 mb-3">
-                <div className="min-w-0">
-                  <Eyebrow>Module {String(mi + 1).padStart(2, '0')}</Eyebrow>
-                  <h2 className="mt-1.5 text-[20px] font-light tracking-[-0.015em] text-fg truncate">{m.title}</h2>
-                </div>
-                <span className="font-mono text-[11px] text-fg-subtle shrink-0">{done}/{lessons.length} done</span>
+              <div className="mb-3 flex items-baseline justify-between gap-4 px-1">
+                <h2 className={heading}>{m.title}</h2>
+                <span className="shrink-0 text-[14px] text-fg-muted">{done === lessons.length ? 'All done' : `${done} of ${lessons.length}`}</span>
               </div>
-              <ul className="border border-line bg-surface divide-y divide-line">
-                {lessons.map((l: any, li: number) => (
+              <ul className={cn(card, 'divide-y divide-line overflow-hidden')}>
+                {lessons.map((l: any) => (
                   <li key={l.id}>
-                    <Row
-                      n={`${mi + 1}.${li + 1}`}
-                      href={l.locked ? null : `/lessons/${l.id}`}
-                      icon={lessonIcon(l.type)}
-                      title={l.title}
-                      meta={[l.type === 'YOUTUBE' && l.durationSec ? fmtDuration(l.durationSec) : null, l.type === 'YOUTUBE' && l.watchedPct && l.status !== 'COMPLETED' ? `${l.watchedPct}% watched` : null].filter(Boolean).join(' · ')}
-                      status={l.status}
-                      locked={l.locked}
-                    />
-                    {quizzesFor(l.id).map((qz: any) => <QuizRow key={qz.id} q={qz} indent />)}
+                    <Row href={l.locked ? null : `/lessons/${l.id}`} icon={lessonIcon(l.type)} title={l.title} status={l.status} locked={l.locked}
+                      meta={[l.type === 'YOUTUBE' ? (l.durationSec ? `Video, ${fmtDuration(l.durationSec)}` : 'Video') : l.type === 'TEXT' ? 'Reading' : l.type === 'ASSIGNMENT' ? 'Task to hand in' : 'Link', l.type === 'YOUTUBE' && l.watchedPct && l.status !== 'COMPLETED' ? `${l.watchedPct}% watched` : null].filter(Boolean).join(', ')} />
+                    {quizzesFor(l.id).map((z: any) => <QuizRow key={z.id} q={z} under={l.title} />)}
                   </li>
                 ))}
               </ul>
@@ -99,11 +77,8 @@ function CourseBody() {
         })}
         {quizzesFor(null).length > 0 && (
           <section>
-            <div className="mb-3">
-              <Eyebrow>Final assessment</Eyebrow>
-              <h2 className="mt-1.5 text-[20px] font-light tracking-[-0.015em] text-fg">Check what you learned</h2>
-            </div>
-            <ul className="border border-line bg-surface divide-y divide-line">{quizzesFor(null).map((qz: any) => <li key={qz.id}><QuizRow q={qz} /></li>)}</ul>
+            <h2 className={cn(heading, 'mb-3 px-1')}>Final test</h2>
+            <ul className={cn(card, 'divide-y divide-line overflow-hidden')}>{quizzesFor(null).map((z: any) => <li key={z.id}><QuizRow q={z} /></li>)}</ul>
           </section>
         )}
       </div>
@@ -111,47 +86,39 @@ function CourseBody() {
   );
 }
 
-function Fact({ label, value, small, danger }: { label: string; value: React.ReactNode; small?: boolean; danger?: boolean }) {
-  return (
-    <div className="bg-surface p-4 sm:p-5">
-      <p className="eyebrow flex items-center gap-1.5">{label === 'Due' && <Clock className="w-3 h-3" />}{label}</p>
-      <p className={cn('mt-2.5 leading-none font-light tracking-[-0.02em] tabular-nums', small ? 'text-[18px]' : 'text-[28px]', danger ? 'text-red-600' : 'text-fg')}>{value}</p>
-    </div>
-  );
-}
-
-function Row({ n, href, icon: Icon, title, meta, status, locked, indent }: { n?: string; href: string | null; icon: any; title: string; meta?: string; status: string; locked?: boolean; indent?: boolean }) {
+function Row({ href, icon: Icon, title, meta, status, locked, small }: { href: string | null; icon: any; title: string; meta?: string; status: string; locked?: boolean; small?: boolean }) {
   const done = status === 'COMPLETED';
-  const StateIcon = locked ? Lock : done ? CheckCircle2 : status === 'PENDING_APPROVAL' ? Hourglass : Circle;
   const inner = (
-    <div className={cn('group flex items-center gap-4 px-5 py-3.5 transition-colors', indent && 'pl-14 bg-surface-2/60', href ? 'hover:bg-surface-2' : 'opacity-55 cursor-not-allowed')}>
-      <span className="w-8 font-mono text-[11px] text-fg-subtle shrink-0">{n ?? ''}</span>
-      <span className={cn('w-8 h-8 rounded-full border flex items-center justify-center shrink-0', done ? 'border-brand-500/40 text-brand-600 bg-brand-50' : 'border-line text-fg-muted')}>
-        <Icon className="w-4 h-4" strokeWidth={1.8} />
+    <div className={cn('flex min-h-[60px] items-center gap-4 px-4 transition-colors sm:px-6', small ? 'pb-4 pl-[72px] sm:pl-20' : 'py-4', href && 'hover:bg-surface-2')}>
+      {!small && (
+        <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-full', done ? 'area area-learning' : locked ? 'bg-surface-3 text-fg-subtle' : 'bg-pick text-on-pick')}>
+          {done ? <Check className="h-5 w-5" /> : <Icon className={cn('h-[18px] w-[18px]', Icon === Play && 'fill-current')} strokeWidth={1.9} />}
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className={cn('block', small ? 'text-[15px]' : 'text-[16px] font-medium', locked ? 'text-fg-muted' : 'text-fg')}>{title}</span>
+        {meta && <span className="block text-[14px] text-fg-muted">{meta}</span>}
       </span>
-      <div className="flex-1 min-w-0">
-        <p className="text-[15px] text-fg truncate">{title}</p>
-        {meta && <p className="font-mono text-[11px] text-fg-subtle mt-0.5 truncate">{meta}</p>}
-      </div>
-      {status === 'PENDING_APPROVAL' || status === 'REJECTED' ? <StatusPill status={status} /> : null}
-      <StateIcon className={cn('w-[18px] h-[18px] shrink-0', done ? 'text-green-600' : 'text-fg-subtle')} />
-      {href && <ArrowRight className="w-4 h-4 text-fg-subtle shrink-0 -ml-1 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />}
+      {['PENDING_APPROVAL', 'REJECTED'].includes(status) && <StatusPill status={status} />}
+      {locked ? <Lock className="h-[18px] w-[18px] shrink-0 text-fg-subtle" aria-label="Locked" /> : status === 'PENDING_APPROVAL' ? <Hourglass className="h-[18px] w-[18px] shrink-0 text-fg-subtle" aria-hidden /> : small && done ? <Check className="h-5 w-5 shrink-0 text-brand-600" aria-label="Passed" /> : null}
     </div>
   );
-  return href ? <Link href={href}>{inner}</Link> : inner;
+  return href ? <Link href={href} className="block">{inner}</Link> : inner;
 }
 
-function QuizRow({ q, indent }: { q: any; indent?: boolean }) {
+function QuizRow({ q, under }: { q: any; under?: string }) {
+  // The questions after a lesson carry the lesson's name; do not say it twice.
+  const own = !under || q.title.replace(/^Questions: /, '') !== under;
   const meta = [
-    q.isExam ? `Exam · ${q.questionCount} questions` : `${q.questionCount} questions`,
-    `pass ${q.passMark}%`,
+    q.isExam ? 'Exam' : null,
+    own || !under ? plural(q.questionCount, 'question') : null,
+    `pass mark ${q.passMark}%`,
     q.timeLimitSec ? fmtDuration(q.timeLimitSec) : null,
-    q.maxAttempts ? `${q.attemptsUsed}/${q.maxAttempts} attempts` : null,
-    q.bestScorePct != null ? `best ${q.bestScorePct}%` : null,
-    q.locked ? q.lockReason : null,
+    q.maxAttempts ? `${q.attemptsUsed} of ${q.maxAttempts} tries used` : null,
+    q.bestScorePct != null ? `your best ${q.bestScorePct}%` : null,
     !q.required ? 'optional' : null,
-  ].filter(Boolean).join(' · ');
+  ].filter(Boolean).join(', ');
   return (
-    <Row href={q.locked ? null : `/quizzes/${q.id}`} icon={HelpCircle} title={q.title} meta={meta} status={q.passed ? 'COMPLETED' : 'NOT_STARTED'} locked={q.locked} indent={indent} />
+    <Row small={!!under} href={q.locked ? null : `/quizzes/${q.id}`} icon={HelpCircle} title={own ? q.title : plural(q.questionCount, 'question')} meta={q.locked && !under ? q.lockReason : meta.charAt(0).toUpperCase() + meta.slice(1)} status={q.passed ? 'COMPLETED' : 'NOT_STARTED'} locked={q.locked} />
   );
 }

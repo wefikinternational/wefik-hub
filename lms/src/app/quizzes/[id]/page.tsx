@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ArrowLeft, CheckCircle2, Clock, Loader2, Lock, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Loader2, Lock, X } from 'lucide-react';
 import Shell from '@/components/Shell';
-import { Eyebrow, Panel, btnGhost, btnPrimary, input } from '@/components/ui';
+import { PageTitle, Panel, Progress, btnGhost, btnPrimary, card, input } from '@/components/ui';
 import api, { errMsg, unwrap } from '@/lib/api';
-import { cn, fmtDate, fmtDuration } from '@/lib/format';
+import { cn, fmtDate, fmtDuration, plural } from '@/lib/format';
 
 export default function QuizPage() {
   return (
@@ -50,85 +50,70 @@ function QuizBody() {
     qc.invalidateQueries({ queryKey: ['dashboard'] });
   };
 
-  if (info.isLoading) return <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-fg-subtle" /></div>;
+  if (info.isLoading) return <div className="flex justify-center py-24"><Loader2 className="w-6 h-6 animate-spin text-fg-subtle" /></div>;
   if (info.isError) return <p className="text-center py-20 text-fg-2">{errMsg(info.error)}</p>;
   const { quiz, state, attempts } = info.data;
   const back = (
-    <Link href={`/courses/${quiz.course.id}`} className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-fg-muted hover:text-fg max-w-full">
+    <Link href={`/courses/${quiz.course.id}`} className="inline-flex h-10 max-w-full items-center gap-1.5 text-[14px] font-medium text-fg-muted hover:text-fg">
       <ArrowLeft className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{quiz.course.title}</span>
     </Link>
   );
 
-  if (attempt?.status === 'IN_PROGRESS') return <>{back}<TakeQuiz attempt={attempt} onSubmitted={finished} /></>;
-  if (attempt?.status === 'SUBMITTED') return <>{back}<Result attempt={attempt} onBack={() => setAttempt(null)} canRetry={!state?.passed && !(state?.maxAttempts && state.attemptsUsed >= state.maxAttempts)} /></>;
+  if (attempt?.status === 'IN_PROGRESS') return <><div className="mx-auto max-w-[760px]">{back}</div><TakeQuiz attempt={attempt} onSubmitted={finished} /></>;
+  if (attempt?.status === 'SUBMITTED') return <><div className="mx-auto max-w-[760px]">{back}</div><Result attempt={attempt} onBack={() => setAttempt(null)} canRetry={!state?.passed && !(state?.maxAttempts && state.attemptsUsed >= state.maxAttempts)} /></>;
 
   const left = state?.maxAttempts ? state.maxAttempts - state.attemptsUsed : null;
+  const facts = [
+    plural(state?.questionCount, 'question'),
+    `pass mark ${state?.passMark}%`,
+    state?.timeLimitSec ? `${fmtDuration(state.timeLimitSec)}, and the clock keeps running if you leave` : 'no time limit',
+    state?.maxAttempts ? `${left} of ${plural(state.maxAttempts, 'try', 'tries')} left` : 'try as often as you like',
+  ];
   return (
-    <>
+    <div className="mx-auto max-w-[760px]">
       {back}
-      <div className="max-w-3xl mt-5">
-        <Eyebrow>{quiz.isExam ? 'Exam' : 'Quiz'}{quiz.lesson ? ` · after ${quiz.lesson.title}` : ''}</Eyebrow>
-        <h1 className="mt-2 text-[28px] sm:text-[34px] leading-[1.1] font-light tracking-[-0.025em] text-fg">{quiz.title}</h1>
-        {quiz.description && <p className="text-[15px] text-fg-muted mt-3 whitespace-pre-line">{quiz.description}</p>}
-      </div>
-      <div className="cf-frame bg-surface mt-6 max-w-3xl">
-        <span className="cf-corner-b" aria-hidden />
-        <div className="grid grid-cols-3 gap-px bg-line">
-          <QuizFact label="Questions" value={state?.questionCount} hint={`pass mark ${state?.passMark}%`} />
-          <QuizFact label="Time limit" value={state?.timeLimitSec ? fmtDuration(state.timeLimitSec) : 'None'} hint={state?.timeLimitSec ? 'keeps running if you leave' : 'take your time'} />
-          <QuizFact label="Attempts" value={state?.maxAttempts ? <>{left}<span className="text-fg-subtle text-[18px]"> / {state.maxAttempts}</span></> : '∞'} hint={state?.maxAttempts ? 'left' : 'unlimited'} />
-        </div>
-        <div className="bg-surface border-t border-line p-5">
+      <div className={`${card} mt-3 p-6 sm:p-10`}>
+        <PageTitle above={quiz.isExam ? 'Exam' : undefined} title={quiz.title.replace(/^Questions: /, '')} subtitle={quiz.description} />
+        <ul className="mt-6 space-y-2.5 text-[16px] text-fg-2">
+          {facts.map((f) => <li key={f} className="flex gap-3"><Check className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />{f.charAt(0).toUpperCase() + f.slice(1)}</li>)}
+        </ul>
         {quiz.isExam && (
-          <div className="mb-5 text-sm border-l-2 border-amber-500 bg-amber-50 text-amber-900 px-4 py-3">
-            <p className="font-medium">Before you start</p>
-            <ul className="list-disc ml-5 mt-1 space-y-0.5">
-              <li>Each attempt gets its own set of questions in a random order.</li>
-              <li>Stay on this page. Each time you switch tab or window it is recorded and your trainer can see it.</li>
+          <div className="mt-6 rounded-2xl bg-amber-50 px-5 py-4 text-[15px] text-amber-900">
+            <p className="font-semibold">Before you start</p>
+            <ul className="mt-1.5 list-disc space-y-1 pl-5">
+              <li>Each try gets its own questions in a random order.</li>
+              <li>Stay on this page. Each time you switch tab or window it is recorded, and your trainer can see it.</li>
               <li>You will see your score, not the correct answers.</li>
             </ul>
           </div>
         )}
-        <div>
+        <div className="mt-8">
           {state?.passed ? (
-            <p className="text-green-700 font-medium flex items-center gap-1.5"><CheckCircle2 className="w-5 h-5" /> Passed — best score {state.bestScorePct}%</p>
+            <div className="flex flex-wrap items-center gap-4"><p className="flex items-center gap-2 text-[17px] font-semibold text-brand-600"><CheckCircle2 className="h-6 w-6" />Passed with {state.bestScorePct}%</p><Link href={`/courses/${quiz.course.id}`} className={btnPrimary}>Back to the course</Link></div>
           ) : state?.locked ? (
-            <p className="text-fg-muted flex items-center gap-1.5"><Lock className="w-4 h-4" /> {state.lockReason}</p>
+            <p className="flex items-center gap-2 text-fg-muted"><Lock className="h-5 w-5" />{state.lockReason}</p>
           ) : left === 0 && !state?.inProgressAttemptId ? (
-            <p className="text-fg-2">No attempts left. Ask your trainer for another attempt.</p>
+            <p className="text-fg-2">You have used every try. Ask your trainer for another one.</p>
           ) : (
-            <button className={btnPrimary} disabled={start.isPending} onClick={() => start.mutate()}>
-              {start.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-              {state?.inProgressAttemptId ? 'Resume attempt' : attempts.length ? 'Try again' : quiz.isExam ? 'Start exam' : 'Start quiz'}
+            <button className={`${btnPrimary} h-12 px-7 max-sm:w-full`} disabled={start.isPending} onClick={() => start.mutate()}>
+              {start.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+              {state?.inProgressAttemptId ? 'Continue' : attempts.length ? 'Try again' : quiz.isExam ? 'Start the exam' : 'Start'}
             </button>
           )}
-        </div>
         </div>
       </div>
 
       {attempts.length > 0 && (
-        <Panel className="mt-6 max-w-3xl" title="Your attempts" bodyClassName="p-0 divide-y divide-line">
+        <Panel className="mt-5" title="Your tries" bodyClassName="mt-2 divide-y divide-line px-2 pb-3 sm:px-4">
           {attempts.map((a: any) => (
-            <button key={a.id} disabled={a.status !== 'SUBMITTED'} onClick={() => view.mutate(a.id)} className="w-full flex items-center gap-3 px-5 py-3 text-sm text-left hover:bg-surface-2 disabled:hover:bg-transparent">
-              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-fg-muted w-24">Attempt {String(a.attemptNo).padStart(2, '0')}</span>
-              <span className="flex-1 font-mono text-[11px] text-fg-subtle">{fmtDate(a.submittedAt ?? a.startedAt)}</span>
-              {a.status === 'SUBMITTED' ? (
-                <span className={cn('font-medium tabular-nums', a.passed ? 'text-green-700' : 'text-red-600')}>{a.scorePct}% {a.passed ? 'passed' : 'not passed'}</span>
-              ) : <span className="text-amber-600">in progress</span>}
+            <button key={a.id} disabled={a.status !== 'SUBMITTED'} onClick={() => view.mutate(a.id)} className="flex min-h-14 w-full items-center gap-4 rounded-lg px-4 text-left text-[15px] transition-colors enabled:hover:bg-surface-2">
+              <span className="font-medium text-fg">Try {a.attemptNo}</span>
+              <span className="flex-1 text-fg-muted">{fmtDate(a.submittedAt ?? a.startedAt)}</span>
+              {a.status === 'SUBMITTED' ? <span className={cn('font-medium tabular-nums', a.passed ? 'text-brand-600' : 'text-red-600')}>{a.scorePct}%, {a.passed ? 'passed' : 'not passed'}</span> : <span className="text-amber-700">Not finished</span>}
             </button>
           ))}
         </Panel>
       )}
-    </>
-  );
-}
-
-function QuizFact({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
-  return (
-    <div className="bg-surface p-4 sm:p-5">
-      <p className="eyebrow">{label}</p>
-      <p className="mt-2.5 text-[26px] leading-none font-light tracking-[-0.02em] text-fg tabular-nums">{value ?? 0}</p>
-      {hint && <p className="font-mono text-[11px] text-fg-subtle mt-2">{hint}</p>}
     </div>
   );
 }
@@ -219,115 +204,121 @@ function TakeQuiz({ attempt, onSubmitted }: { attempt: Attempt; onSubmitted: (a:
     dirty.current = true;
     setAnswers((a) => ({ ...a, [qid]: v }));
   };
+  const total = attempt.questions.length;
+  // Start at the first question without an answer, so a page refresh continues where you were.
+  const [at, setAt] = useState(() => Math.max(0, attempt.questions.findIndex((q) => !(q.answer ?? []).some((x) => x.trim()))));
+  const top = useRef<HTMLDivElement>(null);
+  const go = (n: number) => { setAt(n); requestAnimationFrame(() => { top.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }); };
   const answered = attempt.questions.filter((q) => (answers[q.id] ?? []).some((x) => x.trim())).length;
   const mmss = (ms: number) => {
     const s = Math.max(0, Math.ceil(ms / 1000));
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   };
 
+  const q = attempt.questions[at];
+  const multi = q.type === 'MCQ_MULTI';
+  const given = answers[q.id] ?? [];
+  const last = at === total - 1;
+  const missing = total - answered;
   return (
-    <div className="max-w-3xl mt-4">
-      <div className="sticky top-14 z-20 bg-canvas/90 backdrop-blur border-b border-line py-3 mb-5 flex items-center gap-3">
-        <h1 className="text-[17px] font-light text-fg flex-1 truncate">{attempt.quiz.title}</h1>
-        {exam && leftCount > 0 && (
-          <span className="h-7 inline-flex items-center rounded-full text-[11px] font-medium text-amber-800 bg-amber-100 px-2.5" title="Times you left the exam page">Left page {leftCount}×</span>
-        )}
-        <span className="font-mono text-[11px] text-fg-muted">{answered}/{attempt.questions.length} answered</span>
+    <div className="mx-auto max-w-[760px]">
+      <div className="mb-5 mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <p className="text-[15px] font-medium text-fg">Question {at + 1} of {total}</p>
+        <Progress pct={(answered / total) * 100} className="order-last w-full sm:order-none sm:w-auto sm:flex-1" />
+        <span className="flex-1 sm:hidden" />
+        {exam && leftCount > 0 && <span className="inline-flex h-8 items-center rounded-full bg-amber-100 px-3 text-[13px] font-medium text-amber-800">Left the page {leftCount === 1 ? 'once' : `${leftCount} times`}</span>}
         {remaining !== null && (
-          <span className={cn('inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-sm font-mono tabular-nums', remaining < 60_000 ? 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20' : 'bg-surface border border-line text-fg-2')}>
-            <Clock className="w-4 h-4" /> {mmss(remaining)}
-          </span>
+          <span className={cn('inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[14px] font-medium tabular-nums', remaining < 60_000 ? 'bg-red-50 text-red-700' : 'bg-surface text-fg-2')} role="timer"><Clock className="h-4 w-4" />{mmss(remaining)}</span>
         )}
       </div>
-      <div className="space-y-4">
-        {attempt.questions.map((q, i) => (
-          <div key={q.id} className="bg-surface border border-line p-5 sm:p-6">
-            <p className="eyebrow">Q{String(i + 1).padStart(2, '0')} · {q.points} {q.points === 1 ? 'point' : 'points'}{q.type === 'MCQ_MULTI' ? ' · select all that apply' : ''}</p>
-            <p className="text-[17px] text-fg mt-2 whitespace-pre-line">{q.text}</p>
-            <div className="mt-3 space-y-2">
-              {q.type === 'SHORT' ? (
-                <input className={input} placeholder="Your answer" value={answers[q.id]?.[0] ?? ''} onChange={(e) => set(q.id, [e.target.value])} maxLength={500} />
-              ) : (
-                q.options.map((o) => {
-                  const multi = q.type === 'MCQ_MULTI';
-                  const checked = (answers[q.id] ?? []).includes(o.id);
-                  return (
-                    <label key={o.id} className={cn('flex items-center gap-3 px-3.5 py-3 rounded-md border cursor-pointer text-sm transition-colors accent-[var(--color-brand-600)]', checked ? 'border-brand-500 bg-brand-50 text-fg' : 'border-line text-fg-2 hover:bg-surface-2 hover:border-line-strong')}>
-                      <input
-                        type={multi ? 'checkbox' : 'radio'}
-                        name={q.id}
-                        checked={checked}
-                        onChange={(e) => set(q.id, multi ? (e.target.checked ? [...(answers[q.id] ?? []), o.id] : (answers[q.id] ?? []).filter((x) => x !== o.id)) : [o.id])}
-                      />
-                      <span>{o.text}</span>
-                    </label>
-                  );
-                })
-              )}
-            </div>
+
+      <div ref={top} tabIndex={-1} className={`${card} p-6 outline-none sm:p-10`}>
+        <fieldset>
+          <legend className="whitespace-pre-line text-[21px] font-semibold leading-snug tracking-[-0.015em] text-fg sm:text-[25px]">{q.text}</legend>
+          {(multi || q.points > 1) && <p className="mt-2 text-[15px] text-fg-muted">{[multi ? 'Choose every answer that is right.' : null, q.points > 1 ? `Worth ${q.points} points.` : null].filter(Boolean).join(' ')}</p>}
+          <div className="mt-6 space-y-2.5">
+            {q.type === 'SHORT' ? (
+              <input className={input} aria-label="Your answer" placeholder="Your answer" value={given[0] ?? ''} onChange={(e) => set(q.id, [e.target.value])} maxLength={500} />
+            ) : (
+              q.options.map((o) => {
+                const checked = given.includes(o.id);
+                return (
+                  <label key={o.id} className={cn('flex min-h-14 cursor-pointer items-center gap-4 rounded-2xl px-5 py-3.5 text-[16px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-500', checked ? 'bg-pick font-medium text-on-pick' : 'bg-surface-2 text-fg-2 hover:bg-surface-3')}>
+                    <input type={multi ? 'checkbox' : 'radio'} name={q.id} checked={checked} className="sr-only"
+                      onChange={(e) => set(q.id, multi ? (e.target.checked ? [...given, o.id] : given.filter((x) => x !== o.id)) : [o.id])} />
+                    <span aria-hidden className={cn('grid h-6 w-6 shrink-0 place-items-center border-2', multi ? 'rounded-md' : 'rounded-full', checked ? 'border-main bg-brand-600 text-white' : 'border-line-strong')}>{checked && <Check className="h-4 w-4" strokeWidth={3} />}</span>
+                    <span>{o.text}</span>
+                  </label>
+                );
+              })
+            )}
           </div>
-        ))}
+        </fieldset>
       </div>
-      <div className="flex justify-end gap-3 mt-5 mb-10">
-        <button className={btnPrimary} disabled={submit.isPending} onClick={() => {
-          if (answered < attempt.questions.length && !confirm(`${attempt.questions.length - answered} question(s) unanswered. Submit anyway?`)) return;
-          doSubmit();
-        }}>
-          {submit.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Submit answers
-        </button>
+
+      <div className="mt-5 flex items-center gap-3">
+        {at > 0 && <button className={btnGhost} onClick={() => go(at - 1)}><ArrowLeft className="h-4 w-4" />Back</button>}
+        <span className="flex-1" />
+        {last ? (
+          <button className={btnPrimary} disabled={submit.isPending} onClick={() => {
+            if (missing && !confirm(`${plural(missing, 'question has', 'questions have')} no answer yet. Finish anyway?`)) return;
+            doSubmit();
+          }}>{submit.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Finish</button>
+        ) : <button className={btnPrimary} onClick={() => go(at + 1)}>Next <ArrowRight className="h-4 w-4" /></button>}
       </div>
+      {last && missing > 0 && (
+        <p className="mt-4 text-right text-[14px] text-fg-muted">No answer yet: {attempt.questions.map((x, i) => ({ x, i })).filter(({ x }) => !(answers[x.id] ?? []).some((v) => v.trim())).map(({ i }) => <button key={i} className="ml-1.5 min-w-9 rounded-full px-2 py-1 font-medium text-brand-600 underline underline-offset-2" onClick={() => go(i)}>{i + 1}</button>)}</p>
+      )}
     </div>
   );
 }
 
 function Result({ attempt, onBack, canRetry }: { attempt: Attempt; onBack: () => void; canRetry: boolean }) {
+  const right = attempt.questions.filter((q) => q.isCorrect).length;
   return (
-    <div className="max-w-3xl mt-3">
-      <div className="relative overflow-hidden cf-frame bg-surface p-8 sm:p-10 text-center">
-        <span className="cf-corner-b" aria-hidden />
-        <div aria-hidden className="absolute inset-0 pointer-events-none" style={{ background: attempt.passed ? 'radial-gradient(ellipse 50% 90% at 50% 120%, color-mix(in oklab, var(--color-brand-500) 28%, transparent), transparent 70%)' : 'none' }} />
-        <div className="relative">
-        <p className="eyebrow inline-flex items-center gap-2">{attempt.passed ? <CheckCircle2 className="w-3.5 h-3.5 text-green-600" /> : <XCircle className="w-3.5 h-3.5 text-red-500" />}{attempt.passed ? 'Passed' : 'Not passed'}</p>
-        <p className={cn('text-[64px] leading-none font-light tracking-[-0.04em] tabular-nums mt-4', attempt.passed ? 'text-brand-600' : 'text-fg')}>{attempt.scorePct}%</p>
-        <p className="font-mono text-[12px] text-fg-muted mt-3">{attempt.score} / {attempt.maxScore} points · pass mark {attempt.quiz.passMark}%</p>
-        <p className={cn('text-[17px] font-light mt-3', attempt.passed ? 'text-green-700' : 'text-red-600')}>{attempt.passed ? 'You passed!' : 'Not passed this time'}</p>
-        <div className="flex justify-center gap-3 mt-6">
-          <Link href={`/courses/${attempt.quiz.courseId}`} className={btnGhost}>Back to course</Link>
+    <div className="mx-auto mt-3 max-w-[760px]">
+      <div className={cn('rounded-3xl px-6 py-12 text-center sm:py-14', attempt.passed ? 'bg-focus' : 'bg-surface')}>
+        <span className={cn('mx-auto grid h-14 w-14 place-items-center rounded-full', attempt.passed ? 'bg-brand-600 text-white' : 'bg-surface-3 text-fg-2')}>{attempt.passed ? <Check className="h-7 w-7" strokeWidth={2.6} /> : <X className="h-7 w-7" />}</span>
+        <h1 className="mt-5 text-[32px] font-semibold tracking-[-0.022em] text-fg sm:text-[40px]">{attempt.passed ? `Passed with ${attempt.scorePct}%` : `${attempt.scorePct}% this time`}</h1>
+        <p className="mt-2 text-[16px] text-fg-muted">{attempt.quiz.isExam ? `${attempt.score} of ${attempt.maxScore} points.` : `${right} of ${attempt.questions.length} right.`} {attempt.passed ? '' : `You need ${attempt.quiz.passMark}% to pass.`}</p>
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
           {!attempt.passed && canRetry && <button className={btnPrimary} onClick={onBack}>Try again</button>}
-        </div>
+          <Link href={`/courses/${attempt.quiz.courseId}`} className={attempt.passed ? btnPrimary : btnGhost}>{attempt.passed ? 'Continue the course' : 'Back to the course'}</Link>
         </div>
       </div>
       {attempt.quiz.isExam ? (
-        <p className="text-sm text-fg-muted mt-4 mb-10 text-center">This is an exam: only your score is shown, not the answers.</p>
-      ) : (<>
-      <Eyebrow className="mt-8 mb-1">Review</Eyebrow>
-      {!attempt.answersRevealed && <p className="text-xs text-fg-muted mb-3 mt-2">Correct answers are shown once you pass (or have no attempts left).</p>}
-      <div className="space-y-3 mt-3 mb-10">
-        {attempt.questions.map((q, i) => (
-          <div key={q.id} className={cn('bg-surface border border-line p-5 border-l-2', q.isCorrect ? 'border-l-green-500' : 'border-l-red-500')}>
-            <p className="eyebrow">Q{String(i + 1).padStart(2, '0')} · {q.isCorrect ? 'correct' : 'incorrect'}</p>
-            <p className="text-[15px] text-fg mt-1.5 whitespace-pre-line">{q.text}</p>
-            {q.type === 'SHORT' ? (
-              <p className="text-sm mt-2">Your answer: <strong>{q.answer?.[0] || '—'}</strong>{!q.isCorrect && q.correct && <> · Accepted: {q.correct.join(', ')}</>}</p>
-            ) : (
-              <ul className="mt-2 space-y-1">
-                {q.options.map((o) => {
-                  const mine = q.answer?.includes(o.id);
-                  // Without revealed answers we can still mark a fully-correct choice green.
-                  const right = q.correct ? q.correct.includes(o.id) : mine && q.isCorrect;
-                  return (
-                    <li key={o.id} className={cn('text-sm px-2.5 py-1.5 rounded-md', right ? 'bg-green-50 text-green-800' : mine ? 'bg-red-50 text-red-700' : 'text-fg-2')}>
-                      {right ? '✓ ' : mine ? '✗ ' : '  '}{o.text}{mine ? ' (your answer)' : ''}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            {q.explanation && <p className="text-xs text-fg-muted mt-2">{q.explanation}</p>}
-          </div>
-        ))}
-      </div>
-      </>)}
+        <p className="mt-5 text-center text-[14px] text-fg-muted">This is an exam: you see your score, not the answers.</p>
+      ) : (
+        <section className="mt-10">
+          <h2 className="px-1 text-[21px] font-semibold tracking-[-0.015em] text-fg">Your answers</h2>
+          {!attempt.answersRevealed && <p className="mt-1 px-1 text-[14px] text-fg-muted">The right answers are shown once you pass, or when you have no tries left.</p>}
+          <ol className="mt-4 space-y-3">
+            {attempt.questions.map((q) => (
+              <li key={q.id} className={`${card} p-5 sm:p-7`}>
+                <div className="flex items-start gap-3">
+                  <span className={cn('mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full', q.isCorrect ? 'area-learning area' : 'bg-red-50 text-red-600')}>{q.isCorrect ? <Check className="h-4 w-4" strokeWidth={3} aria-label="Right" /> : <X className="h-4 w-4" strokeWidth={3} aria-label="Wrong" />}</span>
+                  <p className="whitespace-pre-line text-[16px] font-medium text-fg">{q.text}</p>
+                </div>
+                <div className="mt-3 sm:pl-9">
+                  {q.type === 'SHORT' ? (
+                    <p className="text-[15px] text-fg-2">Your answer: <b className="font-semibold">{q.answer?.[0] || 'none'}</b>{!q.isCorrect && q.correct && <>. Accepted: {q.correct.join(', ')}</>}</p>
+                  ) : (
+                    <ul className="space-y-1.5">
+                      {q.options.map((o) => {
+                        const mine = q.answer?.includes(o.id);
+                        // Without revealed answers we can still mark a fully correct choice green.
+                        const ok = q.correct ? q.correct.includes(o.id) : mine && q.isCorrect;
+                        return <li key={o.id} className={cn('flex flex-wrap items-baseline gap-x-2 rounded-lg px-4 py-2.5 text-[15px]', ok ? 'bg-focus text-fg' : mine ? 'bg-red-50 text-red-700' : 'text-fg-muted')}><span className="flex-1">{o.text}</span>{(mine || ok) && <span className="text-[13px] font-medium">{mine ? 'Your answer' : 'Right answer'}</span>}</li>;
+                      })}
+                    </ul>
+                  )}
+                  {q.explanation && <p className="mt-3 text-[15px] text-fg-muted">{q.explanation}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
     </div>
   );
 }

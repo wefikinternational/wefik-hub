@@ -10,61 +10,91 @@
    inputs at rest), bg-surface-3 (hover / muted chips), bg-surface-4 (tracks, toggles off),
    text-fg / text-fg-2 / text-fg-muted / text-fg-subtle, border-line / border-line-strong.
    ───────────────────────────────────────────────────────────────────────────── */
+/* One look for WEFIK HR and WEFIK Learning: calm grey pages and white cards; colour only where it says something. */
 :root {
-  /* Light: warm paper neutrals (Cloudflare light pages). */
-  --canvas: #f6f4f0;
+  --canvas: #f5f5f7;
   --surface: #ffffff;
-  --surface-2: #faf9f6;
-  --surface-3: #f1eee8;
-  --surface-4: #e6e1d9;
-  --sidebar: #f6f4f0;
-  --line: #e7e2da;
-  --line-strong: #d6d0c6;
-  --fg: #1b1814;
-  --fg-2: #3e3933;
-  --fg-muted: #6f6961;
-  --fg-subtle: #a39c92;
-  --dot: rgb(27 24 20 / 0.07);
-  --overlay: rgb(20 16 12 / 0.45);
-  --ring: color-mix(in oklab, var(--color-brand-500) 40%, transparent);
-  --shadow-color: 30 20% 15%;
+  --surface-2: #f8f8fa;
+  --surface-3: #efeff2;
+  --surface-4: #e2e2e7;
+  --sidebar: #f5f5f7;
+  --line: #e9e9ed;
+  --line-strong: #d5d5db;
+  --fg: #1d1d1f;
+  --fg-2: #3a3a3e;
+  --fg-muted: #5f5f65;
+  --fg-subtle: #727279;
+  /* The one thing to do now, and the chosen menu item. */
+  --focus: #e6f3cd;
+  --focus-row: #ffffff;
+  --pick: #d5eea6;
+  --on-pick: #223a02;
+  /* Main button. */
+  --main: #36560a;
+  --main-hover: #2a4407;
+  --on-main: #ffffff;
+  --overlay: rgb(20 20 24 / 0.4);
+  --ring: color-mix(in oklab, #5d9110 45%, transparent);
+  --shadow-color: 230 12% 14%;
   color-scheme: light;
 }
 
 .dark {
-  /* Dark: near-black warm greys with cream text (cloudflare.com). */
-  --canvas: #121110;
-  --surface: #1a1918;
-  --surface-2: #1e1d1b;
-  --surface-3: #262422;
-  --surface-4: #312f2c;
-  --sidebar: #121110;
-  --line: #2b2926;
-  --line-strong: #3b3834;
-  --fg: #f4eee4;
-  --fg-2: #d8d1c5;
-  --fg-muted: #9c958a;
-  --fg-subtle: #6c665e;
-  --dot: rgb(244 238 228 / 0.05);
-  --overlay: rgb(0 0 0 / 0.65);
-  --ring: color-mix(in oklab, var(--color-brand-400) 50%, transparent);
+  --canvas: #121311;
+  --surface: #1d1f1b;
+  --surface-2: #22241f;
+  --surface-3: #2b2e28;
+  --surface-4: #3a3e35;
+  --sidebar: #121311;
+  --line: #2d302a;
+  --line-strong: #434740;
+  --fg: #f3f4ef;
+  --fg-2: #d3d6cc;
+  --fg-muted: #a5a89e;
+  --fg-subtle: #92968b;
+  --focus: #253212;
+  --focus-row: #1a1c17;
+  --pick: #3b5410;
+  --on-pick: #e3f7ba;
+  --main: #b4e35c;
+  --main-hover: #c6ef78;
+  --on-main: #1c2b00;
+  --overlay: rgb(0 0 0 / 0.6);
+  --ring: color-mix(in oklab, #a3e635 55%, transparent);
   --shadow-color: 0 0% 0%;
   color-scheme: dark;
 }
 
+/* One soft colour per area, the same everywhere: class "area-leave" sets --area and --on-area. */
+.area-people { --area: #cfeee7; --on-area: #0b4f47; }
+.area-time { --area: #fdebc8; --on-area: #7a4a00; }
+.area-leave { --area: #d6e8fb; --on-area: #134b7d; }
+.area-learning { --area: #e0f3bb; --on-area: #365609; }
+.area-pay { --area: #e7e0fb; --on-area: #4a2f8c; }
+.area-office { --area: #e4e6ee; --on-area: #3a4257; }
+.area-reports { --area: #fbdfe8; --on-area: #7f294b; }
+.dark .area-people { --area: #123b36; --on-area: #b9e6dc; }
+.dark .area-time { --area: #46300a; --on-area: #fbdca0; }
+.dark .area-leave { --area: #16324d; --on-area: #c3defa; }
+.dark .area-learning { --area: #2c4409; --on-area: #d5eea6; }
+.dark .area-pay { --area: #33265c; --on-area: #dbd0fb; }
+.dark .area-office { --area: #30343f; --on-area: #d5d9e6; }
+.dark .area-reports { --area: #4c1f31; --on-area: #f9ccdb; }
+.area { background: var(--area); color: var(--on-area); }
+
 @theme {
-  /* Accent: Cloudflare orange. */
-  --color-brand-50: #fff3ec;
-  --color-brand-100: #ffe4d4;
-  --color-brand-200: #ffc6a6;
-  --color-brand-300: #ffa06f;
-  --color-brand-400: #ff8044;
-  --color-brand-500: #ff6a2b;
-  --color-brand-600: #f2571a;
-  --color-brand-700: #c94412;
-  --color-brand-800: #a03813;
-  --color-brand-900: #813114;
-  --color-brand-950: #461506;
+  /* WEFIK green. */
+  --color-brand-50: #f1f8e3;
+  --color-brand-100: #e6f3cd;
+  --color-brand-200: #d5eea6;
+  --color-brand-300: #b6dc6f;
+  --color-brand-400: #8ec92b;
+  --color-brand-500: #5d9110;
+  --color-brand-600: #36560a;
+  --color-brand-700: #2f4b08;
+  --color-brand-800: #233a02;
+  --color-brand-900: #1c2b00;
+  --color-brand-950: #101a00;
 
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -79,21 +109,35 @@
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);
 
-  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: var(--font-mono-face), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --font-script: var(--font-script-face), 'Segoe Script', 'Brush Script MT', cursive;
+  --font-sans: var(--font-main), var(--font-main-ext), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Codes and figures use the same letters; only <pre>, <code> and <kbd> are typewriter text. */
+  --font-mono: var(--font-sans);
+  --font-code: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  /* Type scale (tight, product-UI sizes). */
-  --text-2xs: 0.6875rem;
-  --text-2xs--line-height: 1rem;
+  /* Nothing smaller than 12 px; "xs" is 13 px. */
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1.05rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.15rem;
+  --tracking-wide: 0;
+  --tracking-wider: 0;
+  --tracking-widest: 0;
+
+  --color-focus: var(--focus);
+  --color-focus-row: var(--focus-row);
+  --color-pick: var(--pick);
+  --color-on-pick: var(--on-pick);
+  --color-main: var(--main);
+  --color-main-hover: var(--main-hover);
+  --color-on-main: var(--on-main);
 
   /* Radii. */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.625rem;
-  --radius-2xl: 0.75rem;
-  --radius-3xl: 0.875rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.375rem;
+  --radius-3xl: 1.75rem;
 
   /* Flat surfaces: hairlines do the work; only floating layers get a real shadow. */
   --shadow-2xs: 0 0 #0000;
@@ -104,7 +148,7 @@
   --shadow-xl: 0 8px 16px hsl(var(--shadow-color) / 0.06), 0 28px 56px -12px hsl(var(--shadow-color) / 0.24);
   --shadow-2xl: 0 32px 64px -16px hsl(var(--shadow-color) / 0.32);
 
-  --sidebar-width: 240px;
+  --sidebar-width: 232px;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --animate-fade-in: fade-in 0.18s var(--ease-out-expo);
@@ -151,17 +195,12 @@
     color: var(--fg);
   }
 
-  /* Faint dot grid, as on cloudflare.com. On its own layer: a fixed background on <body> is
-     painted again on every scroll step, which makes scrolling jerky. */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-    background-size: 18px 18px;
-    will-change: transform;
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  pre, code, kbd {
+    font-family: var(--font-code);
   }
 
   ::selection {
@@ -255,66 +294,44 @@
   }
 }
 
+/* ── Shapes shared by every page ────────────────────────────────────────────── */
 
-/* ── Cloudflare-style details ───────────────────────────────────────────────── */
-
-/* Primary actions are pills. */
-button.bg-brand-600, a.bg-brand-600, button.bg-brand-500, a.bg-brand-500 {
+/* The main button. Dark mode turns it lime with dark text. */
+button.bg-brand-600, a.bg-brand-600, button.bg-brand-500, a.bg-brand-500, .bg-main {
   border-radius: 9999px;
+  background-color: var(--main);
+  color: var(--on-main);
 }
+button.bg-brand-600:hover:not(:disabled), a.bg-brand-600:hover, button.bg-brand-500:hover:not(:disabled), a.bg-brand-500:hover, .bg-main:hover:not(:disabled) {
+  background-color: var(--main-hover);
+}
+.dark .bg-brand-600.text-white, .dark .bg-brand-500.text-white { background-color: var(--main); color: var(--on-main); }
+.dark .bg-brand-600, .dark .bg-brand-500 { background-color: #a3e635; }
+.dark button.bg-brand-600, .dark a.bg-brand-600, .dark button.bg-brand-500, .dark a.bg-brand-500 { background-color: var(--main); }
 
-/* Table headings: small mono caps, like the labels on cloudflare.com. */
+/* White cards on a grey page need no outline. Inside another card, and on fields, the line stays. */
+.bg-surface.border.border-line:not(input, select, textarea) { border-color: transparent; }
+.bg-surface .bg-surface.border.border-line, .bg-surface-2 .bg-surface.border.border-line { border-color: var(--line); }
+.shadow-lg.bg-surface.border, .shadow-xl.bg-surface.border, .shadow-2xl.bg-surface.border { border-color: transparent; }
+button.bg-surface.border, a.bg-surface.border { border-radius: 9999px; }
+
+/* Table headings and small labels: plain words, no capitals. */
 thead th {
-  font-family: var(--font-mono);
-  font-size: 11px !important;
+  font-size: 13px !important;
   font-weight: 500 !important;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
   color: var(--fg-muted);
 }
-
-/* Small eyebrow label (mono caps). */
 .eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--fg-muted);
 }
 
-/* Frame with square corner markers (the bordered grids on cloudflare.com). */
+/* A figure or list card. */
 .cf-frame {
   position: relative;
-  border: 1px solid var(--line);
-}
-.cf-frame::before,
-.cf-frame::after,
-.cf-frame > .cf-corner-b::before,
-.cf-frame > .cf-corner-b::after {
-  content: '';
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border: 1px solid var(--line-strong);
-  background: var(--canvas);
-  z-index: 1;
-}
-.cf-frame::before { top: -4px; left: -4px; }
-.cf-frame::after { top: -4px; right: -4px; }
-.cf-frame > .cf-corner-b::before { bottom: -4px; left: -4px; }
-.cf-frame > .cf-corner-b::after { bottom: -4px; right: -4px; }
-
-.prose-lesson p { margin: 0 0 0.9em; line-height: 1.65; }
-
-/* Logo: "HR" / "Learning" in a fountain-pen script next to the caps "WEFIK". */
-.brand-script {
-  font-family: var(--font-script);
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 1.75em;
-  line-height: 0.6;
-  margin-left: 0.12em;
-  position: relative;
-  top: 0.06em;
+  border-radius: 1.375rem;
 }

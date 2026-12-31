@@ -175,7 +175,7 @@ export default function LessonPlayer({ videoId, title, credit, watchedTo, done, 
   return (
     <div>
       <div ref={shell} role="region" aria-label={`Video lesson: ${title}`} tabIndex={-1} onKeyDown={keys}
-        className={cn('flex flex-col overflow-hidden bg-[#151413] text-[#fbf8f3] outline-none', full ? 'h-full justify-center' : 'rounded-2xl ring-1 ring-black/20 dark:ring-white/10')}>
+        className={cn('flex flex-col overflow-hidden bg-[#151413] text-[#fbf8f3] outline-none', full ? 'h-full justify-center' : 'rounded-3xl dark:ring-1 dark:ring-white/10')}>
         <div className={cn('relative w-full overflow-hidden bg-black', full ? 'min-h-0 flex-1' : 'aspect-video')}>
           <div ref={host} className={cn('absolute inset-0 [&_iframe]:h-full [&_iframe]:w-full', !tap && 'pointer-events-none')} />
 
@@ -187,7 +187,7 @@ export default function LessonPlayer({ videoId, title, credit, watchedTo, done, 
                 {phase === 'loading' ? <Loader2 className="h-9 w-9 animate-spin" /> : <Play className="ml-1 h-9 w-9 fill-current" />}
               </span>
               <span className="block">
-                <span className="block text-[20px] font-medium leading-tight tracking-[-0.02em] sm:text-[28px]">{title}</span>
+                <span className="block text-[20px] font-medium leading-tight max-sm:hidden tracking-[-0.02em] sm:text-[28px]">{title}</span>
                 <span className="mt-1.5 block text-[13px] text-white/70">{done ? 'Finished. You can watch it again.' : watchedTo > 3 ? `Continue from ${clock(watchedTo)}` : 'Watch to the end to open the questions'}</span>
               </span>
             </button>

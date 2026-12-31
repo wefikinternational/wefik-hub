@@ -3,9 +3,9 @@
    "bg-green-50 text-green-700 border-green-200" read well on dark surfaces; dark text shades
    (600–900) are lifted so they keep contrast. Solid fills (500–700 backgrounds) are unchanged. */
 .dark {
-  --color-brand-50: color-mix(in oklab, var(--color-brand-500) 10%, transparent);
-  --color-brand-100: color-mix(in oklab, var(--color-brand-500) 16%, transparent);
-  --color-brand-200: color-mix(in oklab, var(--color-brand-500) 28%, transparent);
+  --color-brand-50: #202b10;
+  --color-brand-100: #2a3a14;
+  --color-brand-200: #3b5410;
   --color-red-50: color-mix(in oklab, var(--color-red-500) 10%, transparent);
   --color-red-100: color-mix(in oklab, var(--color-red-500) 16%, transparent);
   --color-red-200: color-mix(in oklab, var(--color-red-500) 28%, transparent);
@@ -58,11 +58,11 @@
   --color-rose-100: color-mix(in oklab, var(--color-rose-500) 16%, transparent);
   --color-rose-200: color-mix(in oklab, var(--color-rose-500) 28%, transparent);
 }
-.dark .text-brand-600, .dark .hover:text-brand-600:hover, .dark .group:hover .group-hover:text-brand-600 { color: var(--color-brand-400); }
-.dark .text-brand-700, .dark .hover:text-brand-700:hover, .dark .group:hover .group-hover:text-brand-700 { color: var(--color-brand-300); }
-.dark .text-brand-800, .dark .hover:text-brand-800:hover, .dark .group:hover .group-hover:text-brand-800 { color: var(--color-brand-300); }
-.dark .text-brand-900, .dark .hover:text-brand-900:hover, .dark .group:hover .group-hover:text-brand-900 { color: var(--color-brand-200); }
-.dark .text-brand-950, .dark .hover:text-brand-950:hover, .dark .group:hover .group-hover:text-brand-950 { color: var(--color-brand-200); }
+.dark .text-brand-600, .dark .hover:text-brand-600:hover, .dark .group:hover .group-hover:text-brand-600 { color: #b4e35c; }
+.dark .text-brand-700, .dark .hover:text-brand-700:hover, .dark .group:hover .group-hover:text-brand-700 { color: #c6ef78; }
+.dark .text-brand-800, .dark .hover:text-brand-800:hover, .dark .group:hover .group-hover:text-brand-800 { color: #d5eea6; }
+.dark .text-brand-900, .dark .hover:text-brand-900:hover, .dark .group:hover .group-hover:text-brand-900 { color: #e3f7ba; }
+.dark .text-brand-950, .dark .hover:text-brand-950:hover, .dark .group:hover .group-hover:text-brand-950 { color: #e3f7ba; }
 .dark .border-brand-300 { border-color: color-mix(in oklab, var(--color-brand-500) 40%, transparent); }
 .dark .text-red-600, .dark .hover:text-red-600:hover, .dark .group:hover .group-hover:text-red-600 { color: var(--color-red-400); }
 .dark .text-red-700, .dark .hover:text-red-700:hover, .dark .group:hover .group-hover:text-red-700 { color: var(--color-red-300); }

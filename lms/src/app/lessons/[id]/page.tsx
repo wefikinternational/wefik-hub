@@ -8,7 +8,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Download, ExternalLink, Loader2, U
 import Shell from '@/components/Shell';
 import LessonPlayer, { WatchReport, WatchResult } from '@/components/LessonPlayer';
 import Reading from '@/components/Reading';
-import { Eyebrow, Panel, Progress, StatusPill, btnGhost, btnPrimary, input } from '@/components/ui';
+import { PageTitle, Panel, Progress, StatusPill, btnGhost, btnPrimary, card, input } from '@/components/ui';
 import api, { downloadFile, errMsg, unwrap } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 
@@ -21,9 +21,9 @@ export default function LessonPage() {
 }
 
 const RULE_HINT: Record<string, string> = {
-  VIDEO_WATCHED_90: 'Completes when you have watched the whole video. Skipping ahead does not count.',
-  OPENED: 'Completes when you open it.',
-  ACKNOWLEDGED: 'Click “Mark as done” when you have finished.',
+  VIDEO_WATCHED_90: 'The lesson is finished when you have watched the whole video. Skipping ahead does not count.',
+  OPENED: 'The lesson is finished when you open it.',
+  ACKNOWLEDGED: 'Read it, then choose “Mark as done”.',
   SELF_REPORT_WITH_PROOF: 'Finish it, then upload your certificate or a screenshot. A trainer approves it.',
   TRAINER_GRADED: 'Hand in your work below. A trainer reviews it and either passes it or asks for changes.',
 };
@@ -103,7 +103,7 @@ function LessonBody() {
   if (q.isError) return (
     <div className="text-center py-20">
       <p className="text-fg-2">{errMsg(q.error)}</p>
-      <Link href="/" className="text-sm text-brand-600 underline mt-3 inline-block">Back to my learning</Link>
+      <Link href="/" className="text-sm font-medium text-brand-600 underline underline-offset-2 mt-3 inline-block">Back to my learning</Link>
     </div>
   );
 
@@ -128,15 +128,12 @@ function LessonBody() {
 
   return (
     <>
-      <Link href={`/courses/${lesson.courseId}`} className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-fg-muted hover:text-fg max-w-full">
-        <ArrowLeft className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{course.data?.course?.title ?? 'Course'}</span>
+      <Link href={`/courses/${lesson.courseId}`} className="inline-flex h-10 max-w-full items-center gap-1.5 text-[14px] font-medium text-fg-muted hover:text-fg">
+        <ArrowLeft className="h-4 w-4 shrink-0" /><span className="truncate">{course.data?.course?.title ?? 'Course'}</span>
       </Link>
-      <div className="flex flex-wrap items-end gap-4 mt-5 mb-6">
-        <div className="flex-1 min-w-0">
-          <Eyebrow>{TYPE_LABEL[lesson.type] ?? 'Lesson'}</Eyebrow>
-          <h1 className="mt-2 text-[28px] sm:text-[34px] leading-[1.1] font-light tracking-[-0.025em] text-fg">{lesson.title}</h1>
-        </div>
-        <StatusPill status={current} />
+      <div className="mb-6 mt-2 flex flex-wrap items-end justify-between gap-4">
+        <PageTitle title={lesson.title} />
+        {current !== 'NOT_STARTED' && <StatusPill status={current} />}
       </div>
 
       {ytId && (
@@ -144,29 +141,28 @@ function LessonBody() {
           <LessonPlayer key={id} videoId={ytId} title={lesson.title} credit={lesson.credit} watchedTo={progress?.watchedToSec ?? 0} done={current === 'COMPLETED'}
             nextHref={openQuiz ? `/quizzes/${openQuiz.id}` : nextHref} nextLabel={openQuiz ? 'Go to the questions' : 'Next lesson'} onReport={report} />
           {lesson.completionRule === 'VIDEO_WATCHED_90' && current !== 'COMPLETED' && (
-            <div className="flex items-center gap-3 mt-3"><Progress pct={watchedPct} className="max-w-sm" /><span className="font-mono text-[11px] text-fg-muted">{watchedPct}% watched</span></div>
+            <div className="mt-3 flex items-center gap-4"><Progress pct={watchedPct} className="max-w-sm" /><span className="text-[14px] tabular-nums text-fg-muted">{watchedPct}% watched</span></div>
           )}
         </>
       )}
 
       {preview && (
-        <div className="w-full aspect-[4/3] md:aspect-video bg-surface-3 overflow-hidden border border-line">
+        <div className="aspect-[4/3] w-full overflow-hidden rounded-3xl bg-surface-3 md:aspect-video">
           <iframe src={preview} className="w-full h-full" allow="autoplay" referrerPolicy="no-referrer" title={lesson.title} />
         </div>
       )}
       {preview && (
         <p className="text-xs text-fg-muted mt-2">
           Can’t see it? You may need to be signed in to the company Google account.{' '}
-          {lesson.url && <a className="text-brand-600 underline" href={lesson.url} target="_blank" rel="noopener noreferrer">Open in Google Drive</a>}
+          {lesson.url && <a className="font-medium text-brand-600 underline underline-offset-2" href={lesson.url} target="_blank" rel="noopener noreferrer">Open in Google Drive</a>}
         </p>
       )}
 
       {['EXTERNAL_LINK', 'FILE', 'UDEMY'].includes(lesson.type) && lesson.url && (
-        <div className="relative overflow-hidden border border-line bg-surface p-6 sm:p-8 flex flex-wrap items-center gap-5">
-          <div aria-hidden className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 45% 120% at 100% 100%, color-mix(in oklab, var(--color-brand-500) 18%, transparent), transparent 70%)' }} />
+        <div className={`${card} flex flex-wrap items-center gap-5 p-6 sm:p-8`}>
           <div className="relative flex-1 min-w-[220px]">
-            <p className="text-[18px] font-light text-fg">{lesson.type === 'UDEMY' ? 'This lesson is on Udemy' : 'This lesson opens in a new tab'}</p>
-            <p className="font-mono text-[12px] text-fg-muted mt-1 break-all">{new URL(lesson.url).hostname}</p>
+            <p className="text-[19px] font-semibold tracking-[-0.012em] text-fg">{lesson.type === 'UDEMY' ? 'This lesson is on Udemy' : 'This lesson opens in a new tab'}</p>
+            <p className="mt-1 break-all text-[14px] text-fg-muted">{new URL(lesson.url).hostname}</p>
             {lesson.type === 'UDEMY' && <p className="text-xs text-fg-muted mt-2">Use your own Udemy account. When you finish, upload the certificate below.</p>}
           </div>
           <a href={lesson.url} target="_blank" rel="noopener noreferrer" onClick={openExternal} className={`${btnPrimary} relative`}>
@@ -176,9 +172,9 @@ function LessonBody() {
       )}
 
       {lesson.content && (
-        <Panel className="mt-4" title={lesson.type === 'ASSIGNMENT'
-          ? `Instructions${lesson.maxScore ? ` · scored out of ${lesson.maxScore}${lesson.passScore != null ? `, pass mark ${lesson.passScore}` : ''}` : ''}`
-          : 'Reading'} bodyClassName="p-6 sm:p-8">
+        <Panel className={ytId || preview ? 'mt-8' : ''} title={lesson.type === 'ASSIGNMENT'
+          ? `What to do${lesson.maxScore ? `, scored out of ${lesson.maxScore}${lesson.passScore != null ? `, pass mark ${lesson.passScore}` : ''}` : ''}`
+          : undefined} bodyClassName="p-6 sm:p-10">
           <Reading text={String(lesson.content)} />
         </Panel>
       )}
@@ -186,11 +182,11 @@ function LessonBody() {
       {lesson.type === 'ASSIGNMENT' && lesson.url && (
         <p className="text-sm mt-3">
           Reference material:{' '}
-          <a className="text-brand-600 underline break-all" href={lesson.url} target="_blank" rel="noopener noreferrer">{lesson.url}</a>
+          <a className="font-medium text-brand-600 underline underline-offset-2 break-all" href={lesson.url} target="_blank" rel="noopener noreferrer">{lesson.url}</a>
         </p>
       )}
 
-      <p className="text-[13px] text-fg-muted mt-4 flex items-start gap-2"><span className="w-1.5 h-1.5 bg-brand-500 mt-[7px] shrink-0" aria-hidden />{RULE_HINT[lesson.completionRule]}</p>
+      {current !== 'COMPLETED' && <p className="mt-5 text-[14px] text-fg-muted">{RULE_HINT[lesson.completionRule]}</p>}
 
       {lesson.type === 'ASSIGNMENT' && (
         <AssignmentForm lessonId={id} status={current} lesson={lesson} submissions={q.data.submissions ?? []}
@@ -201,17 +197,16 @@ function LessonBody() {
         <ProofForm lessonId={id} status={current} progress={progress} onDone={apply} />
       )}
 
-      <div className="flex flex-wrap items-center gap-3 mt-6 pt-5 border-t border-line">
+      <div className="mt-8 flex flex-wrap items-center gap-3">
         {['ACKNOWLEDGED', 'OPENED'].includes(lesson.completionRule) && current !== 'COMPLETED' && (
           <button className={btnPrimary} disabled={ack.isPending} onClick={() => ack.mutate()}>
             {ack.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} Mark as done
           </button>
         )}
-        {current === 'COMPLETED' && <span className="text-sm text-green-700 font-medium flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> Completed</span>}
-        <div className="flex-1" />
+                <div className="flex-1" />
         {openQuiz
           ? <Link href={`/quizzes/${openQuiz.id}`} className={btnPrimary}>Go to the questions <ArrowRight className="w-4 h-4" /></Link>
-          : nextHref && <Link href={nextHref} className={btnPrimary}>Next <ArrowRight className="w-4 h-4" /></Link>}
+          : nextHref && <Link href={nextHref} className={btnPrimary}>Next lesson <ArrowRight className="w-4 h-4" /></Link>}
       </div>
     </>
   );
@@ -255,9 +250,9 @@ function ProofForm({ lessonId, status, progress, onDone }: { lessonId: string; s
 }
 
 const SUB_LABEL: Record<string, { text: string; cls: string }> = {
-  SUBMITTED: { text: 'Waiting for review', cls: 'bg-amber-50 text-amber-700 ring-amber-600/20' },
-  PASSED: { text: 'Passed', cls: 'bg-green-50 text-green-700 ring-green-600/20' },
-  NEEDS_REVISION: { text: 'Needs changes', cls: 'bg-red-50 text-red-700 ring-red-600/20' },
+  SUBMITTED: { text: 'Waiting for review', cls: 'bg-amber-50 text-amber-700' },
+  PASSED: { text: 'Passed', cls: 'bg-green-50 text-green-700' },
+  NEEDS_REVISION: { text: 'Needs changes', cls: 'bg-red-50 text-red-700' },
 };
 
 function AssignmentForm({ lessonId, status, lesson, submissions, onDone }: {
@@ -322,22 +317,22 @@ function AssignmentForm({ lessonId, status, lesson, submissions, onDone }: {
             {submissions.map((s) => (
               <li key={s.id} className="px-5 py-4">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-fg-2">Attempt {String(s.attempt).padStart(2, '0')}</span>
-                  <span className="font-mono text-[11px] text-fg-subtle">sent {fmtDate(s.createdAt)}</span>
-                  <span className={`px-2 h-5 inline-flex items-center rounded-full text-[11px] font-medium ring-1 ring-inset ${SUB_LABEL[s.status]?.cls}`}>{SUB_LABEL[s.status]?.text ?? s.status}</span>
+                  <span className="text-[13px] text-fg-2">Attempt {String(s.attempt).padStart(2, '0')}</span>
+                  <span className="text-[13px] text-fg-subtle">sent {fmtDate(s.createdAt)}</span>
+                  <span className={`inline-flex h-7 items-center rounded-full px-3 text-[13px] font-medium ${SUB_LABEL[s.status]?.cls}`}>{SUB_LABEL[s.status]?.text ?? s.status}</span>
                   {s.score != null && <span className="text-fg-2">Score {s.score}{lesson.maxScore ? `/${lesson.maxScore}` : ''}</span>}
                 </div>
                 {s.text && <p className="text-sm text-fg-2 mt-2 whitespace-pre-line line-clamp-6">{s.text}</p>}
                 <div className="flex flex-wrap gap-3 mt-2 text-sm">
-                  {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-brand-600 underline break-all">{s.url}</a>}
+                  {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-600 underline underline-offset-2 break-all">{s.url}</a>}
                   {s.fileName && (
-                    <button className="inline-flex items-center gap-1 text-brand-600 underline"
+                    <button className="inline-flex items-center gap-1 font-medium text-brand-600 underline underline-offset-2"
                       onClick={() => downloadFile(`/learning/me/submissions/${s.id}/file`, s.fileName).catch((e) => toast.error(errMsg(e)))}>
                       <Download className="w-3.5 h-3.5" /> {s.fileName}
                     </button>
                   )}
                 </div>
-                {s.feedback && <p className="text-sm mt-3 border-l-2 border-brand-500 bg-surface-2 px-3 py-2 text-fg-2"><span className="font-medium">Trainer:</span> {s.feedback}</p>}
+                {s.feedback && <p className="text-sm mt-3 rounded-lg bg-surface-2 px-4 py-3 text-fg-2"><span className="font-medium">Trainer:</span> {s.feedback}</p>}
               </li>
             ))}
           </ul>

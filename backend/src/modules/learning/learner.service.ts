@@ -69,7 +69,7 @@ export class LearnerService {
         course: {
           select: {
             id: true, title: true, description: true, thumbnailUrl: true, category: true,
-            estimatedMinutes: true, status: true, _count: { select: { lessons: true, quizzes: true } },
+            estimatedMinutes: true, status: true, librarySlug: true, _count: { select: { lessons: true, quizzes: true } },
           },
         },
       },
@@ -126,6 +126,7 @@ export class LearnerService {
         title: state.course.title,
         description: state.course.description,
         thumbnailUrl: state.course.thumbnailUrl,
+        librarySlug: state.course.librarySlug,
         category: state.course.category,
         estimatedMinutes: state.course.estimatedMinutes,
         sequential: state.course.sequential,

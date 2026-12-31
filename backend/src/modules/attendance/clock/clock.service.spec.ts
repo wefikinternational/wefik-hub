@@ -30,9 +30,9 @@ function table(rows: any[]) {
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(2000)]);
 const hr = { id: 'u-hr', role: 'HR_MANAGER', employeeId: 'aditi' };
 
-let db: any, svc: ClockService, calls: any[], files: Map<string, Buffer>, notes: any[], failCheckIn: boolean;
+let db: any, svc: ClockService, calls: any[], files: Map<string, Buffer>, notes: any[], failCheckIn: boolean, connected: boolean, failDelete: boolean;
 beforeEach(() => {
-  calls = []; files = new Map(); notes = []; failCheckIn = false;
+  calls = []; files = new Map(); notes = []; failCheckIn = false; connected = true; failDelete = false;
   db = {
     employee: table([
       { id: 'asha', orgId: 'o', userId: 'u-asha', firstName: 'Asha', lastName: 'Roy', status: 'ACTIVE', employmentType: 'INTERN', departmentId: null, reportsToId: 'tara' },
@@ -47,8 +47,9 @@ beforeEach(() => {
     checkOut: async (id: string, _o: string, dto: any) => { calls.push(['out', id, dto]); const r = await db.attendance.findFirst({ where: { employeeId: id, checkOut: null } }); return Object.assign(r, { checkOut: new Date(), pausedAt: null }); },
   };
   const storage: any = {
-    upload: async ({ buffer, folder }: any) => { const key = `${folder}/${files.size}`; files.set(key, buffer); return { key }; },
-    delete: async (k: string) => { files.delete(k); }, getBuffer: async (k: string) => files.get(k),
+    keepsPrivateImages: () => connected,
+    uploadPrivateImage: async (buffer: Buffer, folder: string) => { const key = `${folder}/${files.size}`; files.set(key, buffer); return { key }; },
+    delete: async (k: string) => { if (failDelete) throw new Error('not deleted'); files.delete(k); }, getBuffer: async (k: string) => files.get(k),
   };
   const notify: any = { createNotification: async (n: any) => { notes.push(n); } };
   svc = new ClockService(db, attendance, storage, notify);
@@ -198,13 +199,34 @@ describe('photos', () => {
 });
 
 describe('old photos', () => {
-  it('are deleted after 60 days, newer ones stay', async () => {
+  it('are deleted once three days have passed, newer ones stay', async () => {
     const day = (n: number) => new Date(+todayDate() - n * 86_400_000);
     files.set('old', JPEG); files.set('new', JPEG);
-    await db.attendance.create({ data: { date: day(61), checkInPhoto: 'old', checkIn: day(61), checkOut: day(61) } });
-    await db.attendance.create({ data: { date: day(59), checkInPhoto: 'new', checkIn: day(59), checkOut: day(59) } });
+    await db.attendance.create({ data: { date: day(4), checkInPhoto: 'old', checkIn: day(4), checkOut: day(4) } });
+    await db.attendance.create({ data: { date: day(3), checkInPhoto: 'new', checkIn: day(3), checkOut: day(3) } });
     await svc.housekeeping();
     expect([...files.keys()]).toEqual(['new']);
     expect(db.attendance.rows.map((r: any) => r.checkInPhoto)).toEqual([null, 'new']);
+  });
+  it('a deletion that fails is tried again next time', async () => {
+    const day = new Date(+todayDate() - 9 * 86_400_000);
+    files.set('old', JPEG);
+    await db.attendance.create({ data: { date: day, checkOutPhoto: 'old', checkIn: day, checkOut: day } });
+    failDelete = true;
+    await svc.housekeeping();
+    expect(db.attendance.rows[0].checkOutPhoto).toBe('old');
+    failDelete = false;
+    await svc.housekeeping();
+    expect(db.attendance.rows[0].checkOutPhoto).toBeNull();
+  });
+});
+
+describe('without Cloudinary', () => {
+  it('HR cannot switch photos on, and nobody is locked out by a rule from before', async () => {
+    connected = false;
+    await expect(svc.setRule(hr, 'o', { scope: 'ORG', photoIn: true })).rejects.toThrow('Cloudinary');
+    await rule({ photoIn: true, photoOut: true });
+    await start();
+    expect(calls).toHaveLength(1);
   });
 });

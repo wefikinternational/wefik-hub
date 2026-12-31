@@ -38,7 +38,7 @@ export default function ClockRulesPage() {
 	const qc = useQueryClient();
 	const [edit, setEdit] = useState<Who | null>(null);
 	const [adding, setAdding] = useState(false);
-	const q = useQuery({ queryKey: ['clock-rules'], queryFn: () => api.get('/attendance/clock/rules').then(r => r.data.data as { rows: Row[]; departments: { id: string; name: string }[]; people: any[] }) });
+	const q = useQuery({ queryKey: ['clock-rules'], queryFn: () => api.get('/attendance/clock/rules').then(r => r.data.data as { rows: Row[]; departments: { id: string; name: string }[]; people: any[]; photos: boolean }) });
 	const save = useMutation({
 		mutationFn: (r: Row) => api.put('/attendance/clock/rules', r).then(x => x.data.data),
 		onSuccess: d => { qc.setQueryData(['clock-rules'], d); for (const k of ['clock-board', 'clock-me']) qc.invalidateQueries({ queryKey: [k] }); toast.success('Saved. It counts from the next clock-in'); setEdit(null); },
@@ -65,6 +65,7 @@ export default function ClockRulesPage() {
 			<Topbar title="Clock-in rules" subtitle="Decide what people need before their paid time starts. The most precise rule counts: person first, then department, then kind of staff, then everyone." />
 			<div className="max-w-3xl space-y-8 px-4 pb-8 pt-3 sm:px-6">
 				{!q.data ? <Skeleton className="h-96 rounded-2xl" /> : <>
+					{!q.data.photos && <p className="rounded-2xl bg-amber-50 px-5 py-4 text-[15px] text-amber-800">Photos are not possible yet: Cloudinary is not connected to the server. Everything else works.</p>}
 					<Group title="Everyone"><Item who={{ scope: 'ORG', target: '', name: 'All people at WEFIK' }} strong /></Group>
 					<Group title="Special rules for a person" text="For example a daily code for somebody new." action={<Btn onClick={() => setAdding(true)}><Plus className="h-[18px] w-[18px]" />Add</Btn>}>
 						{q.data.people.length === 0 ? <li className="px-6 py-8 text-center text-[15px] text-fg-muted">Nobody has a rule of their own.</li> : q.data.people.map(p => <Item key={p.id} who={{ scope: 'PERSON', target: p.id, name: `${p.firstName} ${p.lastName ?? ''}`.trim() }} photo={p.profilePhoto} />)}
@@ -73,13 +74,13 @@ export default function ClockRulesPage() {
 					{q.data.departments.length > 0 && <Group title="Departments">{q.data.departments.map(d => <Item key={d.id} who={{ scope: 'DEPARTMENT', target: d.id, name: d.name }} />)}</Group>}
 				</>}
 			</div>
-			{edit && <RuleSheet who={edit} start={rule(edit)} everyone={everyone} busy={save.isPending} onSave={f => save.mutate({ ...f, scope: edit.scope, target: edit.target })} onClose={() => setEdit(null)} />}
+			{edit && <RuleSheet who={edit} start={rule(edit)} everyone={everyone} photos={!!q.data?.photos} busy={save.isPending} onSave={f => save.mutate({ ...f, scope: edit.scope, target: edit.target })} onClose={() => setEdit(null)} />}
 			{adding && <PickPerson not={user?.role === 'ORG_ADMIN' ? undefined : user?.employeeId ?? undefined} onPick={w => { setAdding(false); setEdit(w); }} onClose={() => setAdding(false)} />}
 		</div>
 	);
 }
 
-function RuleSheet({ who, start, everyone, busy, onSave, onClose }: { who: Who; start?: Row; everyone: Rule; busy: boolean; onSave: (f: Fields) => void; onClose: () => void }) {
+function RuleSheet({ who, start, everyone, photos, busy, onSave, onClose }: { who: Who; start?: Row; everyone: Rule; photos: boolean; busy: boolean; onSave: (f: Fields) => void; onClose: () => void }) {
 	const all = who.scope === 'ORG';
 	const [f, setF] = useState<Fields>(() => (all ? { ...everyone } : { ...EMPTY, ...(start && Object.fromEntries(Object.keys(EMPTY).map(k => [k, (start as any)[k] ?? null]))) }));
 	const set = (k: keyof Rule, v: any) => setF(x => ({ ...x, [k]: v }));
@@ -94,7 +95,7 @@ function RuleSheet({ who, start, everyone, busy, onSave, onClose }: { who: Who; 
 						{(Object.keys(START) as (keyof typeof START)[]).map(k => <button key={k} type="button" role="radio" aria-checked={f.permission === k} onClick={() => set('permission', k)} className={pill(f.permission === k)}>{START[k]}</button>)}
 					</div>
 					<p className="mt-2 text-[14px] text-fg-muted">{f.permission === 'CODE' ? 'They ask you, you make a code, and it works once within 15 minutes.' : f.permission === 'APPROVAL' ? 'They tap “Ask to start” and wait for your answer.' : f.permission === 'NONE' ? 'No permission needed.' : 'Follows the wider rule.'}</p></div>
-				{SWITCHES.map(([k, name, text]) => (
+				{SWITCHES.filter(([k]) => photos || !k.startsWith('photo')).map(([k, name, text]) => (
 					<div key={k}>
 						<div className="flex items-center justify-between gap-4"><div><p className="text-[16px] font-medium text-fg">{name}</p><p className="text-[14px] text-fg-muted">{text}</p></div>
 							{all && <button type="button" role="switch" aria-checked={!!f[k]} aria-label={name} onClick={() => set(k, !f[k])} className={cn('relative h-8 w-[52px] shrink-0 rounded-full transition-colors', f[k] ? 'bg-[#5d9110] dark:bg-[#7fb526]' : 'bg-line-strong')}><span className={cn('absolute left-1 top-1 h-6 w-6 rounded-full bg-white transition-transform', f[k] && 'translate-x-5')} /></button>}</div>

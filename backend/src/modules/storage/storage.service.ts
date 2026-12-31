@@ -11,14 +11,20 @@ export interface StoredFile {
 
 /** Keys of images stored on Cloudinary start with this prefix. */
 const CLD_PREFIX = 'cloudinary:';
+/** The same for pictures only our API may show (clock-in photos). */
+const CLD_PRIVATE = 'cloudinary-private:';
 /** Raster images only: SVG can carry scripts, so it never goes to the public CDN. */
 const CLD_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+/** The signature Cloudinary wants in the address of a private picture. */
+export const signedPath = (file: string, secret: string) => `s--${crypto.createHash('sha1').update(file + secret).digest('base64url').slice(0, 8)}--`;
 
 /**
  * File storage.
  *  - STORAGE_DRIVER=local      files on disk (dev; Render's disk is wiped on every deploy)
  *  - STORAGE_DRIVER=s3|minio   any S3-compatible store, incl. Supabase Storage (private bucket)
  *  - CLOUDINARY_URL set        uploads flagged `publicImage` (profile photos) go to Cloudinary;
+ *                              clock-in photos go there as private pictures and nowhere else;
  *                              everything else still uses STORAGE_DRIVER.
  */
 @Injectable()
@@ -63,10 +69,19 @@ export class StorageService {
     throw new Error(`Unknown storage driver: ${this.driver}`);
   }
 
+  /** Is there a place for private pictures? They are never kept on our own storage. */
+  keepsPrivateImages(): boolean { return !!this.cld; }
+
+  /** A picture that only our API can show: its address works only with a signature made here. */
+  async uploadPrivateImage(buffer: Buffer, folder: string, mimeType: string): Promise<StoredFile> {
+    if (!this.cld) throw new Error('Cloudinary is not connected');
+    return this.uploadCloudinary(buffer, `${folder}/${crypto.randomBytes(12).toString('hex')}`, mimeType, true);
+  }
+
   /** Get a readable stream or buffer for download */
   async getBuffer(key: string): Promise<Buffer> {
-    if (key.startsWith(CLD_PREFIX)) {
-      const res = await fetch(this.publicUrl(key)!);
+    if (key.startsWith(CLD_PREFIX) || key.startsWith(CLD_PRIVATE)) {
+      const res = await fetch(key.startsWith(CLD_PRIVATE) ? this.privateUrl(key) : this.publicUrl(key)!);
       if (!res.ok) throw new Error(`Cloudinary fetch failed: ${res.status}`);
       return Buffer.from(await res.arrayBuffer());
     }
@@ -80,6 +95,7 @@ export class StorageService {
 
   /** Delete a file */
   async delete(key: string): Promise<void> {
+    if (key.startsWith(CLD_PRIVATE)) return this.deletePrivateImage(key);
     if (key.startsWith(CLD_PREFIX)) {
       await this.deleteCloudinary(key);
       return;
@@ -99,6 +115,12 @@ export class StorageService {
     if (!cloud) return null;
     const publicId = key.slice(CLD_PREFIX.length);
     return `https://res.cloudinary.com/${cloud}/image/upload/${publicId.split('/').map(encodeURIComponent).join('/')}`;
+  }
+
+  private privateUrl(key: string): string {
+    if (!this.cld) throw new Error('Cloudinary is not connected');
+    const file = key.slice(CLD_PRIVATE.length);
+    return `https://res.cloudinary.com/${this.cld.cloud}/image/authenticated/${signedPath(file, this.cld.secret)}/v1/${file}`;
   }
 
   getDriver(): string { return this.driver; }
@@ -176,20 +198,32 @@ export class StorageService {
     return crypto.createHash('sha1').update(toSign + this.cld!.secret).digest('hex');
   }
 
-  private async uploadCloudinary(buffer: Buffer, publicId: string, mimeType: string): Promise<StoredFile> {
-    const params = { public_id: publicId, timestamp: String(Math.floor(Date.now() / 1000)) };
+  private async uploadCloudinary(buffer: Buffer, publicId: string, mimeType: string, isPrivate = false): Promise<StoredFile> {
+    const params: Record<string, string> = { public_id: publicId, timestamp: String(Math.floor(Date.now() / 1000)), ...(isPrivate ? { type: 'authenticated' } : {}) };
     const form = new FormData();
     form.append('file', new Blob([new Uint8Array(buffer)], { type: mimeType }));
-    form.append('public_id', params.public_id);
-    form.append('timestamp', params.timestamp);
+    for (const [k, v] of Object.entries(params)) form.append(k, v);
     form.append('api_key', this.cld!.key);
     form.append('signature', this.sign(params));
-    const res = await fetch(`https://api.cloudinary.com/v1_1/${this.cld!.cloud}/image/upload`, { method: 'POST', body: form });
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${this.cld!.cloud}/image/upload`, { method: 'POST', body: form, signal: AbortSignal.timeout(20_000) });
     const body: any = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(`Cloudinary upload failed: ${body?.error?.message ?? res.status}`);
-    const key = `${CLD_PREFIX}${body.public_id}.${body.format}`;
+    const key = `${isPrivate ? CLD_PRIVATE : CLD_PREFIX}${body.public_id}.${body.format}`;
     this.logger.log(`Uploaded to cloudinary: ${body.public_id}`);
-    return { key, driver: 'cloudinary', url: body.secure_url };
+    return { key, driver: 'cloudinary', url: isPrivate ? undefined : body.secure_url };
+  }
+
+  /** Unlike the public ones, a private picture that could not be deleted must be reported, so that it is tried again. */
+  private async deletePrivateImage(key: string): Promise<void> {
+    if (!this.cld) throw new Error('Picture not deleted: Cloudinary is not connected');
+    const params = { invalidate: 'true', public_id: key.slice(CLD_PRIVATE.length).replace(/\.[a-z0-9]+$/i, ''), timestamp: String(Math.floor(Date.now() / 1000)), type: 'authenticated' };
+    const form = new FormData();
+    for (const [k, v] of Object.entries(params)) form.append(k, v);
+    form.append('api_key', this.cld.key);
+    form.append('signature', this.sign(params));
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${this.cld.cloud}/image/destroy`, { method: 'POST', body: form, signal: AbortSignal.timeout(20_000) });
+    const body: any = await res.json().catch(() => ({}));
+    if (!res.ok || !['ok', 'not found'].includes(body?.result)) throw new Error(`Picture not deleted: ${body?.error?.message ?? body?.result ?? res.status}`);
   }
 
   private async deleteCloudinary(key: string): Promise<void> {

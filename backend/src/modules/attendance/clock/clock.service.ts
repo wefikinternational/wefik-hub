@@ -7,7 +7,8 @@ import { breakSeconds, dayStatus, workedMinutes, workedSeconds } from '../attend
 import { CODE_MINUTES, CODE_TRIES, codeHash, makeCode, permitCheck } from './clock-permit';
 import { ClockRuleFields, resolveClockRule } from './clock-rules';
 
-export const PHOTO_DAYS = 60;
+/** Photos stay for the day itself and three more days. */
+export const PHOTO_DAYS = 3;
 const HR_ROLES = ['ORG_ADMIN', 'HR_MANAGER', 'SUPER_ADMIN'];
 export const isHr = (user: any) => HR_ROLES.includes(String(user?.role));
 const PERSON = { id: true, userId: true, firstName: true, lastName: true, status: true, employmentType: true, departmentId: true, reportsToId: true } as const;
@@ -203,7 +204,7 @@ export class ClockService {
     ]);
     const ids = rows.filter((r) => r.scope === 'PERSON').map((r) => r.target);
     const people = ids.length ? await this.prisma.employee.findMany({ where: { orgId, id: { in: ids } }, select: { id: true, firstName: true, lastName: true, profilePhoto: true } }) : [];
-    return { rows, departments, people };
+    return { rows, departments, people, photos: this.storage.keepsPrivateImages() };
   }
 
   async setRule(user: any, orgId: string, dto: { scope: string; target?: string } & Partial<Record<keyof ClockRuleFields, any>>) {
@@ -214,6 +215,7 @@ export class ClockService {
       if (user.employeeId === target && user.role !== 'ORG_ADMIN') throw new ForbiddenException('You cannot set the rules for yourself');
     }
     if (dto.scope === 'DEPARTMENT' && !(await this.prisma.department.findFirst({ where: { id: target, orgId }, select: { id: true } }))) throw new NotFoundException('Department not found');
+    if ((dto.photoIn || dto.photoOut) && !this.storage.keepsPrivateImages()) throw new BadRequestException('Connect Cloudinary first. Photos are kept there and nowhere else');
     const data = { permission: dto.permission ?? null, photoIn: dto.photoIn ?? null, photoOut: dto.photoOut ?? null, pause: dto.pause ?? null, dayNote: dto.dayNote ?? null, updatedBy: user.id };
     const where = { orgId_scope_target: { orgId, scope: dto.scope, target } };
     const { updatedBy: _by, ...fields } = data;
@@ -310,8 +312,14 @@ export class ClockService {
       select: { id: true, checkInPhoto: true, checkOutPhoto: true }, take: 100,
     });
     for (const r of old) {
-      for (const key of [r.checkInPhoto, r.checkOutPhoto]) if (key) await this.storage.delete(key);
-      await this.prisma.attendance.update({ where: { id: r.id }, data: { checkInPhoto: null, checkOutPhoto: null } });
+      for (const field of ['checkInPhoto', 'checkOutPhoto'] as const) {
+        if (!r[field]) continue;
+        // Forgotten only when it is really gone; otherwise the next round tries again.
+        await this.storage.delete(r[field]!).then(
+          () => this.prisma.attendance.update({ where: { id: r.id }, data: { [field]: null } }),
+          (e: any) => this.logger.warn(`Old photo: ${e?.message}`),
+        );
+      }
     }
   }
 
@@ -342,7 +350,9 @@ export class ClockService {
   }
 
   private async ruleOf(orgId: string, person: any) {
-    return resolveClockRule((await this.prisma.clockRule.findMany({ where: { orgId } })) as any, person);
+    const rule = resolveClockRule((await this.prisma.clockRule.findMany({ where: { orgId } })) as any, person);
+    // Without a place for photos nobody is asked for one: a missing setting must not keep people from working.
+    return this.storage.keepsPrivateImages() ? rule : { ...rule, photoIn: false, photoOut: false };
   }
 
   private async running(employeeId: string) {
@@ -374,8 +384,7 @@ export class ClockService {
   private async keepPhoto(orgId: string, buffer: Buffer) {
     const type = pictureType(buffer);
     if (!type) throw new BadRequestException('The photo did not arrive. Take it again');
-    const d = new Date();
-    const { key } = await this.storage.upload({ buffer, originalName: `photo${type.ext}`, mimeType: type.mime, folder: `orgs/${orgId}/attendance/${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` });
+    const { key } = await this.storage.uploadPrivateImage(buffer, `orgs/${orgId}/attendance`, type.mime);
     return key;
   }
   private dropPhoto(key: string) {

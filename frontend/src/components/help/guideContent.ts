@@ -373,7 +373,7 @@ const HR: RoleGuide = {
           "A live **photo** when clocking in or out, a short **note** at the end of the day, and whether there is a **Pause** button.",
           "Requests show up on **Home** and under **Attendance → Today**, where you also see who is working or on a break right now.",
           "Somebody who forgot to clock out appears on Home as **Check hours**: enter when they really stopped.",
-          "Photos are seen by HR, admins, the person's manager and the person, and are deleted after 60 days. Tell your staff before you switch photos on.",
+          "Photos are seen by HR, admins, the person's manager and the person, and are deleted after three days. They are kept in WEFIK's Cloudinary account, not on the server. Tell your staff before you switch photos on.",
         ),
         steps(
           "**Time → Shifts**: create shifts with start/end time, grace minutes, break and minimum hours. A shift that ends earlier than it starts is a night shift.",

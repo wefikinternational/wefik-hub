@@ -93,11 +93,11 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-surface-2">
+    <div className="flex flex-col min-h-screen">
       <Topbar title="Notifications" />
 
       <main className="flex-1 p-0 sm:p-6 md:p-8 w-full">
-        <div className="bg-surface rounded-md overflow-hidden border border-line shadow-xs">
+        <div className="bg-surface rounded-2xl overflow-hidden border border-line">
           {notifications.length > 0 && (
             <div className="border-b border-line flex justify-between items-center px-4 sm:px-6 lg:px-8 py-3 bg-surface-2/50">
               <span className="text-sm font-medium text-fg-2">Recent Notifications</span>
@@ -170,19 +170,19 @@ export default function NotificationsPage() {
                       </div>
                     </div>
                     <div className="mt-1">
-                      <p className={`text-[11px] ${notif.isRead ? 'text-fg-muted' : 'text-fg-2'} ${!expandedNotifs.has(notif.id) && notif.message.length > 150 ? 'line-clamp-2' : ''}`}>
+                      <p className={`text-2xs ${notif.isRead ? 'text-fg-muted' : 'text-fg-2'} ${!expandedNotifs.has(notif.id) && notif.message.length > 150 ? 'line-clamp-2' : ''}`}>
                         {notif.message}
                       </p>
                       {notif.message.length > 150 && (
                         <button
                           onClick={(e) => toggleExpand(notif.id, e)}
-                          className="text-[10px] text-blue-600 hover:text-blue-800 font-medium mt-0.5"
+                          className="text-2xs text-blue-600 hover:text-blue-800 font-medium mt-0.5"
                         >
                           {expandedNotifs.has(notif.id) ? 'View less' : 'View all'}
                         </button>
                       )}
                     </div>
-                    <p className="text-[10px] text-fg-subtle mt-1">
+                    <p className="text-2xs text-fg-subtle mt-1">
                       {format(new Date(notif.createdAt), 'MMM d, yyyy h:mm a')}
                     </p>
                   </div>

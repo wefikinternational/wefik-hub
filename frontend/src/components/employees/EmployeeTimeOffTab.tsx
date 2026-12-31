@@ -11,14 +11,14 @@ import { useAuth } from '@/lib/auth';
 
 function StatCard({ label, value, sub, icon: Icon, color }: any) {
   return (
-    <div className="bg-surface rounded-xl border border-line px-5 py-4 flex items-center gap-4 hover:shadow-md hover:border-line-strong transition-all duration-300 group">
+    <div className="bg-surface rounded-2xl border border-line px-5 py-4 flex items-center gap-4 hover:shadow-md hover:border-line-strong transition-all duration-300 group">
       <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${color} shadow-md`}>
         <Icon className="w-5 h-5 text-white" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-xs text-fg-muted font-semibold uppercase tracking-wide leading-none">{label}</p>
+        <p className="text-xs text-fg-muted font-semibold tracking-wide leading-none">{label}</p>
         <p className="text-xl font-semibold text-fg mt-1.5 leading-none">{value}</p>
-        {sub && <p className="text-[11px] text-fg-subtle mt-1.5">{sub}</p>}
+        {sub && <p className="text-2xs text-fg-subtle mt-1.5">{sub}</p>}
       </div>
     </div>
   );
@@ -63,7 +63,7 @@ export default function EmployeeTimeOffTab({ employeeId }: { employeeId: string 
   });
 
   if (leavesLoading || balancesLoading) {
-    return <div className="p-6 animate-pulse bg-surface rounded-xl h-64 border border-line shadow-xs" />;
+    return <div className="p-6 animate-pulse bg-surface rounded-2xl h-64 border border-line" />;
   }
   // Calculate summaries
   const allocated = balances?.reduce((acc: number, b: any) => acc + (b.entitled || 0), 0) || 0;
@@ -84,7 +84,7 @@ export default function EmployeeTimeOffTab({ employeeId }: { employeeId: string 
   };
 
   const TableHeader = () => (
-    <thead className="bg-surface-2 border-b border-line text-xs font-semibold text-fg-muted uppercase tracking-wider">
+    <thead className="bg-surface-2 border-b border-line text-xs font-semibold text-fg-muted tracking-wider">
       <tr>
         <th className="px-4 py-3 text-left whitespace-nowrap">Leave Type</th>
         <th className="px-4 py-3 text-left whitespace-nowrap">Duration</th>
@@ -139,7 +139,7 @@ export default function EmployeeTimeOffTab({ employeeId }: { employeeId: string 
       {/* Leave Balances by Type */}
       {Array.isArray(balances) && balances.length > 0 && (
         <div>
-          <h2 className="text-[15px]  font-medium text-fg mb-3">Leave Balances by Type</h2>
+          <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg mb-3">Leave Balances by Type</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {balances.map((b: any) => {
               const entitled = b.entitled || 0;
@@ -149,10 +149,10 @@ export default function EmployeeTimeOffTab({ employeeId }: { employeeId: string 
               const leaveTypeName = b.leaveType || b.policy?.leaveType || 'Leave';
 
               return (
-                <div key={b.id || leaveTypeName} className="bg-surface rounded-xl border border-line p-4">
+                <div key={b.id || leaveTypeName} className="bg-surface rounded-2xl border border-line p-4">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <span className="font-semibold text-fg text-sm truncate">{leaveTypeName}</span>
-                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${balanceDays > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-surface-3 text-fg-muted'}`}>
+                    <span className={`text-2xs font-semibold px-2 py-0.5 rounded-full ${balanceDays > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-surface-3 text-fg-muted'}`}>
                       {balanceDays} left
                     </span>
                   </div>
@@ -170,7 +170,7 @@ export default function EmployeeTimeOffTab({ employeeId }: { employeeId: string 
                     />
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-fg-subtle font-medium">
+                  <div className="flex items-center justify-between text-2xs text-fg-subtle font-medium">
                     <span>Used: {usedDays} d</span>
                     <span>Entitled: {entitled} d</span>
                   </div>
@@ -184,7 +184,7 @@ export default function EmployeeTimeOffTab({ employeeId }: { employeeId: string 
       {/* Requested time off */}
       <div>
         <h2 className="text-lg font-semibold text-fg mb-4">Requested time off</h2>
-        <div className="bg-surface border border-line rounded-xl overflow-hidden">
+        <div className="bg-surface border border-line rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <TableHeader />
@@ -210,7 +210,7 @@ export default function EmployeeTimeOffTab({ employeeId }: { employeeId: string 
                         {openMenuId === r.id && (
                           <>
                             <div className="fixed inset-0 z-10" onClick={() => setOpenMenuId(null)} />
-                            <div className="absolute right-8 top-10 mt-1 w-32 bg-surface rounded-lg shadow-lg border border-line py-1 z-20">
+                            <div className="absolute right-8 top-10 mt-1 w-32 bg-surface rounded-2xl shadow-lg border border-line py-1 z-20">
                               <button
                                 onClick={() => {
                                   setOpenMenuId(null);
@@ -245,10 +245,10 @@ export default function EmployeeTimeOffTab({ employeeId }: { employeeId: string 
             Filter
           </button>
         </div>
-        <div className="bg-surface border border-line rounded-xl overflow-hidden">
+        <div className="bg-surface border border-line rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-surface-2 border-b border-line text-xs font-semibold text-fg-muted uppercase tracking-wider">
+              <thead className="bg-surface-2 border-b border-line text-xs font-semibold text-fg-muted tracking-wider">
                 <tr>
                   <th className="px-4 py-3 text-left whitespace-nowrap">Status</th>
                   <th className="px-4 py-3 text-left whitespace-nowrap">Leave Type</th>
@@ -283,7 +283,7 @@ export default function EmployeeTimeOffTab({ employeeId }: { employeeId: string 
                         {openMenuId === r.id && (
                           <>
                             <div className="fixed inset-0 z-10" onClick={() => setOpenMenuId(null)} />
-                            <div className="absolute right-8 top-10 mt-1 w-32 bg-surface rounded-lg shadow-lg border border-line py-1 z-20">
+                            <div className="absolute right-8 top-10 mt-1 w-32 bg-surface rounded-2xl shadow-lg border border-line py-1 z-20">
                               <button
                                 onClick={() => {
                                   setOpenMenuId(null);

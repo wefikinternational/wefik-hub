@@ -89,7 +89,7 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
       <div className="p-5 border-b border-line space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-[15px]  font-medium text-fg">{isHR ? 'Daily Attendance Log' : 'My Attendance Log'}</h2>
+            <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">{isHR ? 'Daily Attendance Log' : 'My Attendance Log'}</h2>
             <p className="text-xs text-fg-subtle mt-0.5">
               {isHR ? 'Manage and monitor daily attendance logs across the organization.' : 'View your detailed attendance history.'}
             </p>
@@ -155,7 +155,7 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-surface-2/70 border-b border-line text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">
+            <tr className="bg-surface-2/70 border-b border-line text-2xs font-semibold text-fg-subtle tracking-wider">
               {isHR && <th className="px-6 py-4">Employee</th>}
               {!isHR && <th className="px-6 py-4">Date</th>}
               <th className="px-6 py-4 hidden md:table-cell">Check In</th>
@@ -190,10 +190,10 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
                           <p className="font-semibold text-fg text-xs flex items-center gap-2">
                             {r.employee?.firstName} {r.employee?.lastName}
                             {r.employee?.id === user?.employeeId && (
-                                <span className="bg-gray-600 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded shrink-0">You</span>
+                                <span className="bg-gray-600 text-white text-2xs font-semibold px-1.5 py-0.5 rounded shrink-0">You</span>
                             )}
                           </p>
-                          <p className="text-[9px] text-fg-subtle font-semibold uppercase tracking-wider mt-0.5">
+                          <p className="text-2xs text-fg-subtle font-semibold tracking-wider mt-0.5">
                             {r.employee?.employeeCode} · {r.employee?.department?.name || 'No Dept'}
                           </p>
                         </div>
@@ -210,7 +210,7 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
                       <div className="flex items-center gap-1.5">
                         <span>{format(new Date(r.checkIn), 'hh:mm a')}</span>
                         {r.lateMark && (
-                          <span className="text-[9px] bg-amber-50 border border-amber-100 text-amber-700 font-semibold px-1.5 py-0.5 rounded">
+                          <span className="text-2xs bg-amber-50 border border-amber-100 text-amber-700 font-semibold px-1.5 py-0.5 rounded">
                             Late
                           </span>
                         )}
@@ -232,7 +232,7 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
                     )}
                   </td>
                   <td className="px-6 py-4">
-                    <span className={`text-[10px] font-semibold px-2.5 py-1 rounded-full border ${config?.bg || 'bg-surface-2 text-fg-muted border-line'
+                    <span className={`text-2xs font-semibold px-2.5 py-1 rounded-full border ${config?.bg || 'bg-surface-2 text-fg-muted border-line'
                       } ${config?.text || ''}`}>
                       {config?.label || r.status?.replace('_', ' ')}
                     </span>
@@ -268,7 +268,7 @@ export default function DailyAttendanceLog({ isHR, user, myEmployeeData }: any) 
       </div>
 
       {isHR && hrMeta?.totalPages > 1 && (
-        <div className="flex items-center justify-center px-5 py-4 bg-surface border-t border-line rounded-b-lg">
+        <div className="flex items-center justify-center px-5 py-4 bg-surface border-t border-line rounded-b-3xl">
           <div className="flex items-center gap-1.5">
             <button
               disabled={page <= 1}

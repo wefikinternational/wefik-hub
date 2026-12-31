@@ -120,7 +120,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 
 	if (isError) {
 		return (
-			<div className="p-12 text-center flex flex-col items-center justify-center bg-surface rounded-xl shadow-sm border border-line min-h-[400px]">
+			<div className="p-12 text-center flex flex-col items-center justify-center bg-surface rounded-2xl shadow-sm border border-line min-h-[400px]">
 				<div className="w-16 h-16 bg-surface-2 rounded-full flex items-center justify-center mb-4">
 					<User className="w-8 h-8 text-fg-subtle" />
 				</div>
@@ -133,7 +133,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 	const emp = data;
 
 	if (!emp) return (
-		<div className="p-12 text-center flex flex-col items-center justify-center bg-surface rounded-xl shadow-sm border border-line min-h-[400px]">
+		<div className="p-12 text-center flex flex-col items-center justify-center bg-surface rounded-2xl shadow-sm border border-line min-h-[400px]">
 			<div className="w-16 h-16 bg-surface-2 rounded-full flex items-center justify-center mb-4">
 				<User className="w-8 h-8 text-fg-subtle" />
 			</div>
@@ -157,17 +157,10 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 	];
 
 	return (
-		<div className="bg-surface-2 min-h-screen pb-10">
-			<Topbar title="Employee Details" />
+		<div className="min-h-screen pb-10">
+			<Topbar title={isProfileMode ? 'My profile' : 'Employee'} />
 			{/* Top Header Section */}
-			<div className="bg-surface border-b border-line">
-				<div className='px-4 pt-4'>
-					{!isProfileMode && (
-						<Link href="/employees" className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-2 hover:text-fg px-4 py-2">
-							<ArrowLeft className="w-4 h-4" /> Back to List
-						</Link>
-					)}
-				</div>
+			<div className="mx-4 mt-3 overflow-hidden rounded-3xl bg-surface sm:mx-6">
 				<div className="px-4 sm:px-8 pt-4 pb-4">
 					<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0 mb-6">
 						<div className="flex items-center gap-4">
@@ -184,15 +177,15 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 										/>
 									</div>
 								</div>
-								<span className="text-[10px] font-semibold text-fg-muted uppercase tracking-wide">{calculateProfileCompletion(emp)}%</span>
+								<span className="text-2xs font-semibold text-fg-muted tracking-wide">{calculateProfileCompletion(emp)}%</span>
 							</div>
 							<div>
-								<h1 className="text-xl font-semibold text-fg leading-tight">
+								<h2 className="text-[24px] font-semibold leading-tight tracking-[-0.018em] text-fg">
 									{emp.firstName} {emp.lastName}
 									{emp.employeeCode && (
 										<span className="text-fg-muted font-normal ml-2 text-lg">({emp.employeeCode})</span>
 									)}
-								</h1>
+								</h2>
 								<p className="text-sm text-fg-muted mt-0.5">
 									{emp.designation?.name || 'Employee'}
 								</p>
@@ -204,7 +197,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 								<Button
 									onClick={() => router.push(isProfileMode ? `/profile/edit` : `/employees/${employeeId}/edit`)}
 									label='Edit Profile'
-									icon={<Pencil className="w-3.5 h-3.5" />}
+									icon={<Pencil className="w-3.5" />}
 									className='text-white sm:w-auto w-full'
 								/>
 							)}
@@ -241,7 +234,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 			<div className="p-4 sm:p-8">
 				{activeTab === 'personal' && (
 					<>
-						<div className="bg-surface rounded-2xl p-4 sm:p-6 animate-fade-in border border-line shadow-xs">
+						<div className="bg-surface rounded-2xl p-4 sm:p-6 animate-fade-in border border-line">
 							<h3 className="text-lg font-semibold text-fg mb-4 sm:mb-6">Personal Details</h3>
 							<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-y-4 sm:gap-y-6 gap-x-6 sm:gap-x-10">
 								<InfoRow icon={Mail} label="Work Email" value={emp.email} />
@@ -266,7 +259,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 				{activeTab === 'skills' && (
 					<div className="animate-fade-in">
 						{/* Skill & Qualification */}
-						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line">
 							<h3 className="text-lg font-semibold text-fg mb-4 sm:mb-6">Skill & Qualification</h3>
 							<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-y-4 sm:gap-y-6 gap-x-6 sm:gap-x-10">
 								<InfoRow icon={Briefcase} label="Highest Education" value={emp.highestEducation || "-"} />
@@ -281,7 +274,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 
 				{activeTab === 'job' && (
 					<div className="space-y-4 sm:space-y-6 animate-fade-in">
-						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line">
 							<h3 className="text-lg font-semibold text-fg mb-4 sm:mb-6">Job Information</h3>
 							<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-y-4 sm:gap-y-6 gap-x-6 sm:gap-x-10">
 								<InfoRow icon={Briefcase} label="Employment Type" value={{ 'FULL_TIME': 'Full Time', 'PART_TIME': 'Part Time', 'CONTRACT': 'Contract', 'INTERN': 'Intern' }[emp.employmentType as string] ?? emp.employmentType} />
@@ -299,8 +292,8 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 
 						{/* Direct reports */}
 						{emp.reports?.length > 0 && (
-							<div className="bg-surface rounded-2xl p-4 sm:p-6 mt-6 border border-line shadow-xs">
-								<h3 className="text-[15px]  font-medium text-fg mb-3">Direct Reports ({emp.reports.length})</h3>
+							<div className="bg-surface rounded-2xl p-4 sm:p-6 mt-6 border border-line">
+								<h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg mb-3">Direct Reports ({emp.reports.length})</h3>
 								<div className="flex flex-wrap gap-2">
 									{emp.reports.map((r: any) => (
 										<Link key={r.id} href={`/employees/${r.id}`}
@@ -314,7 +307,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 						)}
 
 						{/* Job History */}
-						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line">
 							<div className="flex items-center justify-between mb-6">
 								<h3 className="text-lg font-semibold text-fg">Job History</h3>
 							</div>
@@ -326,7 +319,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 
 										<div className="flex flex-col md:flex-row md:items-start justify-between gap-2 mb-2">
 											<div>
-												<span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-surface-3 text-fg-2 mr-2 uppercase tracking-wide">
+												<span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-surface-3 text-fg-2 mr-2 tracking-wide">
 													{assignment.reason?.replace(/_/g, ' ')}
 												</span>
 												<h4 className="text-sm md:text-base font-semibold text-fg inline-block">
@@ -361,7 +354,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 
 				{activeTab === 'finance' && (
 					<div className="animate-fade-in">
-						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line">
 							<h3 className="text-lg font-semibold text-fg mb-4 sm:mb-6">Finance</h3>
 							<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-y-4 sm:gap-y-6 gap-x-6 sm:gap-x-10">
 								<InfoRow icon={Briefcase} label="PAN No" value={emp.panNo || "-"} />
@@ -380,7 +373,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 
 				{activeTab === 'emergency' && (
 					<div className="animate-fade-in">
-						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+						<div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line">
 							<h3 className="text-lg font-semibold text-fg mb-4 sm:mb-6">Emergency Contact</h3>
 							{emp.emergencyContacts && emp.emergencyContacts.length > 0 ? (
 								<div className="space-y-4">
@@ -408,13 +401,13 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 				)}
 
 				{activeTab === 'custom_fields' && (
-					<div className="bg-surface rounded-2xl p-4 sm:p-6 animate-fade-in border border-line shadow-xs">
+					<div className="bg-surface rounded-2xl p-4 sm:p-6 animate-fade-in border border-line">
 						<CustomFieldsForm resource="Employee" entityId={employeeId} readOnly={true} />
 					</div>
 				)}
 
 				{activeTab === 'security' && (canManageEmployees || canEditEmployees) && (
-					<div className="bg-surface rounded-2xl p-4 sm:p-6 animate-fade-in space-y-6 border border-line shadow-xs">
+					<div className="bg-surface rounded-2xl p-4 sm:p-6 animate-fade-in space-y-6 border border-line">
 						<div className="flex items-center justify-between border-b border-line pb-4">
 							<div>
 								<h3 className="text-lg font-semibold text-fg">Security & Account Access</h3>
@@ -464,7 +457,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 										onClick={() => createAccountMutation.mutate()}
 										disabled={createAccountMutation.isPending}
 										label={createAccountMutation.isPending ? 'Creating Account…' : 'Create User Account'}
-										icon={<Key className="w-4 h-4" />}
+										icon={<Key className="w-4" />}
 										className="text-white text-xs py-2"
 									/>
 								</div>
@@ -478,7 +471,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 										onClick={() => setShowResetConfirm(true)}
 										loading={resetPasswordMutation.isPending}
 										label={resetPasswordMutation.isPending ? 'Resetting…' : 'Reset Password'}
-										icon={<Lock className="w-3.5 h-3.5" />}
+										icon={<Lock className="w-3.5" />}
 										className="text-xs py-1.5 bg-surface hover:bg-surface-2 text-fg-2 border border-line-strong"
 									/>
 								</div>
@@ -490,7 +483,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 				{activeTab === 'timeoff' && <EmployeeTimeOffTab employeeId={employeeId} />}
 
 				{activeTab === 'documents' && (
-					<div className="bg-surface rounded-2xl p-4 sm:p-6 animate-fade-in border border-line shadow-xs">
+					<div className="bg-surface rounded-2xl p-4 sm:p-6 animate-fade-in border border-line">
 						<h3 className="text-lg font-semibold text-fg mb-4 sm:mb-6">Document</h3>
 						<EmployeeDocuments employeeId={employeeId} canUpload={canEditEmployees || user?.employeeId === employeeId} />
 					</div>
@@ -499,7 +492,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 				{activeTab === 'history' && <EmployeePayHistoryTab employeeId={employeeId} />}
 
 				{['salary', 'performance'].includes(activeTab) && (
-					<div className="bg-surface rounded-xl border border-line p-8 sm:p-12 text-center animate-fade-in">
+					<div className="bg-surface rounded-2xl border border-line p-8 sm:p-12 text-center animate-fade-in">
 						<h3 className="text-lg font-semibold text-fg mb-2">Coming Soon</h3>
 						<p className="text-fg-muted">This section is currently under development.</p>
 					</div>
@@ -509,7 +502,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 
 				{showResetConfirm && (
 					<div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4" onClick={() => !resetPasswordMutation.isPending && setShowResetConfirm(false)}>
-						<div className="bg-surface rounded-md w-full max-w-md p-6 animate-scale-up border border-line relative" onClick={e => e.stopPropagation()}>
+						<div className="bg-surface rounded-3xl w-full max-w-md p-6 animate-scale-up border border-line relative" onClick={e => e.stopPropagation()}>
 							<button
 								onClick={() => !resetPasswordMutation.isPending && setShowResetConfirm(false)}
 								className="absolute right-4 top-4 p-1 hover:bg-surface-2 rounded-lg text-fg-subtle hover:text-fg-2 transition-colors cursor-pointer"
@@ -540,7 +533,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 										/>
 										<div>
 											<span className="font-medium text-fg">Work Email</span>
-											<span className="block text-[11px] text-fg-muted">{emp.email || 'N/A'}</span>
+											<span className="block text-2xs text-fg-muted">{emp.email || 'N/A'}</span>
 										</div>
 									</label>
 									{emp.personalEmail && (
@@ -555,7 +548,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 											/>
 											<div>
 												<span className="font-medium text-fg">Personal Email</span>
-												<span className="block text-[11px] text-fg-muted">{emp.personalEmail}</span>
+												<span className="block text-2xs text-fg-muted">{emp.personalEmail}</span>
 											</div>
 										</label>
 									)}
@@ -571,7 +564,7 @@ export function EmployeeProfileContent({ employeeId, isProfileMode = false }: { 
 											/>
 											<div>
 												<span className="font-medium text-fg">Both Emails</span>
-												<span className="block text-[11px] text-fg-muted">Work ({emp.email}) & Personal ({emp.personalEmail})</span>
+												<span className="block text-2xs text-fg-muted">Work ({emp.email}) & Personal ({emp.personalEmail})</span>
 											</div>
 										</label>
 									)}

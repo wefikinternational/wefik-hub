@@ -74,7 +74,7 @@ function MinHoursPanel() {
 		<div className="space-y-4 mx-auto pb-10">
 
 			{/* Enable */}
-			<div className="bg-surface rounded-xl p-5 flex items-center justify-between gap-4 border border-line shadow-xs">
+			<div className="bg-surface rounded-2xl p-5 flex items-center justify-between gap-4 border border-line">
 				<div className="flex items-center gap-4">
 					<div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0 border border-brand-100">
 						<Shield className="w-5 h-5 text-brand-500" />
@@ -100,7 +100,7 @@ function MinHoursPanel() {
 						{/* First Section */}
 						<div className="space-y-6">
 							{/* Required hours source */}
-							<div className="bg-surface rounded-xl p-6 space-y-4 border border-line shadow-xs">
+							<div className="bg-surface rounded-2xl p-6 space-y-4 border border-line">
 								<div>
 									<p className="text-[13px] font-semibold text-fg">Required Hours Source</p>
 									<p className="text-xs text-fg-muted">Choose how required working hours are determined</p>
@@ -152,7 +152,7 @@ function MinHoursPanel() {
 							</div>
 
 							{/* Grace buffer */}
-							<div className="bg-surface rounded-xl p-6 flex flex-col gap-6 border border-line shadow-xs">
+							<div className="bg-surface rounded-2xl p-6 flex flex-col gap-6 border border-line">
 								<div className="flex items-start gap-4">
 									<div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0 border border-emerald-100">
 										<Shield className="w-5 h-5 text-emerald-500" />
@@ -173,7 +173,7 @@ function MinHoursPanel() {
 
 									<div className="bg-emerald-50/50 border border-emerald-100 rounded-lg px-4 py-2.5 flex items-center gap-3 w-full">
 										<CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-										<p className="text-[11px] text-fg-2 font-medium">Deduction triggers below <br /><strong className="text-emerald-700">required - {form.graceHours} hrs</strong></p>
+										<p className="text-2xs text-fg-2 font-medium">Deduction triggers below <br /><strong className="text-emerald-700">required - {form.graceHours} hrs</strong></p>
 									</div>
 								</div>
 							</div>
@@ -182,7 +182,7 @@ function MinHoursPanel() {
 						{/* Second Section */}
 						<div className="space-y-6">
 							{/* Deduction Formula */}
-							<div className="bg-surface rounded-xl p-6 flex flex-col border border-line shadow-xs">
+							<div className="bg-surface rounded-2xl p-6 flex flex-col border border-line">
 								<div className="flex items-center gap-3 mb-5">
 									<div className="w-8 h-8 rounded-lg bg-brand-50 flex items-center justify-center shrink-0 border border-brand-100">
 										<Sigma className="w-4 h-4 text-brand-500" />
@@ -190,7 +190,7 @@ function MinHoursPanel() {
 									<p className="text-[13px] font-semibold text-fg">Deduction Formula</p>
 								</div>
 
-								<div className="bg-surface-2/80 rounded-xl p-5 font-mono text-[11px] space-y-2.5 text-fg-2 flex-1 border border-line">
+								<div className="bg-surface-2/80 rounded-xl p-5 font-mono text-2xs space-y-2.5 text-fg-2 flex-1 border border-line">
 									<p>Hourly Rate  = Basic / (WorkingDays * Shift.MinHours)</p>
 									<p>Required Hrs = WorkingDays * Shift.MinHours</p>
 									<p>Threshold    = Required Hrs - {form.graceHours} (grace)</p>
@@ -198,18 +198,18 @@ function MinHoursPanel() {
 									<p className="text-brand-600 font-semibold">Deduction    = Shortfall * Hourly Rate</p>
 								</div>
 
-								<div className="flex items-center gap-2 mt-4 text-[10px] text-fg-muted">
+								<div className="flex items-center gap-2 mt-4 text-2xs text-fg-muted">
 									<Info className="w-3.5 h-3.5 text-brand-500" />
 									<span>Formula is applied to calculate minimum hours deduction.</span>
 								</div>
 							</div>
 
 							{/* Live Example */}
-							<div className="bg-surface rounded-xl p-6 flex flex-col border border-line shadow-xs">
+							<div className="bg-surface rounded-2xl p-6 flex flex-col border border-line">
 								<div className="flex justify-between items-start mb-4">
 									<div>
 										<p className="text-[13px] font-semibold text-brand-700 flex items-center gap-1.5">Live Example</p>
-										<p className="text-[10px] font-medium text-fg-subtle mt-0.5">
+										<p className="text-2xs font-medium text-fg-subtle mt-0.5">
 											Basic: ₹30,000 &middot; 21 working days &middot; Shift min: 8.5h/day &middot; Worked: 172.5 hrs
 										</p>
 									</div>
@@ -217,37 +217,37 @@ function MinHoursPanel() {
 								</div>
 
 								<div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 text-center mb-5">
-									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface">
+									<div className="border border-line rounded-2xl py-3 px-1 flex flex-col justify-center bg-surface">
 										<p className="text-[14px] sm:text-[15px] font-semibold text-brand-900">{requiredHrs}h</p>
-										<p className="text-[9px] sm:text-[10px] font-medium text-fg-muted mt-0.5">Required Hrs</p>
+										<p className="text-2xs sm:text-2xs font-medium text-fg-muted mt-0.5">Required Hrs</p>
 									</div>
 									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface-2">
 										<p className="text-[14px] sm:text-[15px] font-semibold text-fg-2">{threshold}h</p>
-										<p className="text-[9px] sm:text-[10px] font-medium text-fg-muted mt-0.5">Threshold<br />(-{form.graceHours}h)</p>
+										<p className="text-2xs sm:text-2xs font-medium text-fg-muted mt-0.5">Threshold<br />(-{form.graceHours}h)</p>
 									</div>
-									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface">
+									<div className="border border-line rounded-2xl py-3 px-1 flex flex-col justify-center bg-surface">
 										<p className="text-[14px] sm:text-[15px] font-semibold text-emerald-600">{exWorkedHrs}h</p>
-										<p className="text-[9px] sm:text-[10px] font-medium text-fg-muted mt-0.5">Worked Hrs</p>
+										<p className="text-2xs sm:text-2xs font-medium text-fg-muted mt-0.5">Worked Hrs</p>
 									</div>
 									<div className="border border-red-50 rounded-xl py-3 px-1 flex flex-col justify-center bg-red-50/30">
 										<p className="text-[14px] sm:text-[15px] font-semibold text-red-500">{shortfall}h</p>
-										<p className="text-[9px] sm:text-[10px] font-medium text-fg-muted mt-0.5">Shortfall</p>
+										<p className="text-2xs sm:text-2xs font-medium text-fg-muted mt-0.5">Shortfall</p>
 									</div>
 								</div>
 
 								<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-t border-line pt-4 gap-4">
 									<div>
-										<p className="text-[11px] font-semibold text-fg mb-0.5">Min Hours Deduction</p>
+										<p className="text-2xs font-semibold text-fg mb-0.5">Min Hours Deduction</p>
 										<p className="text-xl font-semibold text-red-500">{INR(exDeduction)}</p>
-										<p className="text-[10px] font-medium text-fg-subtle mt-0.5">{shortfall}h x {INR(hourlyRate)}/hr</p>
+										<p className="text-2xs font-medium text-fg-subtle mt-0.5">{shortfall}h x {INR(hourlyRate)}/hr</p>
 									</div>
 									<div className="text-left sm:text-right space-y-1 bg-surface-2 px-3 py-2 rounded-lg border border-line w-full sm:w-auto">
-										<p className="text-[10px] font-medium text-fg-muted">Hourly rate: {INR(hourlyRate)}/hr</p>
-										<p className="text-[11px] font-medium text-fg-muted">After deduction: <span className="text-emerald-600 font-semibold">{INR(30000 - exDeduction)}</span></p>
+										<p className="text-2xs font-medium text-fg-muted">Hourly rate: {INR(hourlyRate)}/hr</p>
+										<p className="text-2xs font-medium text-fg-muted">After deduction: <span className="text-emerald-600 font-semibold">{INR(30000 - exDeduction)}</span></p>
 									</div>
 								</div>
 
-								<p className="text-[9px] font-medium text-fg-subtle text-center mt-5 bg-surface-2/50 py-1.5 px-2 rounded leading-tight">
+								<p className="text-2xs font-medium text-fg-subtle text-center mt-5 bg-surface-2/50 py-1.5 px-2 rounded leading-tight">
 									Your example: {exWorkingDays} days x {exShiftMinHrs}h = {requiredHrs}h required - minus {form.graceHours}h grace = {threshold}h threshold
 								</p>
 							</div>
@@ -260,7 +260,7 @@ function MinHoursPanel() {
 							onClick={() => mutation.mutate()}
 							disabled={mutation.isPending}
 							loading={mutation.isPending}
-							icon={<Save className="w-4 h-4" />}
+							icon={<Save className="w-4" />}
 							label={mutation.isPending ? 'Saving…' : saved ? 'Saved!' : 'Save Policy'}
 							className='text-white'
 						/>
@@ -314,7 +314,7 @@ function StrictAttendancePanel() {
 	return (
 		<div className="space-y-4 mx-auto pb-10">
 			{/* Enable */}
-			<div className="bg-surface rounded-xl p-5 flex items-center justify-between gap-4 border border-line shadow-xs">
+			<div className="bg-surface rounded-2xl p-5 flex items-center justify-between gap-4 border border-line">
 				<div className="flex items-center gap-4">
 					<div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0 border border-brand-100">
 						<ShieldAlert className="w-5 h-5 text-brand-500" />
@@ -336,7 +336,7 @@ function StrictAttendancePanel() {
 
 			{form.enabled && (
 				<>
-					<div className="bg-surface rounded-xl p-6 space-y-6 border border-line shadow-xs">
+					<div className="bg-surface rounded-2xl p-6 space-y-6 border border-line">
 						<div>
 							<p className="text-[13px] font-semibold text-fg">Hour Thresholds</p>
 							<p className="text-xs text-fg-muted mt-0.5">Define minimum hours required for attendance markers</p>
@@ -350,7 +350,7 @@ function StrictAttendancePanel() {
 										<p className="text-sm font-semibold text-fg">Absent Threshold</p>
 										<p className="text-xs text-fg-muted mt-1">Minimum hours to avoid Full Day LOP</p>
 									</div>
-									<div className="bg-red-100 text-red-600 px-2 py-0.5 rounded text-[10px] font-semibold tracking-wide">ABSENT</div>
+									<div className="bg-red-100 text-red-600 px-2 py-0.5 rounded text-2xs font-semibold tracking-wide">ABSENT</div>
 								</div>
 
 								<div className="flex items-center gap-3">
@@ -368,7 +368,7 @@ function StrictAttendancePanel() {
 										<p className="text-sm font-semibold text-fg">Half Day Threshold</p>
 										<p className="text-xs text-fg-muted mt-1">Minimum hours to avoid Half Day LOP</p>
 									</div>
-									<div className="bg-amber-100 text-amber-600 px-2 py-0.5 rounded text-[10px] font-semibold tracking-wide">HALF DAY</div>
+									<div className="bg-amber-100 text-amber-600 px-2 py-0.5 rounded text-2xs font-semibold tracking-wide">HALF DAY</div>
 								</div>
 
 								<div className="flex items-center gap-3">
@@ -396,7 +396,7 @@ function StrictAttendancePanel() {
 							onClick={() => mutation.mutate()}
 							disabled={mutation.isPending}
 							loading={mutation.isPending}
-							icon={<Save className="w-4 h-4" />}
+							icon={<Save className="w-4" />}
 							label={mutation.isPending ? 'Saving…' : saved ? 'Saved!' : 'Save Policy'}
 							className='text-white'
 						/>
@@ -448,7 +448,7 @@ function UnapprovedLeavePanel() {
 	return (
 		<div className="space-y-4 mx-auto pb-10">
 			{/* Enable */}
-			<div className="bg-surface rounded-xl p-5 flex items-center justify-between gap-4 border border-line shadow-xs">
+			<div className="bg-surface rounded-2xl p-5 flex items-center justify-between gap-4 border border-line">
 				<div className="flex items-center gap-4">
 					<div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0 border border-brand-100">
 						<CalendarMinus className="w-5 h-5 text-brand-500" />
@@ -471,7 +471,7 @@ function UnapprovedLeavePanel() {
 
 			{form.enabled && (
 				<>
-					<div className="bg-surface rounded-xl p-6 space-y-6 border border-line shadow-xs">
+					<div className="bg-surface rounded-2xl p-6 space-y-6 border border-line">
 						<div className="flex flex-col sm:flex-row gap-6">
 							<div className="flex-1 space-y-3">
 								<div>
@@ -492,7 +492,7 @@ function UnapprovedLeavePanel() {
 									<Info className="w-4 h-4 text-brand-500" />
 									<p className="text-xs font-semibold text-brand-900">How it works</p>
 								</div>
-								<p className="text-[11px] text-fg-2 leading-relaxed">
+								<p className="text-2xs text-fg-2 leading-relaxed">
 									By default, an absent day reduces the Gross Salary by 1 day (1.0X). <br />
 									If you set this to 1.5X, an extra 0.5X penalty will be added to the employee's Deductions.
 								</p>
@@ -505,7 +505,7 @@ function UnapprovedLeavePanel() {
 							onClick={() => mutation.mutate()}
 							disabled={mutation.isPending}
 							loading={mutation.isPending}
-							icon={<Save className="w-4 h-4" />}
+							icon={<Save className="w-4" />}
 							label={mutation.isPending ? 'Saving…' : saved ? 'Saved!' : 'Save Policy'}
 							className='text-white'
 						/>
@@ -599,9 +599,9 @@ function LateDeductionPanel() {
 							{/* Grace & Cap in one row */}
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 								{/* Grace period */}
-								<div className="bg-surface rounded-xl p-5 border border-line flex flex-col justify-between">
+								<div className="bg-surface rounded-2xl p-5 border border-line flex flex-col justify-between">
 									<div>
-										<p className="text-[11px] font-semibold text-fg-subtle uppercase tracking-widest mb-3">Grace Period</p>
+										<p className="text-2xs font-semibold text-fg-subtle tracking-widest mb-3">Grace Period</p>
 										<div className="flex items-center gap-3">
 											<Input type="number" min={0} max={31} value={form.graceLateCount}
 												onChange={e => set('graceLateCount', parseInt(e.target.value) || 0)}
@@ -609,15 +609,15 @@ function LateDeductionPanel() {
 											<span className="text-sm font-medium text-fg-2">Lates / Month</span>
 										</div>
 									</div>
-									<p className="text-[11px] text-fg-muted leading-relaxed bg-surface-2/80 px-3 py-2 rounded-lg border border-line mt-4">
+									<p className="text-2xs text-fg-muted leading-relaxed bg-surface-2/80 px-3 py-2 rounded-lg border border-line mt-4">
 										First <strong className="text-fg">{form.graceLateCount}</strong> lates are completely free.
 									</p>
 								</div>
 
 								{/* Cap */}
-								<div className="bg-surface rounded-xl p-5 border border-line flex flex-col justify-between">
+								<div className="bg-surface rounded-2xl p-5 border border-line flex flex-col justify-between">
 									<div>
-										<p className="text-[11px] font-semibold text-fg-subtle uppercase tracking-widest mb-3">
+										<p className="text-2xs font-semibold text-fg-subtle tracking-widest mb-3">
 											Max Deduction Cap <span className="font-medium text-fg-subtle/80 normal-case ml-1">(0 = No Cap)</span>
 										</p>
 										<div className="flex items-center gap-3">
@@ -630,14 +630,14 @@ function LateDeductionPanel() {
 											<span className="text-sm font-medium text-fg-2">of Basic</span>
 										</div>
 									</div>
-									<p className="text-[11px] text-fg-muted leading-relaxed bg-surface-2/80 px-3 py-2 rounded-lg border border-line mt-4">
+									<p className="text-2xs text-fg-muted leading-relaxed bg-surface-2/80 px-3 py-2 rounded-lg border border-line mt-4">
 										Hard limit on maximum penalty per month.
 									</p>
 								</div>
 							</div>
 
 							{/* Method */}
-							<div className="bg-surface rounded-xl p-6 border border-line space-y-4">
+							<div className="bg-surface rounded-2xl p-6 border border-line space-y-4">
 								<p className="text-[13px] font-semibold text-fg">Deduction Method & Rate</p>
 
 								<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -659,8 +659,8 @@ function LateDeductionPanel() {
 												</div>
 
 												<div>
-													<p className={`text-[12px] font-semibold ${active ? 'text-fg' : 'text-fg-2'}`}>{opt.label}</p>
-													<p className={`text-[10px] mt-0.5 ${active ? 'text-fg-2' : 'text-fg-muted'}`}>{opt.desc}</p>
+													<p className={`text-2xs font-semibold ${active ? 'text-fg' : 'text-fg-2'}`}>{opt.label}</p>
+													<p className={`text-2xs mt-0.5 ${active ? 'text-fg-2' : 'text-fg-muted'}`}>{opt.desc}</p>
 												</div>
 											</label>
 										)
@@ -672,7 +672,7 @@ function LateDeductionPanel() {
 										<Info className="w-4 h-4 text-brand-500" />
 										<p className="text-xs font-semibold text-brand-900">Configuration</p>
 									</div>
-									<div className="flex items-center flex-wrap gap-2 text-[12px] text-fg-2 font-medium">
+									<div className="flex items-center flex-wrap gap-2 text-2xs text-fg-2 font-medium">
 										{form.deductionMethod === 'PERCENT_BASIC' && (
 											<>
 												<span>Deduct</span>
@@ -714,11 +714,11 @@ function LateDeductionPanel() {
 						{/* Second Section */}
 						<div className="space-y-6">
 							{/* Live example */}
-							<div className="bg-surface rounded-xl p-6 border border-line flex flex-col shadow-sm">
+							<div className="bg-surface rounded-2xl p-6 border border-line flex flex-col shadow-sm">
 								<div className="flex justify-between items-start mb-4">
 									<div>
 										<p className="text-[13px] font-semibold text-brand-700 flex items-center gap-1.5">Live Example Preview</p>
-										<p className="text-[10px] font-medium text-fg-subtle mt-0.5">
+										<p className="text-2xs font-medium text-fg-subtle mt-0.5">
 											Basic: ₹30,000 &middot; {exLate} late marks this month
 										</p>
 									</div>
@@ -726,36 +726,36 @@ function LateDeductionPanel() {
 								</div>
 
 								<div className="grid grid-cols-3 gap-2 text-center mb-5">
-									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface shadow-sm">
+									<div className="border border-line rounded-2xl py-3 px-1 flex flex-col justify-center bg-surface shadow-sm">
 										<p className="text-[15px] font-semibold text-brand-900">{exLate}</p>
-										<p className="text-[10px] font-medium text-fg-muted mt-0.5">Total Lates</p>
+										<p className="text-2xs font-medium text-fg-muted mt-0.5">Total Lates</p>
 									</div>
 									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface-2 shadow-sm">
 										<p className="text-[15px] font-semibold text-fg-2">{Math.min(form.graceLateCount, exLate)}</p>
-										<p className="text-[10px] font-medium text-fg-muted mt-0.5">Grace (free)</p>
+										<p className="text-2xs font-medium text-fg-muted mt-0.5">Grace (free)</p>
 									</div>
-									<div className="border border-line rounded-xl py-3 px-1 flex flex-col justify-center bg-surface shadow-sm">
+									<div className="border border-line rounded-2xl py-3 px-1 flex flex-col justify-center bg-surface shadow-sm">
 										<p className={`text-[15px] font-semibold ${deductible > 0 ? 'text-amber-600' : 'text-fg-subtle'}`}>{deductible}</p>
-										<p className="text-[10px] font-medium text-fg-muted mt-0.5">Deductible</p>
+										<p className="text-2xs font-medium text-fg-muted mt-0.5">Deductible</p>
 									</div>
 								</div>
 
 								<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-t border-line pt-4 gap-4">
 									<div>
-										<p className="text-[11px] font-semibold text-fg mb-0.5">Late Deduction</p>
+										<p className="text-2xs font-semibold text-fg mb-0.5">Late Deduction</p>
 										<p className="text-xl font-semibold text-red-500">{INR(exDed)}</p>
 									</div>
 									<div className="text-left sm:text-right space-y-1 bg-surface-2 px-3 py-2 rounded-lg border border-line w-full sm:w-auto">
-										<p className="text-[10px] font-medium text-fg-muted">Gross Basic: {INR(exBasic)}</p>
-										<p className="text-[11px] font-medium text-fg-muted">After Late Ded: <span className="text-emerald-600 font-semibold">{INR(exBasic - exDed)}</span></p>
+										<p className="text-2xs font-medium text-fg-muted">Gross Basic: {INR(exBasic)}</p>
+										<p className="text-2xs font-medium text-fg-muted">After Late Ded: <span className="text-emerald-600 font-semibold">{INR(exBasic - exDed)}</span></p>
 										{form.maxDeductionPercent > 0 && exDed >= exBasic * form.maxDeductionPercent / 100 && (
-											<p className="text-[10px] text-amber-600 font-semibold">Cap applied ✓</p>
+											<p className="text-2xs text-amber-600 font-semibold">Cap applied ✓</p>
 										)}
 									</div>
 								</div>
 
 								{deductible === 0 && (
-									<p className="text-[10px] text-emerald-600 font-medium text-center mt-5 bg-emerald-50/50 py-1.5 px-2 rounded border border-emerald-100/50">
+									<p className="text-2xs text-emerald-600 font-medium text-center mt-5 bg-emerald-50/50 py-1.5 px-2 rounded border border-emerald-100/50">
 										Within grace period — no deduction applied
 									</p>
 								)}
@@ -768,7 +768,7 @@ function LateDeductionPanel() {
 							onClick={() => mutation.mutate()}
 							disabled={mutation.isPending}
 							loading={mutation.isPending}
-							icon={<Save className="w-4 h-4" />}
+							icon={<Save className="w-4" />}
 							label={mutation.isPending ? 'Saving…' : saved ? 'Saved!' : 'Save Policy'}
 							className='text-white'
 						/>
@@ -812,7 +812,7 @@ function PfSettingsPanel() {
 
 	return (
 		<div className="rounded-xl overflow-hidden mx-auto pb-0 space-y-0 border-none">
-			<div className="flex flex-col sm:flex-row sm:items-center justify-between p-5 border-b border-line bg-surface gap-4 rounded-xl  border mb-4">
+			<div className="flex flex-col sm:flex-row sm:items-center justify-between p-5 border-b border-line bg-surface gap-4 rounded-2xl border mb-4">
 				<div className="flex items-center gap-4">
 					<div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0 border border-brand-100">
 						<Users className="w-5 h-5 text-brand-500" />
@@ -854,9 +854,9 @@ function PfSettingsPanel() {
 									<div className="min-w-0">
 										<p className="text-sm font-semibold text-fg flex flex-wrap items-center gap-2">
 											<span className="truncate">{emp.firstName} {emp.lastName}</span>
-											{mandatory && <span className="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded uppercase tracking-wider font-semibold shrink-0">PF Mandatory</span>}
+											{mandatory && <span className="text-2xs bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded tracking-wider font-semibold shrink-0">PF Mandatory</span>}
 										</p>
-										<div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] text-fg-muted font-medium">
+										<div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-2xs text-fg-muted font-medium">
 											<span>{emp.department?.name || 'No Dept'}</span>
 											<span className="w-1 h-1 bg-line-strong rounded-full shrink-0"></span>
 											<span>Gross: {INR(emp.grossSalary)}</span>
@@ -890,7 +890,7 @@ function PfSettingsPanel() {
 
 							{isEditing && (
 								<div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-									<div className="bg-surface rounded-xl w-full max-w-2xl shadow-xl animate-in fade-in zoom-in-95 max-h-[90vh] flex flex-col overflow-hidden">
+									<div className="bg-surface rounded-3xl w-full max-w-2xl shadow-xl animate-in fade-in zoom-in-95 max-h-[90vh] flex flex-col overflow-hidden">
 										<div className="flex items-center justify-between p-5 sm:p-6 pb-4 sm:pb-5 border-b border-line shrink-0">
 											<h3 className="text-lg font-semibold text-fg">Edit Settings for {emp.firstName}</h3>
 											<button onClick={() => setEditId(null)} className="p-2 hover:bg-surface-3 rounded-full text-fg-muted transition-colors">
@@ -902,12 +902,12 @@ function PfSettingsPanel() {
 												{/* Column 1: Financials */}
 												<div className="space-y-4">
 													<div>
-														<p className="text-xs font-semibold text-fg uppercase tracking-wide mb-3">Contributions</p>
+														<p className="text-xs font-semibold text-fg tracking-wide mb-3">Contributions</p>
 														<div className="space-y-3">
 															<div className="flex items-center justify-between p-3 border border-line bg-surface-2 rounded-lg">
 																<div>
 																	<p className="text-sm font-semibold text-fg">PF Opt-In</p>
-																	<p className="text-[10px] text-fg-muted mt-0.5">Deduct standard 12% PF</p>
+																	<p className="text-2xs text-fg-muted mt-0.5">Deduct standard 12% PF</p>
 																</div>
 																<button onClick={() => setEditForm((f: any) => ({ ...f, pfOptIn: !f.pfOptIn }))}
 																	className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${editForm.pfOptIn ? 'bg-brand-500' : 'bg-line-strong'}`}>
@@ -918,7 +918,7 @@ function PfSettingsPanel() {
 															<div className="flex items-center justify-between p-3 border border-line bg-surface-2 rounded-lg">
 																<div>
 																	<p className="text-sm font-semibold text-fg">ESI Opt-In</p>
-																	<p className="text-[10px] text-fg-muted mt-0.5">Deduct standard ESI (0.75% emp / 3.25% employer)</p>
+																	<p className="text-2xs text-fg-muted mt-0.5">Deduct standard ESI (0.75% emp / 3.25% employer)</p>
 																</div>
 																<button onClick={() => setEditForm((f: any) => ({ ...f, esiOptIn: !f.esiOptIn }))}
 																	className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${editForm.esiOptIn ? 'bg-brand-500' : 'bg-line-strong'}`}>
@@ -935,28 +935,28 @@ function PfSettingsPanel() {
 																onChange={e => setEditForm((f: any) => ({ ...f, vpfAmount: parseFloat(e.target.value) || 0 }))}
 																className="w-full pl-7 pr-3 py-2 border border-line-strong rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="0" />
 														</div>
-														<p className="text-[10px] text-fg-subtle mt-1">Extra fixed amount deducted per month.</p>
+														<p className="text-2xs text-fg-subtle mt-1">Extra fixed amount deducted per month.</p>
 													</div>
 												</div>
 
 												{/* Column 2: Gov IDs */}
 												<div className="space-y-4">
-													<p className="text-xs font-semibold text-fg uppercase tracking-wide mb-3">Statutory Registrations</p>
+													<p className="text-xs font-semibold text-fg tracking-wide mb-3">Statutory Registrations</p>
 													<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 														<div className="sm:col-span-1">
-															<label className="block text-[10px] font-semibold text-fg-muted uppercase mb-1">UAN Number</label>
+															<label className="block text-2xs font-semibold text-fg-muted mb-1">UAN Number</label>
 															<Input type="text" value={editForm.uanNumber}
 																onChange={e => setEditForm((f: any) => ({ ...f, uanNumber: e.target.value }))}
 																placeholder="100XXXXXXXXX" />
 														</div>
 														<div className="sm:col-span-1">
-															<label className="block text-[10px] font-semibold text-fg-muted uppercase mb-1">PF Account</label>
+															<label className="block text-2xs font-semibold text-fg-muted mb-1">PF Account</label>
 															<Input type="text" value={editForm.pfAccountNumber}
 																onChange={e => setEditForm((f: any) => ({ ...f, pfAccountNumber: e.target.value }))}
 																placeholder="MH/BAN/XXXX/XXX" />
 														</div>
 														<div className="col-span-1 sm:col-span-2">
-															<label className="block text-[10px] font-semibold text-fg-muted uppercase mb-1">ESI Number / IP Number</label>
+															<label className="block text-2xs font-semibold text-fg-muted mb-1">ESI Number / IP Number</label>
 															<Input type="text" value={editForm.esiNumber}
 																onChange={e => setEditForm((f: any) => ({ ...f, esiNumber: e.target.value }))}
 																placeholder="3100XXXXXX000XXXX" />
@@ -967,14 +967,14 @@ function PfSettingsPanel() {
 										</div>
 
 										<div className="p-5 sm:p-6 pt-4 sm:pt-5 border-t border-line flex flex-col-reverse sm:flex-row justify-end gap-3 shrink-0 bg-surface-2/50">
-											<button onClick={() => setEditId(null)} className="px-5 py-2 text-sm font-semibold text-fg-2 bg-surface border border-line hover:bg-surface-2 hover:border-line-strong rounded-lg transition-colors w-full sm:w-auto shadow-sm">
+											<button onClick={() => setEditId(null)} className="px-5 py-2 text-sm font-semibold text-fg-2 bg-surface border border-line hover:bg-surface-2 hover:border-line-strong rounded-2xl transition-colors w-full sm:w-auto shadow-sm">
 												Cancel
 											</button>
 											<Button
 												onClick={() => mutation.mutate({ id: emp.id, form: editForm })}
 												disabled={mutation.isPending}
 												loading={mutation.isPending}
-												icon={<Check className="w-4 h-4 shrink-0" />}
+												icon={<Check className="w-4 shrink-0" />}
 												label={mutation.isPending ? 'Saving...' : 'Save Settings'}
 												className="text-white bg-brand-600 hover:bg-brand-700 w-full sm:w-auto whitespace-nowrap shadow-sm"
 											/>
@@ -1093,7 +1093,7 @@ function OvertimePanel() {
 									<Info className="w-4 h-4 text-brand-500" />
 									<p className="text-xs font-semibold text-brand-900">How it works</p>
 								</div>
-								<p className="text-[11px] text-fg-2 leading-relaxed">
+								<p className="text-2xs text-fg-2 leading-relaxed">
 									If an employee's total tracked hours exceeds their shift minimum hours plus the threshold set below, an overtime request will be automatically created and sent to their manager at the end of the day.
 								</p>
 							</div>
@@ -1105,7 +1105,7 @@ function OvertimePanel() {
 							onClick={() => mutation.mutate()}
 							disabled={mutation.isPending}
 							loading={mutation.isPending}
-							icon={<Save className="w-4 h-4" />}
+							icon={<Save className="w-4" />}
 							label={mutation.isPending ? 'Saving…' : saved ? 'Saved!' : 'Save Policy'}
 							className='text-white'
 						/>
@@ -1130,9 +1130,6 @@ export default function PayrollSettingsPage() {
 		<div>
 			<Topbar title="Payroll Settings" breadcrumb={['Finance', 'Payroll']} />
 			<div className="px-5 py-4 space-y-4">
-				<Link href="/payroll" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg-2">
-					<ArrowLeft className="w-4 h-4" /> Back to Payroll
-				</Link>
 
 				<div className="flex border-b border-line mb-6 overflow-x-auto hide-scrollbar">
 					{[{ id: 'templates', label: 'Salary Templates', icon: Settings }, { id: 'pf', label: 'PF / ESI Settings', icon: Users }, { id: 'statutory', label: 'Statutory Rules', icon: Shield }, { id: 'late', label: 'Late Deduction', icon: AlertTriangle }, { id: 'minhours', label: 'Min Hours', icon: Clock }, { id: 'overtime', label: 'Overtime', icon: Clock }, { id: 'strict', label: 'Strict Attendance', icon: ShieldAlert }, { id: 'unapproved', label: 'Unapproved Leaves', icon: CalendarMinus }].map(t => (

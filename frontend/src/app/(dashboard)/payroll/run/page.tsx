@@ -1,5 +1,6 @@
 'use client';
 
+import Topbar from '@/components/layout/Topbar';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery, useMutation } from '@tanstack/react-query';
@@ -245,44 +246,22 @@ export default function RunPayrollPage() {
   };
 
   return (
-    <div className="min-h-screen bg-surface-2 text-fg pb-16">
-      {/* Top Header Bar */}
-      <div className="bg-surface border-b border-line sticky top-14 z-10 px-6 py-4">
-        <div className=" mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => router.push('/payroll')}
-              className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-3 transition-colors"
-              title="Back to Payroll"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <div>
-              <h1 className="text-xl font-semibold text-fg">Run Payroll</h1>
-              <p className="text-xs text-fg-muted">Calculate salaries for selected employees</p>
-            </div>
-          </div>
+    <div className="min-h-screen text-fg pb-16">
+      <Topbar title="Run payroll" subtitle={`${selectedMonth} ${selectedYear}`} />
 
-          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-line bg-surface text-xs font-semibold text-fg-2">
-            <Calendar className="w-4 h-4 text-fg-muted" />
-            <span>{selectedMonth} {selectedYear}</span>
-          </div>
-        </div>
-      </div>
-
-      <div className=" mx-auto px-6 pt-6 space-y-6">
+      <div className="mx-auto px-4 pt-3 sm:px-6 space-y-6">
         {/* Top Grid: Left (Cards 1 & 2) and Right (Card 3) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column (Span 7) */}
           <div className="lg:col-span-7 space-y-6">
             {/* Card 1: Payroll Period */}
-            <div className="bg-surface rounded-md border border-line p-6">
+            <div className="bg-surface rounded-2xl border border-line p-6">
               <div className="flex items-start gap-3">
                 <div className="w-7 h-7 rounded-full bg-blue-50 text-blue-600 font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">
                   1
                 </div>
                 <div>
-                  <h2 className="text-[15px]  font-medium text-fg">Payroll Period</h2>
+                  <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Payroll Period</h2>
                   <p className="text-xs text-fg-muted mt-0.5">
                     Select the month and year for the payroll calculation.
                   </p>
@@ -323,13 +302,13 @@ export default function RunPayrollPage() {
             </div>
 
             {/* Card 2: Select Employees */}
-            <div className="bg-surface rounded-md border border-line p-6">
+            <div className="bg-surface rounded-2xl border border-line p-6">
               <div className="flex items-start gap-3">
                 <div className="w-7 h-7 rounded-full bg-blue-50 text-blue-600 font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">
                   2
                 </div>
                 <div>
-                  <h2 className="text-[15px]  font-medium text-fg">Select Employees</h2>
+                  <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Select Employees</h2>
                   <p className="text-xs text-fg-muted mt-0.5">
                     Choose the employees you want to include in this payroll run.
                   </p>
@@ -369,7 +348,7 @@ export default function RunPayrollPage() {
               <div className="overflow-x-auto overflow-y-auto max-h-[400px] rounded-md border border-line">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead className="sticky top-0 z-10 bg-surface-2">
-                    <tr className="bg-surface-2 text-fg-muted uppercase tracking-wider text-[11px] font-semibold border-b border-line">
+                    <tr className="bg-surface-2 text-fg-muted tracking-wider text-2xs font-semibold border-b border-line">
                       <th className="py-3 px-3.5 w-10"></th>
                       <th className="py-3 px-3.5">Employee</th>
                       <th className="py-3 px-3.5">Department</th>
@@ -409,7 +388,7 @@ export default function RunPayrollPage() {
                                 </div>
                                 <div>
                                   <p className="font-semibold text-fg leading-tight">{emp.name}</p>
-                                  <p className="text-[11px] text-fg-subtle mt-0.5">{emp.code}</p>
+                                  <p className="text-2xs text-fg-subtle mt-0.5">{emp.code}</p>
                                 </div>
                               </div>
                             </td>
@@ -418,7 +397,7 @@ export default function RunPayrollPage() {
                               ₹{emp.grossSalary.toLocaleString('en-IN')}
                             </td>
                             <td className="py-3 px-3.5">
-                              <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-600 border border-emerald-100">
+                              <span className="px-2 py-0.5 rounded-full text-2xs font-medium bg-emerald-50 text-emerald-600 border border-emerald-100">
                                 Active
                               </span>
                             </td>
@@ -434,7 +413,7 @@ export default function RunPayrollPage() {
 
           {/* Right Column (Span 5) - Card 3: Payroll Variables */}
           <div className="lg:col-span-5">
-            <div className="bg-surface rounded-md border border-line p-6 flex flex-col justify-between">
+            <div className="bg-surface rounded-2xl border border-line p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-start gap-3">
@@ -442,7 +421,7 @@ export default function RunPayrollPage() {
                       3
                     </div>
                     <div>
-                      <h2 className="text-[15px]  font-medium text-fg">Payroll Variables</h2>
+                      <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Payroll Variables</h2>
                       <p className="text-xs text-fg-muted mt-0.5">
                         Add one-time earnings or adjustments to selected employees.
                       </p>
@@ -451,7 +430,7 @@ export default function RunPayrollPage() {
 
                   <Button
                     label="Add Variable"
-                    icon={<Plus className="w-3.5 h-3.5" />}
+                    icon={<Plus className="w-3.5" />}
                     onClick={() => setVariableModal({ open: true, editing: null })}
                     className="text-white"
                   />
@@ -470,7 +449,7 @@ export default function RunPayrollPage() {
                     const sameAmount = entries.length > 0 && entries.every(([, a]) => a === entries[0][1]);
                     const isEarning = v.type === 'EARNING';
                     return (
-                      <div key={v.id} className="p-3.5 rounded-lg border border-line bg-surface flex items-center justify-between hover:border-line-strong transition-colors">
+                      <div key={v.id} className="p-3.5 rounded-2xl border border-line bg-surface flex items-center justify-between hover:border-line-strong transition-colors">
                         <div className="flex items-center gap-3 min-w-0">
                           <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isEarning ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
                             <Gift className="w-5 h-5" />
@@ -478,11 +457,11 @@ export default function RunPayrollPage() {
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
                               <p className="text-xs font-semibold text-fg truncate">{v.cause}</p>
-                              <span className={`text-[10px] font-semibold px-1.5 rounded uppercase ${isEarning ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                              <span className={`text-2xs font-semibold px-1.5 rounded ${isEarning ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
                                 {isEarning ? 'Earning' : 'Deduction'}
                               </span>
                             </div>
-                            <p className="text-[11px] text-fg-muted mt-0.5">
+                            <p className="text-2xs text-fg-muted mt-0.5">
                               {entries.length} employee{entries.length === 1 ? '' : 's'} •{' '}
                               {sameAmount ? `${inr(entries[0][1])} each` : `${inr(total)} total`}
                             </p>
@@ -533,11 +512,11 @@ export default function RunPayrollPage() {
               <Button
                 label="Cancel"
                 onClick={() => router.push('/payroll')}
-                className="!bg-surface !border !border-line !text-fg-2 hover:!bg-surface-2 transition-colors"
+                variant="secondary"
               />
               <Button
                 label="Calculate Payroll"
-                icon={<ArrowRight className="w-4 h-4" />}
+                icon={<ArrowRight className="w-4" />}
                 loading={runMutation.isPending}
                 onClick={handleCalculate}
                 className="text-white"
@@ -555,7 +534,7 @@ export default function RunPayrollPage() {
                   4
                 </div>
                 <div>
-                  <h2 className="text-[15px]  font-medium text-fg">Payroll Results</h2>
+                  <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Payroll Results</h2>
                   <p className="text-xs text-fg-muted mt-0.5">
                     View the calculated salary details for the selected employees.
                   </p>
@@ -624,7 +603,7 @@ export default function RunPayrollPage() {
             <div className="overflow-x-auto rounded-xl border border-line">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-surface-2/80 text-fg-muted uppercase tracking-wider text-[11px] font-semibold border-b border-line">
+                  <tr className="bg-surface-2/80 text-fg-muted tracking-wider text-2xs font-semibold border-b border-line">
                     <th className="py-3 px-3.5">Employee</th>
                     <th className="py-3 px-3.5">Department</th>
                     <th className="py-3 px-3.5">Gross Earnings</th>
@@ -643,7 +622,7 @@ export default function RunPayrollPage() {
                           </div>
                           <div>
                             <p className="font-semibold text-fg leading-tight">{row.name}</p>
-                            <p className="text-[11px] text-fg-subtle mt-0.5">{row.code}</p>
+                            <p className="text-2xs text-fg-subtle mt-0.5">{row.code}</p>
                           </div>
                         </div>
                       </td>
@@ -651,18 +630,18 @@ export default function RunPayrollPage() {
                       <td className="py-3 px-3.5 font-medium text-fg">
                         {inr(row.grossEarnings)}
                         {row.customEarnings > 0 && (
-                          <span className="block text-[10px] text-emerald-600 font-semibold">incl. {inr(row.customEarnings)} variable</span>
+                          <span className="block text-2xs text-emerald-600 font-semibold">incl. {inr(row.customEarnings)} variable</span>
                         )}
                       </td>
                       <td className="py-3 px-3.5 text-fg-2">
                         {inr(row.totalDeductions)}
                         {row.customDeductions > 0 && (
-                          <span className="block text-[10px] text-rose-600 font-semibold">incl. {inr(row.customDeductions)} variable</span>
+                          <span className="block text-2xs text-rose-600 font-semibold">incl. {inr(row.customDeductions)} variable</span>
                         )}
                       </td>
                       <td className="py-3 px-3.5 font-semibold text-fg">{inr(row.netPay)}</td>
                       <td className="py-3 px-3.5">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-600 border border-emerald-100">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-medium bg-emerald-50 text-emerald-600 border border-emerald-100">
                           <span className="w-1 h-1 rounded-full bg-emerald-500"></span>
                           <span>{result.estimateOnly ? 'Estimated' : 'Generated'}</span>
                         </span>
@@ -685,7 +664,7 @@ export default function RunPayrollPage() {
             <div className="flex items-center justify-end mt-6 pt-4 border-t border-line">
               <Button
                 label={result?.estimateOnly === false ? 'Payslips generated' : 'Generate Payslips'}
-                icon={<FileText className="w-4 h-4" />}
+                icon={<FileText className="w-4" />}
                 loading={runMutation.isPending}
                 disabled={result?.estimateOnly === false}
                 onClick={handleGenerate}
@@ -712,494 +691,4 @@ export default function RunPayrollPage() {
 // PRESERVED ORIGINAL CODE (COMMENTED OUT AS REQUESTED)
 // ============================================================================
 
-// 'use client';
-// import { useState, useMemo, useEffect } from 'react';
-// import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-// import EmployeeSelectModal from '@/components/ui/EmployeeSelectModal';
-// import api from '@/lib/api';
-// import { Play, Search, X, Check, Calendar, Clock, ArrowLeft, CheckCircle, AlertCircle, CheckSquare } from 'lucide-react';
-// import Select from '@/components/ui/Select';
-// import Input from '@/components/ui/Input';
-// import { useRouter } from 'next/navigation';
-// import { toast } from 'sonner';
-// import Topbar from '@/components/layout/Topbar';
-// import { XCircle, AlertTriangle, Loader2, Circle } from 'lucide-react';
-// import { Button } from '@/components/common/Button';
-//
-// const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-// const MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-//
-// const PAYROLL_MODES = [
-//     { id: 'LOP_BASED', label: 'LOP Based — Industry Standard', desc: 'Full salary. Deduct only for absent days without approved leave.', recommended: true, example: 'Absent 2 days (no leave) → 2 LOP days deducted. Approved leave → full pay.' },
-//     { id: 'CALENDAR_DAYS', label: 'Calendar Days — Monthly Basis', desc: 'Salary calculated on total days in month (e.g. 31). Weekends are included as paid working days.', recommended: false, example: 'Absent 1 day in July (31 days) → 1/31st of salary deducted.' },
-//     { id: 'FULL_MONTH', label: 'Full Month — No Deduction', desc: 'Everyone gets full salary. Best when not tracking attendance for payroll.', recommended: false, example: 'All employees receive 100% of configured salary.' },
-//     { id: 'ACTUAL_DAYS', label: 'Actual Days — Pay Per Check-in', desc: 'Pay only for days checked in. Even approved leaves are not paid unless present.', recommended: false, example: '18 check-ins / 22 working days → paid for 18 days only.' }
-// ];
-//
-// function LegacyRunPayrollPage() {
-//     const router = useRouter();
-//     const qc = useQueryClient();
-//     const now = new Date();
-//     const [month, setMonth] = useState(now.getMonth() + 1);
-//     const [year, setYear] = useState(now.getFullYear());
-//     const [mode, setMode] = useState<'LOP_BASED' | 'CALENDAR_DAYS' | 'FULL_MONTH' | 'ACTUAL_DAYS'>('LOP_BASED');
-//     const [attendanceSource, setAttendanceSource] = useState<'SYSTEM' | 'TRACKER'>('TRACKER');
-//
-//     const [selectedEmployeeIds, setSelectedEmployeeIds] = useState<Set<string>>(new Set());
-//     const [searchQuery, setSearchQuery] = useState('');
-//
-//     const [exemptLateArrivalIds, setExemptLateArrivalIds] = useState<string[]>([]);
-//     const [showLateArrivalToggle, setShowLateArrivalToggle] = useState(false);
-//
-//     const [exemptMinHoursIds, setExemptMinHoursIds] = useState<string[]>([]);
-//     const [showMinHoursToggle, setShowMinHoursToggle] = useState(false);
-//
-//     const [activeModal, setActiveModal] = useState<'late' | 'minHours' | null>(null);
-//
-//     const [preCheckResults, setPreCheckResults] = useState<any>(null);
-//     const [bypassedWarnings, setBypassedWarnings] = useState(false);
-//     const [checkingStep, setCheckingStep] = useState<number>(-1);
-//
-//     const CHECKS = ['attendance', 'leaves', 'expenses', 'overtime'];
-//
-//     useEffect(() => {
-//         if (checkingStep >= 0 && checkingStep < CHECKS.length && preCheckResults) {
-//             const timer = setTimeout(() => {
-//                 setCheckingStep(prev => prev + 1);
-//             }, 600); // Wait 600ms per step
-//             return () => clearTimeout(timer);
-//         }
-//     }, [checkingStep, preCheckResults]);
-//
-//     const preCheckMutation = useMutation({
-//         mutationFn: () => api.post('/payroll/pre-check', {
-//             month, year, employeeIds: Array.from(selectedEmployeeIds)
-//         }).then(r => r.data?.data || r.data),
-//         onMutate: () => {
-//             setCheckingStep(0);
-//             setPreCheckResults(null);
-//             setBypassedWarnings(false);
-//         },
-//         onSuccess: (data) => {
-//             setPreCheckResults(data);
-//         },
-//         onError: (err: any) => {
-//             setCheckingStep(-1);
-//             toast.error(err.response?.data?.message || 'Failed to run pre-check');
-//         }
-//     });
-//
-//     const isChecking = checkingStep >= 0 && checkingStep < CHECKS.length;
-//     const hasErrors = preCheckResults && checkingStep === CHECKS.length && Object.values(preCheckResults).some((r: any) => r.status === 'ERROR');
-//     const hasWarnings = preCheckResults && checkingStep === CHECKS.length && Object.values(preCheckResults).some((r: any) => r.status === 'WARNING');
-//     const canGenerate = preCheckResults && checkingStep === CHECKS.length && !hasErrors && (!hasWarnings || bypassedWarnings);
-//
-//     const { data: employeesData = [] } = useQuery({
-//         queryKey: ['active-employees'],
-//         queryFn: () => api.get('/employees', { params: { status: 'ACTIVE', limit: 1000 } }).then(r => r.data.data),
-//     });
-//
-//     const employees = Array.isArray(employeesData) ? employeesData : [];
-//
-//     const estimateQuery = useQuery({
-//         queryKey: ['payroll-estimate', month, year, mode, attendanceSource, Array.from(selectedEmployeeIds)],
-//         queryFn: () => api.post('/salary/v2/run', {
-//             month, year, payrollMode: mode, attendanceSource,
-//             employeeIds: Array.from(selectedEmployeeIds), estimateOnly: true
-//         }).then(r => r.data?.data || r.data),
-//         enabled: selectedEmployeeIds.size > 0,
-//     });
-//     const estimate = estimateQuery.data;
-//
-//     const chartData = useMemo(() => {
-//         if (!estimate?.totals) return [
-//             { name: 'Gross Salary', value: 0, color: 'var(--color-brand-500)' },
-//             { name: 'Employee PF', value: 0, color: '#22c55e' },
-//             { name: 'Deductions', value: 0, color: '#eab308' },
-//             { name: 'Net Pay', value: 0, color: '#3b82f6' },
-//         ];
-//         const t = estimate.totals;
-//         return [
-//             { name: 'Gross Salary', value: t.totalGross || 0, color: 'var(--color-brand-500)' },
-//             { name: 'Employee PF', value: t.totalEmployeePf || 0, color: '#22c55e' },
-//             { name: 'Deductions', value: t.totalDeductions || 0, color: '#eab308' },
-//             { name: 'Net Pay', value: t.totalNetPay || 0, color: '#3b82f6' },
-//         ];
-//     }, [estimate]);
-//
-//     // Automatically select all employees by default when loaded
-//     useMemo(() => {
-//         if (employees.length > 0 && selectedEmployeeIds.size === 0 && !searchQuery) {
-//             setSelectedEmployeeIds(new Set(employees.map(e => e.id)));
-//         }
-//     }, [employees]);
-//
-//     const filteredEmployees = employees.filter((e: any) => {
-//         const q = searchQuery.toLowerCase();
-//         return `${e.firstName} ${e.lastName}`.toLowerCase().includes(q) ||
-//             e.employeeId?.toLowerCase().includes(q) ||
-//             e.department?.name?.toLowerCase().includes(q);
-//     });
-//
-//     const isAllSelected = filteredEmployees.length > 0 && filteredEmployees.every((e: any) => selectedEmployeeIds.has(e.id));
-//
-//     const toggleAll = () => {
-//         const next = new Set(selectedEmployeeIds);
-//         if (isAllSelected) {
-//             filteredEmployees.forEach((emp) => next.delete(emp.id));
-//         } else {
-//             filteredEmployees.forEach((emp) => next.add(emp.id));
-//         }
-//         setSelectedEmployeeIds(next);
-//     };
-//
-//     const toggleEmployee = (id: string) => {
-//         const next = new Set(selectedEmployeeIds);
-//         if (next.has(id)) next.delete(id);
-//         else next.add(id);
-//         setSelectedEmployeeIds(next);
-//     };
-//
-//     const runMutation = useMutation({
-//         mutationFn: () => api.post('/salary/v2/run', {
-//             month, year, payrollMode: mode, attendanceSource,
-//             employeeIds: Array.from(selectedEmployeeIds),
-//             exemptLateArrivalIds: showLateArrivalToggle ? exemptLateArrivalIds : [],
-//             exemptMinHoursIds: showMinHoursToggle ? exemptMinHoursIds : [],
-//         }),
-//         onSuccess: (res) => {
-//             toast.success('Payroll generated successfully!');
-//             qc.invalidateQueries({ queryKey: ['payroll-records'] });
-//             qc.invalidateQueries({ queryKey: ['payroll-runs'] });
-//             qc.invalidateQueries({ queryKey: ['payroll-stats'] });
-//             router.push('/payroll');
-//         },
-//         onError: (err: any) => {
-//             toast.error(err.response?.data?.message || 'Failed to generate payroll');
-//         }
-//     });
-//
-//     return (
-//         <div className="min-h-screen bg-surface-2 pb-24">
-//             <Topbar title="Run Payroll" breadcrumb={['Finance']} />
-//             <div className="px-4 sm:px-6 lg:px-8 py-8">
-//                 <div className="flex flex-col lg:flex-row gap-8">
-//                     <div className="flex-1 space-y-8 min-w-0">
-//                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-//                             <div className="flex items-center gap-4">
-//                                 <button onClick={() => router.push('/payroll')} className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-surface-4 bg-surface-3 text-fg-2 transition-colors">
-//                                     <ArrowLeft className="w-4 h-4" />
-//                                 </button>
-//                                 <div>
-//                                     <h1 className="text-2xl font-semibold text-fg">Run Payroll</h1>
-//                                     <p className="text-sm text-fg-muted mt-1">Configure parameters for {MONTHS_FULL[month - 1]} {year}</p>
-//                                 </div>
-//                             </div>
-//                         </div>
-//                         <div className='flex flex-col lg:flex-row gap-8 justify-between'>
-//                             <div className='w-full lg:w-[70%] flex flex-col gap-8'>
-//                                 <div className="bg-surface rounded-md  p-6">
-//                                     <h2 className="text-[15px]  font-medium text-fg mb-4">Period Selection</h2>
-//                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-lg">
-//                                         <div>
-//                                             <label className="block text-sm font-medium text-fg-2 mb-1.5">Month</label>
-//                                             <Select
-//                                                 value={String(month)}
-//                                                 onChange={val => setMonth(+val)}
-//                                                 options={MONTHS_FULL.map((m, i) => ({ value: String(i + 1), label: m }))}
-//                                             />
-//                                         </div>
-//                                         <div>
-//                                             <label className="block text-sm font-medium text-fg-2 mb-1.5">Year</label>
-//                                             <Select
-//                                                 value={String(year)}
-//                                                 onChange={val => setYear(+val)}
-//                                                 options={Array.from({ length: 5 }, (_, i) => {
-//                                                     const y = new Date().getFullYear() - 1 + i;
-//                                                     return { value: String(y), label: String(y) };
-//                                                 })}
-//                                             />
-//                                         </div>
-//                                     </div>
-//                                 </div>
-//                                 <div className="bg-surface rounded-md  p-6">
-//                                     <h2 className="text-[15px]  font-medium text-fg mb-4">Attendance Mode</h2>
-//                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-//                                         {PAYROLL_MODES.map(m => (
-//                                             <label key={m.id} className={`relative flex flex-col p-4 rounded-xl border cursor-pointer transition-all ${mode === m.id ? 'border-brand-600 bg-brand-50 shadow-sm' : 'border-line hover:border-line-strong bg-surface hover:bg-surface-2'}`}>
-//                                                 <div className="flex items-center justify-between mb-2">
-//                                                     <span className={`text-sm font-semibold ${mode === m.id ? 'text-brand-900' : 'text-fg'}`}>{m.label.split('—')[0]}</span>
-//                                                     <Input type="radio" name="mode" value={m.id} checked={mode === m.id} onChange={() => setMode(m.id as any)} className="w-4 h-4 text-brand-600 border-line-strong focus:ring-brand-600" />
-//                                                 </div>
-//                                                 <p className={`text-xs ${mode === m.id ? 'text-brand-700' : 'text-fg-muted'}`}>{m.desc}</p>
-//                                             </label>
-//                                         ))}
-//                                     </div>
-//                                 </div>
-//                                 <div className="bg-surface rounded-md p-6">
-//                                     <h2 className="text-[15px]  font-medium text-fg mb-4">Attendance Data Source</h2>
-//                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
-//                                         {[
-//                                             { id: 'SYSTEM', label: 'System Attendance', icon: <Calendar className="w-5 h-5" />, desc: 'Use check-in/check-out records from the HR system' },
-//                                             { id: 'TRACKER', label: 'Watchme Tracker', icon: <Clock className="w-5 h-5" />, desc: 'Use work time data from Watchme tracker integration' }
-//                                         ].map((src: any) => (
-//                                             <label key={src.id} className={`relative flex gap-4 p-4 rounded-xl border cursor-pointer transition-all ${attendanceSource === src.id ? 'border-brand-600 bg-brand-50 shadow-sm' : 'border-line hover:border-line-strong bg-surface hover:bg-surface-2'}`}>
-//                                                 <Input type="radio" name="source" value={src.id} checked={attendanceSource === src.id} onChange={() => setAttendanceSource(src.id)} className="mt-1 w-4 h-4 text-brand-600 border-line-strong focus:ring-brand-600" />
-//                                                 <div>
-//                                                     <div className="flex items-center gap-2 mb-1">
-//                                                         <div className={`${attendanceSource === src.id ? 'text-brand-600' : 'text-fg-subtle'}`}>{src.icon}</div>
-//                                                         <span className={`text-sm font-semibold ${attendanceSource === src.id ? 'text-brand-900' : 'text-fg'}`}>{src.label}</span>
-//                                                     </div>
-//                                                     <p className={`text-xs ${attendanceSource === src.id ? 'text-brand-700' : 'text-fg-muted'}`}>{src.desc}</p>
-//                                                 </div>
-//                                             </label>
-//                                         ))}
-//                                     </div>
-//                                 </div>
-//                                 <div className="bg-surface rounded-md border border-line overflow-hidden flex flex-col">
-//                                     <div className="p-6 border-b border-line">
-//                                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-//                                             <div>
-//                                                 <h2 className="text-[15px]  font-medium text-fg">Employee Selection</h2>
-//                                                 <p className="text-xs text-fg-muted mt-1">Select the employees to include in this payroll run.</p>
-//                                             </div>
-//                                             <div className="relative w-full sm:w-72">
-//                                                 <Search className="w-4 h-4 text-fg-subtle absolute left-3 top-2.5" />
-//                                                 <input
-//                                                     type="text"
-//                                                     placeholder="Search Name, Dept, ID..."
-//                                                     className="pl-9 text-sm py-2 w-full bg-surface border border-line-strong rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600 outline-none transition-shadow"
-//                                                     value={searchQuery}
-//                                                     onChange={e => setSearchQuery(e.target.value)}
-//                                                 />
-//                                             </div>
-//                                         </div>
-//                                     </div>
-//                                     <div className="max-h-[400px] overflow-auto relative border-b border-line">
-//                                         <table className="w-full min-w-[700px] text-left border-collapse">
-//                                             <thead className="sticky top-0 z-10 bg-surface-2 shadow-sm">
-//                                                 <tr>
-//                                                     <th className="p-4 w-12 text-center">
-//                                                         <Input
-//                                                             type="checkbox"
-//                                                             checked={isAllSelected && filteredEmployees.length > 0}
-//                                                             onChange={toggleAll}
-//                                                             className="w-4 h-4 rounded text-brand-600 focus:ring-brand-600 border-line-strong"
-//                                                         />
-//                                                     </th>
-//                                                     <th className="p-4 text-xs font-semibold text-fg-muted uppercase tracking-wider">Employee</th>
-//                                                     <th className="p-4 text-xs font-semibold text-fg-muted uppercase tracking-wider">ID</th>
-//                                                     <th className="p-4 text-xs font-semibold text-fg-muted uppercase tracking-wider">Department</th>
-//                                                     <th className="p-4 text-xs font-semibold text-fg-muted uppercase tracking-wider">Status</th>
-//                                                 </tr>
-//                                             </thead>
-//                                             <tbody className="divide-y divide-line">
-//                                                 {filteredEmployees.length === 0 ? (
-//                                                     <tr><td colSpan={5} className="p-8 text-center text-fg-muted text-sm">No employees found matching "{searchQuery}"</td></tr>
-//                                                 ) : (
-//                                                     filteredEmployees.map((emp: any) => {
-//                                                         const isSelected = selectedEmployeeIds.has(emp.id);
-//                                                         return (
-//                                                             <tr
-//                                                                 key={emp.id}
-//                                                                 className={`hover:bg-surface-2 transition-colors cursor-pointer ${isSelected ? 'bg-brand-50/30' : ''}`}
-//                                                                 onClick={() => toggleEmployee(emp.id)}
-//                                                             >
-//                                                                 <td className="p-4 text-center">
-//                                                                     <Input
-//                                                                         type="checkbox"
-//                                                                         checked={isSelected}
-//                                                                         onChange={() => { }}
-//                                                                         className="w-4 h-4 rounded text-brand-600 focus:ring-brand-600 border-line-strong pointer-events-none"
-//                                                                     />
-//                                                                 </td>
-//                                                                 <td className="p-4">
-//                                                                     <div className="flex items-center gap-3">
-//                                                                         <img src={emp.profilePhoto || `https://ui-avatars.com/api/?name=${emp.firstName}+${emp.lastName}&background=f3f4f6&color=4b5563`} className="w-8 h-8 rounded-full border border-line object-cover" alt="" />
-//                                                                         <div>
-//                                                                             <p className="text-sm font-semibold text-fg">{emp.firstName} {emp.lastName}</p>
-//                                                                             <p className="text-xs text-fg-muted">{emp.employmentType}</p>
-//                                                                         </div>
-//                                                                     </div>
-//                                                                 </td>
-//                                                                 <td className="p-4 text-sm text-fg-2 font-mono">{emp.employeeCode || emp.employeeId || '-'}</td>
-//                                                                 <td className="p-4 text-sm text-fg-2">{emp.department?.name || '-'}</td>
-//                                                                 <td className="p-4">
-//                                                                     {isSelected ? (
-//                                                                         <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-emerald-100 text-emerald-700">Included</span>
-//                                                                     ) : (
-//                                                                         <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-surface-3 text-fg-2">Excluded</span>
-//                                                                     )}
-//                                                                 </td>
-//                                                             </tr>
-//                                                         );
-//                                                     })
-//                                                 )}
-//                                             </tbody>
-//                                         </table>
-//                                     </div>
-//                                     <div className="p-4 border-t border-line bg-surface-2 flex items-center justify-between text-sm">
-//                                         <span className="text-fg-muted font-medium">Selected <span className="text-fg font-semibold">{selectedEmployeeIds.size}</span> out of {employees.length} employees</span>
-//                                     </div>
-//                                 </div>
-//                                 <div className="bg-surface rounded-md p-6">
-//                                     <h2 className="text-[15px]  font-medium text-fg mb-6">Overrides & Exceptions</h2>
-//                                     <div className="space-y-4 max-w-3xl">
-//                                         <div className="flex items-center justify-between py-3 border-b border-line">
-//                                             <div>
-//                                                 <h3 className="text-[15px]  font-medium text-fg">Exempt from Late Arrival Deduction</h3>
-//                                                 <p className="text-xs text-fg-muted mt-1">Select employees who should not face deductions for arriving late.</p>
-//                                             </div>
-//                                             <label className="relative inline-flex items-center cursor-pointer">
-//                                                 <input type="checkbox" className="sr-only peer" checked={showLateArrivalToggle} onChange={e => setShowLateArrivalToggle(e.target.checked)} />
-//                                                 <div className="w-11 h-6 bg-surface-4 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
-//                                             </label>
-//                                         </div>
-//                                         {showLateArrivalToggle && (
-//                                             <div className="pl-4 border-l-2 border-brand-100 py-2 flex items-center justify-between">
-//                                                 <div className="text-sm">
-//                                                     <span className="font-semibold text-fg">{exemptLateArrivalIds.length}</span> <span className="text-fg-muted">employees selected</span>
-//                                                 </div>
-//                                                 <button
-//                                                     onClick={() => setActiveModal('late')}
-//                                                     className="px-4 py-1.5 bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 rounded-md text-sm font-medium transition-colors"
-//                                                 >
-//                                                     Select Employees
-//                                                 </button>
-//                                             </div>
-//                                         )}
-//                                         <div className="flex items-center justify-between py-3 border-b border-line">
-//                                             <div>
-//                                                 <h3 className="text-[15px]  font-medium text-fg">Exempt from Min-hours Deduction</h3>
-//                                                 <p className="text-xs text-fg-muted mt-1">Select employees who should not face deductions for short working hours.</p>
-//                                             </div>
-//                                             <label className="relative inline-flex items-center cursor-pointer">
-//                                                 <input type="checkbox" className="sr-only peer" checked={showMinHoursToggle} onChange={e => setShowMinHoursToggle(e.target.checked)} />
-//                                                 <div className="w-11 h-6 bg-surface-4 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
-//                                             </label>
-//                                         </div>
-//                                         {showMinHoursToggle && (
-//                                             <div className="pl-4 border-l-2 border-brand-100 py-2 flex items-center justify-between">
-//                                                 <div className="text-sm">
-//                                                     <span className="font-semibold text-fg">{exemptMinHoursIds.length}</span> <span className="text-fg-muted">employees selected</span>
-//                                                 </div>
-//                                                 <button
-//                                                     onClick={() => setActiveModal('minHours')}
-//                                                     className="px-4 py-1.5 bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 rounded-md text-sm font-medium transition-colors"
-//                                                 >
-//                                                     Select Employees
-//                                                 </button>
-//                                             </div>
-//                                         )}
-//                                     </div>
-//                                 </div>
-//                             </div>
-//                             <div className="w-full lg:w-[30%] flex flex-col gap-8">
-//                                 <div className="bg-surface rounded-md p-6">
-//                                     <h2 className="text-[15px]  font-medium text-fg mb-2">Pre-Payroll Checklist</h2>
-//                                     <p className="text-sm text-fg-muted mb-6">Run the automated pre-check to verify all modules before payroll.</p>
-//                                     <Button
-//                                         label={(preCheckMutation.isPending || isChecking) ? 'Running Checks...' : 'Run Global Pre-Check'}
-//                                         onClick={() => preCheckMutation.mutate()}
-//                                         loading={preCheckMutation.isPending || isChecking}
-//                                         disabled={preCheckMutation.isPending || isChecking || selectedEmployeeIds.size === 0}
-//                                         className='w-full text-white active:scale-95 mb-6'
-//                                     />
-//                                     <div className="space-y-4">
-//                                         {CHECKS.map((key, index) => {
-//                                             const status = index > checkingStep ? 'WAITING' : index === checkingStep ? 'CHECKING' : 'DONE';
-//                                             const result = preCheckResults?.[key];
-//                                             return (
-//                                                 <div key={key} className="flex items-start gap-3">
-//                                                     <div className="pt-0.5">
-//                                                         {status === 'WAITING' ? (
-//                                                             <Circle className="w-5 h-5 text-gray-200" />
-//                                                         ) : status === 'CHECKING' ? (
-//                                                             <Loader2 className="w-5 h-5 text-brand-600 animate-spin" />
-//                                                         ) : result?.status === 'SUCCESS' ? (
-//                                                             <CheckCircle className="w-5 h-5 text-emerald-500" />
-//                                                         ) : result?.status === 'WARNING' ? (
-//                                                             <AlertTriangle className="w-5 h-5 text-amber-500" />
-//                                                         ) : (
-//                                                             <XCircle className="w-5 h-5 text-red-500" />
-//                                                         )}
-//                                                     </div>
-//                                                     <div>
-//                                                         <span className={`text-sm font-medium ${status === 'WAITING' ? 'text-fg-subtle' :
-//                                                             status === 'CHECKING' ? 'text-brand-700' :
-//                                                                 result?.status === 'SUCCESS' ? 'text-fg' :
-//                                                                     result?.status === 'WARNING' ? 'text-amber-700' : 'text-red-700'
-//                                                             }`}>
-//                                                             {key.charAt(0).toUpperCase() + key.slice(1)} Check
-//                                                         </span>
-//                                                         <p className="text-xs text-fg-muted mt-0.5">
-//                                                             {status === 'WAITING' ? 'Pending verification' :
-//                                                                 status === 'CHECKING' ? 'Verifying records...' :
-//                                                                     result?.message}
-//                                                         </p>
-//                                                     </div>
-//                                                 </div>
-//                                             );
-//                                         })}
-//                                     </div>
-//                                     {!preCheckResults && checkingStep === -1 && (
-//                                         <div className="mt-4 p-3 bg-amber-50 rounded-lg flex gap-3 border border-amber-100">
-//                                             <AlertCircle className="w-5 h-5 text-amber-600 shrink-0" />
-//                                             <p className="text-sm text-amber-800">You must complete the global check before generating payslips.</p>
-//                                         </div>
-//                                     )}
-//                                     {hasErrors && (
-//                                         <div className="mt-6 p-3 bg-red-50 rounded-lg flex gap-3 border border-red-100 animate-fade-in">
-//                                             <XCircle className="w-5 h-5 text-red-600 shrink-0" />
-//                                             <p className="text-sm text-red-800">Please resolve the errors above before generating payslips.</p>
-//                                         </div>
-//                                     )}
-//                                     {!hasErrors && hasWarnings && (
-//                                         <div className="mt-6 p-3 bg-amber-50 rounded-lg flex flex-col gap-3 border border-amber-100 animate-fade-in">
-//                                             <div className="flex gap-3">
-//                                                 <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
-//                                                 <p className="text-sm text-amber-800">There are warnings. You can resolve them or bypass.</p>
-//                                             </div>
-//                                             <label className="flex items-center gap-2 ml-8 cursor-pointer">
-//                                                 <Input type="checkbox" checked={bypassedWarnings} onChange={(e: any) => setBypassedWarnings(e.target.checked)} className="rounded text-amber-600 focus:ring-amber-600 border-amber-300" />
-//                                                 <span className="text-sm font-medium text-amber-900">Bypass warnings</span>
-//                                             </label>
-//                                         </div>
-//                                     )}
-//                                 </div>
-//                             </div>
-//                         </div>
-//                         <div className="mt-8 pt-8 border-t border-line flex flex-col sm:flex-row items-center justify-end gap-4">
-//                             <button onClick={() => router.push('/payroll')} className="w-full sm:w-auto text-center text-sm font-medium text-fg-2 hover:text-fg px-6 py-2.5 bg-surface border border-line-strong rounded-lg shadow-sm hover:bg-surface-2 transition-colors">
-//                                 Cancel
-//                             </button>
-//                             <button
-//                                 onClick={() => runMutation.mutate()}
-//                                 disabled={runMutation.isPending || selectedEmployeeIds.size === 0 || !canGenerate}
-//                                 className="w-full sm:w-auto justify-center text-sm font-medium text-white px-6 py-2.5 bg-brand-600 border border-transparent rounded-lg shadow-sm hover:bg-brand-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-//                             >
-//                                 {runMutation.isPending ? 'Processing...' : 'Generate Payslips'}
-//                             </button>
-//                         </div>
-//                     </div>
-//                 </div>
-//             </div>
-//             <EmployeeSelectModal
-//                 isOpen={activeModal === 'late'}
-//                 onClose={() => setActiveModal(null)}
-//                 title="Select Employees for Late Arrival Exemption"
-//                 description="Selected employees will not be deducted for arriving late."
-//                 selectedIds={exemptLateArrivalIds}
-//                 onSave={setExemptLateArrivalIds}
-//             />
-//             <EmployeeSelectModal
-//                 isOpen={activeModal === 'minHours'}
-//                 onClose={() => setActiveModal(null)}
-//                 title="Select Employees for Min-hours Exemption"
-//                 description="Selected employees will not be deducted for not meeting minimum working hours."
-//                 selectedIds={exemptMinHoursIds}
-//                 onSave={setExemptMinHoursIds}
-//             />
-//         </div>
-//     );
 // }

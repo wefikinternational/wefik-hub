@@ -24,7 +24,7 @@ export class DashboardController {
   }
 
   @Get('hr-manager')
-  @Roles(Role.HR_MANAGER, Role.REPORTING_MANAGER, Role.EMPLOYEE)
+  @Roles(Role.ORG_ADMIN, Role.HR_MANAGER, Role.REPORTING_MANAGER, Role.EMPLOYEE)
   @ApiOperation({ summary: 'HR Manager dashboard — today attendance, pending actions, operational view' })
   @ApiQuery({ name: 'reportsToId', required: false, description: 'Filter stats for a specific manager team' })
   getHRManagerDash(@CurrentUser() user: any, @Query('reportsToId') reportsToId?: string) {

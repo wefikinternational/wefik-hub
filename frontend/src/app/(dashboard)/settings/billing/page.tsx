@@ -30,7 +30,7 @@ export default function BillingPage() {
 
   if (!authLoading && user && !isOrgAdmin) {
     return (
-      <div className="min-h-screen bg-surface-2/50 pb-10">
+      <div className="min-h-screen pb-10">
         <Topbar title="Plan & Billing" breadcrumb={['Settings']} />
         <div className="max-w-4xl mx-auto px-6 py-16 text-center">
           <div className="w-14 h-14 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
@@ -55,7 +55,7 @@ export default function BillingPage() {
         {planData && (
           <div className="bg-brand-50 border border-brand-200 rounded-xl px-5 py-4 flex items-center justify-between">
             <div>
-              <p className="text-xs text-brand-600 font-semibold uppercase tracking-wide">Current Plan</p>
+              <p className="text-xs text-brand-600 font-semibold tracking-wide">Current Plan</p>
               <p className="text-lg font-semibold text-brand-900 mt-0.5">{currentPlan}</p>
               {planData.planStatus?.expiresAt && (
                 <p className="text-xs text-brand-600 mt-0.5">Expires: {new Date(planData.planStatus.expiresAt).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}</p>
@@ -65,7 +65,7 @@ export default function BillingPage() {
           </div>
         )}
         <div>
-          <h2 className="text-[15px]  font-medium text-fg mb-1">Upgrade your plan</h2>
+          <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg mb-1">Upgrade your plan</h2>
           <p className="text-xs text-fg-muted">All prices in INR. Annual billing saves up to 20%.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -74,10 +74,10 @@ export default function BillingPage() {
             return (
               <div key={plan.key} className={`bg-surface rounded-xl border-2 p-5 relative ${plan.color}`}>
                 {(plan as any).popular && !isCurrent && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-500 text-white text-[10px] font-semibold px-3 py-1 rounded-full">MOST POPULAR</span>
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-500 text-white text-2xs font-semibold px-3 py-1 rounded-full">MOST POPULAR</span>
                 )}
                 {isCurrent && (
-                  <span className="absolute -top-3 right-4 bg-emerald-500 text-white text-[10px] font-semibold px-3 py-1 rounded-full">CURRENT</span>
+                  <span className="absolute -top-3 right-4 bg-emerald-500 text-white text-2xs font-semibold px-3 py-1 rounded-full">CURRENT</span>
                 )}
                 <div className="mb-4">
                   <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${plan.badge}`}>{plan.label}</span>

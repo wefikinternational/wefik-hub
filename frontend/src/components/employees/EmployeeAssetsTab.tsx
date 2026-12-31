@@ -145,7 +145,7 @@ export default function EmployeeAssetsTab({
     if (mode === 'view') {
         return (
             <div className="animate-fade-in">
-                <div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line shadow-xs">
+                <div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line">
                     <h3 className="text-lg font-semibold text-fg mb-1">{self ? 'My Assets' : 'Company Assets'}</h3>
                     <p className="text-sm text-fg-muted mb-4 sm:mb-6">
                         {self ? 'Items the company has issued to you. Contact HR for any change.' : 'Items issued to this employee.'}
@@ -164,8 +164,8 @@ export default function EmployeeAssetsTab({
     return (
         <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
-                <h3 className="text-xs font-semibold text-fg-muted uppercase tracking-widest">Company Assets</h3>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
+                <h3 className="text-xs font-semibold text-fg-muted tracking-widest">Company Assets</h3>
+                <span className="inline-flex items-center gap-1.5 text-2xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
                     <Lock className="w-3 h-3" /> Visible to HR &amp; Admin only
                 </span>
             </div>
@@ -197,7 +197,7 @@ export default function EmployeeAssetsTab({
                 <div>
                     <div className="flex items-center gap-2 border-b border-line pb-2 mb-3">
                         <Package className="w-4 h-4 text-fg-subtle" />
-                        <h4 className="text-xs font-semibold text-fg-muted uppercase tracking-widest">Earlier records (read-only)</h4>
+                        <h4 className="text-xs font-semibold text-fg-muted tracking-widest">Earlier records (read-only)</h4>
                     </div>
                     <ReadOnlyList assets={legacy} />
                 </div>

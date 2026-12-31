@@ -184,10 +184,10 @@ function HRApprovalQueue() {
     };
 
     return (
-        <div className="bg-surface rounded-md overflow-hidden border border-line">
+        <div className="bg-surface rounded-2xl overflow-hidden border border-line">
             <div className={`flex flex-col lg:flex-row lg:items-center justify-between px-4 py-3.5 border-b border-line gap-3 transition-colors ${canApproveLeaves && selectedIds.length > 0 ? 'bg-brand-50/40' : 'bg-surface'}`}>
                 <div className="flex items-center gap-2.5 flex-wrap">
-                    <h2 className="text-[15px]  font-medium text-fg whitespace-nowrap">All Leave Requests</h2>
+                    <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg whitespace-nowrap">All Leave Requests</h2>
                     {pendingCount > 0 && (
                         <span className="text-xs bg-amber-100 text-amber-700 font-semibold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
                             {pendingCount} pending
@@ -309,7 +309,7 @@ function HRApprovalQueue() {
                                             />
                                             <div>
                                                 <div className="font-semibold text-fg">{r.employee?.firstName} {r.employee?.lastName}</div>
-                                                <div className="text-[12px] text-fg-muted mt-0.5">{r.employee?.department?.name || 'No Dept'}</div>
+                                                <div className="text-2xs text-fg-muted mt-0.5">{r.employee?.department?.name || 'No Dept'}</div>
                                             </div>
                                         </div>
                                     </td>
@@ -355,7 +355,7 @@ function HRApprovalQueue() {
                                                 e.stopPropagation();
                                                 setViewDetails({ isOpen: true, leave: r });
                                             }}
-                                            className="px-3 py-1 bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold text-xs rounded border border-brand-200/60 transition-colors shadow-2xs cursor-pointer"
+                                            className="px-3 py-1 bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold text-xs rounded border border-brand-200/60 transition-colors cursor-pointer"
                                         >
                                             View
                                         </button>
@@ -496,14 +496,14 @@ export default function AllLeaveRequestsPage() {
                         <Button
                             onClick={() => setShowImportModal(true)}
                             label="Import Requests"
-                            icon={<FileSpreadsheet className="w-4 h-4" />}
+                            icon={<FileSpreadsheet className="w-4" />}
                             className="bg-surface text-fg-2 border border-line-strong hover:bg-surface-2 font-semibold"
                         />
                         {canApplyLeaveOnBehalf && (
                             <Button
                                 onClick={() => setShowApplyModal(true)}
                                 label="Apply Leave"
-                                icon={<Plus className="w-4 h-4" />}
+                                icon={<Plus className="w-4" />}
                                 className="text-white"
                             />
                         )}

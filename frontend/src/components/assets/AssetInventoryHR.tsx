@@ -92,8 +92,8 @@ export default function AssetInventoryHR() {
             <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-4">
                 <div>
                     <div className="flex flex-wrap items-center gap-3">
-                        <h1 className="text-xl font-semibold text-fg tracking-tight">Asset Inventory</h1>
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
+                        
+                        <span className="inline-flex items-center gap-1.5 text-2xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
                             <Lock className="w-3 h-3" /> HR &amp; Admin only
                         </span>
                     </div>
@@ -119,7 +119,7 @@ export default function AssetInventoryHR() {
                 {stat('In repair', counts?.inRepair, 'text-amber-600', () => setStatus('IN_REPAIR'), status === 'IN_REPAIR')}
             </div>
 
-            <div className="bg-surface border border-line rounded-xl overflow-hidden">
+            <div className="bg-surface border border-line rounded-2xl overflow-hidden">
                 <div className="flex flex-col sm:flex-row gap-3 p-3 border-b border-line">
                     <div className="relative flex-1">
                         <Search className="w-4 h-4 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
@@ -149,7 +149,7 @@ export default function AssetInventoryHR() {
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm min-w-[760px]">
                             <thead>
-                                <tr className="text-left text-[11px] uppercase tracking-wide text-fg-muted border-b border-line">
+                                <tr className="text-left text-2xs tracking-wide text-fg-muted border-b border-line">
                                     <th className="px-4 py-3 font-semibold">Tag</th>
                                     <th className="px-4 py-3 font-semibold">Asset</th>
                                     <th className="px-4 py-3 font-semibold">Category</th>
@@ -410,7 +410,7 @@ function AssignModal({ preselect, onClose, onSaved }: { preselect: string[]; onC
                     <>
                         <input className={ic} placeholder="Type a name or employee code…" value={empSearch} onChange={(e) => setEmpSearch(e.target.value)} autoFocus />
                         {dEmp.trim() && (
-                            <div className="mt-1 border border-line rounded-md max-h-44 overflow-auto bg-surface">
+                            <div className="mt-1 border border-line rounded-2xl max-h-44 overflow-auto bg-surface">
                                 {emps.isFetching && <p className="px-3 py-2 text-xs text-fg-subtle">Searching…</p>}
                                 {!emps.isFetching && (emps.data || []).length === 0 && <p className="px-3 py-2 text-xs text-fg-subtle">No active employee found</p>}
                                 {(emps.data || []).map((e) => (
@@ -438,7 +438,7 @@ function AssignModal({ preselect, onClose, onSaved }: { preselect: string[]; onC
                     {!stock.isLoading && grouped.length === 0 && <p className="px-3 py-6 text-center text-sm text-fg-subtle">Nothing in stock matches. Add assets first.</p>}
                     {grouped.map(([cat, list]) => (
                         <div key={cat}>
-                            <p className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle bg-surface-2 sticky top-0">{cat} · {list.length} in stock</p>
+                            <p className="px-3 py-1.5 text-2xs font-semibold tracking-wide text-fg-subtle bg-surface-2 sticky top-0">{cat} · {list.length} in stock</p>
                             {list.map((a) => (
                                 <label key={a.id} className="flex items-start gap-2.5 px-3 py-2 text-sm hover:bg-surface-2 cursor-pointer">
                                     <input type="checkbox" className="mt-0.5" checked={selected.includes(a.id)} onChange={() => toggle(a.id)} />
@@ -536,7 +536,7 @@ function DetailModal({ id, categories, onClose, onChanged }: { id: string; categ
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="border border-line rounded-lg p-4">
-                    <h4 className="text-xs font-semibold text-fg-muted uppercase tracking-widest mb-3">Details</h4>
+                    <h4 className="text-xs font-semibold text-fg-muted tracking-widest mb-3">Details</h4>
                     <dl className="grid grid-cols-[130px_1fr] gap-y-2 text-sm">
                         <dt className="text-fg-muted">Status</dt><dd><Pill status={a.status} /></dd>
                         <dt className="text-fg-muted">Assigned to</dt><dd className="text-fg">{a.assignedTo ? `${a.assignedTo.name} (${a.assignedTo.employeeCode})` : a.status === 'ASSIGNED' ? 'Former employee' : '—'}</dd>
@@ -551,7 +551,7 @@ function DetailModal({ id, categories, onClose, onChanged }: { id: string; categ
                     </dl>
                 </div>
                 <div className="border border-line rounded-lg p-4">
-                    <h4 className="text-xs font-semibold text-fg-muted uppercase tracking-widest mb-3">History</h4>
+                    <h4 className="text-xs font-semibold text-fg-muted tracking-widest mb-3">History</h4>
                     <ol className="border-l-2 border-line ml-1.5 pl-4 space-y-4">
                         {(a.history || []).map((h) => (
                             <li key={h.id} className="relative">

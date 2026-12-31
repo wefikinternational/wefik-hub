@@ -27,7 +27,7 @@ function LevelModal({ level, onClose }: any) {
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4">
-      <div className="bg-surface rounded-md w-full max-w-[420px] overflow-hidden flex flex-col border border-line shadow-xs">
+      <div className="bg-surface rounded-2xl w-full max-w-[420px] overflow-hidden flex flex-col border border-line">
         {/* Header */}
         <div className="relative bg-gradient-to-r from-brand-50/80 via-surface to-brand-50/30 px-6 py-5 border-b border-line flex items-start justify-between">
           <div className="flex items-center gap-4 relative z-10">
@@ -89,7 +89,7 @@ function LevelModal({ level, onClose }: any) {
             onClick={() => mutation.mutate({ name, code, rank: Number(rank) })}
             disabled={!name || !code || !rank || mutation.isPending}
             label={mutation.isPending ? 'Saving…' : (level?.id ? 'Save Changes' : 'Create Level')}
-            icon={!mutation.isPending && <Save className="w-4 h-4" />}
+            icon={!mutation.isPending && <Save className="w-4" />}
             className="text-white px-5 py-2 font-semibold shadow-sm"
           />
         </div>
@@ -126,7 +126,7 @@ export default function LevelsTab() {
           <Button
             onClick={() => setModal({})}
             label="Add Level"
-            icon={<Plus className="w-4 h-4" />}
+            icon={<Plus className="w-4" />}
             className="py-2 text-white"
           />
         </div>
@@ -137,15 +137,15 @@ export default function LevelsTab() {
           {[...Array(3)].map((_, i) => <div key={i} className="h-16 bg-surface-3 rounded-lg" />)}
         </div>
       ) : (
-        <div className="bg-surface border border-line rounded-lg overflow-hidden">
+        <div className="bg-surface border border-line rounded-2xl overflow-hidden">
           <div className="overflow-x-auto custom-scrollbar">
             <table className="min-w-full divide-y divide-line">
               <thead className="bg-surface-2">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Rank</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Code</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Name</th>
-                  {canEdit && <th className="px-6 py-3 text-right text-xs font-medium text-fg-muted uppercase tracking-wider">Actions</th>}
+                  <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">Rank</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">Code</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">Name</th>
+                  {canEdit && <th className="px-6 py-3 text-right text-xs font-medium text-fg-muted tracking-wider">Actions</th>}
                 </tr>
               </thead>
               <tbody className="bg-surface divide-y divide-line">

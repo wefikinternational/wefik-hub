@@ -21,7 +21,7 @@ import Input from '@/components/ui/Input';
 
 const Field = ({ label, error, children }: any) => (
     <div className="space-y-1.5">
-        <label className="block text-xs font-semibold text-fg-2 uppercase tracking-wider">{label}</label>
+        <label className="block text-xs font-semibold text-fg-2 tracking-wider">{label}</label>
         {children}
         {error && <p className="text-xs text-red-500 font-semibold flex items-center gap-1 mt-1">
             <span className="w-1 h-1 rounded-full bg-red-500" /> {error}
@@ -65,7 +65,7 @@ function CustomFieldsInlineForm({ values, onChange }: {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {fields.map((field: any) => (
                 <div key={field.id}>
-                    <label className="block text-xs font-semibold text-fg-2 uppercase tracking-wider mb-1.5">
+                    <label className="block text-xs font-semibold text-fg-2 tracking-wider mb-1.5">
                         {field.label}{field.isRequired && <span className="text-red-500 ml-0.5">*</span>}
                     </label>
                     {field.fieldType === 'text' && (
@@ -207,9 +207,6 @@ export default function NewEmployeePage() {
         <div>
             <Topbar title="Add Employee" />
             <div className="p-6 max-w-6xl mx-auto">
-                <Link href="/employees" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg-2 mb-6 transition-colors group font-semibold">
-                    <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" /> Back to employees
-                </Link>
 
                 <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
@@ -223,8 +220,8 @@ export default function NewEmployeePage() {
                                     <User className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h2 className="text-[15px]  font-medium text-fg">Personal Information</h2>
-                                    <p className="text-[11px] text-fg-subtle">Primary contact and identity details</p>
+                                    <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Personal Information</h2>
+                                    <p className="text-2xs text-fg-subtle">Primary contact and identity details</p>
                                 </div>
                             </div>
 
@@ -299,8 +296,8 @@ export default function NewEmployeePage() {
                                     <Sparkles className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h2 className="text-[15px]  font-medium text-fg">Experience & Education</h2>
-                                    <p className="text-[11px] text-fg-subtle">Past experience and education</p>
+                                    <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Experience & Education</h2>
+                                    <p className="text-2xs text-fg-subtle">Past experience and education</p>
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -341,8 +338,8 @@ export default function NewEmployeePage() {
                                     <Briefcase className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h2 className="text-[15px]  font-medium text-fg">Employment Details</h2>
-                                    <p className="text-[11px] text-fg-subtle">Role, department, and contract type</p>
+                                    <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Employment Details</h2>
+                                    <p className="text-2xs text-fg-subtle">Role, department, and contract type</p>
                                 </div>
                             </div>
 
@@ -412,8 +409,8 @@ export default function NewEmployeePage() {
                                     <Building2 className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h2 className="text-[15px]  font-medium text-fg">Finance & Statutory</h2>
-                                    <p className="text-[11px] text-fg-subtle">Bank and statutory details</p>
+                                    <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Finance & Statutory</h2>
+                                    <p className="text-2xs text-fg-subtle">Bank and statutory details</p>
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -454,8 +451,8 @@ export default function NewEmployeePage() {
                                     <Sparkles className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h2 className="text-[15px]  font-medium text-fg">Custom Fields</h2>
-                                    <p className="text-[11px] text-fg-subtle">Additional organization-specific details</p>
+                                    <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Custom Fields</h2>
+                                    <p className="text-2xs text-fg-subtle">Additional organization-specific details</p>
                                 </div>
                             </div>
                             <CustomFieldsInlineForm
@@ -471,8 +468,8 @@ export default function NewEmployeePage() {
                                     <Lock className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h2 className="text-[15px]  font-medium text-fg">Login Account</h2>
-                                    <p className="text-[11px] text-fg-subtle">Configure portal login access</p>
+                                    <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Login Account</h2>
+                                    <p className="text-2xs text-fg-subtle">Configure portal login access</p>
                                 </div>
                             </div>
 
@@ -543,7 +540,7 @@ export default function NewEmployeePage() {
                             {/* Decorative Glow */}
                             <div className="absolute -right-16 -top-16 w-48 h-48 bg-brand-50 rounded-full blur-3xl opacity-55 pointer-events-none" />
 
-                            <h3 className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle mb-6 flex items-center gap-1.5">
+                            <h3 className="text-2xs font-semibold tracking-wider text-fg-subtle mb-6 flex items-center gap-1.5">
                                 <Sparkles className="w-3.5 h-3.5 text-brand-500 animate-pulse" /> Live Profile Preview
                             </h3>
 
@@ -564,11 +561,11 @@ export default function NewEmployeePage() {
                                 </p>
 
                                 <div className="mt-4 flex flex-wrap gap-1.5 justify-center">
-                                    <span className="text-[9px] font-semibold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100 uppercase tracking-wider">
+                                    <span className="text-2xs font-semibold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100 tracking-wider">
                                         {employmentTypeLabel[form.employmentType as keyof typeof employmentTypeLabel] || 'Full Time'}
                                     </span>
                                     {selectedDeptName && (
-                                        <span className="text-[9px] font-semibold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100 uppercase tracking-wider">
+                                        <span className="text-2xs font-semibold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100 tracking-wider">
                                             {selectedDeptName}
                                         </span>
                                     )}

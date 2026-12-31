@@ -33,7 +33,7 @@ function Block({ b }: { b: GuideBlock }) {
                 <ol className="space-y-2">
                     {b.items.map((it, i) => (
                         <li key={i} className="flex gap-3 text-[13px] leading-relaxed text-fg-2">
-                            <span className="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-brand-100 text-brand-700 text-[11px] font-semibold flex items-center justify-center">{i + 1}</span>
+                            <span className="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-brand-100 text-brand-700 text-2xs font-semibold flex items-center justify-center">{i + 1}</span>
                             <span><Inline text={it} /></span>
                         </li>
                     ))}
@@ -68,7 +68,7 @@ function Block({ b }: { b: GuideBlock }) {
         case 'table':
             return (
                 <div className="overflow-x-auto rounded-lg border border-line">
-                    <table className="w-full text-[12px] text-left">
+                    <table className="w-full text-2xs text-left">
                         <thead className="bg-surface-2 text-fg-2">
                             <tr>{b.head.map((h, i) => <th key={i} className="px-3 py-2 font-semibold whitespace-nowrap">{h}</th>)}</tr>
                         </thead>
@@ -163,7 +163,7 @@ export default function HelpPage() {
             <div className="px-4 sm:px-5 py-4 space-y-4">
 
                 {/* Header + search */}
-                <div className="bg-surface border border-line rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="bg-surface border border-line rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="flex items-start gap-3">
                         <div className="w-10 h-10 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center shrink-0">
                             <BookOpen className="w-5 h-5 text-brand-600" />
@@ -214,7 +214,7 @@ export default function HelpPage() {
                     <div className="space-y-3">
                         <p className="text-xs text-fg-muted">{results.length} section{results.length !== 1 ? 's' : ''} match &ldquo;{query}&rdquo;</p>
                         {results.length === 0 && (
-                            <div className="bg-surface border border-line rounded-xl p-8 text-center text-sm text-fg-muted">
+                            <div className="bg-surface border border-line rounded-2xl p-8 text-center text-sm text-fg-muted">
                                 Nothing found. Try a different word, or <button className="text-brand-600 hover:underline" onClick={() => setShowAll(true)}>search all role guides</button>.
                             </div>
                         )}
@@ -222,9 +222,9 @@ export default function HelpPage() {
                             <button
                                 key={`${role}-${section.id}`}
                                 onClick={() => openFromSearch(role, section.id)}
-                                className="w-full text-left bg-surface border border-line hover:border-brand-300 rounded-xl p-4 transition-colors cursor-pointer"
+                                className="w-full text-left bg-surface border border-line hover:border-brand-300 rounded-2xl p-4 transition-colors cursor-pointer"
                             >
-                                <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-600">{ROLE_GUIDES[role].label}</p>
+                                <p className="text-2xs font-semibold tracking-wider text-brand-600">{ROLE_GUIDES[role].label}</p>
                                 <p className="text-sm font-semibold text-fg mt-0.5">{section.title}</p>
                                 <p className="text-xs text-fg-muted mt-0.5">{section.summary}</p>
                             </button>
@@ -233,12 +233,12 @@ export default function HelpPage() {
                 ) : (
                     <div className="grid grid-cols-1 lg:grid-cols-[250px_minmax(0,1fr)] gap-4 items-start">
                         {/* Contents */}
-                        <nav className="bg-surface border border-line rounded-xl p-3 lg:sticky lg:top-3 max-h-[70vh] overflow-y-auto">
-                            <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-fg-subtle">{guide.label} guide</p>
+                        <nav className="bg-surface border border-line rounded-2xl p-3 lg:sticky lg:top-3 max-h-[70vh] overflow-y-auto">
+                            <p className="px-2 pb-2 text-2xs font-semibold tracking-wider text-fg-subtle">{guide.label} guide</p>
                             <ul className="space-y-0.5">
                                 {guide.sections.map(s => (
                                     <li key={s.id}>
-                                        <button onClick={() => scrollTo(s.id)} className="w-full text-left px-2 py-1.5 rounded-md text-[12.5px] text-fg-2 hover:bg-brand-50 hover:text-brand-700 transition-colors cursor-pointer">
+                                        <button onClick={() => scrollTo(s.id)} className="w-full text-left px-2 py-1.5 rounded-md text-2xs text-fg-2 hover:bg-brand-50 hover:text-brand-700 transition-colors cursor-pointer">
                                             {s.title}
                                         </button>
                                     </li>
@@ -250,7 +250,7 @@ export default function HelpPage() {
                         <div className="space-y-4 min-w-0">
                             <div className="bg-brand-50/60 border border-brand-100 rounded-xl px-4 py-3 text-[13px] text-brand-900 leading-relaxed">{guide.intro}</div>
                             {guide.sections.map(s => (
-                                <section key={s.id} id={s.id} className="bg-surface border border-line rounded-xl p-4 sm:p-5 scroll-mt-4">
+                                <section key={s.id} id={s.id} className="bg-surface border border-line rounded-2xl p-4 sm:p-5 scroll-mt-4">
                                     <h2 className="text-[15px] font-semibold text-fg">{s.title}</h2>
                                     <p className="text-xs text-fg-muted mt-0.5 mb-3">{s.summary}</p>
                                     <div className="space-y-3">

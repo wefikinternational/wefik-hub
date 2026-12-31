@@ -173,12 +173,12 @@ export default function SalaryComponentsPage() {
   const statutoryCount = components.filter((c) => c.calcType === 'STATUTORY').length;
 
   return (
-    <div className="min-h-screen bg-surface-2 flex flex-col font-sans">
+    <div className="min-h-screen flex flex-col font-sans">
       <Topbar title="Salary Component Master Library" />
 
       <main className="flex-1 w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* Header Navigation & Banner */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface p-5 rounded-md border border-line shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface p-5 rounded-2xl border border-line">
           <div className="flex items-center gap-4">
 
             <div>
@@ -197,7 +197,7 @@ export default function SalaryComponentsPage() {
           <div className="flex flex-wrap items-center gap-2.5">
             <Button
               label={clearAllMutation.isPending ? 'Clearing...' : 'Clear All'}
-              icon={<Trash2 className="w-3.5 h-3.5" />}
+              icon={<Trash2 className="w-3.5" />}
               loading={clearAllMutation.isPending}
               disabled={clearAllMutation.isPending || components.length === 0}
               onClick={() => setIsClearAllModalOpen(true)}
@@ -206,7 +206,7 @@ export default function SalaryComponentsPage() {
 
             <Button
               label={resetDefaultsMutation.isPending ? 'Resetting...' : 'Load Standard Defaults'}
-              icon={<RotateCcw className="w-3.5 h-3.5 text-brand-600" />}
+              icon={<RotateCcw className="w-3.5" />}
               loading={resetDefaultsMutation.isPending}
               disabled={resetDefaultsMutation.isPending}
               onClick={() => setIsResetDefaultsModalOpen(true)}
@@ -215,7 +215,7 @@ export default function SalaryComponentsPage() {
 
             <Button
               label="Add Component"
-              icon={<Plus className="w-4 h-4" />}
+              icon={<Plus className="w-4" />}
               onClick={() => {
                 resetForm();
                 setIsModalOpen(true);
@@ -227,7 +227,7 @@ export default function SalaryComponentsPage() {
 
         {/* Stats overview cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-surface p-4 rounded-xl border border-line shadow-sm flex items-center justify-between">
+          <div className="bg-surface p-4 rounded-2xl border border-line shadow-sm flex items-center justify-between">
             <div>
               <p className="text-xs font-medium text-fg-muted">Earnings Components</p>
               <p className="text-2xl font-semibold text-fg mt-1">{earningsCount}</p>
@@ -237,7 +237,7 @@ export default function SalaryComponentsPage() {
             </div>
           </div>
 
-          <div className="bg-surface p-4 rounded-xl border border-line shadow-sm flex items-center justify-between">
+          <div className="bg-surface p-4 rounded-2xl border border-line shadow-sm flex items-center justify-between">
             <div>
               <p className="text-xs font-medium text-fg-muted">Deduction Components</p>
               <p className="text-2xl font-semibold text-fg mt-1">{deductionsCount}</p>
@@ -247,7 +247,7 @@ export default function SalaryComponentsPage() {
             </div>
           </div>
 
-          <div className="bg-surface p-4 rounded-xl border border-line shadow-sm flex items-center justify-between">
+          <div className="bg-surface p-4 rounded-2xl border border-line shadow-sm flex items-center justify-between">
             <div>
               <p className="text-xs font-medium text-fg-muted">Statutory & Formula Rules</p>
               <p className="text-2xl font-semibold text-fg mt-1">{statutoryCount}</p>
@@ -303,7 +303,7 @@ export default function SalaryComponentsPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm text-fg-2">
-                <thead className="bg-surface-2 text-fg-muted font-semibold border-b border-line text-xs uppercase tracking-wider">
+                <thead className="bg-surface-2 text-fg-muted font-semibold border-b border-line text-xs tracking-wider">
                   <tr>
                     <th className="px-5 py-3.5">Component</th>
                     <th className="px-5 py-3.5">Type</th>
@@ -369,17 +369,17 @@ export default function SalaryComponentsPage() {
                       <td className="px-5 py-4">
                         <div className="flex flex-wrap gap-1">
                           {comp.taxable && (
-                            <span className="bg-surface-3 text-fg-2 text-[10px] px-1.5 py-0.5 rounded">
+                            <span className="bg-surface-3 text-fg-2 text-2xs px-1.5 py-0.5 rounded">
                               Taxable
                             </span>
                           )}
                           {comp.includeInPFWage && (
-                            <span className="bg-brand-50 text-brand-600 text-[10px] px-1.5 py-0.5 rounded font-medium">
+                            <span className="bg-brand-50 text-brand-600 text-2xs px-1.5 py-0.5 rounded font-medium">
                               PF Wage
                             </span>
                           )}
                           {comp.includeInESIWage && (
-                            <span className="bg-purple-50 text-purple-600 text-[10px] px-1.5 py-0.5 rounded font-medium">
+                            <span className="bg-purple-50 text-purple-600 text-2xs px-1.5 py-0.5 rounded font-medium">
                               ESI Wage
                             </span>
                           )}
@@ -412,7 +412,7 @@ export default function SalaryComponentsPage() {
       {/* Modal for Creating / Editing Component */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-line animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-surface rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-line animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-4 border-b border-line">
               <h3 className="font-semibold text-fg text-lg">
                 {editingItem ? 'Edit Salary Component' : 'Create Salary Component'}
@@ -544,7 +544,7 @@ export default function SalaryComponentsPage() {
                     onChange={(e) => setFormData({ ...formData, formula: e.target.value })}
                   />
                   <div className="flex flex-wrap items-center gap-1 pt-1">
-                    <span className="text-[10px] text-fg-subtle font-medium">System variables:</span>
+                    <span className="text-2xs text-fg-subtle font-medium">System variables:</span>
                     {['gross', 'monthlyCtc', 'annualCtc'].map((vKey) => (
                       <button
                         key={vKey}
@@ -554,7 +554,7 @@ export default function SalaryComponentsPage() {
                           const updated = current ? `${current} ${vKey}` : vKey;
                           setFormData({ ...formData, formula: updated });
                         }}
-                        className="text-[10px] font-mono bg-brand-50 hover:bg-brand-100 text-brand-700 px-1.5 py-0.5 rounded border border-brand-200 transition-colors"
+                        className="text-2xs font-mono bg-brand-50 hover:bg-brand-100 text-brand-700 px-1.5 py-0.5 rounded border border-brand-200 transition-colors"
                       >
                         +{vKey}
                       </button>

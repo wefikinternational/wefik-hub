@@ -1,4 +1,5 @@
 'use client';
+import { words } from '@/lib/utils';
 import { useState, useMemo, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import Topbar from '@/components/layout/Topbar';
@@ -71,7 +72,7 @@ export default function OvertimeApprovalsPage() {
 
 
 	const getAvatarColor = (name: string) => {
-		const colors = ['bg-brand-500', 'bg-blue-500', 'bg-amber-500', 'bg-emerald-500', 'bg-rose-500', 'bg-cyan-500'];
+		const colors = ['area area-learning', 'area area-leave', 'area area-time', 'area area-pay', 'area area-reports', 'area area-people'];
 		const index = name.charCodeAt(0) % colors.length;
 		return colors[index];
 	};
@@ -119,15 +120,14 @@ export default function OvertimeApprovalsPage() {
 	return (
 		<div>
 			<Topbar title="Overtime Approvals" breadcrumb={['Attendance', 'Overtime']} />
-			<div className="p-4 sm:p-6 space-y-6 sm:space-y-8 bg-surface-2/30 min-h-screen">
+			<div className="p-4 sm:p-6 space-y-6 sm:space-y-8 min-h-screen">
 
 				<div>
-					<h1 className="text-xl font-semibold text-fg tracking-tight">Overtime Requests</h1>
 					<p className="text-sm text-fg-muted mt-1">Review and approve overtime submitted by your team.</p>
 				</div>
 
 				<div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-					<div className="bg-surface rounded-md p-6 border border-line shadow-xs">
+					<div className="bg-surface rounded-2xl p-6 border border-line">
 						<div className="flex items-center gap-2 mb-6">
 							<div className="w-1 h-4 bg-brand-600 rounded-full"></div>
 							<h3 className="font-semibold text-fg text-sm">Approval Status</h3>
@@ -192,7 +192,7 @@ export default function OvertimeApprovalsPage() {
 						</div>
 					</div>
 
-					<div className="bg-surface rounded-md p-6 border border-line shadow-xs">
+					<div className="bg-surface rounded-2xl p-6 border border-line">
 						<div className="flex items-center gap-2 mb-6">
 							<div className="w-1 h-4 bg-brand-600 rounded-full"></div>
 							<h3 className="font-semibold text-fg text-sm">Overtime Hours</h3>
@@ -250,7 +250,7 @@ export default function OvertimeApprovalsPage() {
 						</div>
 					</div>
 
-					<div className="bg-surface rounded-md p-6 border border-line shadow-xs">
+					<div className="bg-surface rounded-2xl p-6 border border-line">
 						<div className="flex items-center gap-2 mb-6">
 							<div className="w-1 h-4 bg-brand-600 rounded-full"></div>
 							<h3 className="font-semibold text-fg text-sm">Top Overtime</h3>
@@ -260,7 +260,7 @@ export default function OvertimeApprovalsPage() {
 								{topEmployees.map((emp, index) => (
 									<div key={emp.employeeCode} className="flex items-center justify-between">
 										<div className="flex items-center gap-3 overflow-hidden">
-											<div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium text-white shrink-0 ${getAvatarColor(emp.firstName)}`}>
+											<div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium shrink-0 ${getAvatarColor(emp.firstName)}`}>
 												{emp.firstName.charAt(0)}{emp.lastName.charAt(0)}
 											</div>
 											<div className="truncate">
@@ -318,10 +318,10 @@ export default function OvertimeApprovalsPage() {
 					</div>
 				</div>
 
-				<div className="bg-surface rounded-md border border-line overflow-x-auto scrollbar-thin">
+				<div className="bg-surface rounded-2xl border border-line overflow-x-auto scrollbar-thin">
 					<table className="w-full text-left border-collapse min-w-[800px]">
 						<thead>
-							<tr className="border-b border-line text-[11px] font-semibold text-fg-muted uppercase tracking-wider whitespace-nowrap">
+							<tr className="border-b border-line text-2xs font-semibold text-fg-muted tracking-wider whitespace-nowrap">
 								<th className="px-6 py-4">Employee</th>
 								<th className="px-6 py-4">Date</th>
 								<th className="px-6 py-4">Notes</th>
@@ -362,7 +362,7 @@ export default function OvertimeApprovalsPage() {
 												{req.employee.profilePhoto ? (
 													<img src={req.employee.profilePhoto} alt="" className="w-10 h-10 rounded-full object-cover" />
 												) : (
-													<div className={`w-10 h-10 rounded-full ${getAvatarColor(req.employee.firstName)} text-white flex items-center justify-center font-semibold text-sm`}>
+													<div className={`w-10 h-10 rounded-full ${getAvatarColor(req.employee.firstName)} flex items-center justify-center font-semibold text-sm`}>
 														{req.employee.firstName[0]}{req.employee.lastName[0]}
 													</div>
 												)}
@@ -409,7 +409,7 @@ export default function OvertimeApprovalsPage() {
 																setEditedHours({ ...editedHours, [req.id]: valStr });
 															}
 														}}
-														className="w-14 h-6 px-1 text-xs font-semibold text-brand-600 bg-surface border border-brand-200 rounded outline-none focus:border-brand-400 focus:ring-1 focus:ring-brand-400"
+														aria-label="Hours" className="w-14 h-6 px-1 text-xs font-semibold text-brand-600 bg-surface border border-brand-200 rounded outline-none focus:border-brand-400 focus:ring-1 focus:ring-brand-400"
 													/>
 												) : (
 													<span className="text-xs font-semibold text-brand-600">{req.hours || req.overtimeHours}</span>
@@ -421,7 +421,7 @@ export default function OvertimeApprovalsPage() {
 											</div>
 										</td>
 										<td className="px-6 py-4">
-											<span className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase ${req.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-700' :
+											<span className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide ${req.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-700' :
 												req.status === 'REJECTED' ? 'bg-rose-50 text-rose-700' :
 													(req.status === 'CANCELLED' || req.status === 'EXPIRED') ? 'bg-surface-3 text-fg-2' :
 														'bg-amber-50 text-amber-700'
@@ -431,7 +431,7 @@ export default function OvertimeApprovalsPage() {
 														(req.status === 'CANCELLED' || req.status === 'EXPIRED') ? 'bg-gray-500' :
 															'bg-amber-500'
 													}`} />
-												{req.status}
+												{words(req.status)}
 											</span>
 										</td>
 										<td className="px-6 py-4">
@@ -447,11 +447,11 @@ export default function OvertimeApprovalsPage() {
 											{req.status === 'PENDING' ? (
 												<div className="flex items-center justify-end gap-2">
 													<button onClick={() => setActionModal({ isOpen: true, reqId: req.id, status: 'APPROVED', notes: '' })} disabled={mutation.isPending}
-														className="w-8 h-8 flex items-center  cursor-pointer justify-center bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white rounded-lg transition-colors" title="Approve">
+														className="w-8 h-8 flex items-center cursor-pointer justify-center bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white rounded-lg transition-colors" title="Approve">
 														<Check className="w-4 h-4 stroke-[3]" />
 													</button>
 													<button onClick={() => setActionModal({ isOpen: true, reqId: req.id, status: 'REJECTED', notes: '' })} disabled={mutation.isPending}
-														className="w-8 h-8 flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-600  cursor-pointer hover:text-white rounded-lg transition-colors" title="Reject">
+														className="w-8 h-8 flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-600 cursor-pointer hover:text-white rounded-lg transition-colors" title="Reject">
 														<XIcon className="w-4 h-4 stroke-[3]" />
 													</button>
 												</div>
@@ -483,14 +483,14 @@ export default function OvertimeApprovalsPage() {
 				</div>
 
 				<div className="text-center mt-6">
-					<p className="text-[11px] font-medium text-fg-subtle">
+					<p className="text-2xs font-medium text-fg-subtle">
 						Showing {filteredRequests.length} of {totalCount} overtime requests · Updated {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}, {new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
 					</p>
 				</div>
 
 				{actionModal.isOpen && (
 					<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50">
-						<div className="bg-surface rounded-md w-full max-w-md p-6 shadow-xl relative border border-line shadow-xs">
+						<div className="bg-surface rounded-3xl w-full max-w-md p-6 shadow-xl relative border border-line">
 							<h3 className="text-lg font-semibold text-fg mb-2">
 								{actionModal.status === 'APPROVED' ? 'Approve' : actionModal.status === 'REJECTED' ? 'Reject' : 'Expire'} Request
 							</h3>
@@ -506,7 +506,7 @@ export default function OvertimeApprovalsPage() {
 							<div className="flex items-center justify-end gap-3 mt-6">
 								<button
 									onClick={() => setActionModal({ isOpen: false, reqId: null, status: null, notes: '' })}
-									className="px-4 py-2 text-sm font-semibold text-fg-2 bg-surface border border-line rounded-md hover:bg-surface-2 cursor-pointer"
+									className="px-4 py-2 text-sm font-semibold text-fg-2 bg-surface border border-line rounded-2xl hover:bg-surface-2 cursor-pointer"
 								>
 									Cancel
 								</button>

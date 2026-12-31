@@ -46,7 +46,7 @@ export default function OrgStructureSettingsPage() {
 		<div>
 			<Topbar title="Organization Structure" subtitle="Manage levels, departments, and designations" />
 			<div className="px-4 sm:px-6 pt-4 flex max-w-full overflow-hidden">
-				<div className=" px-3 py-2 rounded-md max-w-full overflow-x-auto scrollbar-hide">
+				<div className="px-3 py-2 rounded-md max-w-full overflow-x-auto scrollbar-hide">
 					<nav className="-mb-px flex flex-nowrap space-x-2 w-max">
 						{tabs.map(tab => (
 							<Button

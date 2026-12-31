@@ -78,7 +78,7 @@ export default function ChangePasswordForm({
             ))}
           </div>
         ) : null}
-        <p className="text-[11px] text-fg-subtle mt-1.5">{PASSWORD_HINT}</p>
+        <p className="text-2xs text-fg-subtle mt-1.5">{PASSWORD_HINT}</p>
       </div>
       <div>
         <label htmlFor={`${id}-conf`} className="block text-xs font-semibold text-fg-2 mb-1.5">Confirm New Password</label>

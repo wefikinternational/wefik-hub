@@ -14,10 +14,10 @@ const ic = " bg-surface";
 
 function Section({ title, icon: Icon, children }: any) {
   return (
-    <div className="bg-surface rounded-lg border border-line">
+    <div className="bg-surface rounded-2xl border border-line">
       <div className="px-5 py-3 border-b border-line bg-surface-2 flex items-center gap-2 rounded-t-lg">
         <Icon className="w-4 h-4 text-fg-muted" />
-        <p className="text-xs font-semibold text-fg-2 uppercase tracking-wide">{title}</p>
+        <p className="text-xs font-semibold text-fg-2 tracking-wide">{title}</p>
       </div>
       <div className="p-5">{children}</div>
     </div>
@@ -31,7 +31,7 @@ function Field({ label, required, hint, children }: any) {
         {label}{required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
       {children}
-      {hint && <p className="text-[10px] text-fg-subtle mt-1">{hint}</p>}
+      {hint && <p className="text-2xs text-fg-subtle mt-1">{hint}</p>}
     </div>
   );
 }
@@ -184,8 +184,8 @@ export default function CompanyProfilePage() {
                     className="w-12 h-12 rounded-lg object-contain bg-surface p-1 shrink-0"
                     onError={(e: any) => { e.target.style.display = 'none'; }} />
                 ) : (
-                  <div className="w-12 h-12 bg-brand-600 rounded-lg flex items-center justify-center shrink-0">
-                    <span className="text-white font-semibold text-xl">{(form.name || 'C').charAt(0)}</span>
+                  <div className="w-12 h-12 area area-learning rounded-lg flex items-center justify-center shrink-0">
+                    <span className=" font-semibold text-xl">{(form.name || 'C').charAt(0)}</span>
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
@@ -194,9 +194,9 @@ export default function CompanyProfilePage() {
                     {[form.address, form.city, form.state, form.pincode].filter(Boolean).join(', ') || 'Registered Address'}
                   </p>
                   <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
-                    {form.cinNumber && <span className="text-fg-subtle text-[10px]">CIN: {form.cinNumber}</span>}
-                    {form.panNumber && <span className="text-fg-subtle text-[10px]">PAN: {form.panNumber}</span>}
-                    {form.gstNumber && <span className="text-fg-subtle text-[10px]">GST: {form.gstNumber}</span>}
+                    {form.cinNumber && <span className="text-fg-subtle text-2xs">CIN: {form.cinNumber}</span>}
+                    {form.panNumber && <span className="text-fg-subtle text-2xs">PAN: {form.panNumber}</span>}
+                    {form.gstNumber && <span className="text-fg-subtle text-2xs">GST: {form.gstNumber}</span>}
                   </div>
                 </div>
               </div>
@@ -204,7 +204,7 @@ export default function CompanyProfilePage() {
                 <p className="text-fg-subtle text-sm font-semibold">PAYSLIP</p>
                 <div className="flex items-center sm:items-end gap-2 mt-0 sm:mt-0.5">
                   <p className="text-fg-subtle text-xs">June 2026</p>
-                  <span className="text-[10px] bg-emerald-900 text-emerald-300 px-2 py-0.5 rounded-full">Paid</span>
+                  <span className="text-2xs bg-emerald-900 text-emerald-300 px-2 py-0.5 rounded-full">Paid</span>
                 </div>
               </div>
             </div>

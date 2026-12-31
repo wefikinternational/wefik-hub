@@ -26,7 +26,7 @@ const STATUS_ICON: Record<string, any> = {
 
 function PlanBadge({ plan }: { plan: string }) {
 	const p = PLANS[plan as keyof typeof PLANS] ?? PLANS.STARTER;
-	return <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${p.color}`}>{p.label}</span>;
+	return <span className={`text-2xs font-semibold px-2 py-0.5 rounded-full ${p.color}`}>{p.label}</span>;
 }
 
 // ── Plan Edit Modal ───────────────────────────────────────────────────────────
@@ -68,10 +68,10 @@ function PlanModal({ org, onClose }: { org: any; onClose: () => void }) {
 
 	return (
 		<div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-			<div className="bg-surface rounded-xl shadow-xl w-full max-w-lg p-6 border border-line shadow-xs">
+			<div className="bg-surface rounded-3xl shadow-xl w-full max-w-lg p-6 border border-line">
 				<div className="flex items-center justify-between mb-5">
 					<div>
-						<h2 className="text-[15px]  font-medium text-fg">Manage Plan</h2>
+						<h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Manage Plan</h2>
 						<p className="text-xs text-fg-subtle mt-0.5">{org.name}</p>
 					</div>
 					<button onClick={onClose} className="p-1.5 hover:bg-surface-3 rounded-lg"><X className="w-4 h-4" /></button>
@@ -89,8 +89,8 @@ function PlanModal({ org, onClose }: { org: any; onClose: () => void }) {
 								}} className={`p-3 rounded-xl border-2 text-left transition-all ${form.plan === key ? 'border-brand-500 bg-brand-50' : 'border-line hover:border-line-strong'
 									}`}>
 									<p className={`text-xs font-semibold ${form.plan === key ? 'text-brand-700' : 'text-fg-2'}`}>{p.label}</p>
-									<p className="text-[10px] text-fg-subtle mt-0.5">{p.limit === 0 ? 'Unlimited' : `${p.limit} employees`}</p>
-									<p className={`text-[10px] font-medium mt-1 ${form.plan === key ? 'text-brand-600' : 'text-fg-subtle'}`}>{p.price}</p>
+									<p className="text-2xs text-fg-subtle mt-0.5">{p.limit === 0 ? 'Unlimited' : `${p.limit} employees`}</p>
+									<p className={`text-2xs font-medium mt-1 ${form.plan === key ? 'text-brand-600' : 'text-fg-subtle'}`}>{p.price}</p>
 								</button>
 							))}
 						</div>
@@ -98,16 +98,16 @@ function PlanModal({ org, onClose }: { org: any; onClose: () => void }) {
 
 					{/* Features included */}
 					<div className="bg-surface-2 rounded-lg p-3">
-						<p className="text-[10px] font-semibold text-fg-muted uppercase mb-2">Features included in {selectedPlan?.label}</p>
+						<p className="text-2xs font-semibold text-fg-muted mb-2">Features included in {selectedPlan?.label}</p>
 						<div className="flex flex-wrap gap-1.5">
 							{form.plan === 'STARTER' && ['Core HR', 'Attendance', 'Leave', 'Basic Payroll'].map(f => (
-								<span key={f} className="text-[10px] bg-surface-4 text-fg-2 px-2 py-0.5 rounded-full">{f}</span>
+								<span key={f} className="text-2xs bg-surface-4 text-fg-2 px-2 py-0.5 rounded-full">{f}</span>
 							))}
 							{form.plan === 'GROWTH' && ['All Starter', 'Salary Templates', 'Advanced Payroll', 'Full Reports', 'Company Branding', 'Audit Log'].map(f => (
-								<span key={f} className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">{f}</span>
+								<span key={f} className="text-2xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">{f}</span>
 							))}
 							{form.plan === 'ENTERPRISE' && ['All Growth', 'RBAC', 'Multi-location', 'API Access', 'Unlimited Employees'].map(f => (
-								<span key={f} className="text-[10px] bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full">{f}</span>
+								<span key={f} className="text-2xs bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full">{f}</span>
 							))}
 						</div>
 					</div>
@@ -229,7 +229,7 @@ export default function OrganizationsPage() {
 						{ label: 'On Trial', value: trials, icon: Clock, color: 'bg-amber-500' },
 						{ label: 'Expiring Soon', value: expiringSoon, icon: AlertCircle, color: expiringSoon > 0 ? 'bg-red-400' : 'bg-gray-400' },
 					].map(s => (
-						<div key={s.label} className="bg-surface rounded-xl border border-line px-4 py-3 flex items-center gap-3">
+						<div key={s.label} className="bg-surface rounded-2xl border border-line px-4 py-3 flex items-center gap-3">
 							<div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${s.color}`}>
 								<s.icon className="w-4 h-4 text-white" />
 							</div>
@@ -246,7 +246,7 @@ export default function OrganizationsPage() {
 					{Object.entries(byPlan).map(([plan, count]) => {
 						const p = PLANS[plan as keyof typeof PLANS];
 						return (
-							<div key={plan} className="bg-surface rounded-xl border border-line px-4 py-3 flex items-center justify-between">
+							<div key={plan} className="bg-surface rounded-2xl border border-line px-4 py-3 flex items-center justify-between">
 								<div>
 									<PlanBadge plan={plan} />
 									<p className="text-2xl font-semibold text-fg mt-1">{count}</p>
@@ -261,12 +261,12 @@ export default function OrganizationsPage() {
 				</div>
 
 				{/* Orgs table */}
-				<div className="bg-surface rounded-xl border border-line overflow-hidden">
+				<div className="bg-surface rounded-2xl border border-line overflow-hidden">
 					<div className="flex items-center justify-between px-5 py-3 border-b border-line bg-surface-2">
-						<p className="text-xs font-semibold text-fg-2 uppercase tracking-wide">All Organizations</p>
+						<p className="text-xs font-semibold text-fg-2 tracking-wide">All Organizations</p>
 						<Button
 							label='New Org'
-							icon={<Plus className="w-3.5 h-3.5" />}
+							icon={<Plus className="w-3.5" />}
 							className='text-white'
 							onClick={() => setShowAddModal(true)}
 						/>
@@ -276,7 +276,7 @@ export default function OrganizationsPage() {
 							<thead>
 								<tr className="border-b border-line">
 									{['Organization', 'Plan', 'Status', 'Employees', 'Expiry', 'Billing Email', 'Notes', 'Actions'].map(h => (
-										<th key={h} className="text-left px-4 py-2.5 text-xs font-semibold text-fg-muted uppercase tracking-wide whitespace-nowrap">{h}</th>
+										<th key={h} className="text-left px-4 py-2.5 text-xs font-semibold text-fg-muted tracking-wide whitespace-nowrap">{h}</th>
 									))}
 								</tr>
 							</thead>
@@ -300,7 +300,7 @@ export default function OrganizationsPage() {
 													<StatusComp.icon className={`w-3.5 h-3.5 ${StatusComp.color}`} />
 													<span className="text-xs capitalize text-fg-2">{org.planStatus?.status}</span>
 													{org.planStatus?.daysLeft && (
-														<span className={`text-[10px] ${org.planStatus.daysLeft <= 7 ? 'text-red-500' : 'text-fg-subtle'}`}>
+														<span className={`text-2xs ${org.planStatus.daysLeft <= 7 ? 'text-red-500' : 'text-fg-subtle'}`}>
 															({org.planStatus.daysLeft}d)
 														</span>
 													)}
@@ -365,11 +365,11 @@ export default function OrganizationsPage() {
 
 			{deleteConfirm && (
 				<div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-					<div className="bg-surface rounded-xl shadow-xl w-full max-w-sm p-6 border border-line shadow-xs">
+					<div className="bg-surface rounded-3xl shadow-xl w-full max-w-sm p-6 border border-line">
 						<div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center mb-4">
 							<Trash2 className="w-5 h-5 text-red-500" />
 						</div>
-						<h3 className="text-[15px]  font-medium text-fg">Delete Organization?</h3>
+						<h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Delete Organization?</h3>
 						<p className="text-sm text-fg-muted mt-2 mb-5">
 							This will permanently delete <strong>{deleteConfirm.name}</strong> and all its data including employees, payroll records, and attendance. This cannot be undone.
 						</p>

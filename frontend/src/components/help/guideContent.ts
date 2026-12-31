@@ -66,7 +66,7 @@ const EMPLOYEE: RoleGuide = {
       blocks: [
         steps(
           "Sign in with the work email and password you received. Change the temporary password the first time (**Account Settings**).",
-          "Your **Dashboard** shows today's attendance, leave balances and upcoming holidays.",
+          "**Home** shows today's attendance, leave balances and upcoming holidays.",
           "Open **My Profile** to check your personal, bank and emergency details. Ask HR to correct anything you cannot edit.",
           "The bell icon shows notifications (leave decisions, booking changes, birthdays, etc.).",
         ),
@@ -81,7 +81,7 @@ const EMPLOYEE: RoleGuide = {
       summary: "Clock in / out, see your calendar and understand the statuses.",
       blocks: [
         steps(
-          "On your **Dashboard**, press **Clock In** when you start work and **Clock Out** when you finish.",
+          "On **Home**, press **Check in** when you start work and **Check out** when you finish. Use a computer for this.",
           "Open **Attendance** to see your month: Present, Absent, Half Day, On Leave, Holiday and Weekend.",
           "If a day is wrong, tell HR. Only HR can correct attendance.",
         ),
@@ -99,7 +99,7 @@ const EMPLOYEE: RoleGuide = {
         "Apply, track and cancel leave; see the team calendar and holidays.",
       blocks: [
         steps(
-          "Go to **Leave → My Leaves** and press **Apply Leave**.",
+          "Go to **Leave → My leave** and press **Apply Leave**.",
           "Choose the leave type, dates and (for a half day) the session: First Half or Second Half. Add a reason and any attachment.",
           "Submit. Your manager/HR is notified and you will be notified of the decision.",
         ),
@@ -117,7 +117,7 @@ const EMPLOYEE: RoleGuide = {
       summary: "View and download your monthly payslips.",
       blocks: [
         steps(
-          "Open **Finance → My Payslips**.",
+          "Open **Pay → My payslips**.",
           "Pick the month and open the payslip to see earnings, deductions (PF, ESI, professional tax and others) and net pay.",
           "Use the download option to save a copy.",
         ),
@@ -132,7 +132,7 @@ const EMPLOYEE: RoleGuide = {
       summary: "Claim reimbursements and follow their approval.",
       blocks: [
         steps(
-          "Open **Finance → My Expenses** and start a new claim.",
+          "Open **Pay → My expenses** and start a new claim.",
           "Fill in the category, amount, date and description, attach the bill, then press **Submit Claim**.",
           "Track the status of each claim in the same list.",
         ),
@@ -144,9 +144,9 @@ const EMPLOYEE: RoleGuide = {
       summary: "Book a room and see equipment assigned to you.",
       blocks: [
         steps(
-          "**Workplace → Conference Booking**: pick the date on the calendar, then a free time slot, add a reason and book.",
+          "**Office → Meeting rooms**: pick the date on the calendar, then a free time slot, add a reason and book.",
           "You can **edit or cancel your own booking** until it has finished. HR can also change it and you will get a notification if they do.",
-          "**Workplace → My Assets** lists laptops, phones and other items assigned to you, with tag, assigned date and condition.",
+          "**Office → My equipment** lists laptops, phones and other items assigned to you, with tag, assigned date and condition.",
         ),
         tip(
           "Before you leave the company, return all assets. HR will see any pending items during your exit.",
@@ -171,7 +171,7 @@ const MANAGER: RoleGuide = {
       summary: "Handle your team's requests quickly.",
       blocks: [
         steps(
-          "Open **Leave → All Requests** (leave) or **Finance → All Expense** (expenses). Pending items are listed first.",
+          "Open **Leave → Requests** (leave) or **Pay → Expense approvals** (expenses). Pending items are listed first.",
           "Open a request, read the dates, reason and balance, then **Approve** or **Reject**. Add a note when rejecting.",
           "The employee is notified automatically. Approved leave is deducted from their balance.",
         ),
@@ -187,8 +187,8 @@ const MANAGER: RoleGuide = {
       summary: "See who is present, late or on leave.",
       blocks: [
         bullets(
-          "**Attendance** shows your team's monthly view. **Leave → Team Calendar** shows approved leave at a glance.",
-          "**Attendance → Overtime**: when overtime is enabled by HR, requests created automatically for long working days arrive here for your approval.",
+          "**Time → Attendance** shows your team's monthly view. **Leave → Team calendar** shows approved leave at a glance.",
+          "**Time → Overtime**: when overtime is enabled by HR, requests created automatically for long working days arrive here for your approval.",
         ),
         note(
           "Corrections to attendance (marking someone present or absent) are done by HR.",
@@ -214,24 +214,24 @@ const HR: RoleGuide = {
       blocks: [
         table(
           ["#", "Step", "Where"],
-          ["1", "Departments and designations", "People → Org Structure"],
+          ["1", "Departments and designations", "People → Departments and roles"],
           [
             "2",
             "Working days, weekly offs and alternate Saturdays",
-            "Settings → Work Policy",
+            "Settings → Work policy",
           ],
           ["3", "Company holidays", "Leave → Holidays"],
           [
             "4",
             "Shifts (and roster if people rotate)",
-            "Attendance → Shifts / Shift Roster",
+            "Time → Shifts, Roster",
           ],
           ["5", "Leave types and yearly allocation", "Leave → Policies"],
-          ["6", "Salary components", "Finance → Salary Components"],
+          ["6", "Salary components", "Pay → Components"],
           [
             "7",
             "Salary templates (with / without PF, ESI)",
-            "Finance → Salary Templates",
+            "Pay → Templates",
           ],
           ["8", "Employees (add or import)", "People → Employees"],
           [
@@ -242,17 +242,17 @@ const HR: RoleGuide = {
           [
             "10",
             "PF / ESI registration of each employee",
-            "Finance → Settings → PF / ESI Settings",
+            "Pay → Pay settings → PF / ESI Settings",
           ],
           [
             "11",
             "Assign a salary template to each employee",
-            "Finance → Payroll → Salary Structures",
+            "Pay → Payroll → Salary Structures",
           ],
           [
             "12",
             "Run payroll for the month",
-            "Finance → Payroll → Run Payroll",
+            "Pay → Payroll → Run Payroll",
           ],
         ),
         tip(
@@ -301,12 +301,12 @@ const HR: RoleGuide = {
           ],
           [
             "Leave requests (history)",
-            "Leave → All Requests → **Import Requests**",
+            "Leave → Requests → **Import Requests**",
             "Employee Email, Leave Type, From Date, To Date, Half Day, Session, Status, Reason, approvedBy/rejectedBy, Reject Note",
           ],
           [
             "Attendance (history)",
-            "Attendance → **Import**",
+            "Time → Attendance → **Import**",
             "Employee Email, Date, Status, Check In, Check Out, Check Out Date, Shift, Note",
           ],
         ),
@@ -354,8 +354,8 @@ const HR: RoleGuide = {
           "**Leave → Policies**: create each leave type (Casual, Sick, Earned…), set the yearly days, whether it is paid and whether it carries forward.",
           "Use **Allocate Leave Policies** to give employees their balances, or use the balance import for many people at once.",
           "**Leave → Holidays**: add company holidays. They are excluded from leave-day counts and from absence in payroll.",
-          "**Settings → Work Policy**: set working days and alternate Saturdays. Leave days are counted on this basis.",
-          "**Leave → All Requests**: approve or reject requests. For a multi-day request you can approve only some of the days. The balance is deducted when a leave is approved.",
+          "**Settings → Work policy**: set working days and alternate Saturdays. Leave days are counted on this basis.",
+          "**Leave → Requests**: approve or reject requests. For a multi-day request you can approve only some of the days. The balance is deducted when a leave is approved.",
         ),
       ],
     },
@@ -365,14 +365,14 @@ const HR: RoleGuide = {
       summary: "Shifts, roster, manual edits and the joining-date rule.",
       blocks: [
         steps(
-          "**Attendance → Shifts**: create shifts with start/end time, grace minutes, break and minimum hours. A shift that ends earlier than it starts is a night shift.",
+          "**Time → Shifts**: create shifts with start/end time, grace minutes, break and minimum hours. A shift that ends earlier than it starts is a night shift.",
           "**Shift Roster**: assign shifts to employees with effective dates.",
           "**Attendance**: use the monthly matrix to mark or edit a day for one employee, or use bulk marking for many.",
           "Use **Import** for old months (see the imports section).",
         ),
         bullets(
           'You cannot mark attendance before an employee\'s joining date; those days show as "-" in the matrix.',
-          "**Attendance → Overtime**: HR and managers review overtime requests. Turn the policy on in **Finance → Settings → Overtime**.",
+          "**Time → Overtime**: HR and managers review overtime requests. Turn the policy on in **Pay → Pay settings → Overtime**.",
         ),
       ],
     },
@@ -389,27 +389,27 @@ const HR: RoleGuide = {
           [
             "Salary Component",
             "One line of a salary: Basic, HRA, Special Allowance, a fixed deduction…",
-            "Finance → Salary Components",
+            "Pay → Components",
           ],
           [
             "Salary Template",
             "A recipe made of components, plus the switches **PF applies / ESI applies / Professional tax applies**",
-            "Finance → Salary Templates",
+            "Pay → Templates",
           ],
           [
             "Employee registration",
             "Whether this person is in PF and ESI, their UAN / PF / ESI numbers and any voluntary PF",
-            "Finance → Settings → PF / ESI Settings",
+            "Pay → Pay settings → PF / ESI Settings",
           ],
           [
             "Salary Structure",
             "A template + the person's annual CTC + an effective date",
-            "Finance → Payroll → Salary Structures",
+            "Pay → Payroll → Salary Structures",
           ],
           [
             "Payroll run",
             "Month, attendance and variables → payslips",
-            "Finance → Payroll → Run Payroll",
+            "Pay → Payroll → Run Payroll",
           ],
         ),
         note(
@@ -423,7 +423,7 @@ const HR: RoleGuide = {
       summary: "The master list of earnings and deductions.",
       blocks: [
         steps(
-          "Open **Finance → Salary Components** (Salary Component Library).",
+          "Open **Pay → Components** (Salary Component Library).",
           "Press **Add Component**. Give a **name** (e.g. Special Allowance) and a short **code** (e.g. special), and choose whether it is an **earning** or a **deduction**.",
           'Choose how it is calculated by default: % of CTC, % of Basic, % of Gross, a fixed amount, a formula or "balance".',
           "Save. The component now appears in the template builder's **Component Library**.",
@@ -439,7 +439,7 @@ const HR: RoleGuide = {
       summary: "Build, test and publish. Includes the PF / ESI switches.",
       blocks: [
         steps(
-          "Open **Finance → Salary Templates** (Salary Template Builder & CTC Calculator).",
+          "Open **Pay → Templates** (Salary Template Builder & CTC Calculator).",
           "Press **New** in the Saved Templates box (or select an existing template to edit it).",
           'Type the **Template Name** so the choice is obvious later, e.g. "Full time - PF & ESI" or "Consultant - no PF".',
           "Set the three switches under the name: **PF applies**, **ESI applies**, **Professional tax applies** (see the scenarios below).",
@@ -466,7 +466,7 @@ const HR: RoleGuide = {
       summary: "Exactly which switches to use for each type of employee.",
       blocks: [
         p(
-          "Use the table to decide the **template switches** and the **employee registration** (Finance → Settings → PF / ESI Settings → Edit Settings).",
+          "Use the table to decide the **template switches** and the **employee registration** (Pay → Pay settings → PF / ESI Settings → Edit Settings).",
         ),
         table(
           [
@@ -505,7 +505,7 @@ const HR: RoleGuide = {
       summary: "Opt-in, UAN, PF and ESI numbers, voluntary PF.",
       blocks: [
         steps(
-          "Open **Finance → Settings** and choose the **PF / ESI Settings** tab. Search for the employee.",
+          "Open **Pay → Pay settings** and choose the **PF / ESI Settings** tab. Search for the employee.",
           "Each row shows Gross, **PF Active / PF Opted Out**, **ESI Active / ESI Opted Out** and any VPF. Press **Edit Settings**.",
           "Switch **PF Opt-In** and **ESI Opt-In** on or off. Add **Voluntary PF (VPF) Amount** if the employee chose one.",
           "Enter the **UAN Number**, **PF Account** and **ESI Number / IP Number**.",
@@ -530,7 +530,7 @@ const HR: RoleGuide = {
       summary: "Set the CTC, preview, assign, and revise later.",
       blocks: [
         steps(
-          "Open **Finance → Payroll** and press **Salary Structures**. Tabs: **Assigned** and **Missing Structure** (people without any salary yet).",
+          "Open **Pay → Payroll** and press **Salary Structures**. Tabs: **Assigned** and **Missing Structure** (people without any salary yet).",
           "Find the employee and press **+ Assign Template**. The dialog is **Set Salary Structure**.",
           "Keep the mode on **Template Assignment (CTC)**. (The other mode lets you type a salary manually without a template.)",
           "Set the **Effective Date** and a **Reason** (e.g. Initial Structure).",
@@ -555,7 +555,7 @@ const HR: RoleGuide = {
         "Late deduction, minimum hours, strict attendance, unapproved leave, overtime.",
       blocks: [
         p(
-          "All are on **Finance → Settings**, each on its own tab, and apply to the next payroll run:",
+          "All are on **Pay → Pay settings**, each on its own tab, and apply to the next payroll run:",
         ),
         bullets(
           "**Late Deduction:** deduct salary when someone is late beyond the grace period.",
@@ -576,7 +576,7 @@ const HR: RoleGuide = {
       blocks: [
         steps(
           "Before you start: attendance for the month is complete and approved leaves are entered.",
-          "Open **Finance → Payroll → Run Payroll**.",
+          "Open **Pay → Payroll → Run Payroll**.",
           "**1. Payroll period:** choose Month and Year, the **Salary basis** (LOP based, Full month, Actual days present or Calendar days) and the **Attendance source** (System or Tracker).",
           "**2. Select employees** to include.",
           "Add one-off items with **Add Variable** (bonus, arrears, deduction) if needed.",
@@ -635,10 +635,10 @@ const HR: RoleGuide = {
       summary: "The remaining HR tools.",
       blocks: [
         bullets(
-          "**Expenses:** Finance → All Expense. Review claims and approve or reject them.",
-          "**Asset Inventory** (Workplace): create categories, add items (a tag number is generated), assign to an employee, record returns, and see each person's held items. Items still held show up when someone is on notice or exiting.",
+          "**Expenses:** Pay → Expense approvals. Review claims and approve or reject them.",
+          "**Office → Equipment**: create categories, add items (a tag number is generated), assign to an employee, record returns, and see each person's held items. Items still held show up when someone is on notice or exiting.",
           "**Conference Booking:** HR can edit or cancel anyone's booking from the calendar (pencil / X). The booker is notified.",
-          "**Reports** (Finance → Reports): Employee, Attendance, Leave and Payroll reports. Use **Export CSV** to download.",
+          "**Reports** (Reports): Employee, Attendance, Leave and Payroll reports. Use **Export CSV** to download.",
           "**Notifications:** birthday and anniversary notices go to the whole company automatically.",
         ),
       ],
@@ -661,7 +661,7 @@ const ADMIN: RoleGuide = {
       summary: "Name, logo and details used in emails and payslips.",
       blocks: [
         steps(
-          "Open **Settings → Company Profile**.",
+          "Open **Settings → Company**.",
           "Update the company name, logo, address and other details, then save. The logo and name are used in email notifications.",
         ),
       ],
@@ -672,8 +672,8 @@ const ADMIN: RoleGuide = {
       summary: "Give people the right level of access.",
       blocks: [
         bullets(
-          "**Settings → Users & Access:** see every login and **change a user's role**.",
-          '**Settings → Roles & Permissions:** create **custom roles** (for example "Payroll Executive") and choose exactly which actions they can do. Menu items appear for a custom role only where it has the matching permission.',
+          "**Settings → Users:** see every login and **change a user's role**.",
+          '**Settings → Roles:** create **custom roles** (for example "Payroll Executive") and choose exactly which actions they can do. Menu items appear for a custom role only where it has the matching permission.',
           "Built-in roles: Org Admin, HR Manager, Manager, Employee.",
         ),
         tip(
@@ -687,7 +687,7 @@ const ADMIN: RoleGuide = {
       summary: "Capture company-specific employee details.",
       blocks: [
         p(
-          "**Settings → Custom Fields** lets you add extra fields (for example Blood Group, Vehicle No.) to the employee form. Mark a field required if it must always be filled. Custom fields also appear as extra columns at the end of the employee import template.",
+          "**Settings → Custom fields** lets you add extra fields (for example Blood Group, Vehicle No.) to the employee form. Mark a field required if it must always be filled. Custom fields also appear as extra columns at the end of the employee import template.",
         ),
         note(
           "Custom fields depend on your plan. If you see a plan message, upgrade from Plan & Billing.",
@@ -700,7 +700,7 @@ const ADMIN: RoleGuide = {
       summary: "See who changed what and when.",
       blocks: [
         p(
-          "**Settings → Audit Log** lists recorded actions with the user and the time. Use it to find out who changed something.",
+          "**Settings → Audit log** lists recorded actions with the user and the time. Use it to find out who changed something.",
         ),
       ],
     },
@@ -710,9 +710,9 @@ const ADMIN: RoleGuide = {
       summary: "Subscription and integrations.",
       blocks: [
         bullets(
-          "**Settings → Plan & Billing:** current plan, limits and invoices. When a plan expires, the account is locked until renewed.",
-          "**Settings → API Keys:** create keys with limited scopes for integrations (for example your biometric or accounting system). Treat keys like passwords and revoke any that leak.",
-          "**Settings → API Documentation:** the list of available endpoints, their scopes and example responses.",
+          "**Settings → Billing:** current plan, limits and invoices. When a plan expires, the account is locked until renewed.",
+          "**Settings → API keys:** create keys with limited scopes for integrations (for example your biometric or accounting system). Treat keys like passwords and revoke any that leak.",
+          "**Settings → API guide:** the list of available endpoints, their scopes and example responses.",
         ),
       ],
     },

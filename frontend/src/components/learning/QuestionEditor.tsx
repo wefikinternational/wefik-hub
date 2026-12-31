@@ -101,7 +101,7 @@ export default function QuestionEditor({
           <div key={i} className="border border-line rounded-lg p-3">
             <div className="flex items-center gap-2 mb-2">
               <span className="text-xs font-semibold text-fg-subtle">Q{i + 1}</span>
-              <select className={`${inputCls} w-auto text-xs py-1`} value={q.type} onChange={(e) => changeType(i, e.target.value)}>
+              <select className={`${inputCls} !w-auto text-xs py-1`} value={q.type} onChange={(e) => changeType(i, e.target.value)}>
                 {QTYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
               </select>
               <label className="text-xs text-fg-muted ml-auto">Points</label>
@@ -118,7 +118,7 @@ export default function QuestionEditor({
 
             {(q.type === 'MCQ_SINGLE' || q.type === 'MCQ_MULTI') && (
               <div className="mt-2 space-y-1.5">
-                <p className="text-[11px] text-fg-muted">Tick the correct {q.type === 'MCQ_SINGLE' ? 'option' : 'options'}.</p>
+                <p className="text-2xs text-fg-muted">Tick the correct {q.type === 'MCQ_SINGLE' ? 'option' : 'options'}.</p>
                 {q.options.map((o, oi) => (
                   <div key={o.id} className="flex items-center gap-2">
                     <input

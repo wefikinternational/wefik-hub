@@ -176,10 +176,10 @@ const CustomFieldsForm = forwardRef<CustomFieldsFormRef, Props>(({ resource, ent
     return (
         <div className={className}>
             {
-                isPlanGated ? <div className="bg-surface rounded-2xl border border-line shadow-xs">
+                isPlanGated ? <div className="bg-surface rounded-2xl border border-line">
                     <UpgradeGate feature="Custom Fields" requiredPlan="GROWTH" />
                 </div> : <div className="space-y-4">
-                    <p className="text-xs font-semibold text-fg-muted uppercase tracking-wide">Custom Fields</p>
+                    <p className="text-xs font-semibold text-fg-muted tracking-wide">Custom Fields</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {fields?.map((field: any) => (
                             <div key={field.id}>

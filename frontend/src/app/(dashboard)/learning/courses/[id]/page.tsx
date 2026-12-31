@@ -11,7 +11,7 @@ import Topbar from '@/components/layout/Topbar';
 import NoPermission from '@/components/ui/NoPermission';
 import api from '@/lib/api';
 import {
-  COMPLETION_RULES, LESSON_TYPES, LearningTabs, Modal, StatusBadge, btnDanger, btnGhost, btnPrimary, cardCls, errMsg,
+  COMPLETION_RULES, LESSON_TYPES, Modal, StatusBadge, btnDanger, btnGhost, btnPrimary, cardCls, errMsg,
   inputCls, labelCls, unwrap, useLearningAccess,
 } from '@/components/learning/shared';
 import QuestionEditor from '@/components/learning/QuestionEditor';
@@ -106,11 +106,6 @@ export default function CourseBuilderPage() {
     <div>
       <Topbar title={c?.title ?? 'Course'} breadcrumb={['Learning', 'Courses']} />
       <div className="p-4 md:p-6">
-        <LearningTabs />
-        <Link href="/learning" className="inline-flex items-center gap-1 text-sm text-fg-muted hover:text-fg mb-3">
-          <ArrowLeft className="w-4 h-4" /> All courses
-        </Link>
-
         {course.isLoading || !c ? (
           <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-fg-subtle" /></div>
         ) : (
@@ -214,7 +209,7 @@ export default function CourseBuilderPage() {
                       );
                     })}
                     {!ro && (
-                      <button className="w-full text-left px-4 py-2.5 text-sm text-brand-600 hover:bg-brand-50/40 rounded-b-xl" onClick={() => setLessonModal({ moduleId: m.id })}>
+                      <button className="w-full text-left px-4 py-2.5 text-sm text-brand-600 hover:bg-brand-50/40 rounded-b-3xl" onClick={() => setLessonModal({ moduleId: m.id })}>
                         + Add lesson
                       </button>
                     )}
@@ -236,7 +231,7 @@ export default function CourseBuilderPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-fg">
                       {q.title}
-                      {q.isExam && <span className="ml-2 text-[11px] font-semibold text-purple-700 bg-purple-50 rounded px-1.5 py-0.5 align-middle">Exam</span>}
+                      {q.isExam && <span className="ml-2 text-2xs font-semibold text-purple-700 bg-purple-50 rounded px-1.5 py-0.5 align-middle">Exam</span>}
                     </p>
                     <p className="text-xs text-fg-subtle">
                       {q.lessonId ? `After: ${allLessons.find((l) => l.id === q.lessonId)?.title ?? 'lesson'}` : 'Course-level (after all lessons)'}
@@ -420,7 +415,7 @@ function LessonModal({ moduleId, lesson, onClose, onSaved }: { moduleId: string;
           <div className="w-40">
             <label className={labelCls}>Length (minutes, optional)</label>
             <input type="number" min={0} className={inputCls} value={f.durationMin} onChange={(e) => setF({ ...f, durationMin: e.target.value })} />
-            <p className="text-[11px] text-fg-subtle mt-1">Read from the player if left empty.</p>
+            <p className="text-2xs text-fg-subtle mt-1">Read from the player if left empty.</p>
           </div>
         )}
         {isAsg && (

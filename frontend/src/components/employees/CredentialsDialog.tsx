@@ -67,11 +67,11 @@ export default function CredentialsHost() {
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[130] p-4">
-            <div className="bg-surface rounded-md w-full max-w-2xl border border-line relative max-h-[90vh] flex flex-col">
+            <div className="bg-surface rounded-3xl w-full max-w-2xl border border-line relative max-h-[90vh] flex flex-col">
                 <div className="flex items-start gap-3 p-5 border-b border-line">
                     <div className="p-2 rounded-md bg-amber-50 text-amber-600"><KeyRound className="w-5 h-5" /></div>
                     <div className="flex-1">
-                        <h3 className="text-[15px]  font-medium text-fg">{payload.title || (list.length > 1 ? 'Login details for new accounts' : 'Temporary password')}</h3>
+                        <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">{payload.title || (list.length > 1 ? 'Login details for new accounts' : 'Temporary password')}</h3>
                         <p className="text-xs text-fg-muted mt-1">
                             Shown only once. Give it to the employee privately; they must set their own password at first sign-in.
                             {emailed ? ' A copy was also emailed.' : ''}
@@ -111,7 +111,7 @@ export default function CredentialsHost() {
                     {list.length > 1 && (
                         <button onClick={downloadCsv} className="inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-md border border-line hover:bg-surface-2 cursor-pointer"><Download className="w-4 h-4" />Download CSV</button>
                     )}
-                    <button onClick={close} className="px-4 py-2 text-sm rounded-md bg-brand-600 hover:bg-brand-700 text-white cursor-pointer">I have saved them — close</button>
+                    <button onClick={close} className="px-4 py-2 text-sm rounded-full bg-brand-600 hover:bg-brand-700 text-white cursor-pointer">I have saved them — close</button>
                 </div>
             </div>
         </div>

@@ -104,7 +104,7 @@ export default function UsersAccessPage() {
     });
 
     return (
-        <div className="min-h-screen bg-surface-2/50 pb-10">
+        <div className="min-h-screen pb-10">
             <Topbar title="Users & Access" breadcrumb={['Settings']} />
 
             <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
@@ -112,7 +112,6 @@ export default function UsersAccessPage() {
                 {/* Header Section */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-2xl font-semibold text-fg tracking-tight">Access Management</h1>
                         <p className="text-sm text-fg-muted mt-1">
                             Assign System Roles to users to define their core access permissions.
                         </p>
@@ -132,15 +131,15 @@ export default function UsersAccessPage() {
                 </div>
 
                 {isPlanError ? (
-                    <div className="bg-surface rounded-xl border border-line p-2">
+                    <div className="bg-surface rounded-2xl border border-line p-2">
                         <UpgradeGate message={planErrorMsg} feature="Users & Access (RBAC)" requiredPlan="ENTERPRISE" />
                     </div>
                 ) : isLoading ? (
                     <div className="space-y-3">{[...Array(5)].map((_, i) => <div key={i} className="h-16 bg-surface-4 rounded-xl animate-pulse" />)}</div>
                 ) : (
-                    <div className="bg-surface rounded-xl border border-line overflow-x-auto lg:overflow-visible">
+                    <div className="bg-surface rounded-2xl border border-line overflow-x-auto lg:overflow-visible">
                         <div className="min-w-[950px]">
-                            <div className="grid grid-cols-[40px_350px_150px_250px_1fr] gap-x-6 px-6 py-4 bg-surface-2/80 border-b border-line text-[11px] font-semibold text-fg-muted uppercase tracking-wider rounded-t-xl">
+                            <div className="grid grid-cols-[40px_350px_150px_250px_1fr] gap-x-6 px-6 py-4 bg-surface-2/80 border-b border-line text-2xs font-semibold text-fg-muted tracking-wider rounded-t-xl">
                                 <span>User</span>
                                 <span></span>
                                 <span>Role</span>
@@ -155,7 +154,7 @@ export default function UsersAccessPage() {
                                         <span className="text-xs font-semibold text-fg-2 tracking-wide">
                                             {role.replace('_', ' ')}
                                         </span>
-                                        <span className="bg-surface-3 text-fg-muted text-[10px] font-semibold px-2 py-0.5 rounded-full ml-2">
+                                        <span className="bg-surface-3 text-fg-muted text-2xs font-semibold px-2 py-0.5 rounded-full ml-2">
                                             {groupUsers.length}
                                         </span>
                                     </div>
@@ -174,7 +173,7 @@ export default function UsersAccessPage() {
                                                 </div>
 
                                                 <div className="flex items-center">
-                                                    <span className={`text-[10px] font-semibold px-2.5 py-1 rounded-md border whitespace-nowrap ${SYSTEM_ROLE_COLORS[user.role] ?? 'bg-surface-3 text-fg-muted border-line'}`}>
+                                                    <span className={`text-2xs font-semibold px-2.5 py-1 rounded-md border whitespace-nowrap ${SYSTEM_ROLE_COLORS[user.role] ?? 'bg-surface-3 text-fg-muted border-line'}`}>
                                                         {user.role.replace('_', ' ')}
                                                     </span>
                                                 </div>
@@ -202,7 +201,7 @@ export default function UsersAccessPage() {
                                     <div className="w-16 h-16 bg-surface rounded-2xl shadow-sm border border-line flex items-center justify-center mx-auto mb-4">
                                         <Shield className="w-8 h-8 text-fg-subtle" />
                                     </div>
-                                    <h3 className="text-[15px]  font-medium text-fg mb-1">No users found</h3>
+                                    <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg mb-1">No users found</h3>
                                     <p className="text-sm text-fg-muted">There are no users in this organization yet.</p>
                                 </div>
                             )}

@@ -14,7 +14,7 @@ import { Button } from '../common/Button';
 
 const Field = ({ label, error, children }: any) => (
     <div className="space-y-1.5">
-        <label className="block text-xs font-semibold text-fg-2 uppercase tracking-wider">{label}</label>
+        <label className="block text-xs font-semibold text-fg-2 tracking-wider">{label}</label>
         {children}
         {error && <p className="text-xs text-red-500 font-semibold flex items-center gap-1 mt-1">
             <span className="w-1 h-1 rounded-full bg-red-500" /> {error}
@@ -51,7 +51,7 @@ function CustomFieldsInlineForm({ values, onChange }: {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {fields.map((field: any) => (
                 <div key={field.id}>
-                    <label className="block text-xs font-semibold text-fg-2 uppercase tracking-wider mb-1.5">
+                    <label className="block text-xs font-semibold text-fg-2 tracking-wider mb-1.5">
                         {field.label}{field.isRequired && <span className="text-red-500 ml-0.5">*</span>}
                     </label>
                     {field.fieldType === 'text' && (
@@ -175,7 +175,7 @@ export default function AddEmployeeModal({ isOpen, onClose }: { isOpen: boolean;
 
     return (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[100] p-0 sm:p-6 overflow-y-auto" onClick={onClose}>
-            <div className="bg-surface-2 animate-scale-up rounded-none sm:rounded-md h-[100dvh] sm:h-[calc(100vh-4rem)] w-full max-w-4xl flex flex-col relative" onClick={e => e.stopPropagation()}>
+            <div className="bg-surface-2 animate-scale-up overflow-hidden rounded-none sm:rounded-3xl h-[100dvh] sm:h-[calc(100vh-4rem)] w-full max-w-4xl flex flex-col relative" onClick={e => e.stopPropagation()}>
                 {/* Header */}
                 <div className="px-6 py-4 bg-surface border-b border-line flex items-center justify-between rounded-none sm:rounded-t-md">
                     <div>
@@ -195,14 +195,14 @@ export default function AddEmployeeModal({ isOpen, onClose }: { isOpen: boolean;
                         <div className="lg:col-span-2 space-y-6">
 
                             {/* Personal Information */}
-                            <div className="bg-surface rounded-lg p-6 shadow border border-line shadow-xs">
+                            <div className="bg-surface rounded-2xl p-6 shadow border border-line">
                                 <div className="flex items-center gap-3 mb-6 border-b border-line pb-4">
                                     <div className="p-2 bg-brand-50 rounded-xl text-brand-600">
                                         <User className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h2 className="text-[15px]  font-medium text-fg">Personal Information</h2>
-                                        <p className="text-[11px] text-fg-subtle">Primary contact and identity details</p>
+                                        <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Personal Information</h2>
+                                        <p className="text-2xs text-fg-subtle">Primary contact and identity details</p>
                                     </div>
                                 </div>
 
@@ -255,14 +255,14 @@ export default function AddEmployeeModal({ isOpen, onClose }: { isOpen: boolean;
                             </div>
 
                             {/* Employment Details */}
-                            <div className="bg-surface rounded-lg p-6 shadow border border-line shadow-xs">
+                            <div className="bg-surface rounded-2xl p-6 shadow border border-line">
                                 <div className="flex items-center gap-3 mb-6 border-b border-line pb-4">
                                     <div className="p-2 bg-brand-50 rounded-xl text-brand-600">
                                         <Briefcase className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h2 className="text-[15px]  font-medium text-fg">Employment Details</h2>
-                                        <p className="text-[11px] text-fg-subtle">Role, department, and contract type</p>
+                                        <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Employment Details</h2>
+                                        <p className="text-2xs text-fg-subtle">Role, department, and contract type</p>
                                     </div>
                                 </div>
 
@@ -333,14 +333,14 @@ export default function AddEmployeeModal({ isOpen, onClose }: { isOpen: boolean;
                             </div>
 
                             {/* Custom Fields */}
-                            <div className="bg-surface rounded-lg p-6 shadow border border-line shadow-xs">
+                            <div className="bg-surface rounded-2xl p-6 shadow border border-line">
                                 <div className="flex items-center gap-3 mb-6 border-b border-line pb-4">
                                     <div className="p-2 bg-brand-50 rounded-xl text-brand-600">
                                         <Sparkles className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h2 className="text-[15px]  font-medium text-fg">Custom Fields</h2>
-                                        <p className="text-[11px] text-fg-subtle">Additional organization-specific details</p>
+                                        <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Custom Fields</h2>
+                                        <p className="text-2xs text-fg-subtle">Additional organization-specific details</p>
                                     </div>
                                 </div>
                                 <CustomFieldsInlineForm
@@ -350,14 +350,14 @@ export default function AddEmployeeModal({ isOpen, onClose }: { isOpen: boolean;
                             </div>
 
                             {/* Login Account */}
-                            <div className="bg-surface rounded-lg p-6 shadow border border-line shadow-xs">
+                            <div className="bg-surface rounded-2xl p-6 shadow border border-line">
                                 <div className="flex items-center gap-3 mb-6 border-b border-line pb-4">
                                     <div className="p-2 bg-brand-50 rounded-xl text-brand-600">
                                         <Lock className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h2 className="text-[15px]  font-medium text-fg">Login Account</h2>
-                                        <p className="text-[11px] text-fg-subtle">Configure portal login access</p>
+                                        <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Login Account</h2>
+                                        <p className="text-2xs text-fg-subtle">Configure portal login access</p>
                                     </div>
                                 </div>
 
@@ -405,11 +405,11 @@ export default function AddEmployeeModal({ isOpen, onClose }: { isOpen: boolean;
 
                         {/* Sticky Live Preview (Right Column) */}
                         <div className="lg:col-span-1 lg:sticky lg:top-0">
-                            <div className="bg-surface rounded-lg p-6 shadow overflow-hidden relative border border-line shadow-xs">
+                            <div className="bg-surface rounded-2xl p-6 shadow overflow-hidden relative border border-line">
                                 {/* Decorative Glow */}
                                 <div className="absolute -right-16 -top-16 w-48 h-48 bg-brand-50 rounded-full blur-3xl opacity-55 pointer-events-none" />
 
-                                <h3 className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle mb-6 flex items-center gap-1.5">
+                                <h3 className="text-2xs font-semibold tracking-wider text-fg-subtle mb-6 flex items-center gap-1.5">
                                     <Sparkles className="w-3.5 h-3.5 text-brand-500 animate-pulse" /> Live Profile Preview
                                 </h3>
 
@@ -430,11 +430,11 @@ export default function AddEmployeeModal({ isOpen, onClose }: { isOpen: boolean;
                                     </p>
 
                                     <div className="mt-4 flex flex-wrap gap-1.5 justify-center">
-                                        <span className="text-[9px] font-semibold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100 uppercase tracking-wider">
+                                        <span className="text-2xs font-semibold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100 tracking-wider">
                                             {employmentTypeLabel[form.employmentType as keyof typeof employmentTypeLabel] || 'Full Time'}
                                         </span>
                                         {selectedDeptName && (
-                                            <span className="text-[9px] font-semibold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100 uppercase tracking-wider">
+                                            <span className="text-2xs font-semibold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100 tracking-wider">
                                                 {selectedDeptName}
                                             </span>
                                         )}
@@ -468,7 +468,7 @@ export default function AddEmployeeModal({ isOpen, onClose }: { isOpen: boolean;
                     <button
                         type="button"
                         onClick={onClose}
-                        className="text-sm font-semibold text-fg-muted bg-surface border border-line cursor-pointer hover:text-fg-2 px-5 py-2.5 rounded-md hover:bg-surface-2 transition-colors"
+                        className="text-sm font-semibold text-fg-muted bg-surface border border-line cursor-pointer hover:text-fg-2 px-5 py-2.5 rounded-2xl hover:bg-surface-2 transition-colors"
                     >
                         Cancel
                     </button>
@@ -478,7 +478,7 @@ export default function AddEmployeeModal({ isOpen, onClose }: { isOpen: boolean;
                         form="add-employee-form"
                         disabled={mutation.isPending}
                         label={mutation.isPending ? "Saving Employee..." : "Save Employee"}
-                        icon={<Save className="w-4 h-4" />}
+                        icon={<Save className="w-4" />}
                         loading={mutation.isPending}
                         className='text-white'
                     />

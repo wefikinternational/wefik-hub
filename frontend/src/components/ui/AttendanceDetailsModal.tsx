@@ -41,8 +41,8 @@ export default function AttendanceDetailsModal({ isOpen, onClose, record, user, 
 	}
 
 	return (
-		<div className="fixed inset-0 bg-gray-900/40 flex items-center justify-center z-[120] p-4 " onClick={onClose}>
-			<div className="bg-surface animate-scale-up rounded-md w-full max-w-5xl flex flex-col overflow-hidden max-h-[95dvh] border border-line shadow-xs" onClick={e => e.stopPropagation()}>
+		<div className="fixed inset-0 bg-gray-900/40 flex items-center justify-center z-[120] p-4" onClick={onClose}>
+			<div className="bg-surface animate-scale-up rounded-2xl w-full max-w-5xl flex flex-col overflow-hidden max-h-[95dvh] border border-line" onClick={e => e.stopPropagation()}>
 				{/* Header */}
 				<div className="px-4 sm:px-6 py-4 sm:py-5 flex items-start justify-between bg-surface gap-4 shrink-0 z-10 border-b border-line">
 					<div>
@@ -52,7 +52,7 @@ export default function AttendanceDetailsModal({ isOpen, onClose, record, user, 
 								{format(date, 'EEEE, dd MMM yyyy')}
 							</p>
 							{(user?.isMe || user?.id === myEmployeeData?.userId || user?.employeeId === myEmployeeData?.id || !user?.firstName) && (
-								<span className="px-2 py-0.5 rounded bg-brand-50 text-brand-600 text-[10px] font-semibold">It's you</span>
+								<span className="px-2 py-0.5 rounded bg-brand-50 text-brand-600 text-2xs font-semibold">It's you</span>
 							)}
 						</div>
 					</div>
@@ -67,7 +67,7 @@ export default function AttendanceDetailsModal({ isOpen, onClose, record, user, 
 				<div className="p-4 sm:p-6 bg-surface overflow-y-auto flex-1">
 					<div className="flex flex-col gap-4 sm:gap-6 max-w-5xl mx-auto">
 						{/* Employee Header */}
-						<div className="bg-surface border border-line rounded-xl p-4 flex flex-col md:flex-row md:items-center gap-4 sm:gap-6">
+						<div className="bg-surface border border-line rounded-2xl p-4 flex flex-col md:flex-row md:items-center gap-4 sm:gap-6">
 							<div className="flex items-center gap-3 sm:gap-4 min-w-[200px] shrink-0">
 								<img
 									src={user?.profilePhoto || getAvatarUrl(`${user?.firstName || ''} ${user?.lastName || ''}`.trim() || user?.name || '')}
@@ -76,7 +76,7 @@ export default function AttendanceDetailsModal({ isOpen, onClose, record, user, 
 								/>
 								<div className="min-w-0">
 									<div className="flex items-center gap-2">
-										<h3 className="text-[15px]  font-medium text-fg truncate">
+										<h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg truncate">
 											{user?.firstName ? `${user.firstName} ${user.lastName}` : user?.name}
 										</h3>
 									</div>
@@ -87,24 +87,24 @@ export default function AttendanceDetailsModal({ isOpen, onClose, record, user, 
 							</div>
 							<div className="hidden md:block w-px h-10 bg-surface-3 shrink-0"></div>
 							<div className="grid grid-cols-1 sm:grid-cols-3 md:flex md:flex-nowrap items-center gap-3 sm:gap-4 w-full md:w-auto md:flex-1 min-w-0">
-								<div className="w-full md:w-auto md:flex-1 bg-surface rounded-lg p-3 border border-line flex items-center gap-2 lg:gap-3 min-w-0">
+								<div className="w-full md:w-auto md:flex-1 bg-surface rounded-2xl p-3 border border-line flex items-center gap-2 lg:gap-3 min-w-0">
 									<div className="bg-brand-50 p-2 rounded-md shrink-0"><Contact className="w-4 h-4 text-brand-500" /></div>
 									<div className="min-w-0">
-										<p className="text-[11px] text-fg-muted font-medium mb-0.5 leading-none truncate">Employee ID</p>
+										<p className="text-2xs text-fg-muted font-medium mb-0.5 leading-none truncate">Employee ID</p>
 										<p className="text-sm font-semibold text-fg leading-none truncate">{user?.employeeCode || '-'}</p>
 									</div>
 								</div>
-								<div className="w-full md:w-auto md:flex-1 bg-surface rounded-lg p-3 border border-line flex items-center gap-2 lg:gap-3 min-w-0">
+								<div className="w-full md:w-auto md:flex-1 bg-surface rounded-2xl p-3 border border-line flex items-center gap-2 lg:gap-3 min-w-0">
 									<div className="bg-brand-50 p-2 rounded-md shrink-0"><Users className="w-4 h-4 text-brand-500" /></div>
 									<div className="min-w-0">
-										<p className="text-[11px] text-fg-muted font-medium mb-0.5 leading-none truncate">Department</p>
+										<p className="text-2xs text-fg-muted font-medium mb-0.5 leading-none truncate">Department</p>
 										<p className="text-sm font-semibold text-fg leading-none truncate">{user?.department?.name || 'Not Assigned'}</p>
 									</div>
 								</div>
-								<div className="w-full md:w-auto md:flex-1 bg-surface rounded-lg p-3 border border-line flex items-center gap-2 lg:gap-3 min-w-0">
+								<div className="w-full md:w-auto md:flex-1 bg-surface rounded-2xl p-3 border border-line flex items-center gap-2 lg:gap-3 min-w-0">
 									<div className="bg-brand-50 p-2 rounded-md shrink-0"><Clock className="w-4 h-4 text-brand-500" /></div>
 									<div className="min-w-0">
-										<p className="text-[11px] text-fg-muted font-medium mb-0.5 leading-none truncate">Shift</p>
+										<p className="text-2xs text-fg-muted font-medium mb-0.5 leading-none truncate">Shift</p>
 										<p className="text-sm font-semibold text-fg leading-none truncate">{record?.shiftName || record?.shift?.name}</p>
 									</div>
 								</div>
@@ -177,7 +177,7 @@ export default function AttendanceDetailsModal({ isOpen, onClose, record, user, 
 										</ResponsiveContainer>
 										<div className="absolute inset-0 flex flex-col items-center justify-center">
 											<span className="text-2xl font-semibold text-fg">{hoursStr.split(' ')[0]} <span className="text-xl font-semibold">{hoursStr.split(' ')[1]}</span></span>
-											<span className="text-[11px] text-fg-muted font-medium mt-1">Total Hours</span>
+											<span className="text-2xs text-fg-muted font-medium mt-1">Total Hours</span>
 										</div>
 									</div>
 								</div>
@@ -186,11 +186,11 @@ export default function AttendanceDetailsModal({ isOpen, onClose, record, user, 
 									<div className="rounded-lg p-3 sm:p-4 border border-line bg-surface/60 backdrop-blur-sm flex flex-col justify-between min-h-[90px]">
 										<div className="flex items-center gap-2">
 											<LogIn className="w-3.5 h-3.5 text-emerald-500" />
-											<p className="text-xs font-semibold text-fg-2">Clock In</p>
+											<p className="text-xs font-semibold text-fg-2">Check-in</p>
 										</div>
 										<div className="mt-3">
 											<p className="text-sm font-semibold text-fg">{clockIn ? format(clockIn, 'hh:mm a') : '—'}</p>
-											{clockIn && <span className={`inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-semibold ${record?.lateMark
+											{clockIn && <span className={`inline-block mt-1.5 px-2 py-0.5 rounded text-2xs font-semibold ${record?.lateMark
 												? 'bg-rose-50 text-rose-600'
 												: 'bg-emerald-50 text-emerald-600'
 												}`}>
@@ -201,13 +201,13 @@ export default function AttendanceDetailsModal({ isOpen, onClose, record, user, 
 									<div className="rounded-lg p-3 sm:p-4 border border-line bg-surface/60 backdrop-blur-sm flex flex-col justify-between min-h-[90px]">
 										<div className="flex items-center gap-2">
 											<LogOut className="w-3.5 h-3.5 text-orange-500" />
-											<p className="text-xs font-semibold text-fg-2">Clock Out</p>
+											<p className="text-xs font-semibold text-fg-2">Check-out</p>
 										</div>
 										<div className="mt-3">
 											<p className={`text-sm font-semibold ${!clockOut ? 'text-fg' : 'text-fg'}`}>
 												{record?.note?.includes('Auto clock-out') ? 'Did not clock out' : clockOut ? format(clockOut, 'hh:mm a') : '—'}
 											</p>
-											{!clockOut && clockIn && <span className="inline-block mt-1.5 px-2 py-0.5 rounded bg-orange-50 text-orange-600 text-[10px] font-semibold">Pending</span>}
+											{!clockOut && clockIn && <span className="inline-block mt-1.5 px-2 py-0.5 rounded bg-orange-50 text-orange-600 text-2xs font-semibold">Pending</span>}
 										</div>
 									</div>
 								</div>
@@ -217,14 +217,14 @@ export default function AttendanceDetailsModal({ isOpen, onClose, record, user, 
 										<Star className="w-4 h-4 text-amber-400 shrink-0" fill="currentColor" />
 										<div className="-mt-0.5">
 											<p className="text-xs font-semibold text-fg">Note</p>
-											<p className="text-[11px] text-fg-muted mt-0.5">{record.note}</p>
+											<p className="text-2xs text-fg-muted mt-0.5">{record.note}</p>
 										</div>
 									</div>
 								)}
 							</div>
 
 							{/* Right Panel */}
-							<div className="bg-surface rounded-xl p-5 md:p-6 border border-line flex flex-col">
+							<div className="bg-surface rounded-2xl p-5 md:p-6 border border-line flex flex-col">
 								<h3 className="font-semibold text-fg text-sm mb-6">Activity Timeline</h3>
 								<div className="relative pl-7 space-y-8 before:absolute before:inset-0 before:ml-[11px] before:-translate-x-px before:h-full before:w-px before:bg-surface-3 mt-2">
 									{/* Clock In Node */}
@@ -237,18 +237,18 @@ export default function AttendanceDetailsModal({ isOpen, onClose, record, user, 
 												</div>
 												<div>
 													<div className="flex items-center gap-2">
-														<p className="text-sm font-semibold text-fg">Clock In</p>
+														<p className="text-sm font-semibold text-fg">Check-in</p>
 														{(record?.shiftName || record?.shift?.name) && (
-															<span className="bg-emerald-50 text-emerald-700 text-[10px] px-2 py-0.5 rounded font-semibold">
+															<span className="bg-emerald-50 text-emerald-700 text-2xs px-2 py-0.5 rounded font-semibold">
 																{record.shiftName || record.shift.name}
 															</span>
 														)}
 													</div>
-													<div className="flex flex-col mt-0.5 gap-1 text-[11px] font-medium">
+													<div className="flex flex-col mt-0.5 gap-1 text-2xs font-medium">
 														<span className="flex items-center gap-1.5 text-fg-muted"><Clock className="w-3 h-3" /> {format(clockIn, 'EEE, dd MMM yyyy hh:mm a')}</span>
 														{canViewIp && record.checkInIp && (
 															<div className="flex items-center">
-																<span className="flex items-center gap-1 font-mono text-fg-muted bg-surface-2 border border-line px-1.5 py-0.5 rounded text-[10px]">
+																<span className="flex items-center gap-1 font-mono text-fg-muted bg-surface-2 border border-line px-1.5 py-0.5 rounded text-2xs">
 																	IP: {record.checkInIp}
 																</span>
 															</div>
@@ -269,18 +269,18 @@ export default function AttendanceDetailsModal({ isOpen, onClose, record, user, 
 												</div>
 												<div>
 													<div className="flex items-center gap-2">
-														<p className="text-sm font-semibold text-fg">Clock Out</p>
+														<p className="text-sm font-semibold text-fg">Check-out</p>
 														{record?.note?.includes('Auto clock-out') && (
-															<span className="bg-orange-50 text-orange-700 text-[10px] px-2 py-0.5 rounded font-semibold">
+															<span className="bg-orange-50 text-orange-700 text-2xs px-2 py-0.5 rounded font-semibold">
 																Auto
 															</span>
 														)}
 													</div>
-													<div className="flex flex-col mt-0.5 gap-1 text-[11px] font-medium">
+													<div className="flex flex-col mt-0.5 gap-1 text-2xs font-medium">
 														<span className="flex items-center gap-1.5 text-fg-muted"><Clock className="w-3 h-3" /> {format(clockOut, 'EEE, dd MMM yyyy hh:mm a')}</span>
 														{canViewIp && record.checkOutIp && (
 															<div className="flex items-center">
-																<span className="flex items-center gap-1 font-mono text-fg-muted bg-surface-2 border border-line px-1.5 py-0.5 rounded text-[10px]">
+																<span className="flex items-center gap-1 font-mono text-fg-muted bg-surface-2 border border-line px-1.5 py-0.5 rounded text-2xs">
 																	IP: {record.checkOutIp}
 																</span>
 															</div>
@@ -304,7 +304,7 @@ export default function AttendanceDetailsModal({ isOpen, onClose, record, user, 
 												</div>
 												<div>
 													<p className="text-sm font-semibold text-fg mb-1.5 mt-0.5">System Note</p>
-													<div className="text-[11px] text-brand-700 bg-brand-50 p-3 rounded-lg leading-relaxed font-medium">
+													<div className="text-2xs text-brand-700 bg-brand-50 p-3 rounded-lg leading-relaxed font-medium">
 														{record.note}
 													</div>
 												</div>
@@ -333,7 +333,7 @@ export default function AttendanceDetailsModal({ isOpen, onClose, record, user, 
 						<div className='flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto'>
 							<Button
 								onClick={onClose}
-								className='w-full sm:w-auto text-fg-2 text-sm hover:bg-surface-3 bg-surface border border-line justify-center'
+								variant="secondary" className="w-full sm:w-auto justify-center"
 								icon={<XIcon className="w-4 h-4" />}
 								label='Close'
 							/>
@@ -341,7 +341,7 @@ export default function AttendanceDetailsModal({ isOpen, onClose, record, user, 
 							{hasEditAccess && onEdit && (
 								<Button
 									onClick={onEdit}
-									className='w-full sm:w-auto text-white py-1 border-1 text-sm justify-center'
+									className="w-full sm:w-auto justify-center"
 									icon={<Edit3 className="w-4 h-4" />}
 									label='Edit'
 								/>

@@ -23,7 +23,7 @@
   --fg: #1d1d1f;
   --fg-2: #3a3a3e;
   --fg-muted: #5f5f65;
-  --fg-subtle: #727279;
+  --fg-subtle: #6b6b72;
   /* The one thing to do now, and the chosen menu item. */
   --focus: #e6f3cd;
   --focus-row: #ffffff;
@@ -335,3 +335,9 @@ thead th {
   position: relative;
   border-radius: 1.375rem;
 }
+
+/* Small words in amber or green must be readable on white. */
+p.text-amber-500, span.text-amber-500 { color: #a35200; }
+p.text-emerald-600, span.text-emerald-600, p.text-emerald-500, span.text-emerald-500 { color: var(--color-emerald-700); }
+.dark p.text-amber-500, .dark span.text-amber-500 { color: var(--color-amber-300); }
+.dark p.text-emerald-600, .dark span.text-emerald-600, .dark p.text-emerald-500, .dark span.text-emerald-500 { color: var(--color-emerald-300); }

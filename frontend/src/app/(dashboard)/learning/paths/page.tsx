@@ -7,7 +7,7 @@ import Topbar from '@/components/layout/Topbar';
 import NoPermission from '@/components/ui/NoPermission';
 import api from '@/lib/api';
 import {
-  LearningTabs, Modal, StatusBadge, btnGhost, btnPrimary, cardCls, errMsg, inputCls, labelCls, unwrap, useLearningAccess,
+  Modal, StatusBadge, btnGhost, btnPrimary, cardCls, errMsg, inputCls, labelCls, unwrap, useLearningAccess,
 } from '@/components/learning/shared';
 
 type Path = {
@@ -39,7 +39,6 @@ export default function LearningPathsPage() {
     <div>
       <Topbar title="Learning Paths" breadcrumb={['Learning']} />
       <div className="p-4 md:p-6">
-        <LearningTabs />
         <div className="flex items-center justify-between mb-4">
           <p className="text-sm text-fg-muted">A path is an ordered bundle of courses, e.g. “Frontend onboarding”. Assign it with a rule.</p>
           {access.manage && <button className={btnPrimary} onClick={() => setEdit({})}><Plus className="w-4 h-4" /> New path</button>}
@@ -70,7 +69,7 @@ export default function LearningPathsPage() {
                 <ol className="mt-3 space-y-1.5">
                   {p.courses.map((pc, i) => (
                     <li key={pc.courseId} className="flex items-center gap-2 text-sm">
-                      <span className="w-5 h-5 rounded-full bg-brand-50 text-brand-700 text-[11px] font-semibold flex items-center justify-center">{i + 1}</span>
+                      <span className="w-5 h-5 rounded-full bg-brand-50 text-brand-700 text-2xs font-semibold flex items-center justify-center">{i + 1}</span>
                       <span className="flex-1 text-fg-2">{pc.course.title}</span>
                       <StatusBadge status={pc.course.status} />
                     </li>

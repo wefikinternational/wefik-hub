@@ -250,6 +250,14 @@ export class DashboardService {
       take: 8,
     });
 
+    // The last two weeks, so that the chart is not empty at the start of a month.
+    const recentDays = await this.prisma.attendance.groupBy({
+      by: ['date'],
+      where: { orgId, date: { gte: new Date(today.getTime() - 14 * 86_400_000), lte: today }, status: { in: ['PRESENT', 'HALF_DAY'] }, ...relFilter },
+      _count: { id: true },
+      orderBy: { date: 'asc' },
+    });
+
     // Month attendance trend (daily present count for current month)
     const monthAttendance = await this.prisma.attendance.groupBy({
       by: ['date'],
@@ -297,6 +305,7 @@ export class DashboardService {
       pendingLeaveList,
       onLeaveToday,
       lateToday,
+      recentDays: recentDays.map(r => ({ date: r.date.toISOString().split('T')[0], count: r._count.id })),
       monthAttendanceTrend: monthAttendance.map(r => ({
         date: r.date.toISOString().split('T')[0],
         count: r._count.id,

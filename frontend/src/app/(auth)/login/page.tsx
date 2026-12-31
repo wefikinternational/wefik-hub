@@ -48,7 +48,7 @@ export default function LoginPage() {
 			<form onSubmit={handleSubmit} className="space-y-5">
 				<AuthField label="Work email">
 					<Input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email"
-						className="h-11" placeholder="you@company.com" />
+						className="h-11" placeholder="you@wefik.in" />
 				</AuthField>
 				<AuthField label="Password" aside={
 					<button type="button" onClick={() => router.push('/forgot-password')}
@@ -75,7 +75,7 @@ export default function LoginPage() {
 					label={loading ? 'Signing in…' : 'Sign in'}
 					type="submit"
 					size="lg"
-					className="w-full !mt-7"
+					className="w-full"
 				/>
 			</form>
 		</AuthShell>

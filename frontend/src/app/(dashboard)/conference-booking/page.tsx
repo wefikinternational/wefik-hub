@@ -118,13 +118,12 @@ export default function ConferenceBookingPage() {
             <div className="p-4 sm:p-6 space-y-5 max-w-7xl mx-auto">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <h1 className="text-xl font-semibold text-fg tracking-tight">Conference Room</h1>
                         <p className="text-sm text-fg-muted mt-1">See when the conference room is free and book it. No two bookings can overlap.</p>
                     </div>
                     <button
                         type="button"
                         onClick={() => openFor()}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold w-full sm:w-auto"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold w-full sm:w-auto"
                     >
                         <Plus className="w-4 h-4" /> Book the room
                     </button>
@@ -145,7 +144,7 @@ export default function ConferenceBookingPage() {
                 </div>
 
                 {tab === 'calendar' && (
-                    <div className="bg-surface border border-line rounded-lg overflow-hidden">
+                    <div className="bg-surface border border-line rounded-2xl overflow-hidden">
                         <div className="flex flex-wrap items-center gap-2 p-3 border-b border-line">
                             <button type="button" aria-label="Previous day" onClick={() => setDay(addDays(day, -1))} className="p-2 border border-line rounded-md hover:bg-surface-2">
                                 <ChevronLeft className="w-4 h-4" />
@@ -172,7 +171,7 @@ export default function ConferenceBookingPage() {
                             <div className="relative grid grid-cols-[76px_1fr]" style={{ height: hours.length * ROW_PX }}>
                                 <div>
                                     {hours.map((h) => (
-                                        <div key={h} className="text-[11px] text-fg-subtle px-2 pt-1 whitespace-nowrap border-b border-line" style={{ height: ROW_PX }}>
+                                        <div key={h} className="text-2xs text-fg-subtle px-2 pt-1 whitespace-nowrap border-b border-line" style={{ height: ROW_PX }}>
                                             {fmtTime(`${pad(h)}:00`)}
                                         </div>
                                     ))}
@@ -273,7 +272,7 @@ export default function ConferenceBookingPage() {
 
             {cancelTarget && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-                    <div className="bg-surface rounded-xl w-full max-w-md p-6 shadow-xl">
+                    <div className="bg-surface rounded-3xl w-full max-w-md p-6 shadow-xl">
                         <h3 className="text-lg font-semibold text-fg">Cancel this booking?</h3>
                         <p className="text-sm text-fg-muted mt-1">
                             {cancelTarget.reason} · {fmtLong(cancelTarget.date)}, {fmtTime(cancelTarget.startTime)}–{fmtTime(cancelTarget.endTime)}
@@ -313,7 +312,7 @@ function MyBookings({
     if (error) return <p className="text-center py-12 text-sm text-fg-muted">Could not load your bookings.</p>;
     if (!bookings.length) {
         return (
-            <div className="bg-surface border border-line rounded-lg p-10 text-center">
+            <div className="bg-surface border border-line rounded-2xl p-10 text-center">
                 <CalendarDays className="w-9 h-9 mx-auto text-fg-subtle mb-2" />
                 <p className="text-fg-muted text-sm">You have no bookings yet.</p>
             </div>
@@ -322,12 +321,12 @@ function MyBookings({
     const upcoming = bookings.filter((b) => !b.past).sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
     const past = bookings.filter((b) => b.past);
     const Table = ({ rows, canCancel }: { rows: Booking[]; canCancel: boolean }) => (
-        <div className="bg-surface border border-line rounded-lg overflow-x-auto">
+        <div className="bg-surface border border-line rounded-2xl overflow-x-auto">
             <table className="min-w-full divide-y divide-line">
                 <thead className="bg-surface-2">
                     <tr>
                         {['Date', 'Time', 'Reason', 'Status', ''].map((h) => (
-                            <th key={h} className="px-5 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">{h}</th>
+                            <th key={h} className="px-5 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">{h}</th>
                         ))}
                     </tr>
                 </thead>
@@ -415,7 +414,7 @@ function BookingModal({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 overflow-y-auto">
-            <div className="bg-surface rounded-xl w-full max-w-lg p-6 shadow-xl my-8">
+            <div className="bg-surface rounded-3xl w-full max-w-lg p-6 shadow-xl my-8">
                 <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-semibold text-fg">{editing ? 'Change booking' : 'Book the conference room'}</h3>
                     <button type="button" onClick={onClose} aria-label="Close" className="text-fg-subtle hover:text-fg-2"><X className="w-5 h-5" /></button>

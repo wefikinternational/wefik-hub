@@ -61,17 +61,16 @@ export default function AccountSettingsPage() {
     }
 
     return (
-        <div className="min-h-screen bg-surface-2/50">
+        <div className="min-h-screen">
             <Topbar title="Account Settings" />
             <div className="p-6 max-w-5xl mx-auto animate-fade-in">
-                <h1 className="text-2xl font-semibold text-fg mb-2">Account Settings</h1>
-                <p className="text-fg-muted mb-8">Manage your password and notification preferences.</p>
+                <p className="mb-5 text-[16px] text-fg-muted">Manage your password and notification preferences.</p>
 
-                <div className="bg-surface rounded-md overflow-hidden mb-6 border border-line shadow-xs">
+                <div className="bg-surface rounded-2xl overflow-hidden mb-6 border border-line">
                     <div className="px-6 py-5 border-b border-line bg-surface-2 flex items-center gap-3">
                         <KeyRound className="w-5 h-5 text-fg-muted" />
                         <div>
-                            <h2 className="text-[15px]  font-medium text-fg">Password</h2>
+                            <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Password</h2>
                             <p className="text-xs text-fg-muted">Signed in as {user?.email}</p>
                         </div>
                     </div>
@@ -89,10 +88,10 @@ export default function AccountSettingsPage() {
                 </div>
 
                 {user?.orgId && (
-                <div className="bg-surface rounded-md overflow-hidden border border-line shadow-xs">
+                <div className="bg-surface rounded-2xl overflow-hidden border border-line">
                     <div className="px-6 py-5 border-b border-line bg-surface-2 flex items-center gap-3">
                         <Mail className="w-5 h-5 text-fg-muted" />
-                        <h2 className="text-[15px]  font-medium text-fg">Email Notifications</h2>
+                        <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Email Notifications</h2>
                     </div>
 
                     <div className="divide-y divide-line">
@@ -193,7 +192,7 @@ function ChangeEmailForm({ currentEmail, onDone }: { currentEmail?: string; onDo
     return (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
             <div>
-                <h3 className="text-[15px]  font-medium text-fg">Sign-in email</h3>
+                <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Sign-in email</h3>
                 <p className="text-xs text-fg-muted">Currently {currentEmail}. You will sign in with the new address from now on.</p>
             </div>
             <div>
@@ -207,7 +206,7 @@ function ChangeEmailForm({ currentEmail, onDone }: { currentEmail?: string; onDo
                     className="w-full px-3 py-2 border border-line rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
             </div>
             <button type="submit" disabled={save.isPending || !newEmail.trim() || !currentPassword}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-brand-600 text-white text-sm font-medium hover:bg-brand-700 disabled:opacity-50">
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-600 text-white text-sm font-medium hover:bg-brand-700 disabled:opacity-50">
                 {save.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Change email
             </button>
         </form>

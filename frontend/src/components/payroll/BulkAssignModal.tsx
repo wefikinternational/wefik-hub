@@ -92,7 +92,7 @@ export default function BulkAssignModal({ salaries, onClose }: { salaries: any[]
 
 	return (
 		<div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Assign template to many employees">
-			<div className="bg-surface rounded-2xl shadow-xl w-full max-w-4xl max-h-[92vh] flex flex-col border border-line shadow-xs">
+			<div className="bg-surface rounded-3xl shadow-xl w-full max-w-4xl max-h-[92vh] flex flex-col border border-line">
 				<div className="flex items-center justify-between px-5 py-4 border-b border-line">
 					<div className="flex items-center gap-2">
 						<Users className="w-5 h-5 text-brand-600" />
@@ -141,7 +141,7 @@ export default function BulkAssignModal({ salaries, onClose }: { salaries: any[]
 							</div>
 							<table className="w-full text-sm">
 								<thead>
-									<tr className="text-left text-[11px] uppercase tracking-wider text-fg-muted border-b border-line">
+									<tr className="text-left text-2xs tracking-wider text-fg-muted border-b border-line">
 										<th className="px-5 py-2 w-10"><input type="checkbox" aria-label="Select all shown" checked={allShownPicked} onChange={toggleAll} /></th>
 										<th className="px-2 py-2">Employee</th>
 										<th className="px-2 py-2">Current CTC</th>
@@ -156,7 +156,7 @@ export default function BulkAssignModal({ salaries, onClose }: { salaries: any[]
 												<td className="px-5 py-2"><input type="checkbox" aria-label={`Select ${e.firstName}`} checked={on} onChange={() => toggle(e)} /></td>
 												<td className="px-2 py-2">
 													<p className="font-medium text-fg">{e.firstName} {e.lastName}</p>
-													<p className="text-[11px] text-fg-subtle">{e.employeeCode}</p>
+													<p className="text-2xs text-fg-subtle">{e.employeeCode}</p>
 												</td>
 												<td className="px-2 py-2 text-xs text-fg-muted">{ctcOf.get(e.id) ? INR(ctcOf.get(e.id)!) : '—'}</td>
 												<td className="px-2 py-2">
@@ -183,7 +183,7 @@ export default function BulkAssignModal({ salaries, onClose }: { salaries: any[]
 							</div>
 							<table className="w-full text-sm mt-3">
 								<thead>
-									<tr className="text-left text-[11px] uppercase tracking-wider text-fg-muted border-b border-line">
+									<tr className="text-left text-2xs tracking-wider text-fg-muted border-b border-line">
 										{['Employee', 'Annual CTC', 'Monthly CTC', 'Gross', 'Employee PF', 'PT', 'Net pay'].map((h) => <th key={h} className="px-3 py-2 first:pl-5">{h}</th>)}
 									</tr>
 								</thead>
@@ -192,7 +192,7 @@ export default function BulkAssignModal({ salaries, onClose }: { salaries: any[]
 										<tr key={r.employeeId} className={`border-b border-line ${r.ok ? '' : 'bg-red-50/50'}`}>
 											<td className="pl-5 px-3 py-2">
 												<p className="font-medium text-fg">{r.name || r.employeeId}</p>
-												<p className="text-[11px] text-fg-subtle">{r.employeeCode}</p>
+												<p className="text-2xs text-fg-subtle">{r.employeeCode}</p>
 											</td>
 											<td className="px-3 py-2 text-xs">{INR(r.annualCtc)}</td>
 											{r.ok ? (

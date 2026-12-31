@@ -69,9 +69,9 @@ function FieldModal({ field, resource, onClose }: { field?: any; resource: strin
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-            <div className="bg-surface rounded-xl shadow-2xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto border border-line shadow-xs">
+            <div className="bg-surface rounded-3xl shadow-2xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto border border-line">
                 <div className="flex items-center justify-between mb-5">
-                    <h2 className="text-[15px]  font-medium text-fg">{field?.id ? 'Edit Field' : 'New Custom Field'}</h2>
+                    <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">{field?.id ? 'Edit Field' : 'New Custom Field'}</h2>
                     <button onClick={onClose} className="p-1 hover:bg-surface-3 rounded-lg"><X className="w-4 h-4" /></button>
                 </div>
 
@@ -82,7 +82,7 @@ function FieldModal({ field, resource, onClose }: { field?: any; resource: strin
                             placeholder="e.g. Blood Group, Project Code, LinkedIn URL"
                             className={ic} />
                         {form.label && (
-                            <p className="text-[10px] text-fg-subtle mt-1">
+                            <p className="text-2xs text-fg-subtle mt-1">
                                 Stored as key: <code className="bg-surface-3 px-1 rounded">cf_{form.label.toLowerCase().replace(/[^a-z0-9]+/g, '_')}</code>
                             </p>
                         )}
@@ -98,7 +98,7 @@ function FieldModal({ field, resource, onClose }: { field?: any; resource: strin
                                         onChange={() => set('fieldType', t.key)} className="mt-0.5 accent-brand-600 shrink-0" />
                                     <div>
                                         <p className={`text-xs font-semibold ${form.fieldType === t.key ? 'text-brand-700' : 'text-fg-2'}`}>{t.label}</p>
-                                        <p className="text-[10px] text-fg-subtle">{t.desc}</p>
+                                        <p className="text-2xs text-fg-subtle">{t.desc}</p>
                                     </div>
                                 </label>
                             ))}
@@ -126,7 +126,7 @@ function FieldModal({ field, resource, onClose }: { field?: any; resource: strin
                     </div>
 
                     <div className="space-y-2.5 border border-line rounded-xl p-3 bg-surface-2">
-                        <p className="text-[10px] font-semibold text-fg-muted uppercase tracking-wide">Options</p>
+                        <p className="text-2xs font-semibold text-fg-muted tracking-wide">Options</p>
                         {[
                             { key: 'isRequired', label: 'Required', desc: 'Must be filled before saving' },
                             { key: 'showInList', label: 'Show in list view', desc: 'Show as a column in employee list' },
@@ -139,7 +139,7 @@ function FieldModal({ field, resource, onClose }: { field?: any; resource: strin
                                 </div>
                                 <div>
                                     <p className="text-xs font-medium text-fg-2">{opt.label}</p>
-                                    <p className="text-[10px] text-fg-subtle">{opt.desc}</p>
+                                    <p className="text-2xs text-fg-subtle">{opt.desc}</p>
                                 </div>
                             </label>
                         ))}
@@ -243,7 +243,7 @@ export default function CustomFieldsPage() {
                 </p>
 
                 {isPlanGated ? (
-                    <div className="bg-surface rounded-xl border border-line">
+                    <div className="bg-surface rounded-2xl border border-line">
                         <UpgradeGate feature="Custom Fields" requiredPlan="GROWTH" />
                     </div>
                 ) : isLoading ? (
@@ -264,12 +264,12 @@ export default function CustomFieldsPage() {
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
                                         <p className="text-sm font-semibold text-fg">{field.label}</p>
-                                        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${TYPE_BADGE[field.fieldType] ?? 'bg-surface-3 text-fg-2'}`}>
+                                        <span className={`text-2xs font-semibold px-1.5 py-0.5 rounded-full ${TYPE_BADGE[field.fieldType] ?? 'bg-surface-3 text-fg-2'}`}>
                                             {FIELD_TYPES.find(t => t.key === field.fieldType)?.label ?? field.fieldType}
                                         </span>
-                                        {field.isRequired && <span className="text-[10px] bg-red-100 text-red-600 font-semibold px-1.5 py-0.5 rounded-full">Required</span>}
-                                        {field.showInList && <span className="text-[10px] bg-blue-100 text-blue-600 font-semibold px-1.5 py-0.5 rounded-full">In list</span>}
-                                        {!field.isActive && <span className="text-[10px] bg-surface-3 text-fg-subtle font-semibold px-1.5 py-0.5 rounded-full">Inactive</span>}
+                                        {field.isRequired && <span className="text-2xs bg-red-100 text-red-600 font-semibold px-1.5 py-0.5 rounded-full">Required</span>}
+                                        {field.showInList && <span className="text-2xs bg-blue-100 text-blue-600 font-semibold px-1.5 py-0.5 rounded-full">In list</span>}
+                                        {!field.isActive && <span className="text-2xs bg-surface-3 text-fg-subtle font-semibold px-1.5 py-0.5 rounded-full">Inactive</span>}
                                     </div>
                                     <div className="flex items-center gap-3 mt-0.5">
                                         <p className="text-xs text-fg-subtle font-mono">key: {field.fieldKey}</p>
@@ -284,7 +284,7 @@ export default function CustomFieldsPage() {
 
                                 <div className="flex items-center gap-1.5 shrink-0">
                                     <button onClick={() => toggleMutation.mutate({ id: field.id, isActive: !field.isActive })}
-                                        className={`text-[10px] font-medium px-2.5 py-1.5 rounded-lg border transition-colors ${field.isActive
+                                        className={`text-2xs font-medium px-2.5 py-1.5 rounded-lg border transition-colors ${field.isActive
                                             ? 'border-line text-fg-muted hover:bg-surface-2'
                                             : 'border-emerald-200 text-emerald-600 hover:bg-emerald-50'
                                             }`}>
@@ -315,7 +315,7 @@ export default function CustomFieldsPage() {
 
             {deleteConfirm && (
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-                    <div className="bg-surface rounded-xl shadow-xl w-full max-w-sm p-6 border border-line shadow-xs">
+                    <div className="bg-surface rounded-3xl shadow-xl w-full max-w-sm p-6 border border-line">
                         <Trash2 className="w-8 h-8 text-red-500 mb-3" />
                         <h3 className="font-semibold text-fg">Delete "{deleteConfirm.label}"?</h3>
                         <p className="text-sm text-fg-muted mt-1 mb-4">

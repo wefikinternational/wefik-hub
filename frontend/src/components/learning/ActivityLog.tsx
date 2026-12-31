@@ -78,13 +78,13 @@ export default function ActivityLog({ enrollmentId }: { enrollmentId?: string })
             <Search className="w-4 h-4 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
             <input className={`${inputCls} pl-9`} placeholder="Search employee" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
-          <select className={`${inputCls} w-auto max-w-[16rem]`} value={courseId} onChange={(e) => setCourseId(e.target.value)} aria-label="Course">
+          <select className={`${inputCls} !w-auto max-w-[16rem]`} value={courseId} onChange={(e) => setCourseId(e.target.value)} aria-label="Course">
             <option value="">All courses</option>
             {(courses.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
           </select>
           <label className="flex items-center gap-2 text-sm text-fg-muted">
             Since
-            <input type="date" className={`${inputCls} w-auto`} value={from} onChange={(e) => setFrom(e.target.value)} />
+            <input type="date" className={`${inputCls} !w-auto`} value={from} onChange={(e) => setFrom(e.target.value)} />
           </label>
           <p className="text-xs text-fg-muted basis-full">
             Newest first. Each step appears once, at the time it first happened (opening a lesson again is not listed again).

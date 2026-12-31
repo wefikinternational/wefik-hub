@@ -119,7 +119,7 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 
 	return (
 		<fieldset disabled={ro} className="space-y-4 mx-auto pb-10">
-			<div className="bg-surface rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-line shadow-xs">
+			<div className="bg-surface rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-line">
 				<div className="flex items-center gap-4">
 					<div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0 border border-brand-100">
 						<Landmark className="w-5 h-5 text-brand-500" />
@@ -150,7 +150,7 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 			{error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>}
 
 			{/* Money model */}
-			<div className="bg-surface rounded-xl p-5 space-y-3 border border-line shadow-xs">
+			<div className="bg-surface rounded-2xl p-5 space-y-3 border border-line">
 				<p className="text-sm font-semibold text-fg">How CTC is split</p>
 				<div className="grid sm:grid-cols-3 gap-2">
 					{[...Object.entries(PRESETS), ['CUSTOM', { label: 'Custom', help: 'Pick each rule yourself below.', flags: {} }] as const].map(([k, p]: any) => (
@@ -177,7 +177,7 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 			</div>
 
 			{/* PF */}
-			<div className="bg-surface rounded-xl p-5 space-y-4 border border-line shadow-xs">
+			<div className="bg-surface rounded-2xl p-5 space-y-4 border border-line">
 				<p className="text-sm font-semibold text-fg">Provident Fund</p>
 				<div className="grid sm:grid-cols-3 gap-3">
 					<NumField label="PF rate (employee and employer, each)" value={form.pfRate} suffix="%" onChange={(v: any) => set('pfRate', v)} />
@@ -213,7 +213,7 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 			</div>
 
 			{/* ESI */}
-			<div className="bg-surface rounded-xl p-5 space-y-4 border border-line shadow-xs">
+			<div className="bg-surface rounded-2xl p-5 space-y-4 border border-line">
 				<p className="text-sm font-semibold text-fg">ESI</p>
 				<div className="grid sm:grid-cols-3 gap-3">
 					<NumField label="Employee rate" value={form.esiEmployeeRate} suffix="%" onChange={(v: any) => set('esiEmployeeRate', v)} />
@@ -231,7 +231,7 @@ export default function StatutoryConfigPanel({ canEdit = true }: { canEdit?: boo
 			</div>
 
 			{/* PT */}
-			<div className="bg-surface rounded-xl p-5 space-y-3 border border-line shadow-xs">
+			<div className="bg-surface rounded-2xl p-5 space-y-3 border border-line">
 				<p className="text-sm font-semibold text-fg">Professional Tax slabs (monthly)</p>
 				<p className="text-xs text-fg-muted flex items-start gap-1.5"><Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
 					The first slab whose upper limit is not below the monthly pay applies. The last slab covers everything above. For a state without PT, keep one slab with amount 0.</p>

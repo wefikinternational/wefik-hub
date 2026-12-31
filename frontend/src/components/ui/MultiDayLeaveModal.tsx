@@ -63,7 +63,7 @@ function MultiDayLeaveModalInner({ isOpen, leave, onClose, isHR, onSave, isSavin
 
   return (
     <div className="fixed inset-0 bg-gray-900/40 flex items-center justify-center z-[120] p-4">
-      <div className="bg-surface rounded-lg shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col max-h-[85vh] border border-line shadow-xs">
+      <div className="bg-surface rounded-3xl shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col max-h-[85vh] border border-line">
 
         {/* Header */}
         <div className="px-6 py-4 flex items-center justify-between border-b border-line shrink-0">
@@ -97,19 +97,19 @@ function MultiDayLeaveModalInner({ isOpen, leave, onClose, isHR, onSave, isSavin
                     <p className="text-fg-muted text-[13px] mt-0.5">({format(date, 'EEEE')})</p>
                   </td>
                   <td className="px-6 py-4">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-semibold">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-600 text-white text-2xs font-semibold">
                       {leave.leaveType}
                     </span>
                   </td>
                   <td className="px-6 py-4">
-                    <span className={cn("inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold",
+                    <span className={cn("inline-flex items-center px-2 py-0.5 rounded text-2xs font-semibold",
                       isUnpaid ? "bg-red-600 text-white" : "bg-emerald-600 text-white"
                     )}>
                       {isUnpaid ? 'Unpaid' : 'Paid'}
                     </span>
                   </td>
                   <td className="px-6 py-4">
-                    <div className={cn("inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[12px] font-medium", getStatusColor(statuses[date.toISOString().split('T')[0]] || 'PENDING'))}>
+                    <div className={cn("inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-2xs font-medium", getStatusColor(statuses[date.toISOString().split('T')[0]] || 'PENDING'))}>
                       {(() => {
                         const st = statuses[date.toISOString().split('T')[0]] || 'PENDING';
                         return st.charAt(0) + st.slice(1).toLowerCase();

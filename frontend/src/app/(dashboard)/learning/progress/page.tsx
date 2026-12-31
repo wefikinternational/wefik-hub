@@ -11,7 +11,7 @@ import Pagination from '@/components/ui/Pagination';
 import api from '@/lib/api';
 import { cn } from '@/lib/utils';
 import {
-  LearningTabs, Modal, ProgressBar, StatusBadge, btnDanger, btnGhost, btnPrimary, cardCls, errMsg, fmtDate, inputCls,
+  Modal, ProgressBar, StatusBadge, btnDanger, btnGhost, btnPrimary, cardCls, errMsg, fmtDate, inputCls,
   labelCls, unwrap, useLearningAccess,
 } from '@/components/learning/shared';
 
@@ -41,7 +41,6 @@ export default function LearningProgressPage() {
     <div>
       <Topbar title="Progress & Grading" breadcrumb={['Learning']} />
       <div className="p-4 md:p-6">
-        <LearningTabs />
         <div className="flex w-fit max-w-full overflow-x-auto scrollbar-none bg-surface-3 rounded-lg p-1 mb-5">
           {views.filter((v) => v.show).map((v) => (
             <button
@@ -108,7 +107,7 @@ function Overview({ onPick }: { onPick: () => void }) {
           <button className="text-sm text-brand-600" onClick={onPick}>See all enrollments →</button>
         </div>
         <table className="w-full text-sm">
-          <thead className="bg-surface-2 text-xs text-fg-muted uppercase">
+          <thead className="bg-surface-2 text-xs text-fg-muted">
             <tr>
               <th className="text-left px-4 py-2">Department</th><th className="text-right px-4 py-2">People</th>
               <th className="text-right px-4 py-2">Enrollments</th><th className="text-right px-4 py-2">Not started</th>
@@ -157,7 +156,7 @@ function ByEmployee() {
     <>
       <div className="flex flex-wrap gap-2 mb-3">
         <div className="relative w-64"><Search className="w-4 h-4 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" /><input className={`${inputCls} pl-9`} placeholder="Search employee" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
-        <select className={`${inputCls} w-auto`} value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
+        <select className={`${inputCls} !w-auto`} value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
           <option value="">All departments</option>
           {(deps.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
         </select>
@@ -166,7 +165,7 @@ function ByEmployee() {
       </div>
       <div className={`${cardCls} overflow-x-auto`}>
         <table className="w-full text-sm">
-          <thead className="bg-surface-2 text-xs text-fg-muted uppercase">
+          <thead className="bg-surface-2 text-xs text-fg-muted">
             <tr>
               <th className="text-left px-4 py-2">Employee</th><th className="text-left px-4 py-2">Department</th>
               <th className="text-right px-4 py-2">Assigned</th><th className="text-right px-4 py-2">Completed</th>
@@ -226,22 +225,22 @@ function Enrollments({ canManage, canGrade }: { canManage: boolean; canGrade: bo
     <>
       <div className="flex flex-wrap gap-2 mb-3">
         <div className="relative w-56"><Search className="w-4 h-4 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" /><input className={`${inputCls} pl-9`} placeholder="Search employee" value={f.search} onChange={(e) => upd({ search: e.target.value })} /></div>
-        <select className={`${inputCls} w-auto`} value={f.status} onChange={(e) => upd({ status: e.target.value })}>
+        <select className={`${inputCls} !w-auto`} value={f.status} onChange={(e) => upd({ status: e.target.value })}>
           <option value="">Active (all)</option><option value="NOT_STARTED">Not started</option><option value="IN_PROGRESS">In progress</option>
           <option value="OVERDUE">Overdue</option><option value="COMPLETED">Completed</option><option value="REVOKED">Revoked</option>
         </select>
-        <select className={`${inputCls} w-auto max-w-[220px]`} value={f.courseId} onChange={(e) => upd({ courseId: e.target.value })}>
+        <select className={`${inputCls} !w-auto max-w-[220px]`} value={f.courseId} onChange={(e) => upd({ courseId: e.target.value })}>
           <option value="">All courses</option>
           {(courses.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
         </select>
-        <select className={`${inputCls} w-auto`} value={f.departmentId} onChange={(e) => upd({ departmentId: e.target.value })}>
+        <select className={`${inputCls} !w-auto`} value={f.departmentId} onChange={(e) => upd({ departmentId: e.target.value })}>
           <option value="">All departments</option>
           {(deps.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
         </select>
       </div>
       <div className={`${cardCls} overflow-x-auto`}>
         <table className="w-full text-sm">
-          <thead className="bg-surface-2 text-xs text-fg-muted uppercase">
+          <thead className="bg-surface-2 text-xs text-fg-muted">
             <tr>
               <th className="text-left px-4 py-2">Employee</th><th className="text-left px-4 py-2">Course</th>
               <th className="text-left px-4 py-2">Source</th><th className="text-left px-4 py-2">Due</th>
@@ -334,14 +333,14 @@ function EnrollmentDetail({ id, canManage, canGrade, onClose }: { id: string; ca
             <span className="text-sm text-fg-2">Due {fmtDate(d.enrollment.dueAt)}</span>
             {canManage && (
               <div className="flex items-center gap-2 ml-auto">
-                <input type="date" className={`${inputCls} w-auto py-1`} value={due ?? (d.enrollment.dueAt ? d.enrollment.dueAt.slice(0, 10) : '')} onChange={(e) => setDue(e.target.value)} />
+                <input type="date" className={`${inputCls} !w-auto py-1`} value={due ?? (d.enrollment.dueAt ? d.enrollment.dueAt.slice(0, 10) : '')} onChange={(e) => setDue(e.target.value)} />
                 <button className={btnGhost} disabled={due === null} onClick={() => act.mutate(() => api.patch(`/learning/admin/enrollments/${id}`, { dueAt: due ?? '' }))}>Set due date</button>
               </div>
             )}
           </div>
           <ReminderInfo e={d.enrollment} canRemind={canManage || canGrade} onRemind={() => remind.mutate()} busy={remind.isPending} />
           <div>
-            <h4 className="text-xs font-semibold text-fg-muted uppercase mb-1.5">Lessons</h4>
+            <h4 className="text-xs font-semibold text-fg-muted mb-1.5">Lessons</h4>
             <div className="border border-line rounded-md divide-y divide-line">
               {d.lessons.map((l: any) => (
                 <div key={l.id} className="flex items-center gap-2 px-3 py-2 text-sm">
@@ -354,7 +353,7 @@ function EnrollmentDetail({ id, canManage, canGrade, onClose }: { id: string; ca
             </div>
           </div>
           <div>
-            <h4 className="text-xs font-semibold text-fg-muted uppercase mb-1.5">Quizzes</h4>
+            <h4 className="text-xs font-semibold text-fg-muted mb-1.5">Quizzes</h4>
             <div className="border border-line rounded-md divide-y divide-line">
               {d.quizzes.map((qz: any) => (
                 <div key={qz.id} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
@@ -383,7 +382,7 @@ function EnrollmentDetail({ id, canManage, canGrade, onClose }: { id: string; ca
             </div>
           </div>
           <div>
-            <h4 className="text-xs font-semibold text-fg-muted uppercase mb-1.5">Activity</h4>
+            <h4 className="text-xs font-semibold text-fg-muted mb-1.5">Activity</h4>
             <div className="max-h-64 overflow-y-auto border border-line rounded-md">
               <ActivityLog enrollmentId={id} />
             </div>
@@ -418,7 +417,7 @@ function Proofs() {
   };
   return (
     <>
-      <select className={`${inputCls} w-auto mb-3`} value={status} onChange={(e) => setStatus(e.target.value)}>
+      <select className={`${inputCls} !w-auto mb-3`} value={status} onChange={(e) => setStatus(e.target.value)}>
         <option value="PENDING_APPROVAL">Waiting for review</option><option value="COMPLETED">Approved</option><option value="REJECTED">Sent back</option>
       </select>
       <div className={`${cardCls} divide-y divide-line`}>
@@ -431,7 +430,7 @@ function Proofs() {
               <p className="text-sm text-fg-2">{p.lesson.course.title} → {p.lesson.title}</p>
               {p.proofNote && <p className="text-xs text-fg-muted mt-0.5">“{p.proofNote}”</p>}
               {p.reviewNote && <p className="text-xs text-red-600 mt-0.5">Review: {p.reviewNote}</p>}
-              <p className="text-[11px] text-fg-subtle mt-0.5">Submitted {fmtDate(p.updatedAt)}</p>
+              <p className="text-2xs text-fg-subtle mt-0.5">Submitted {fmtDate(p.updatedAt)}</p>
             </div>
             {p.proofFileKey && <button className={btnGhost} onClick={() => openFile(p.id)}><Eye className="w-4 h-4" /> File</button>}
             {p.proofUrl && <a className={btnGhost} href={p.proofUrl} target="_blank" rel="noopener noreferrer"><ExternalLink className="w-4 h-4" /> Link</a>}
@@ -492,7 +491,7 @@ function Assignments() {
   });
   return (
     <>
-      <select className={`${inputCls} w-auto mb-3`} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Show">
+      <select className={`${inputCls} !w-auto mb-3`} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Show">
         <option value="SUBMITTED">Waiting for grading</option><option value="PASSED">Passed</option><option value="NEEDS_REVISION">Sent back for changes</option>
       </select>
       <div className={`${cardCls} divide-y divide-line`}>
@@ -503,7 +502,7 @@ function Assignments() {
             <div className="flex-1 min-w-[220px]">
               <p className="font-medium text-fg">{s.enrollment.employee.firstName} {s.enrollment.employee.lastName} <span className="text-xs text-fg-subtle">{s.enrollment.employee.employeeCode}</span></p>
               <p className="text-sm text-fg-2">{s.lesson.course.title} → {s.lesson.title}</p>
-              <p className="text-[11px] text-fg-subtle mt-0.5">
+              <p className="text-2xs text-fg-subtle mt-0.5">
                 Attempt {s.attempt} · sent {fmtDate(s.createdAt)}
                 {s.gradedAt && ` · graded ${fmtDate(s.gradedAt)}`}
                 {s.score != null && ` · score ${s.score}${s.lesson.maxScore ? `/${s.lesson.maxScore}` : ''}`}
@@ -634,7 +633,7 @@ function Certificates({ canManage }: { canManage: boolean }) {
       </div>
       <div className={`${cardCls} overflow-x-auto`}>
         <table className="w-full text-sm">
-          <thead className="bg-surface-2 text-xs text-fg-muted uppercase">
+          <thead className="bg-surface-2 text-xs text-fg-muted">
             <tr>
               <th className="text-left px-4 py-2">Employee</th><th className="text-left px-4 py-2">Course</th>
               <th className="text-left px-4 py-2">Completed</th><th className="text-left px-4 py-2">Certificate ID</th><th className="px-4 py-2" />

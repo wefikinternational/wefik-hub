@@ -63,7 +63,7 @@ export default function JobChangeModal() {
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4">
-      <div className="bg-surface rounded-md w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] border border-line shadow-xs">
+      <div className="bg-surface rounded-3xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] border border-line">
         {/* Header */}
         <div className="relative bg-gradient-to-r from-brand-50/80 via-surface to-brand-50/30 px-6 py-5 border-b border-line flex items-start justify-between">
           <div className="flex items-center gap-4 relative z-10">
@@ -116,7 +116,7 @@ export default function JobChangeModal() {
 
           <div className="bg-brand-50/50 rounded-lg p-3 flex items-center gap-2 border border-brand-100/50 mt-2 mb-2">
             <UserPlus className="w-4 h-4 text-brand-600" />
-            <h3 className="text-[15px]  font-medium text-fg">New Assignment Details</h3>
+            <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">New Assignment Details</h3>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -199,7 +199,7 @@ export default function JobChangeModal() {
               className="border-line-strong resize-none"
             />
             <div className="flex justify-end mt-1">
-              <span className="text-[10px] text-fg-subtle font-medium">{notes.length}/250</span>
+              <span className="text-2xs text-fg-subtle font-medium">{notes.length}/250</span>
             </div>
           </div>
         </div>
@@ -214,7 +214,7 @@ export default function JobChangeModal() {
           </button>
           <Button
             label={mutation.isPending ? 'Saving...' : 'Confirm Change'}
-            icon={!mutation.isPending && <CheckCircle2 className="w-4 h-4" />}
+            icon={!mutation.isPending && <CheckCircle2 className="w-4" />}
             disabled={mutation.isPending || !reason || !effectiveDate}
             className="text-white px-5 py-2 font-semibold shadow-sm"
             onClick={() => mutation.mutate({

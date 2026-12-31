@@ -278,7 +278,7 @@ export function ImportLeaveModal({ isOpen, onClose, onSuccess, policies: propPol
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4 animate-in fade-in duration-200">
-            <div className="bg-surface rounded-md w-full animate-scale-up max-w-xl max-h-[90vh] flex flex-col shadow-2xl border border-line overflow-hidden">
+            <div className="bg-surface rounded-3xl w-full animate-scale-up max-w-xl max-h-[90vh] flex flex-col shadow-2xl border border-line overflow-hidden">
                 
                 {/* Header */}
                 <div className="flex items-center justify-between px-5 py-4 border-b border-line bg-surface-2/50">
@@ -287,8 +287,8 @@ export function ImportLeaveModal({ isOpen, onClose, onSuccess, policies: propPol
                             <FileSpreadsheet className="w-4 h-4" />
                         </div>
                         <div>
-                            <h2 className="text-[15px]  font-medium text-fg leading-tight">Import Leave Balances</h2>
-                            <p className="text-[10px] text-fg-subtle">Bulk update leave entitlements from Excel</p>
+                            <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg leading-tight">Import Leave Balances</h2>
+                            <p className="text-2xs text-fg-subtle">Bulk update leave entitlements from Excel</p>
                         </div>
                     </div>
                     <button onClick={handleClose} className="p-1.5 hover:bg-surface-3 rounded-lg text-fg-subtle hover:text-fg-2 transition-colors">
@@ -313,7 +313,7 @@ export function ImportLeaveModal({ isOpen, onClose, onSuccess, policies: propPol
                                 </div>
 
                                 <div>
-                                    <h3 className="text-[15px]  font-medium text-fg">
+                                    <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">
                                         {stage === 'validating' ? 'Validating Spreadsheet Data' : 'Updating Employee Leave Balances'}
                                     </h3>
                                     <p className="text-xs text-emerald-600 font-semibold mt-1 animate-pulse">
@@ -353,12 +353,12 @@ export function ImportLeaveModal({ isOpen, onClose, onSuccess, policies: propPol
 
                             {/* Info Card */}
                             <div className="grid grid-cols-2 gap-3 text-center text-xs">
-                                <div className="bg-surface border border-line/80 p-3 rounded-xl shadow-2xs">
-                                    <p className="text-[10px] text-fg-subtle font-semibold uppercase tracking-wider">File Name</p>
+                                <div className="bg-surface border border-line/80 p-3 rounded-xl">
+                                    <p className="text-2xs text-fg-subtle font-semibold tracking-wider">File Name</p>
                                     <p className="font-semibold text-fg truncate mt-0.5">{file?.name || 'Spreadsheet'}</p>
                                 </div>
-                                <div className="bg-surface border border-line/80 p-3 rounded-xl shadow-2xs">
-                                    <p className="text-[10px] text-fg-subtle font-semibold uppercase tracking-wider">Target Year</p>
+                                <div className="bg-surface border border-line/80 p-3 rounded-xl">
+                                    <p className="text-2xs text-fg-subtle font-semibold tracking-wider">Target Year</p>
                                     <p className="font-semibold text-emerald-600 capitalize mt-0.5">{year}</p>
                                 </div>
                             </div>
@@ -371,13 +371,13 @@ export function ImportLeaveModal({ isOpen, onClose, onSuccess, policies: propPol
                                     <span className="w-6 h-6 bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full flex items-center justify-center shrink-0 border border-emerald-200">1</span>
                                     <p className="text-sm font-semibold text-fg">Download Template & Target Year</p>
                                 </div>
-                                <div className="bg-surface rounded-xl border border-line p-4 space-y-3 ml-2">
+                                <div className="bg-surface rounded-2xl border border-line p-4 space-y-3 ml-2">
                                     <div className="flex items-center justify-between gap-3">
                                         <Button
                                             label="Download .xlsx Template"
                                             loading={downloadingTemplate}
                                             onClick={handleDownloadTemplate}
-                                            icon={!downloadingTemplate && <Download className="w-4 h-4" />}
+                                            icon={!downloadingTemplate && <Download className="w-4" />}
                                             className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs py-2 font-semibold"
                                         />
                                         <div className="w-48">
@@ -453,7 +453,7 @@ export function ImportLeaveModal({ isOpen, onClose, onSuccess, policies: propPol
                                                     <Upload className="w-4 h-4" />
                                                 </div>
                                                 <p className="text-xs text-fg-2 font-medium">Click to browse or drag and drop file</p>
-                                                <p className="text-[11px] text-fg-subtle mt-0.5">XLSX, XLS, or CSV format</p>
+                                                <p className="text-2xs text-fg-subtle mt-0.5">XLSX, XLS, or CSV format</p>
                                             </>
                                         )}
                                     </div>
@@ -472,7 +472,7 @@ export function ImportLeaveModal({ isOpen, onClose, onSuccess, policies: propPol
                             {stage === 'preview' && preview && (
                                 <div className="space-y-3 pt-2">
                                     <div className="flex items-center gap-2">
-                                        <span className="w-5 h-5 bg-emerald-600 text-white text-[10px] font-semibold rounded-full flex items-center justify-center shrink-0">3</span>
+                                        <span className="w-5 h-5 bg-emerald-600 text-white text-2xs font-semibold rounded-full flex items-center justify-center shrink-0">3</span>
                                         <p className="text-xs font-semibold text-fg-2">Review Results</p>
                                     </div>
 
@@ -480,15 +480,15 @@ export function ImportLeaveModal({ isOpen, onClose, onSuccess, policies: propPol
                                     <div className="grid grid-cols-3 gap-2">
                                         <div className="bg-surface-2 rounded-xl p-3 text-center border border-line">
                                             <p className="text-xl font-semibold text-fg">{preview.total}</p>
-                                            <p className="text-[10px] text-fg-muted mt-0.5">Total rows</p>
+                                            <p className="text-2xs text-fg-muted mt-0.5">Total rows</p>
                                         </div>
                                         <div className={`rounded-xl p-3 text-center border ${preview.success > 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-surface-2 border-line'}`}>
                                             <p className={`text-xl font-semibold ${preview.success > 0 ? 'text-emerald-700' : 'text-fg-subtle'}`}>{preview.success}</p>
-                                            <p className="text-[10px] text-fg-muted mt-0.5">Ready to import</p>
+                                            <p className="text-2xs text-fg-muted mt-0.5">Ready to import</p>
                                         </div>
                                         <div className={`rounded-xl p-3 text-center border ${preview.errors.length > 0 ? 'bg-red-50 border-red-200' : 'bg-surface-2 border-line'}`}>
                                             <p className={`text-xl font-semibold ${preview.errors.length > 0 ? 'text-red-600' : 'text-fg-subtle'}`}>{preview.errors.length}</p>
-                                            <p className="text-[10px] text-fg-muted mt-0.5 font-medium">Issues</p>
+                                            <p className="text-2xs text-fg-muted mt-0.5 font-medium">Issues</p>
                                         </div>
                                     </div>
 
@@ -508,7 +508,7 @@ export function ImportLeaveModal({ isOpen, onClose, onSuccess, policies: propPol
                                             {showErrors && (
                                                 <div className="divide-y divide-line max-h-36 overflow-y-auto bg-surface">
                                                     {preview.errors.map((e, i) => (
-                                                        <div key={i} className="flex items-start gap-3 px-4 py-2 text-[11px]">
+                                                        <div key={i} className="flex items-start gap-3 px-4 py-2 text-2xs">
                                                             <span className="text-fg-subtle shrink-0 font-mono w-10">Row {e.row}</span>
                                                             <span className="text-fg-muted font-mono shrink-0 max-w-[140px] truncate">{e.email}</span>
                                                             <span className="text-red-600 font-medium flex-1">{e.reason}</span>
@@ -551,23 +551,23 @@ export function ImportLeaveModal({ isOpen, onClose, onSuccess, policies: propPol
 
                             {/* Summary Stat Grid */}
                             <div className="grid grid-cols-3 gap-2.5">
-                                <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-3.5 text-center shadow-2xs">
+                                <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-3.5 text-center">
                                     <p className="text-2xl font-semibold text-emerald-700 font-mono">
                                         {result?.successCount ?? preview?.success ?? 0}
                                     </p>
-                                    <p className="text-[10px] font-semibold text-emerald-800 uppercase tracking-wider mt-1">Updated</p>
+                                    <p className="text-2xs font-semibold text-emerald-800 tracking-wider mt-1">Updated</p>
                                 </div>
-                                <div className="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3.5 text-center shadow-2xs">
+                                <div className="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3.5 text-center">
                                     <p className="text-2xl font-semibold text-amber-700 font-mono">
                                         {result?.errorCount ?? preview?.skipped ?? 0}
                                     </p>
-                                    <p className="text-[10px] font-semibold text-amber-800 uppercase tracking-wider mt-1">Skipped</p>
+                                    <p className="text-2xs font-semibold text-amber-800 tracking-wider mt-1">Skipped</p>
                                 </div>
-                                <div className="bg-surface-2 border border-line rounded-2xl p-3.5 text-center shadow-2xs">
+                                <div className="bg-surface-2 border border-line rounded-2xl p-3.5 text-center">
                                     <p className="text-2xl font-semibold text-fg font-mono">
                                         {result?.processedRows ?? preview?.total ?? 0}
                                     </p>
-                                    <p className="text-[10px] font-semibold text-fg-2 uppercase tracking-wider mt-1">Total Rows</p>
+                                    <p className="text-2xs font-semibold text-fg-2 tracking-wider mt-1">Total Rows</p>
                                 </div>
                             </div>
                         </div>

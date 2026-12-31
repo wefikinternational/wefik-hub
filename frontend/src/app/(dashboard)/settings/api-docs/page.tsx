@@ -11,16 +11,16 @@ const BASE = typeof window !== 'undefined'
 function CodeBlock({ code, lang = 'json' }: { code: string; lang?: string }) {
     const [copied, setCopied] = useState(false);
     return (
-        <div className="relative bg-stone-900 rounded-xl overflow-hidden text-[11px] border border-stone-800 shadow-inner">
+        <div className="relative bg-stone-900 rounded-xl overflow-hidden text-2xs border border-stone-800 shadow-inner">
             <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-stone-800 bg-stone-950/60">
-                <span className="text-fg-subtle font-mono uppercase text-[10px] tracking-wider">{lang}</span>
+                <span className="text-fg-subtle font-mono text-2xs tracking-wider">{lang}</span>
                 <button
                     onClick={() => {
                         navigator.clipboard.writeText(code);
                         setCopied(true);
                         setTimeout(() => setCopied(false), 2000);
                     }}
-                    className="text-fg-subtle hover:text-white transition-colors flex items-center gap-1 text-[10px] font-medium"
+                    className="text-fg-subtle hover:text-white transition-colors flex items-center gap-1 text-2xs font-medium"
                 >
                     {copied ? (
                         <>
@@ -94,13 +94,13 @@ function Endpoint({ method, path, desc, scope, roles, isPublic, params, bodyFiel
     const isExpanded = open || (!!searchQuery && searchQuery.trim().length > 1);
 
     return (
-        <div className="border border-line rounded-xl overflow-hidden bg-surface shadow-xs transition-all hover:border-line-strong">
+        <div className="border border-line rounded-2xl overflow-hidden bg-surface transition-all hover:border-line-strong">
             <button
                 onClick={() => setOpen(o => !o)}
                 className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-surface-2/80 text-left transition-colors cursor-pointer"
             >
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded border font-mono shrink-0 ${METHOD_STYLES[method]}`}>
+                    <span className={`text-2xs font-semibold px-2 py-0.5 rounded border font-mono shrink-0 ${METHOD_STYLES[method]}`}>
                         {method}
                     </span>
                     <code className="text-xs font-mono font-semibold text-fg truncate">
@@ -110,11 +110,11 @@ function Endpoint({ method, path, desc, scope, roles, isPublic, params, bodyFiel
                 <div className="flex items-center gap-3 shrink-0">
                     <span className="text-xs text-fg-muted hidden md:inline-block max-w-xs truncate">{desc}</span>
                     {isPublic ? (
-                        <span className="hidden sm:inline-block text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span className="hidden sm:inline-block text-2xs font-mono font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                             Public
                         </span>
                     ) : (
-                        <span className="hidden sm:inline-block text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-surface-3 text-fg-2 border border-line">
+                        <span className="hidden sm:inline-block text-2xs font-mono font-medium px-2 py-0.5 rounded bg-surface-3 text-fg-2 border border-line">
                             {scope || 'Protected'}
                         </span>
                     )}
@@ -128,7 +128,7 @@ function Endpoint({ method, path, desc, scope, roles, isPublic, params, bodyFiel
 
                     {/* Metadata Badges */}
                     {(scope || (roles && roles.length > 0)) && (
-                        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                        <div className="flex flex-wrap items-center gap-2 text-2xs">
                             {scope && (
                                 <div className="flex items-center gap-1.5 text-fg-2">
                                     <span className="font-semibold text-fg-muted">API Scope:</span>
@@ -141,7 +141,7 @@ function Endpoint({ method, path, desc, scope, roles, isPublic, params, bodyFiel
                             {roles && roles.length > 0 && (
                                 <div className="flex items-center gap-1.5 text-fg-2">
                                     <span className="font-semibold text-fg-muted">Roles Allowed:</span>
-                                    <span className="bg-purple-50 text-purple-700 px-2 py-0.5 rounded font-mono text-[10px] font-semibold border border-purple-200">
+                                    <span className="bg-purple-50 text-purple-700 px-2 py-0.5 rounded font-mono text-2xs font-semibold border border-purple-200">
                                         {roles.join(' | ')}
                                     </span>
                                 </div>
@@ -151,8 +151,8 @@ function Endpoint({ method, path, desc, scope, roles, isPublic, params, bodyFiel
 
                     {/* Request Headers Section */}
                     <div>
-                        <p className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider mb-1.5">HTTP Request Headers</p>
-                        <div className="bg-surface border border-line rounded-lg p-2.5 space-y-1 font-mono text-xs text-fg-2">
+                        <p className="text-2xs font-semibold text-fg-muted tracking-wider mb-1.5">HTTP Request Headers</p>
+                        <div className="bg-surface border border-line rounded-2xl p-2.5 space-y-1 font-mono text-xs text-fg-2">
                             <div><span className="text-fg-subtle">Content-Type:</span> application/json</div>
                             {!isPublic && (
                                 <div><span className="text-fg-subtle">Authorization:</span> Bearer {scope ? 'wfk_live_your_api_key_here' : '<your_jwt_access_token>'}</div>
@@ -163,17 +163,17 @@ function Endpoint({ method, path, desc, scope, roles, isPublic, params, bodyFiel
                     {/* Query Parameters */}
                     {params && params.length > 0 && (
                         <div>
-                            <p className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider mb-2">Query Parameters</p>
-                            <div className="bg-surface border border-line rounded-lg overflow-hidden divide-y divide-line">
+                            <p className="text-2xs font-semibold text-fg-muted tracking-wider mb-2">Query Parameters</p>
+                            <div className="bg-surface border border-line rounded-2xl overflow-hidden divide-y divide-line">
                                 {params.map((p) => (
                                     <div key={p.name} className="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 gap-1.5 text-xs">
                                         <div className="flex items-center gap-2">
                                             <code className="font-mono text-brand-700 font-semibold">{p.name}</code>
-                                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface-3 text-fg-muted border border-line">{p.type}</span>
+                                            <span className="text-2xs font-mono px-1.5 py-0.5 rounded bg-surface-3 text-fg-muted border border-line">{p.type}</span>
                                             {p.required ? (
-                                                <span className="text-rose-600 bg-rose-50 border border-rose-200 text-[9px] font-semibold px-1.5 py-0.5 rounded uppercase">Required</span>
+                                                <span className="text-rose-600 bg-rose-50 border border-rose-200 text-2xs font-semibold px-1.5 py-0.5 rounded">Required</span>
                                             ) : (
-                                                <span className="text-fg-muted bg-surface-3 border border-line text-[9px] font-medium px-1.5 py-0.5 rounded uppercase">Optional</span>
+                                                <span className="text-fg-muted bg-surface-3 border border-line text-2xs font-medium px-1.5 py-0.5 rounded">Optional</span>
                                             )}
                                         </div>
                                         <span className="text-fg-2 text-xs sm:text-right">{p.desc}</span>
@@ -186,17 +186,17 @@ function Endpoint({ method, path, desc, scope, roles, isPublic, params, bodyFiel
                     {/* Request Body Fields */}
                     {bodyFields && bodyFields.length > 0 && (
                         <div>
-                            <p className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider mb-2">Request Body Fields</p>
-                            <div className="bg-surface border border-line rounded-lg overflow-hidden divide-y divide-line">
+                            <p className="text-2xs font-semibold text-fg-muted tracking-wider mb-2">Request Body Fields</p>
+                            <div className="bg-surface border border-line rounded-2xl overflow-hidden divide-y divide-line">
                                 {bodyFields.map((p) => (
                                     <div key={p.name} className="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 gap-1.5 text-xs">
                                         <div className="flex items-center gap-2">
                                             <code className="font-mono text-brand-700 font-semibold">{p.name}</code>
-                                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface-3 text-fg-muted border border-line">{p.type}</span>
+                                            <span className="text-2xs font-mono px-1.5 py-0.5 rounded bg-surface-3 text-fg-muted border border-line">{p.type}</span>
                                             {p.required ? (
-                                                <span className="text-rose-600 bg-rose-50 border border-rose-200 text-[9px] font-semibold px-1.5 py-0.5 rounded uppercase">Required</span>
+                                                <span className="text-rose-600 bg-rose-50 border border-rose-200 text-2xs font-semibold px-1.5 py-0.5 rounded">Required</span>
                                             ) : (
-                                                <span className="text-fg-muted bg-surface-3 border border-line text-[9px] font-medium px-1.5 py-0.5 rounded uppercase">Optional</span>
+                                                <span className="text-fg-muted bg-surface-3 border border-line text-2xs font-medium px-1.5 py-0.5 rounded">Optional</span>
                                             )}
                                         </div>
                                         <span className="text-fg-2 text-xs sm:text-right">{p.desc}</span>
@@ -209,21 +209,21 @@ function Endpoint({ method, path, desc, scope, roles, isPublic, params, bodyFiel
                     {/* Request Body Payload */}
                     {body && (
                         <div>
-                            <p className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider mb-1.5">Sample Request Body (JSON)</p>
+                            <p className="text-2xs font-semibold text-fg-muted tracking-wider mb-1.5">Sample Request Body (JSON)</p>
                             <CodeBlock code={body} lang="json" />
                         </div>
                     )}
 
                     {/* Executable cURL Example */}
                     <div>
-                        <p className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider mb-1.5">cURL Request Example</p>
+                        <p className="text-2xs font-semibold text-fg-muted tracking-wider mb-1.5">cURL Request Example</p>
                         <CodeBlock code={curlExample} lang="bash" />
                     </div>
 
                     {/* Sample Response */}
                     {resp && (
                         <div>
-                            <p className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider mb-1.5">Sample Response (200 OK)</p>
+                            <p className="text-2xs font-semibold text-fg-muted tracking-wider mb-1.5">Sample Response (200 OK)</p>
                             <CodeBlock code={resp} lang="json" />
                         </div>
                     )}
@@ -243,11 +243,11 @@ function Section({ title, badge, children }: SectionProps) {
     return (
         <div className="space-y-2.5 pt-4">
             <div className="flex items-center justify-between border-b border-line pb-2">
-                <h2 className="text-xs font-semibold text-fg uppercase tracking-wider flex items-center gap-2">
+                <h2 className="text-xs font-semibold text-fg tracking-wider flex items-center gap-2">
                     <span>{title}</span>
                 </h2>
                 {badge && (
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">
+                    <span className="text-2xs font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">
                         {badge}
                     </span>
                 )}
@@ -293,7 +293,7 @@ export default function ApiDocsPage() {
     const selectedCategoryLabel = categories.find(c => c.id === activeTab)?.label || 'All Modules';
 
     return (
-        <div className="min-h-screen bg-surface-2/50 pb-16">
+        <div className="min-h-screen pb-16">
             <Topbar title="API Documentation" breadcrumb={['Settings']} />
 
             <div className="px-4 sm:px-6 py-6 space-y-6 max-w-5xl mx-auto">
@@ -303,7 +303,7 @@ export default function ApiDocsPage() {
                     <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                         <div className="space-y-2">
                             <div className="flex items-center gap-2">
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono">
+                                <span className="px-2.5 py-0.5 rounded-full text-2xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono">
                                     REST API v1.0
                                 </span>
                                 <span className="text-xs text-fg-subtle">JSON API Specification</span>
@@ -315,7 +315,7 @@ export default function ApiDocsPage() {
                         </div>
                         <div className="bg-stone-950/80 rounded-xl p-4 border border-stone-800 space-y-2 shrink-0 md:min-w-[260px]">
                             <div className="flex items-center justify-between">
-                                <span className="text-[10px] uppercase tracking-wider font-semibold text-fg-subtle">API Base Endpoint</span>
+                                <span className="text-2xs tracking-wider font-semibold text-fg-subtle">API Base Endpoint</span>
                                 <Server className="w-3.5 h-3.5 text-emerald-400" />
                             </div>
                             <code className="text-xs font-mono text-emerald-400 block bg-stone-900 px-2.5 py-1 rounded border border-stone-800 overflow-x-auto">
@@ -334,7 +334,7 @@ export default function ApiDocsPage() {
                 </div>
 
                 {/* Search & Category Filter Controls */}
-                <div className="bg-surface p-4 rounded-xl border border-line shadow-xs space-y-3">
+                <div className="bg-surface p-4 rounded-2xl border border-line space-y-3">
                     <div className="flex flex-col sm:flex-row gap-3">
                         <div className="relative flex-1">
                             <Search className="w-4 h-4 text-fg-subtle absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -375,13 +375,13 @@ export default function ApiDocsPage() {
                             <button
                                 key={cat.id}
                                 onClick={() => setActiveTab(cat.id)}
-                                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === cat.id
+                                className={`px-2.5 py-1 rounded-lg text-2xs font-medium shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === cat.id
                                     ? 'bg-brand-600 text-white shadow-xs font-semibold'
                                     : 'bg-surface-3 text-fg-2 hover:bg-surface-4/80'
                                     }`}
                             >
                                 <span>{cat.label}</span>
-                                <span className={`text-[9px] px-1 rounded ${activeTab === cat.id ? 'bg-brand-700/60 text-white' : 'bg-surface-4 text-fg-muted'}`}>
+                                <span className={`text-2xs px-1 rounded ${activeTab === cat.id ? 'bg-brand-700/60 text-white' : 'bg-surface-4 text-fg-muted'}`}>
                                     {cat.count}
                                 </span>
                             </button>
@@ -407,9 +407,9 @@ export default function ApiDocsPage() {
                 {/* Authentication Intro */}
                 {showSection('AUTH') && (
                     <Section title="Authentication & Request Headers" badge="Mandatory">
-                        <div className="bg-surface rounded-xl border border-line p-5 space-y-4 shadow-xs">
+                        <div className="bg-surface rounded-2xl border border-line p-5 space-y-4">
                             <p className="text-xs text-fg-2 leading-relaxed">
-                                Authenticate requests by passing your API key as a Bearer token in the <code className="bg-surface-3 px-1.5 py-0.5 rounded font-mono text-[11px] font-semibold text-fg">Authorization</code> HTTP header.
+                                Authenticate requests by passing your API key as a Bearer token in the <code className="bg-surface-3 px-1.5 py-0.5 rounded font-mono text-2xs font-semibold text-fg">Authorization</code> HTTP header.
                             </p>
                             <CodeBlock
                                 lang="bash"
@@ -418,7 +418,7 @@ export default function ApiDocsPage() {
   -H "Content-Type: application/json"`}
                             />
                             <div>
-                                <p className="text-[11px] font-semibold text-fg-2 uppercase tracking-wider mb-2">Standard HTTP Response Statuses</p>
+                                <p className="text-2xs font-semibold text-fg-2 tracking-wider mb-2">Standard HTTP Response Statuses</p>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                     {[
                                         ['200 OK', 'Request succeeded'],
@@ -432,7 +432,7 @@ export default function ApiDocsPage() {
                                     ].map(([code, label]) => (
                                         <div key={code} className="bg-surface-2 border border-line rounded-lg p-2.5">
                                             <div className="font-mono text-xs font-semibold text-fg">{code}</div>
-                                            <div className="text-[10px] text-fg-muted mt-0.5">{label}</div>
+                                            <div className="text-2xs text-fg-muted mt-0.5">{label}</div>
                                         </div>
                                     ))}
                                 </div>
@@ -598,25 +598,25 @@ export default function ApiDocsPage() {
                 {showSection('ATTENDANCE') && (
                     <Section title="Attendance & Punch Tracking" badge="Time & Attendance">
                         <div className="bg-gradient-to-r from-blue-950 via-stone-900 to-stone-950 border border-blue-800/40 rounded-xl p-4 text-white text-xs space-y-2.5 shadow-md">
-                            <div className="flex items-center gap-2 font-semibold text-blue-300 uppercase tracking-wider text-[11px]">
+                            <div className="flex items-center gap-2 font-semibold text-blue-300 tracking-wider text-2xs">
                                 <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
                                 Attendance Integration Usage Modes
                             </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-[11px]">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-2xs">
                                 <div className="bg-stone-900/80 rounded-lg p-3 border border-stone-800 space-y-1">
                                     <div className="font-semibold text-emerald-400 flex items-center gap-1.5">
                                         <span>📱 Mode 1: Internal App Usage</span>
                                     </div>
-                                    <p className="text-fg-subtle text-[11px]">
-                                        Used by Web Dashboard & Mobile App via User JWT Token (<code className="text-emerald-300 font-mono text-[10px]">Bearer &lt;user_jwt&gt;</code>). The employee profile is automatically resolved from the session.
+                                    <p className="text-fg-subtle text-2xs">
+                                        Used by Web Dashboard & Mobile App via User JWT Token (<code className="text-emerald-300 font-mono text-2xs">Bearer &lt;user_jwt&gt;</code>). The employee profile is automatically resolved from the session.
                                     </p>
                                 </div>
                                 <div className="bg-stone-900/80 rounded-lg p-3 border border-stone-800 space-y-1">
                                     <div className="font-semibold text-purple-400 flex items-center gap-1.5">
                                         <span>📟 Mode 2: External API Integration</span>
                                     </div>
-                                    <p className="text-fg-subtle text-[11px]">
-                                        Used by 3rd party HR software via API Key (<code className="text-purple-300 font-mono text-[10px]">Bearer wfk_live_...</code>). Requires passing <code className="text-amber-300 font-mono text-[10px]">email</code> in the JSON body.
+                                    <p className="text-fg-subtle text-2xs">
+                                        Used by 3rd party HR software via API Key (<code className="text-purple-300 font-mono text-2xs">Bearer wfk_live_...</code>). Requires passing <code className="text-amber-300 font-mono text-2xs">email</code> in the JSON body.
                                     </p>
                                 </div>
                             </div>
@@ -860,25 +860,25 @@ export default function ApiDocsPage() {
                 {showSection('LEAVES') && (
                     <Section title="Leaves & Holiday Management" badge="Leave Management">
                         <div className="bg-gradient-to-r from-emerald-950 via-stone-900 to-stone-950 border border-emerald-800/40 rounded-xl p-4 text-white text-xs space-y-2.5 shadow-md">
-                            <div className="flex items-center gap-2 font-semibold text-emerald-300 uppercase tracking-wider text-[11px]">
+                            <div className="flex items-center gap-2 font-semibold text-emerald-300 tracking-wider text-2xs">
                                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                                 Leave API Integration Usage Modes
                             </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-[11px]">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-2xs">
                                 <div className="bg-stone-900/80 rounded-lg p-3 border border-stone-800 space-y-1">
                                     <div className="font-semibold text-emerald-400 flex items-center gap-1.5">
                                         <span>📱 Mode 1: Internal App Usage</span>
                                     </div>
-                                    <p className="text-fg-subtle text-[11px]">
-                                        Used by Web Dashboard & Mobile App via User JWT Token (<code className="text-emerald-300 font-mono text-[10px]">Bearer &lt;user_jwt&gt;</code>). Target employee is derived automatically from session. Approvals & rejections use Leave Application UUID (<code className="text-amber-300 font-mono text-[10px]">:id</code>).
+                                    <p className="text-fg-subtle text-2xs">
+                                        Used by Web Dashboard & Mobile App via User JWT Token (<code className="text-emerald-300 font-mono text-2xs">Bearer &lt;user_jwt&gt;</code>). Target employee is derived automatically from session. Approvals & rejections use Leave Application UUID (<code className="text-amber-300 font-mono text-2xs">:id</code>).
                                     </p>
                                 </div>
                                 <div className="bg-stone-900/80 rounded-lg p-3 border border-stone-800 space-y-1">
                                     <div className="font-semibold text-purple-400 flex items-center gap-1.5">
                                         <span>📟 Mode 2: External API Integration</span>
                                     </div>
-                                    <p className="text-fg-subtle text-[11px]">
-                                        Used by external software, webhooks, or Slack bots via API Key (<code className="text-purple-300 font-mono text-[10px]">Bearer wfk_live_...</code>).
+                                    <p className="text-fg-subtle text-2xs">
+                                        Used by external software, webhooks, or Slack bots via API Key (<code className="text-purple-300 font-mono text-2xs">Bearer wfk_live_...</code>).
                                     </p>
                                 </div>
                             </div>
@@ -1381,7 +1381,7 @@ export default function ApiDocsPage() {
                 )}
 
                 {/* Footer Support */}
-                <div className="bg-surface border border-line rounded-xl p-5 text-center text-xs text-fg-muted shadow-xs space-y-1">
+                <div className="bg-surface border border-line rounded-2xl p-5 text-center text-xs text-fg-muted space-y-1">
                     <p className="font-semibold text-fg-2">WefikHR API Developer Support</p>
                     <p>Have questions or custom webhook requests? Contact engineering at <a href="mailto:support@wefik.in" className="text-brand-600 font-semibold hover:underline">support@wefik.in</a></p>
                 </div>

@@ -91,18 +91,18 @@ export default function NotificationDropdown() {
         <div className="relative" ref={dropdownRef}>
             <button
                 onClick={handleToggle}
-                className="relative w-9 h-9 flex items-center justify-center border border-line text-fg-muted hover:text-fg hover:border-line-strong rounded-full transition-colors"
+                aria-label="Notifications" className="relative grid h-11 w-11 place-items-center rounded-full text-fg-2 transition-colors hover:bg-surface-3"
             >
-                <Bell className="w-4 h-4" />
+                <Bell className="h-[21px] w-[21px]" strokeWidth={1.8} />
                 {unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 text-[10px] font-semibold text-white bg-brand-600 border-2 border-canvas flex items-center justify-center rounded-full leading-none">
+                    <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 text-2xs font-semibold text-white bg-brand-600 border-2 border-canvas flex items-center justify-center rounded-full leading-none">
                         {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                 )}
             </button>
 
             {isOpen && (
-                <div className="absolute right-0 mt-2 w-md bg-surface rounded-xl border border-line shadow-lg z-[120] animate-scale-up origin-top-right overflow-hidden flex flex-col max-h-[500px]">
+                <div className="absolute right-0 mt-2 w-md max-w-[calc(100vw-24px)] rounded-2xl bg-surface shadow-xl max-sm:fixed max-sm:inset-x-3 max-sm:top-16 max-sm:w-auto z-[120] animate-scale-up origin-top-right overflow-hidden flex flex-col max-h-[500px]">
                     <div className="px-4 py-3 border-b border-line flex items-center justify-between bg-surface shrink-0">
                         <h3 className="font-semibold text-fg">New notifications</h3>
                         <div className="flex items-center gap-3 text-xs">
@@ -172,7 +172,7 @@ export default function NotificationDropdown() {
                                                 {notif.title}
                                             </p>
                                             <p className="text-xs text-fg-muted line-clamp-1 mt-0.5">{notif.message}</p>
-                                            <p className="text-[10px] text-fg-subtle mt-1 uppercase tracking-wider font-medium">
+                                            <p className="text-2xs text-fg-subtle mt-1 tracking-wider font-medium">
                                                 {formatDistanceToNow(new Date(notif.createdAt), { addSuffix: true })}
                                             </p>
                                         </div>

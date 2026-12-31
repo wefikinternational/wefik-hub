@@ -103,7 +103,7 @@ export default function MultiSelect({
 		<div
 			ref={dropdownRef}
 			style={{ position: 'fixed', top: coords.top + 8, left: coords.left, width: coords.width }}
-			className="scrollbar-none z-[9999] bg-surface border border-line rounded-md overflow-hidden max-h-60 overflow-y-auto animate-fade-in origin-top shadow-lg"
+			className="scrollbar-none z-[9999] bg-surface border border-line rounded-2xl overflow-hidden max-h-60 overflow-y-auto animate-fade-in origin-top shadow-lg"
 		>
 			{unselectedOptions.length === 0 ? (
 				<div className="px-4 py-2.5 text-sm text-fg-muted text-center">No more options</div>

@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 const inputClass = "w-full px-3.5 py-2.5 bg-surface border border-line rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 transition-all placeholder-fg-subtle text-fg";
 const selectClass = "w-full px-3.5 py-2.5 bg-surface border border-line rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 cursor-pointer transition-all text-fg";
 
-const labelClass = "block text-xs font-semibold text-fg-2 uppercase tracking-wider mb-1.5";
+const labelClass = "block text-xs font-semibold text-fg-2 tracking-wider mb-1.5";
 
 function Field({ label, error, required, children }: { label: string; error?: string; required?: boolean; children: React.ReactNode }) {
   return (
@@ -207,8 +207,8 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-[15px]  font-medium text-fg">Organization Details</h2>
-                  <p className="text-[11px] text-fg-subtle">Basic organization information</p>
+                  <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Organization Details</h2>
+                  <p className="text-2xs text-fg-subtle">Basic organization information</p>
                 </div>
               </div>
 
@@ -247,7 +247,7 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
                         {!checkingSlug && slugAvailable === false && form.slug.length > 0 && <AlertCircle className="w-4 h-4 text-red-500" />}
                       </div>
                     </div>
-                    <p className="text-[11px] text-fg-subtle mt-1">Lowercase letters, numbers, and hyphens only. Cannot be changed later.</p>
+                    <p className="text-2xs text-fg-subtle mt-1">Lowercase letters, numbers, and hyphens only. Cannot be changed later.</p>
                   </Field>
                 </div>
 
@@ -306,8 +306,8 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
                   <User className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-[15px]  font-medium text-fg">Organization Admin Account</h2>
-                  <p className="text-[11px] text-fg-subtle">This person will manage the organization and can invite HR managers.</p>
+                  <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Organization Admin Account</h2>
+                  <p className="text-2xs text-fg-subtle">This person will manage the organization and can invite HR managers.</p>
                 </div>
               </div>
 
@@ -374,9 +374,9 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-surface-2 border-t border-line flex items-center justify-end gap-3 rounded-b-2xl">
+        <div className="px-6 py-4 bg-surface-2 border-t border-line flex items-center justify-end gap-3 rounded-b-3xl">
           <Button
-            className='bg-surface-3 hover:bg-surface-4 text-fg-2 hover:text-fg'
+            variant="secondary"
             label='Cancel'
             onClick={onClose}
           />
@@ -386,7 +386,7 @@ export default function AddOrganizationModal({ isOpen, onClose }: { isOpen: bool
             disabled={mutation.isPending || checkingSlug || slugAvailable === false}
             label={mutation.isPending ? 'Creating...' : 'Create Organization'}
             loading={mutation.isPending}
-            className="text-white bg-brand-600 hover:bg-brand-700"
+            
           />
         </div>
       </div>

@@ -54,7 +54,7 @@ export default function ForgotPasswordPage() {
               required
               autoComplete="email"
               className="h-11"
-              placeholder="you@company.com"
+              placeholder="you@wefik.in"
             />
           </AuthField>
           <Button
@@ -63,7 +63,7 @@ export default function ForgotPasswordPage() {
             label={loading ? 'Sending link…' : 'Send reset link'}
             type="submit"
             size="lg"
-            className="w-full !mt-7"
+            className="w-full"
           />
         </form>
       ) : (

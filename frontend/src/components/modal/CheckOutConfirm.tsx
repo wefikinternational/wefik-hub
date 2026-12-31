@@ -52,8 +52,8 @@ export default function CheckoutConfirm({ isOpen, onClose, onConfirm, pending, c
     const progress = Math.min(Math.round((diff / shiftDurationMs) * 100), 100);
 
     return (
-        <div className="fixed inset-0 bg-gray-900/40 flex items-center justify-center z-[120] p-4 " onClick={onClose}>
-            <div className="bg-surface rounded-md animate-scale-up w-full max-w-4xl flex flex-col overflow-hidden max-h-[95dvh] border border-line shadow-xs" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-gray-900/40 flex items-center justify-center z-[120] p-4" onClick={onClose}>
+            <div className="bg-surface rounded-3xl animate-scale-up w-full max-w-4xl flex flex-col overflow-hidden max-h-[95dvh] border border-line" onClick={e => e.stopPropagation()}>
 
                 {/* Header */}
                 <div className="px-6 py-5 flex items-start justify-between bg-surface shrink-0 z-10 border-b border-line">
@@ -62,7 +62,7 @@ export default function CheckoutConfirm({ isOpen, onClose, onConfirm, pending, c
                             <LogOut className="w-6 h-6" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-semibold text-fg">Clock Out</h2>
+                            <h2 className="text-xl font-semibold text-fg">Check out</h2>
                             <p className="text-sm text-fg-muted font-medium mt-0.5">Record your end time and complete your attendance.</p>
                         </div>
                     </div>
@@ -76,13 +76,13 @@ export default function CheckoutConfirm({ isOpen, onClose, onConfirm, pending, c
                     <div className="flex flex-col gap-6 max-w-5xl mx-auto">
 
                         {/* Employee Header */}
-                        <div className="bg-surface border border-line rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div className="bg-surface border border-line rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-6">
                             <div className="flex items-center gap-4">
                                 <img src={user?.profilePhoto || getAvatarUrl(userName || '')} alt="" className="w-12 h-12 rounded-full object-cover" />
                                 <div>
                                     <div className="flex items-center gap-2">
-                                        <h3 className="text-[15px]  font-medium text-fg">{userName}</h3>
-                                        <span className="px-2 py-0.5 rounded bg-brand-50 text-brand-600 text-[10px] font-semibold">It's you</span>
+                                        <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">{userName}</h3>
+                                        <span className="px-2 py-0.5 rounded bg-brand-50 text-brand-600 text-2xs font-semibold">It's you</span>
                                     </div>
                                     <p className="text-sm text-fg-muted mt-0.5">
                                         {user?.department?.name} • {user?.employeeCode}
@@ -92,7 +92,7 @@ export default function CheckoutConfirm({ isOpen, onClose, onConfirm, pending, c
                             <div className="bg-brand-50/50 rounded-lg p-3 border border-brand-100/50 flex items-center gap-3">
                                 <div className="bg-surface p-2 rounded-md shadow-sm"><CalendarDays className="w-4 h-4 text-brand-500" /></div>
                                 <div>
-                                    <p className="text-[11px] font-semibold text-fg leading-none mb-1">{format(now, 'EEE, dd MMM yyyy')}</p>
+                                    <p className="text-2xs font-semibold text-fg leading-none mb-1">{format(now, 'EEE, dd MMM yyyy')}</p>
                                     <p className="text-xs text-fg-muted leading-none">{shiftName}</p>
                                 </div>
                             </div>
@@ -121,7 +121,7 @@ export default function CheckoutConfirm({ isOpen, onClose, onConfirm, pending, c
                                         </ResponsiveContainer>
                                         <div className="absolute inset-0 flex flex-col items-center justify-center">
                                             <span className="text-lg font-semibold text-fg">{hoursStr}</span>
-                                            <span className="text-[11px] text-fg-muted font-medium mt-1">Worked so far</span>
+                                            <span className="text-2xs text-fg-muted font-medium mt-1">Worked so far</span>
                                         </div>
                                     </div>
                                 </div>
@@ -130,11 +130,11 @@ export default function CheckoutConfirm({ isOpen, onClose, onConfirm, pending, c
                                     <div className="rounded-lg p-4 border border-line bg-surface/60 backdrop-blur-sm flex flex-col justify-between min-h-[90px]">
                                         <div className="flex items-center gap-2">
                                             <LogIn className="w-3.5 h-3.5 text-emerald-500" />
-                                            <p className="text-xs font-semibold text-fg-2">Clock In</p>
+                                            <p className="text-xs font-semibold text-fg-2">Check-in</p>
                                         </div>
                                         <div className="mt-3">
                                             <p className="text-sm font-semibold text-fg">{format(clockIn, 'hh:mm a')}</p>
-                                            <span className={`inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-semibold ${lateMark
+                                            <span className={`inline-block mt-1.5 px-2 py-0.5 rounded text-2xs font-semibold ${lateMark
                                                 ? 'bg-rose-50 text-rose-600'
                                                 : 'bg-emerald-50 text-emerald-600'
                                                 }`}>
@@ -145,11 +145,11 @@ export default function CheckoutConfirm({ isOpen, onClose, onConfirm, pending, c
                                     <div className="rounded-lg p-4 border border-line bg-surface/60 backdrop-blur-sm flex flex-col justify-between min-h-[90px]">
                                         <div className="flex items-center gap-2">
                                             <LogOut className="w-3.5 h-3.5 text-orange-500" />
-                                            <p className="text-xs font-semibold text-fg-2">Clock Out</p>
+                                            <p className="text-xs font-semibold text-fg-2">Check-out</p>
                                         </div>
                                         <div className="mt-3">
                                             <p className="text-sm font-semibold text-fg">--:--</p>
-                                            <span className="inline-block mt-1.5 px-2 py-0.5 rounded bg-orange-50 text-orange-600 text-[10px] font-semibold">Not clocked out</span>
+                                            <span className="inline-block mt-1.5 px-2 py-0.5 rounded bg-orange-50 text-orange-600 text-2xs font-semibold">Not checked out</span>
                                         </div>
                                     </div>
                                 </div>
@@ -157,7 +157,7 @@ export default function CheckoutConfirm({ isOpen, onClose, onConfirm, pending, c
                             </div>
 
                             {/* Right Panel - Today's Timeline */}
-                            <div className="bg-surface rounded-xl p-5 md:p-6 border border-line flex flex-col">
+                            <div className="bg-surface rounded-2xl p-5 md:p-6 border border-line flex flex-col">
                                 <h3 className="font-semibold text-fg text-sm mb-6">Today's Timeline</h3>
                                 <div className="relative pl-7 space-y-8 before:absolute before:inset-0 before:ml-[11px] before:-translate-x-px before:h-full before:w-px before:bg-surface-3 mt-2 flex-1">
 
@@ -170,8 +170,8 @@ export default function CheckoutConfirm({ isOpen, onClose, onConfirm, pending, c
                                             </div>
                                             <div>
                                                 <div className="flex items-center gap-2">
-                                                    <p className="text-sm font-semibold text-fg">Clock In</p>
-                                                    <span className="bg-emerald-50 text-emerald-700 text-[10px] px-2 py-0.5 rounded font-semibold">
+                                                    <p className="text-sm font-semibold text-fg">Check-in</p>
+                                                    <span className="bg-emerald-50 text-emerald-700 text-2xs px-2 py-0.5 rounded font-semibold">
                                                         {shiftName}
                                                     </span>
                                                 </div>
@@ -192,13 +192,13 @@ export default function CheckoutConfirm({ isOpen, onClose, onConfirm, pending, c
                                             </div>
                                             <div>
                                                 <div className="flex items-center gap-2">
-                                                    <p className="text-sm font-semibold text-fg">Clock Out</p>
-                                                    <span className="bg-surface-3 text-fg-2 text-[10px] px-2 py-0.5 rounded font-semibold">
+                                                    <p className="text-sm font-semibold text-fg">Check-out</p>
+                                                    <span className="bg-surface-3 text-fg-2 text-2xs px-2 py-0.5 rounded font-semibold">
                                                         Pending
                                                     </span>
                                                 </div>
                                                 <div className="mt-0.5">
-                                                    <span className="text-[11px] text-fg-subtle font-medium">Not clocked out yet</span>
+                                                    <span className="text-2xs text-fg-subtle font-medium">Not checked out yet</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -213,7 +213,7 @@ export default function CheckoutConfirm({ isOpen, onClose, onConfirm, pending, c
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-fg">Note</p>
-                                        <p className="text-[11px] text-fg-2 mt-0.5">Don't forget to clock out when you finish your work.</p>
+                                        <p className="text-2xs text-fg-2 mt-0.5">Don't forget to check out when you finish your work.</p>
                                     </div>
                                 </div>
                             </div>
@@ -229,7 +229,7 @@ export default function CheckoutConfirm({ isOpen, onClose, onConfirm, pending, c
                     <div className="flex justify-end gap-3">
                         <Button
                             onClick={onClose}
-                            className="bg-surface border border-line hover:bg-surface-2 text-fg-2 font-semibold text-sm px-6 py-2.5 rounded-lg transition-all"
+                            variant="secondary"
                             label="Cancel"
                         />
                         <Button
@@ -237,7 +237,7 @@ export default function CheckoutConfirm({ isOpen, onClose, onConfirm, pending, c
                             disabled={pending}
                             className="bg-red-600 hover:bg-red-700 text-white font-semibold text-sm px-6 py-2.5 rounded-lg transition-all shadow-sm flex items-center gap-2 disabled:opacity-50"
                             icon={<LogOut className="w-4 h-4" />}
-                            label={pending ? 'Clocking out...' : 'Clock Out'}
+                            label={pending ? 'Checking out' : 'Check out'}
                         />
                     </div>
                 </div>

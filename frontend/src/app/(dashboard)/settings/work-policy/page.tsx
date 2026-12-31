@@ -231,30 +231,18 @@ export default function WorkPolicyPage() {
   });
 
   return (
-    <div className="bg-surface-2/50 min-h-screen pb-12">
-      {/* Top Header */}
-      <div className="px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 lg:pt-8 pb-4 sm:pb-6 bg-surface border-b border-line mb-4 sm:mb-8">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-semibold text-fg tracking-tight">
-              Work Policy & Weekend Settings
-            </h1>
-            <p className="text-xs sm:text-sm text-fg-muted mt-1 font-normal">
-              Configure weekly working days, weekend rules and off-Saturdays for your organization.
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className=" min-h-screen pb-12">
+      <Topbar title="Work policy" subtitle="Working days, weekends and which Saturdays are off." />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
+      <div className="max-w-7xl px-4 pt-3 sm:px-6 space-y-4 sm:space-y-6">
         {/* Section 1: Choose Work Week Pattern */}
-        <div className="bg-surface rounded-xl p-4 sm:p-6 lg:p-7 border border-line shadow-xs">
+        <div className="bg-surface rounded-2xl p-4 sm:p-6 lg:p-7 border border-line">
           <div className="flex items-center gap-3 mb-4 sm:mb-6">
             <span className="w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-semibold flex items-center justify-center shrink-0">
               1
             </span>
             <div>
-              <h2 className="text-[15px] sm:text-base  font-medium text-fg">Choose Work Week Pattern</h2>
+              <h2 className="text-[15px] sm:text-base font-medium text-fg">Choose Work Week Pattern</h2>
               <p className="text-xs text-fg-subtle font-normal">
                 Select a preset work week pattern or create your own
               </p>
@@ -287,7 +275,7 @@ export default function WorkPolicyPage() {
                     )}
                   </div>
                   <div>
-                    <h3 className="text-[15px]  font-medium text-fg mb-1">{p.title}</h3>
+                    <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg mb-1">{p.title}</h3>
                     <p className="text-xs text-fg-muted leading-relaxed font-normal">{p.description}</p>
                   </div>
                 </div>
@@ -297,14 +285,14 @@ export default function WorkPolicyPage() {
         </div>
 
         {/* Section 2: Set Active Working Days */}
-        <div className="bg-surface rounded-xl p-4 sm:p-6 lg:p-7 border border-line shadow-xs">
+        <div className="bg-surface rounded-2xl p-4 sm:p-6 lg:p-7 border border-line">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0 mb-4 sm:mb-6">
             <div className="flex items-center gap-3">
               <span className="w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-semibold flex items-center justify-center shrink-0">
                 2
               </span>
               <div>
-                <h2 className="text-[15px] sm:text-base  font-medium text-fg">Set Active Working Days</h2>
+                <h2 className="text-[15px] sm:text-base font-medium text-fg">Set Active Working Days</h2>
                 <p className="text-xs text-fg-subtle font-normal">
                   Toggle the days your organization is open for work
                 </p>
@@ -339,14 +327,14 @@ export default function WorkPolicyPage() {
                   </div>
 
                   <div className="my-1">
-                    <span className="text-xs font-semibold uppercase tracking-wider block text-fg">
+                    <span className="text-xs font-semibold tracking-wider block text-fg">
                       {day.short}
                     </span>
                     <span className="text-xs text-fg-muted font-medium">{day.label}</span>
                   </div>
 
                   <span
-                    className={`text-[10px] px-2.5 py-0.5 rounded-full font-semibold ${isWorking
+                    className={`text-2xs px-2.5 py-0.5 rounded-full font-semibold ${isWorking
                       ? 'bg-emerald-100 text-emerald-700'
                       : 'bg-surface-4/70 text-fg-muted'
                       }`}
@@ -361,7 +349,7 @@ export default function WorkPolicyPage() {
           {/* Optional Saturday Config if Saturday is active */}
           {policy.workingDays.includes('SATURDAY') && (
             <div className="mb-6 p-3.5 sm:p-4 rounded-xl bg-surface-2 border border-line/60">
-              <h3 className="text-xs font-semibold text-fg uppercase tracking-wide mb-3">
+              <h3 className="text-xs font-semibold text-fg tracking-wide mb-3">
                 Configure Saturday Off Rules
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5">
@@ -385,7 +373,7 @@ export default function WorkPolicyPage() {
                     >
                       <div className="text-xs">{sat.label}</div>
                       <div
-                        className={`text-[10px] mt-0.5 font-semibold ${isOff ? 'text-amber-700' : 'text-emerald-700'
+                        className={`text-2xs mt-0.5 font-semibold ${isOff ? 'text-amber-700' : 'text-emerald-700'
                           }`}
                       >
                         {isOff ? 'OFF' : 'WORKING'}
@@ -399,12 +387,12 @@ export default function WorkPolicyPage() {
         </div>
 
         {/* Section 2.5: Special Working Days (Weekend & Holiday Overrides) */}
-        <div className="bg-surface rounded-xl p-4 sm:p-6 border border-line shadow-xs">
+        <div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4 sm:mb-6">
             <div>
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500 shrink-0" />
-                <h2 className="text-[15px] sm:text-lg  font-medium text-fg">
+                <h2 className="text-[15px] sm:text-lg font-medium text-fg">
                   Special Working Days (Weekend & Holiday Overrides)
                 </h2>
               </div>
@@ -414,7 +402,7 @@ export default function WorkPolicyPage() {
             </div>
             <Button
               label="Add Special Working Day"
-              icon={<Plus className="w-3 h-3" />}
+              icon={<Plus className="w-3" />}
               onClick={() => setShowSpecialModal(true)}
               className="text-white !text-xs w-full sm:w-auto shrink-0"
             />
@@ -432,9 +420,9 @@ export default function WorkPolicyPage() {
                   <div key={item.id} className="flex items-center justify-between p-3.5 rounded-xl border border-line bg-amber-50/40 min-w-0">
                     <div className="min-w-0 flex-1 pr-2">
                       <div className="text-xs font-semibold text-fg truncate">{item.title}</div>
-                      <div className="text-[11px] font-semibold text-amber-700 mt-0.5">{dateStr}</div>
+                      <div className="text-2xs font-semibold text-amber-700 mt-0.5">{dateStr}</div>
                       {item.description && (
-                        <div className="text-[10px] text-fg-subtle mt-0.5 truncate">{item.description}</div>
+                        <div className="text-2xs text-fg-subtle mt-0.5 truncate">{item.description}</div>
                       )}
                     </div>
                     <button
@@ -455,9 +443,9 @@ export default function WorkPolicyPage() {
         {/* Special Working Day Modal */}
         {showSpecialModal && (
           <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-            <div className="bg-surface rounded-xl p-5 sm:p-6 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-line shadow-xs">
+            <div className="bg-surface rounded-3xl p-5 sm:p-6 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-line">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-[15px]  font-medium text-fg flex items-center gap-2">
+                <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
                   Add Special Working Day
                 </h3>
@@ -468,7 +456,7 @@ export default function WorkPolicyPage() {
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-fg-muted uppercase tracking-wider mb-1.5">Date *</label>
+                  <label className="block text-xs font-semibold text-fg-muted tracking-wider mb-1.5">Date *</label>
                   <Input
                     type="date"
                     value={specialForm.date}
@@ -477,7 +465,7 @@ export default function WorkPolicyPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-fg-muted uppercase tracking-wider mb-1.5">Title / Event Name *</label>
+                  <label className="block text-xs font-semibold text-fg-muted tracking-wider mb-1.5">Title / Event Name *</label>
                   <Input
                     type="text"
                     placeholder="e.g. Working Saturday - Q3 Audit"
@@ -487,7 +475,7 @@ export default function WorkPolicyPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-fg-muted uppercase tracking-wider mb-1.5">Reason / Notes (Optional)</label>
+                  <label className="block text-xs font-semibold text-fg-muted tracking-wider mb-1.5">Reason / Notes (Optional)</label>
                   <textarea
                     rows={2}
                     placeholder="e.g. Compensatory working day for festival holiday"
@@ -502,7 +490,7 @@ export default function WorkPolicyPage() {
                 <Button
                   label="Cancel"
                   onClick={() => setShowSpecialModal(false)}
-                  className="bg-surface-3 hover:bg-surface-4 text-fg-2 font-semibold w-full sm:w-auto"
+                  variant="secondary" className="w-full sm:w-auto"
                 />
                 <Button
                   label="Add Working Day"
@@ -515,7 +503,7 @@ export default function WorkPolicyPage() {
                     }
                     addSpecialMutation.mutate(specialForm);
                   }}
-                  className="text-white w-full sm:w-auto"
+                  className="w-full sm:w-auto"
                 />
               </div>
             </div>
@@ -529,7 +517,7 @@ export default function WorkPolicyPage() {
               <ClipboardList className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div>
-              <span className="text-[10px] sm:text-xs font-semibold text-fg-muted uppercase tracking-wider block mb-0.5">
+              <span className="text-2xs sm:text-xs font-semibold text-fg-muted tracking-wider block mb-0.5">
                 Work Policy Summary
               </span>
               <h3 className="text-lg sm:text-xl font-semibold text-fg">
@@ -563,13 +551,13 @@ export default function WorkPolicyPage() {
           <div className="flex flex-col items-stretch sm:items-end gap-1.5 w-full md:w-auto">
             <Button
               label="Save Work Policy"
-              icon={<Save className="w-4 h-4" />}
+              icon={<Save className="w-4" />}
               loading={saveMutation.isPending}
               disabled={saveMutation.isPending}
               onClick={handleSave}
               className="w-full md:w-auto text-white px-7 py-2.5"
             />
-            <span className="text-[11px] text-fg-subtle font-normal text-center sm:text-right">
+            <span className="text-2xs text-fg-subtle font-normal text-center sm:text-right">
               Changes will apply to all employees
             </span>
           </div>

@@ -18,7 +18,7 @@ export const CheckinConfirm = ({
     onClose,
     handleConfirm,
     checkInPending,
-    shiftName = 'Shift not assigned',
+    shiftName = 'No shift set',
     defaultLocation = "Kolkata"
 }: CheckinConfirmProps) => {
     const [location, setLocation] = useState(defaultLocation);
@@ -47,11 +47,11 @@ export const CheckinConfirm = ({
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4">
-            <div className="bg-surface animate-scale-up rounded-md max-w-2xl w-full text-left animate-in fade-in zoom-in-95 border border-line shadow-xs">
+            <div className="bg-surface animate-scale-up rounded-3xl max-w-xl w-full text-left animate-in fade-in zoom-in-95 border border-line">
                 {/* Header */}
                 <div className="flex justify-between items-center px-6 py-4 border-b border-line">
                     <h2 className="text-lg font-semibold text-fg">
-                        Clock In
+                        Check in
                     </h2>
                     <button onClick={onClose} className="text-fg-subtle hover:text-fg-2 transition-colors cursor-pointer">
                         <X className="w-5 h-5" />
@@ -63,9 +63,9 @@ export const CheckinConfirm = ({
                     <div className="flex justify-between items-center mb-8">
                         <div className="flex items-center gap-2 text-fg font-semibold text-lg">
                             <Clock className="w-5 h-5" />
-                            {format(currentTime, "EEE dd MMM yyyy hh:mm a")}
+                            {format(currentTime, "EEEE, d MMMM, h:mm a")}
                         </div>
-                        <div className="bg-red-700 text-white text-xs font-semibold px-3 py-1 rounded">
+                        <div className="area area-time inline-flex h-7 items-center rounded-full px-3 text-[13px] font-medium">
                             {shiftName}
                         </div>
                     </div>
@@ -85,7 +85,7 @@ export const CheckinConfirm = ({
                         </div>
                         <div>
                             <label className="block text-sm font-medium text-fg-muted mb-1.5">
-                                Working From <span className="text-red-500">*</span>
+                                Working from <span className="text-red-500">*</span>
                             </label>
                             <Select
                                 value={workingFrom}
@@ -98,19 +98,19 @@ export const CheckinConfirm = ({
                 </div>
 
                 {/* Footer */}
-                <div className="flex justify-end gap-3 px-6 py-4 border-t border-line bg-surface-2 rounded-b-lg">
+                <div className="flex justify-end gap-3 px-6 py-4 border-t border-line bg-surface-2 rounded-b-3xl">
                     <Button
                         onClick={onClose}
                         label="Cancel"
-                        className="px-6 py-2 bg-surface-4 hover:bg-line-strong text-fg rounded-md font-semibold text-sm transition-all cursor-pointer"
+                        variant="secondary"
                     />
 
                     <Button
                         onClick={onSubmit}
                         loading={checkInPending}
                         disabled={checkInPending}
-                        label="Clock In"
-                        className="px-6 font-semibold text-white"
+                        label="Check in"
+                        
                     />
                 </div>
             </div>

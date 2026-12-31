@@ -8,7 +8,7 @@ import Topbar from '@/components/layout/Topbar';
 import NoPermission from '@/components/ui/NoPermission';
 import api from '@/lib/api';
 import {
-  LearningTabs, Modal, btnGhost, btnPrimary, cardCls, errMsg, inputCls, labelCls, unwrap, useLearningAccess,
+  Modal, btnGhost, btnPrimary, cardCls, errMsg, inputCls, labelCls, unwrap, useLearningAccess,
 } from '@/components/learning/shared';
 import QuestionEditor from '@/components/learning/QuestionEditor';
 
@@ -48,7 +48,6 @@ export default function QuestionBanksPage() {
     <div>
       <Topbar title="Question Bank" breadcrumb={['Learning']} />
       <div className="p-4 md:p-6">
-        <LearningTabs />
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <p className="text-sm text-fg-muted max-w-2xl">
             Group questions by topic (e.g. “Fire safety”). A quiz or exam can then give each employee a different random set from a bank: set it in the course builder under Quiz settings.

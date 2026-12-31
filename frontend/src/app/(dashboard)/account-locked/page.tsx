@@ -6,7 +6,7 @@ export default function AccountLockedPage() {
   const { user, logout } = useAuth();
 
   return (
-    <div className="min-h-screen bg-surface-2 flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4">
       <div className="max-w-md w-full text-center">
         {/* Icon */}
         <div className="w-20 h-20 bg-red-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
@@ -20,8 +20,8 @@ export default function AccountLockedPage() {
         </p>
 
         {/* What you can still do */}
-        <div className="bg-surface rounded-xl border border-line p-5 mb-6 text-left">
-          <p className="text-xs font-semibold text-fg-muted uppercase tracking-wide mb-3">
+        <div className="bg-surface rounded-2xl border border-line p-5 mb-6 text-left">
+          <p className="text-xs font-semibold text-fg-muted tracking-wide mb-3">
             What you can still do
           </p>
           <div className="space-y-2.5">

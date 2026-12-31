@@ -9,7 +9,7 @@ import Topbar from '@/components/layout/Topbar';
 import NoPermission from '@/components/ui/NoPermission';
 import api from '@/lib/api';
 import {
-  LearningTabs, Modal, StatusBadge, btnGhost, btnPrimary, cardCls, errMsg, inputCls, labelCls, unwrap, useLearningAccess,
+  Modal, StatusBadge, btnGhost, btnPrimary, cardCls, errMsg, inputCls, labelCls, unwrap, useLearningAccess,
 } from '@/components/learning/shared';
 
 type Course = {
@@ -66,13 +66,12 @@ export default function LearningCoursesPage() {
     <div>
       <Topbar title="Courses" breadcrumb={['Learning']} />
       <div className="p-4 md:p-6">
-        <LearningTabs />
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <div className="relative flex-1 min-w-[200px] max-w-sm">
             <Search className="w-4 h-4 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
             <input className={`${inputCls} pl-9`} placeholder="Search courses" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
-          <select className={`${inputCls} w-auto`} value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select className={`${inputCls} !w-auto`} value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All statuses</option>
             <option value="DRAFT">Draft</option>
             <option value="PUBLISHED">Published</option>

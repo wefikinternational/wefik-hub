@@ -1,15 +1,13 @@
 import type { Metadata, Viewport } from 'next';
-import { Hanken_Grotesk, Geist_Mono, Great_Vibes } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { Providers } from './providers';
 import { themeInitScript } from '@/lib/theme';
 import ThemedToaster from '@/components/layout/ThemedToaster';
 
-// Self-hosted at build time by next/font (no request to Google from the browser).
-const grotesk = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-grotesk', display: 'swap' });
-const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono-face', display: 'swap' });
-// Fountain-pen script, used only for the "HR" / "Learning" part of the logo.
-const script = Great_Vibes({ subsets: ['latin'], weight: '400', variable: '--font-script-face', display: 'swap' });
+// Google Sans Flex (free licence, see fonts/OFL.txt), served from our own site. The second file holds the rupee sign and accents.
+const main = localFont({ src: '../fonts/GoogleSansFlex.woff2', weight: '1 1000', variable: '--font-main', display: 'swap' });
+const ext = localFont({ src: '../fonts/GoogleSansFlex-ext.woff2', weight: '1 1000', variable: '--font-main-ext', display: 'swap', preload: false, adjustFontFallback: false });
 
 export const metadata: Metadata = {
   title: 'WefikHR — Enterprise HRMS',
@@ -18,14 +16,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f6f4f0' },
-    { media: '(prefers-color-scheme: dark)', color: '#121110' },
+    { media: '(prefers-color-scheme: light)', color: '#f5f5f7' },
+    { media: '(prefers-color-scheme: dark)', color: '#121311' },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${grotesk.variable} ${mono.variable} ${script.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${main.variable} ${ext.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

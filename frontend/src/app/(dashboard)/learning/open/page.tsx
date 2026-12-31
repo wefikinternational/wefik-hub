@@ -42,7 +42,7 @@ export default function OpenLmsPage() {
         {error ? (
           <>
             <p className="font-semibold text-fg">{error}</p>
-            <button className="mt-4 px-4 py-2 rounded-md bg-brand-600 text-white text-sm font-semibold" onClick={go}>Try again</button>
+            <button className="mt-4 px-4 py-2 rounded-full bg-brand-600 text-white text-sm font-semibold" onClick={go}>Try again</button>
           </>
         ) : (
           <>

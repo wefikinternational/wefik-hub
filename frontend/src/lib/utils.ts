@@ -16,8 +16,16 @@ export const timeAgo = (date: string | Date) =>
 export const getInitials = (name: string) =>
   name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 
-export const getAvatarUrl = (name: string, id?: string) =>
-  `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=3b3834&color=f4eee4&bold=true&size=128`;
+const AVATAR_TINTS = [['#dbeccb', '#2c4a08'], ['#d6e8fb', '#134b7d'], ['#fdebc8', '#7a4a00'], ['#e7e0fb', '#4a2f8c'], ['#cfeee7', '#0b4f47'], ['#fbdfe8', '#7f294b']];
+
+/** The person's initials on a soft colour, drawn here: no name leaves the browser. */
+export const getAvatarUrl = (name: string, _id?: string) => {
+  const clean = (name || '').replace(/[^\p{L}\p{N} ]/gu, ' ').trim();
+  const initials = clean.split(/\s+/).filter(Boolean).map((w) => Array.from(w)[0]).slice(0, 2).join('').toUpperCase() || '?';
+  const n = Array.from(clean).reduce((a, c) => a + c.codePointAt(0)!, 0);
+  const [bg, fg] = AVATAR_TINTS[n % AVATAR_TINTS.length];
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="${bg}"/><text x="40" y="41" fill="${fg}" font-family="system-ui,sans-serif" font-size="29" font-weight="600" text-anchor="middle" dominant-baseline="central">${initials}</text></svg>`)}`;
+};
 
 export const employmentTypeLabel: Record<string, string> = {
   FULL_TIME: 'Full Time', PART_TIME: 'Part Time', CONTRACT: 'Contract', INTERN: 'Intern',
@@ -90,3 +98,6 @@ export function exportCsv(filename: string, headers: string[], rows: any[][]) {
 	link.click();
 	document.body.removeChild(link);
 }
+
+/** "PENDING" or "IN_REVIEW" as people write it: "Pending", "In review". */
+export const words = (v?: string | null) => (v ? v.charAt(0).toUpperCase() + v.slice(1).toLowerCase().replace(/_/g, ' ') : '');

@@ -49,7 +49,7 @@ export default function CreateAppreciationModal({ onClose, managerId }: { onClos
 
     return (
         <div className="fixed inset-0 z-[120] bg-black/50 flex items-center justify-center p-4">
-            <div className="bg-surface rounded-md animate-scale-up w-full max-w-md overflow-hidden flex flex-col max-h-[90vh] border border-line shadow-xs">
+            <div className="bg-surface rounded-3xl animate-scale-up w-full max-w-md overflow-hidden flex flex-col max-h-[90vh] border border-line">
                 <div className="flex justify-between items-center p-4 border-b border-line bg-surface-2/50">
                     <h2 className="text-lg font-semibold text-fg">Create Appreciation</h2>
                     <button onClick={onClose} className="text-fg-subtle hover:text-fg-2 transition-colors">
@@ -137,7 +137,7 @@ export default function CreateAppreciationModal({ onClose, managerId }: { onClos
                     <Button
                         onClick={onClose}
                         label='Cancel'
-                        className='bg-surface-3 hover:bg-surface-4'
+                        variant="secondary"
                     />
 
                     <Button
@@ -145,7 +145,7 @@ export default function CreateAppreciationModal({ onClose, managerId }: { onClos
                         disabled={!selectedEmployee || !awardName.trim() || createMutation.isPending}
                         label={createMutation.isPending ? 'Saving...' : 'Save Appreciation'}
                         loading={createMutation.isPending}
-                        className='text-white'
+                        
                     />
                 </div>
             </div>

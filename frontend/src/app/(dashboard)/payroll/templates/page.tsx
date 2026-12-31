@@ -363,7 +363,7 @@ export default function SalaryTemplateBuilderPage() {
             </div>
             <div className="truncate min-w-0 flex-1">
               <p className="text-xs font-semibold text-fg truncate">{item.name}</p>
-              <p className="text-[10px] text-fg-subtle font-mono uppercase tracking-wider truncate">{item.code}</p>
+              <p className="text-2xs text-fg-subtle font-mono tracking-wider truncate">{item.code}</p>
             </div>
           </div>
 
@@ -438,7 +438,7 @@ export default function SalaryTemplateBuilderPage() {
         {/* Wage flags + rounding (earnings only) */}
         {item.type === 'EARNING' && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 border-t border-line">
-            <label className="flex items-center gap-1.5 text-[11px] text-fg-2 cursor-pointer">
+            <label className="flex items-center gap-1.5 text-2xs text-fg-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={!!item.includeInPFWage}
@@ -446,7 +446,7 @@ export default function SalaryTemplateBuilderPage() {
               />
               Include in PF wage
             </label>
-            <label className="flex items-center gap-1.5 text-[11px] text-fg-2 cursor-pointer">
+            <label className="flex items-center gap-1.5 text-2xs text-fg-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={!!item.includeInESIWage}
@@ -454,10 +454,10 @@ export default function SalaryTemplateBuilderPage() {
               />
               Include in ESI wage
             </label>
-            <label className="flex items-center gap-1.5 text-[11px] text-fg-2">
+            <label className="flex items-center gap-1.5 text-2xs text-fg-2">
               Round to
               <select
-                className="border border-line rounded px-1 py-0.5 text-[11px] bg-surface"
+                className="border border-line rounded px-1 py-0.5 text-2xs bg-surface"
                 value={item.roundTo === 0 ? '0' : '2'}
                 onChange={(e) => handleUpdateCanvasItem(item.code, 'roundTo', e.target.value === '0' ? 0 : null)}
               >
@@ -471,7 +471,7 @@ export default function SalaryTemplateBuilderPage() {
         {/* Formula variables tags */}
         {item.calcType === 'FORMULA' && (
           <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-line">
-            <span className="text-[10px] text-fg-subtle font-medium">System variables:</span>
+            <span className="text-2xs text-fg-subtle font-medium">System variables:</span>
             {['gross', 'monthlyCtc', 'annualCtc', 'basic', 'hra'].map((vKey) => (
               <button
                 key={vKey}
@@ -481,7 +481,7 @@ export default function SalaryTemplateBuilderPage() {
                   const updated = current ? `${current} ${vKey}` : vKey;
                   handleUpdateCanvasItem(item.code, 'formula', updated);
                 }}
-                className="text-[10px] font-mono bg-brand-50 hover:bg-brand-100 text-brand-700 px-1.5 py-0.5 rounded border border-brand-200 transition-colors"
+                className="text-2xs font-mono bg-brand-50 hover:bg-brand-100 text-brand-700 px-1.5 py-0.5 rounded border border-brand-200 transition-colors"
               >
                 +{vKey}
               </button>
@@ -492,13 +492,13 @@ export default function SalaryTemplateBuilderPage() {
         {/* Statutory tax rule selector using existing Select component */}
         {item.calcType === 'STATUTORY' && (
           <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-line">
-            <span className="text-[10px] font-semibold text-fg-subtle">Statutory Tax Rule:</span>
+            <span className="text-2xs font-semibold text-fg-subtle">Statutory Tax Rule:</span>
             <div className="w-full sm:w-48">
               <Select
                 value={getStatutoryTypeFromComponent(item)}
                 onChange={(val) => handleUpdateCanvasItem(item.code, 'statutoryType', val)}
                 options={STATUTORY_RULE_OPTIONS}
-                triggerClassName="h-[32px] text-[11px] font-medium rounded-md bg-surface border-line"
+                triggerClassName="h-[32px] text-2xs font-medium rounded-md bg-surface border-line"
               />
             </div>
           </div>
@@ -528,12 +528,12 @@ export default function SalaryTemplateBuilderPage() {
             <p className="text-xs font-semibold text-fg group-hover:text-brand-600 transition-colors truncate">
               {m.name}
             </p>
-            <p className="text-[10px] text-fg-subtle font-mono tracking-wider uppercase truncate">{m.code}</p>
+            <p className="text-2xs text-fg-subtle font-mono tracking-wider truncate">{m.code}</p>
           </div>
         </div>
 
         {isAdded ? (
-          <span className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-100 shrink-0">
+          <span className="text-2xs font-semibold text-emerald-600 flex items-center gap-1 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-100 shrink-0">
             <Check className="w-3 h-3" /> Added
           </span>
         ) : (
@@ -558,12 +558,12 @@ export default function SalaryTemplateBuilderPage() {
   };
 
   return (
-    <div className="min-h-screen bg-surface-2 flex flex-col font-sans">
+    <div className="min-h-screen flex flex-col font-sans">
       <Topbar title="Interactive Salary Template Builder" />
 
       <main className="flex-1 w-full max-w-[1700px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface p-4 sm:p-5 rounded-md border border-line shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface p-4 sm:p-5 rounded-2xl border border-line">
           <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
 
             <div className="min-w-0 flex-1">
@@ -588,7 +588,7 @@ export default function SalaryTemplateBuilderPage() {
               disabled={!canvasItems.length || isSaved}
               loading={saveTemplateMutation.isPending}
               label={saveTemplateMutation.isPending ? 'Publishing...' : isSaved ? 'Saved' : 'Save & Publish Template'}
-              icon={<Check className="w-4 h-4" />}
+              icon={<Check className="w-4" />}
               className="text-white w-full sm:w-auto"
             />
           </div>
@@ -599,9 +599,9 @@ export default function SalaryTemplateBuilderPage() {
           {/* PANEL 1: Component Library & Template Selector (Mobile: 12, Tablet: 5, Desktop: 3 Cols) */}
           <div className="md:col-span-5 lg:col-span-3 space-y-5">
             {/* Existing Templates Selector */}
-            <div className="bg-surface p-4 rounded-md space-y-3 border border-line shadow-2xs">
+            <div className="bg-surface p-4 rounded-2xl space-y-3 border border-line">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-semibold text-fg-subtle uppercase tracking-wider">Saved Templates</h3>
+                <h3 className="text-xs font-semibold text-fg-subtle tracking-wider">Saved Templates</h3>
                 <button
                   type="button"
                   onClick={handleCreateNewTemplate}
@@ -633,7 +633,7 @@ export default function SalaryTemplateBuilderPage() {
             </div>
 
             {/* Master Component Library Card */}
-            <div className="bg-surface p-4 sm:p-4.5 rounded-md space-y-4 border border-line shadow-2xs">
+            <div className="bg-surface p-4 sm:p-4.5 rounded-2xl space-y-4 border border-line">
               {/* Header */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
@@ -672,7 +672,7 @@ export default function SalaryTemplateBuilderPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveCategoryTab(tab.id as any)}
-                    className={`px-3 py-1 text-[11px] font-semibold rounded-full transition-all whitespace-nowrap cursor-pointer ${activeCategoryTab === tab.id
+                    className={`px-3 py-1 text-2xs font-semibold rounded-full transition-all whitespace-nowrap cursor-pointer ${activeCategoryTab === tab.id
                       ? 'bg-brand-600 text-white shadow-xs'
                       : 'bg-surface-3 text-fg-2 hover:bg-surface-4'
                       }`}
@@ -690,9 +690,9 @@ export default function SalaryTemplateBuilderPage() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                        <span className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider">EARNINGS</span>
+                        <span className="text-2xs font-semibold text-fg-muted tracking-wider">EARNINGS</span>
                       </div>
-                      <span className="text-[10px] font-semibold bg-surface-3 text-fg-muted w-5 h-5 rounded-full flex items-center justify-center">
+                      <span className="text-2xs font-semibold bg-surface-3 text-fg-muted w-5 h-5 rounded-full flex items-center justify-center">
                         {earningsList.length}
                       </span>
                     </div>
@@ -708,9 +708,9 @@ export default function SalaryTemplateBuilderPage() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-rose-500" />
-                        <span className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider">DEDUCTIONS</span>
+                        <span className="text-2xs font-semibold text-fg-muted tracking-wider">DEDUCTIONS</span>
                       </div>
-                      <span className="text-[10px] font-semibold bg-surface-3 text-fg-muted w-5 h-5 rounded-full flex items-center justify-center">
+                      <span className="text-2xs font-semibold bg-surface-3 text-fg-muted w-5 h-5 rounded-full flex items-center justify-center">
                         {deductionsList.length}
                       </span>
                     </div>
@@ -728,7 +728,7 @@ export default function SalaryTemplateBuilderPage() {
           </div>
 
           {/* PANEL 2: Interactive Canvas (Mobile: 12, Tablet: 7, Desktop: 5 Cols) */}
-          <div className="md:col-span-7 lg:col-span-5 bg-surface p-4 sm:p-5 rounded-md space-y-5 border border-line shadow-2xs">
+          <div className="md:col-span-7 lg:col-span-5 bg-surface p-4 sm:p-5 rounded-2xl space-y-5 border border-line">
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-line">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -737,7 +737,7 @@ export default function SalaryTemplateBuilderPage() {
                 </div>
                 <div className="min-w-0">
                   <h2 className="font-semibold text-fg text-sm truncate">Salary Structure Builder</h2>
-                  <p className="text-[11px] text-fg-subtle truncate">
+                  <p className="text-2xs text-fg-subtle truncate">
                     Drag components from library or click to add. Configure calculation rules.
                   </p>
                 </div>
@@ -746,7 +746,7 @@ export default function SalaryTemplateBuilderPage() {
 
             {/* Template Name Input */}
             <div>
-              <label className="block text-[11px] font-semibold text-fg-subtle uppercase tracking-wider mb-1">
+              <label className="block text-2xs font-semibold text-fg-subtle tracking-wider mb-1">
                 Template Name
               </label>
               <Input
@@ -756,26 +756,26 @@ export default function SalaryTemplateBuilderPage() {
                 className="font-semibold text-fg text-xs"
               />
               <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-2">
-                <label className="flex items-center gap-1.5 text-[11px] font-medium text-fg-2 cursor-pointer">
+                <label className="flex items-center gap-1.5 text-2xs font-medium text-fg-2 cursor-pointer">
                   <input type="checkbox" checked={pfEnabled} onChange={(e) => setPfEnabled(e.target.checked)} />
                   PF applies
                 </label>
-                <label className="flex items-center gap-1.5 text-[11px] font-medium text-fg-2 cursor-pointer">
+                <label className="flex items-center gap-1.5 text-2xs font-medium text-fg-2 cursor-pointer">
                   <input type="checkbox" checked={esiEnabled} onChange={(e) => setEsiEnabled(e.target.checked)} />
                   ESI applies
                 </label>
-                <label className="flex items-center gap-1.5 text-[11px] font-medium text-fg-2 cursor-pointer">
+                <label className="flex items-center gap-1.5 text-2xs font-medium text-fg-2 cursor-pointer">
                   <input type="checkbox" checked={profTaxEnabled} onChange={(e) => setProfTaxEnabled(e.target.checked)} />
                   Professional tax applies
                 </label>
               </div>
-              <p className="text-[10px] text-fg-subtle mt-1">
+              <p className="text-2xs text-fg-subtle mt-1">
                 PF, ESI, employer share, admin charge and PT are calculated automatically from these switches. You do not need to add them as components.
               </p>
             </div>
 
             {/* EARNINGS CARD CONTAINER */}
-            <div className="rounded-md overflow-hidden shadow-2xs border border-line">
+            <div className="rounded-md overflow-hidden border border-line">
               {/* Card Header */}
               <div
                 onClick={() => setIsEarningsExpanded(!isEarningsExpanded)}
@@ -788,7 +788,7 @@ export default function SalaryTemplateBuilderPage() {
                   <h3 className="font-semibold text-fg text-xs">Earnings</h3>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100/70 px-2.5 py-0.5 rounded-full">
+                  <span className="text-2xs font-semibold text-emerald-700 bg-emerald-100/70 px-2.5 py-0.5 rounded-full">
                     {canvasEarnings.length} components
                   </span>
                   <ChevronUp className={`w-4 h-4 text-emerald-700 transition-transform ${isEarningsExpanded ? '' : 'rotate-180'}`} />
@@ -830,7 +830,7 @@ export default function SalaryTemplateBuilderPage() {
                   <h3 className="font-semibold text-fg text-xs">Deductions</h3>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-semibold text-rose-700 bg-rose-100/70 px-2.5 py-0.5 rounded-full">
+                  <span className="text-2xs font-semibold text-rose-700 bg-rose-100/70 px-2.5 py-0.5 rounded-full">
                     {canvasDeductions.length} components
                   </span>
                   <ChevronUp className={`w-4 h-4 text-rose-700 transition-transform ${isDeductionsExpanded ? '' : 'rotate-180'}`} />
@@ -897,11 +897,11 @@ export default function SalaryTemplateBuilderPage() {
                   onClick={runCalculatePreview}
                   loading={isCalculating}
                   label="Calculate"
-                  icon={<Calculator className="w-4 h-4" />}
+                  icon={<Calculator className="w-4" />}
                   className="text-white !py-2.5 shrink-0 justify-center"
                 />
               </div>
-              <p className="text-[11px] text-fg-subtle">Monthly Target: {formatINR(simCtcAnnual / 12)}</p>
+              <p className="text-2xs text-fg-subtle">Monthly Target: {formatINR(simCtcAnnual / 12)}</p>
             </div>
 
             {/* Breakdown Summary */}
@@ -909,17 +909,17 @@ export default function SalaryTemplateBuilderPage() {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div className="bg-sky-950/40 p-2.5 rounded-xl border border-sky-800/50">
-                    <p className="text-[10px] font-medium text-sky-400">Monthly CTC</p>
+                    <p className="text-2xs font-medium text-sky-400">Monthly CTC</p>
                     <p className="text-sm sm:text-base font-semibold text-sky-300 mt-0.5 truncate">{formatINR(simPreview.monthlyCtc)}</p>
                   </div>
 
                   <div className="bg-emerald-950/40 p-2.5 rounded-xl border border-emerald-800/50">
-                    <p className="text-[10px] font-medium text-emerald-400">Monthly Gross</p>
+                    <p className="text-2xs font-medium text-emerald-400">Monthly Gross</p>
                     <p className="text-sm sm:text-base font-semibold text-emerald-300 mt-0.5 truncate">{formatINR(simPreview.grossEarnings)}</p>
                   </div>
 
                   <div className="bg-brand-950/40 p-2.5 rounded-xl border border-brand-800/50">
-                    <p className="text-[10px] font-medium text-brand-400">In-Hand Pay</p>
+                    <p className="text-2xs font-medium text-brand-400">In-Hand Pay</p>
                     <p className="text-sm sm:text-base font-semibold text-brand-300 mt-0.5 truncate">{formatINR(simPreview.netPay)}</p>
                   </div>
                 </div>
@@ -948,9 +948,9 @@ export default function SalaryTemplateBuilderPage() {
                           <div className="px-3 py-1.5 bg-emerald-950/40 flex items-center justify-between border-b border-stone-800/50">
                             <div className="flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                              <span className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider">EARNINGS</span>
+                              <span className="text-2xs font-semibold text-emerald-400 tracking-wider">EARNINGS</span>
                             </div>
-                            <span className="text-[10px] font-semibold text-emerald-400">{formatINR(simPreview.grossEarnings)}</span>
+                            <span className="text-2xs font-semibold text-emerald-400">{formatINR(simPreview.grossEarnings)}</span>
                           </div>
                           <div className="divide-y divide-stone-800/40">
                             {simEarnings.map((item: any) => (
@@ -974,9 +974,9 @@ export default function SalaryTemplateBuilderPage() {
                           <div className="px-3 py-1.5 bg-rose-950/40 flex items-center justify-between border-b border-stone-800/50">
                             <div className="flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
-                              <span className="text-[10px] font-semibold text-rose-400 uppercase tracking-wider">DEDUCTIONS</span>
+                              <span className="text-2xs font-semibold text-rose-400 tracking-wider">DEDUCTIONS</span>
                             </div>
-                            <span className="text-[10px] font-semibold text-rose-400">
+                            <span className="text-2xs font-semibold text-rose-400">
                               {formatINR(totalDeductions)}
                             </span>
                           </div>
@@ -1002,9 +1002,9 @@ export default function SalaryTemplateBuilderPage() {
                           <div className="px-3 py-1.5 bg-amber-950/40 flex items-center justify-between border-b border-stone-800/50">
                             <div className="flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                              <span className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider">COMPANY COST (part of CTC)</span>
+                              <span className="text-2xs font-semibold text-amber-400 tracking-wider">COMPANY COST (part of CTC)</span>
                             </div>
-                            <span className="text-[10px] font-semibold text-amber-400">{formatINR(totalCompanyCost)}</span>
+                            <span className="text-2xs font-semibold text-amber-400">{formatINR(totalCompanyCost)}</span>
                           </div>
                           <div className="divide-y divide-stone-800/40">
                             {simCompanyCost.map((item: any) => (
@@ -1021,7 +1021,7 @@ export default function SalaryTemplateBuilderPage() {
                       )}
 
                       {/* CTC reconciliation */}
-                      <div className="px-3 py-2 text-[11px] text-stone-400 flex items-center justify-between bg-stone-800/60">
+                      <div className="px-3 py-2 text-2xs text-stone-400 flex items-center justify-between bg-stone-800/60">
                         <span>Gross + company cost = Final CTC</span>
                         <span className="font-semibold text-stone-200">
                           {formatINR(simPreview.finalCtc ?? 0)}

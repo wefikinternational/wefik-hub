@@ -28,11 +28,10 @@ export default function MyAssetsView() {
     return (
         <div className="p-4 sm:p-6 space-y-5 max-w-7xl mx-auto">
             <div>
-                <h1 className="text-xl font-semibold text-fg tracking-tight">My Assets</h1>
                 <p className="text-sm text-fg-muted mt-1">Everything the company has given you. This list is read-only. Please contact HR if anything looks wrong.</p>
             </div>
 
-            <div className="bg-surface border border-line rounded-xl overflow-hidden">
+            <div className="bg-surface border border-line rounded-2xl overflow-hidden">
                 {q.isLoading ? (
                     <div className="flex justify-center py-14 text-fg-subtle"><Loader2 className="w-5 h-5 animate-spin" /></div>
                 ) : q.isError ? (
@@ -47,7 +46,7 @@ export default function MyAssetsView() {
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm min-w-[640px]">
                             <thead>
-                                <tr className="text-left text-[11px] uppercase tracking-wide text-fg-muted border-b border-line">
+                                <tr className="text-left text-2xs tracking-wide text-fg-muted border-b border-line">
                                     <th className="px-4 py-3 font-semibold">Asset</th>
                                     <th className="px-4 py-3 font-semibold">Category</th>
                                     <th className="px-4 py-3 font-semibold">Serial / ID no.</th>

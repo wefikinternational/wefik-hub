@@ -169,9 +169,9 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 
 	return (
 		<div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4">
-			<div className="bg-surface animate-scale-up rounded-md w-full max-w-lg flex flex-col max-h-[80vh] overflow-hidden">
+			<div className="bg-surface animate-scale-up rounded-3xl w-full max-w-lg flex flex-col max-h-[80vh] overflow-hidden">
 				<div className="flex items-center justify-between p-6 border-b border-line shrink-0">
-					<h2 className="text-[15px]  font-medium text-fg">Apply Leave on Behalf</h2>
+					<h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Apply Leave on Behalf</h2>
 					<button onClick={handleClose} className="p-1 hover:bg-surface-3 rounded-lg"><X className="w-4 h-4" /></button>
 				</div>
 
@@ -335,7 +335,7 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 											<FileText className="w-4 h-4 text-brand-500 shrink-0" />
 											<div className="min-w-0 flex-1">
 												<p className="text-xs font-medium text-fg truncate">{file.name}</p>
-												<p className="text-[10px] text-fg-muted">{(file.size / 1024).toFixed(1)} KB</p>
+												<p className="text-2xs text-fg-muted">{(file.size / 1024).toFixed(1)} KB</p>
 											</div>
 										</div>
 										<button onClick={() => removeFile(idx)} className="text-fg-subtle hover:text-red-500 p-1 shrink-0 ml-2">
@@ -350,7 +350,7 @@ export function HRApplyLeaveModal({ isOpen, onClose }: HRApplyLeaveModalProps) {
 										<UploadCloud className="w-4 h-4" />
 										Click to attach document(s)
 									</label>
-									<p className="text-[11px] text-fg-subtle text-center mt-1.5">Supported formats: PDF, JPG, PNG (Max 5MB each)</p>
+									<p className="text-2xs text-fg-subtle text-center mt-1.5">Supported formats: PDF, JPG, PNG (Max 5MB each)</p>
 								</div>
 							</div>
 						</div>

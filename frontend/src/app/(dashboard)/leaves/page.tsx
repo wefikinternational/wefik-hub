@@ -142,9 +142,9 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-            <div className="bg-surface rounded-md w-full max-w-lg flex flex-col max-h-[90vh] overflow-hidden border border-line shadow-xs">
+            <div className="bg-surface rounded-3xl w-full max-w-lg flex flex-col max-h-[90vh] overflow-hidden border border-line">
                 <div className="flex items-center justify-between p-6 border-b border-line shrink-0">
-                    <h2 className="text-[15px]  font-medium text-fg">Apply for Leave</h2>
+                    <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Apply for Leave</h2>
                     <button onClick={onClose} className="p-1 hover:bg-surface-3 rounded-lg"><X className="w-4 h-4" /></button>
                 </div>
 
@@ -274,7 +274,7 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
                                             <FileText className="w-4 h-4 text-brand-500 shrink-0" />
                                             <div className="min-w-0 flex-1">
                                                 <p className="text-xs font-medium text-fg truncate">{file.name}</p>
-                                                <p className="text-[10px] text-fg-muted">{(file.size / 1024).toFixed(1)} KB</p>
+                                                <p className="text-2xs text-fg-muted">{(file.size / 1024).toFixed(1)} KB</p>
                                             </div>
                                         </div>
                                         <button onClick={() => removeFile(idx)} className="text-fg-subtle hover:text-red-500 p-1 shrink-0 ml-2">
@@ -289,7 +289,7 @@ function ApplyModal({ policies, pendingLeaves = [], onClose }: { policies: any[]
                                         <UploadCloud className="w-4 h-4" />
                                         Click to attach document(s)
                                     </label>
-                                    <p className="text-[11px] text-fg-subtle text-center mt-1.5">Supported formats: PDF, JPG, PNG (Max 5MB each)</p>
+                                    <p className="text-2xs text-fg-subtle text-center mt-1.5">Supported formats: PDF, JPG, PNG (Max 5MB each)</p>
                                 </div>
                             </div>
                         </div>
@@ -389,7 +389,7 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
             {/* Top 4 KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* 1. Available Leave */}
-                <div className="bg-surface rounded-md p-4.5 flex flex-col justify-between border border-line shadow-xs">
+                <div className="bg-surface rounded-2xl p-4.5 flex flex-col justify-between border border-line">
                     <div className="flex items-center gap-3 mb-3">
                         <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100/60 flex items-center justify-center shrink-0">
                             <Calendar className="w-4.5 h-4.5" />
@@ -398,7 +398,7 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
                     </div>
                     <div>
                         <div className="text-xl font-semibold text-fg leading-none">{totalAvailable} days</div>
-                        <div className="text-[11px] text-fg-subtle font-medium mt-1">of {totalEntitled} days ({primaryLeave})</div>
+                        <div className="text-2xs text-fg-subtle font-medium mt-1">of {totalEntitled} days ({primaryLeave})</div>
                     </div>
                     <div className="mt-4 flex items-center gap-3">
                         <div className="flex-1 bg-surface-3 h-1.5 rounded-full overflow-hidden">
@@ -409,7 +409,7 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
                 </div>
 
                 {/* 2. Used Leave */}
-                <div className="bg-surface rounded-md p-4.5 flex flex-col justify-between border border-line shadow-xs">
+                <div className="bg-surface rounded-2xl p-4.5 flex flex-col justify-between border border-line">
                     <div className="flex items-center gap-3 mb-3">
                         <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 border border-blue-100/60 flex items-center justify-center shrink-0">
                             <Clock className="w-4.5 h-4.5" />
@@ -418,7 +418,7 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
                     </div>
                     <div>
                         <div className="text-xl font-semibold text-fg leading-none">{totalUsed} days</div>
-                        <div className="text-[11px] text-fg-subtle font-medium mt-1">this year</div>
+                        <div className="text-2xs text-fg-subtle font-medium mt-1">this year</div>
                     </div>
                     <div className="mt-4 flex items-center gap-3">
                         <div className="flex-1 bg-surface-3 h-1.5 rounded-full overflow-hidden">
@@ -429,7 +429,7 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
                 </div>
 
                 {/* 3. Pending Requests */}
-                <div className="bg-surface rounded-md p-4.5 flex flex-col justify-between border border-line shadow-xs">
+                <div className="bg-surface rounded-2xl p-4.5 flex flex-col justify-between border border-line">
                     <div className="flex items-center gap-3 mb-3">
                         <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 border border-amber-100/60 flex items-center justify-center shrink-0">
                             <Hourglass className="w-4.5 h-4.5" />
@@ -438,7 +438,7 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
                     </div>
                     <div>
                         <div className="text-xl font-semibold text-fg leading-none">{pendingCount}</div>
-                        <div className="text-[11px] text-fg-subtle font-medium mt-1">awaiting approval</div>
+                        <div className="text-2xs text-fg-subtle font-medium mt-1">awaiting approval</div>
                     </div>
                     <div className="mt-4 flex items-center gap-3">
                         <div className="flex-1 bg-surface-3 h-1.5 rounded-full overflow-hidden">
@@ -449,7 +449,7 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
                 </div>
 
                 {/* 4. Upcoming Holiday */}
-                <div className="bg-surface rounded-md p-4.5 flex flex-col justify-between relative group border border-line shadow-xs">
+                <div className="bg-surface rounded-2xl p-4.5 flex flex-col justify-between relative group border border-line">
                     <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-3 min-w-0">
                             <div className="w-9 h-9 rounded-lg bg-purple-50 text-purple-600 border border-purple-100/60 flex items-center justify-center shrink-0">
@@ -458,14 +458,14 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
                             <span className="text-xs font-semibold text-fg-2 truncate">Upcoming Holiday</span>
                         </div>
                         {isHR && (
-                            <Link href="/leaves/holidays" className="text-fg-subtle hover:text-fg-2 transition-colors shrink-0">
+                            <Link href="/leaves/holidays" aria-label="Holidays" className="text-fg-subtle hover:text-fg-2 transition-colors shrink-0">
                                 <ChevronRight className="w-4 h-4" />
                             </Link>
                         )}
                     </div>
                     <div>
                         <div className="text-base font-semibold text-fg truncate">{nextHoliday?.name || 'No upcoming holiday'}</div>
-                        <div className="text-[11px] text-fg-subtle font-medium mt-1">
+                        <div className="text-2xs text-fg-subtle font-medium mt-1">
                             {nextHoliday ? `${format(new Date(nextHoliday.date), 'dd MMM yyyy')} (${format(new Date(nextHoliday.date), 'EEEE')})` : 'Enjoy your days!'}
                         </div>
                     </div>
@@ -476,9 +476,9 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
                 {/* Left 2 Cols: Leave Balances */}
-                <div className="lg:col-span-2 bg-surface rounded-md p-5 flex flex-col border border-line shadow-xs">
+                <div className="lg:col-span-2 bg-surface rounded-2xl p-5 flex flex-col border border-line">
                     <div className="flex items-center justify-between mb-4 border-b border-line pb-3">
-                        <h3 className="text-[15px]  font-medium text-fg">Leave Balances</h3>
+                        <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Leave Balances</h3>
                         {isHR && (
                             <Link href="/leaves/policies" className="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
                                 View All Policies <ArrowRight className="w-3.5 h-3.5" />
@@ -506,7 +506,7 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <h4 className="text-xs font-semibold text-fg truncate">{b.leaveType}</h4>
-                                                <p className="text-[11px] text-fg-muted sm:hidden font-medium">{remaining} / {total} days</p>
+                                                <p className="text-2xs text-fg-muted sm:hidden font-medium">{remaining} / {total} days</p>
                                             </div>
                                         </div>
                                         <div className="hidden sm:block text-xs font-semibold text-fg-2 shrink-0 w-28 text-left">
@@ -526,9 +526,9 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
                 </div>
 
                 {/* Right 1 Col: Upcoming Holidays */}
-                <div className="bg-surface rounded-md p-5 flex flex-col border border-line shadow-xs">
+                <div className="bg-surface rounded-2xl p-5 flex flex-col border border-line">
                     <div className="flex items-center justify-between mb-4 border-b border-line pb-3">
-                        <h3 className="text-[15px]  font-medium text-fg">Upcoming Holidays</h3>
+                        <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Upcoming Holidays</h3>
                         {isHR && (
                             <Link href="/leaves/holidays" className="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
                                 View Calendar <ArrowRight className="w-3.5 h-3.5" />
@@ -543,7 +543,7 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
                             upcomingHolidays.map((h: any, i: number) => (
                                 <div key={i} className="flex items-center gap-3.5 p-2 rounded-lg hover:bg-surface-2/80 transition-colors">
                                     <div className="bg-blue-50/70 border border-blue-100 rounded-lg px-3 py-1.5 text-center min-w-[50px] shrink-0">
-                                        <div className="text-[10px] font-semibold text-blue-600 uppercase tracking-wider leading-none">
+                                        <div className="text-2xs font-semibold text-blue-600 tracking-wider leading-none">
                                             {format(new Date(h.date), 'MMM')}
                                         </div>
                                         <div className="text-sm font-semibold text-blue-800 leading-none mt-1">
@@ -552,7 +552,7 @@ function BalanceCards({ balances, holidays, requests }: { balances: any[], holid
                                     </div>
                                     <div className="min-w-0">
                                         <p className="text-xs font-semibold text-fg truncate">{h.name}</p>
-                                        <p className="text-[11px] text-fg-subtle font-medium mt-0.5">{format(new Date(h.date), 'EEEE')}</p>
+                                        <p className="text-2xs text-fg-subtle font-medium mt-0.5">{format(new Date(h.date), 'EEEE')}</p>
                                     </div>
                                 </div>
                             ))
@@ -638,10 +638,10 @@ function MyRequests({ requests, policies, holidays }: { requests: any[], policie
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
             {/* Left 2 Cols: Table Card */}
-            <div className="lg:col-span-2 bg-surface rounded-md border border-line overflow-hidden flex flex-col">
+            <div className="lg:col-span-2 bg-surface rounded-2xl border border-line overflow-hidden flex flex-col">
                 {/* Header Controls */}
                 <div className="p-4 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface">
-                    <h3 className="text-[15px]  font-medium text-fg shrink-0">My Leave Requests</h3>
+                    <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg shrink-0">My Leave Requests</h3>
 
                     <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                         <div className="flex-1 sm:flex-none sm:w-36 min-w-[130px]">
@@ -672,7 +672,7 @@ function MyRequests({ requests, policies, holidays }: { requests: any[], policie
                 <div className="overflow-x-auto flex-1 min-h-[200px]">
                     <table className="w-full text-left border-collapse">
                         <thead>
-                            <tr className="bg-surface-2/50 border-b border-line text-[11px] font-semibold text-fg-2 uppercase tracking-wide">
+                            <tr className="bg-surface-2/50 border-b border-line text-2xs font-semibold text-fg-2 tracking-wide">
                                 <th className="px-4 py-3">Leave Type</th>
                                 <th className="px-4 py-3">Dates Requested</th>
                                 <th className="px-4 py-3">Duration</th>
@@ -717,7 +717,7 @@ function MyRequests({ requests, policies, holidays }: { requests: any[], policie
                                             <td className="px-4 py-3 text-fg-2 max-w-[150px] truncate">{r.reason || '—'}</td>
                                             <td className="px-4 py-3 text-fg-muted">{format(new Date(r.createdAt), 'MMM dd, yyyy')}</td>
                                             <td className="px-4 py-3">
-                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${r.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
+                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-2xs font-semibold ${r.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
                                                     r.status === 'PENDING' ? 'bg-amber-50 text-amber-600 border border-amber-100' :
                                                         'bg-rose-50 text-rose-600 border border-rose-100'
                                                     }`}>
@@ -785,11 +785,11 @@ function MyRequests({ requests, policies, holidays }: { requests: any[], policie
             </div>
 
             {/* Right 1 Col: Recent Activity */}
-            <div className="bg-surface rounded-md border border-line p-5 shadow-2xs flex flex-col">
+            <div className="bg-surface rounded-2xl border border-line p-5 flex flex-col">
                 <div className="flex items-center justify-between mb-4 border-b border-line pb-3">
                     <div className="flex items-center gap-2">
                         <Clock className="w-4 h-4 text-blue-600" />
-                        <h3 className="text-[15px]  font-medium text-fg">Recent Activity</h3>
+                        <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Recent Activity</h3>
                     </div>
                 </div>
 
@@ -806,8 +806,8 @@ function MyRequests({ requests, policies, holidays }: { requests: any[], policie
                                     </div>
                                     <div className="min-w-0 flex-1">
                                         <p className="text-xs font-semibold text-fg leading-snug">{act.title}</p>
-                                        {act.subtext && <p className="text-[11px] text-fg-muted font-medium mt-0.5">{act.subtext}</p>}
-                                        <p className="text-[10px] text-fg-subtle font-medium mt-1">{act.timeAgo}</p>
+                                        {act.subtext && <p className="text-2xs text-fg-muted font-medium mt-0.5">{act.subtext}</p>}
+                                        <p className="text-2xs text-fg-subtle font-medium mt-1">{act.timeAgo}</p>
                                     </div>
                                 </div>
                             );
@@ -886,39 +886,22 @@ export default function LeavesPage() {
         .filter(Boolean);
 
     return (
-        <div className="min-h-screen bg-surface-2/50">
+        <div className="min-h-screen">
             <Topbar title="My Leaves" />
             <div className="p-4 sm:p-6 space-y-6 max-w-[1600px] mx-auto">
                 {/* Header Title & Actions */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-xl sm:text-2xl font-semibold text-fg tracking-tight">My Leaves</h1>
                         <p className="text-xs text-fg-muted font-medium mt-1">Track your leave balances, raise new requests and manage your time off.</p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                        {isHR && (
-                            <>
-                                <Link
-                                    href="/leaves/policies"
-                                    className="flex items-center gap-2 text-xs font-semibold text-fg-2 bg-surface border border-line hover:bg-surface-2 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-lg transition-colors"
-                                >
-                                    <ShieldCheck className="w-4 h-4 text-fg-muted" /> Leave Policies
-                                </Link>
-                                <Link
-                                    href="/leaves/holidays"
-                                    className="flex items-center gap-2 text-xs font-semibold text-fg-2 bg-surface border border-line hover:bg-surface-2 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-lg transition-colors"
-                                >
-                                    <Calendar className="w-4 h-4 text-fg-muted" /> Holidays
-                                </Link>
-                            </>
-                        )}
+                        
                         {policiesWithBalance.length > 0 && (
                             <Button
                                 label="Apply Leave"
-                                icon={<Plus className="w-4 h-4" />}
+                                icon={<Plus className="w-4" />}
                                 onClick={() => setShowApply(true)}
-                                className="!bg-brand-600 hover:!bg-brand-700 text-white font-medium text-xs px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-lg shadow-2xs"
                             />
                         )}
                     </div>

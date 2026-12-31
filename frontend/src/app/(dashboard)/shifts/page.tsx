@@ -46,7 +46,7 @@ function ShiftModal({ shift, onClose }: any) {
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-surface rounded-md w-full max-w-lg overflow-hidden flex flex-col transform transition-all border border-line shadow-xs">
+            <div className="bg-surface rounded-3xl w-full max-w-lg overflow-hidden flex flex-col transform transition-all border border-line">
                 <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-surface-2/50">
                     <h2 className="text-lg font-semibold text-fg">{shift?.id ? 'Edit Shift' : 'Create New Shift'}</h2>
                     <button onClick={onClose} className="p-1.5 text-fg-subtle hover:text-fg-2 hover:bg-surface-3 rounded-lg transition-colors"><X className="w-5 h-5" /></button>

@@ -75,7 +75,7 @@ function LogRow({ log }: { log: any }) {
       <div className="grid grid-cols-1 md:grid-cols-[130px_120px_1fr_100px_130px_16px] gap-3 px-5 py-3 cursor-pointer items-center" onClick={() => hasChanges && setExpanded(e => !e)}>
         {/* Action badge */}
         <div className="flex items-center">
-          <span className={`inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md w-fit ${actionCfg.color}`}>
+          <span className={`inline-flex items-center justify-center gap-1.5 text-2xs font-semibold px-2.5 py-1 rounded-md w-fit ${actionCfg.color}`}>
             <ActionIcon className="w-3.5 h-3.5" />
             {actionCfg.label}
           </span>
@@ -90,19 +90,19 @@ function LogRow({ log }: { log: any }) {
         {/* Description */}
         <div className="min-w-0 flex flex-col justify-center">
           <p className="text-[13px] text-fg font-medium leading-snug truncate">{desc}</p>
-          {log.ipAddress && <p className="text-[10px] text-fg-subtle mt-0.5 font-mono">{log.ipAddress}</p>}
+          {log.ipAddress && <p className="text-2xs text-fg-subtle mt-0.5 font-mono">{log.ipAddress}</p>}
         </div>
 
         {/* User */}
         <div className="flex flex-col justify-center">
           <p className="text-[13px] text-fg-2 font-medium truncate">{log.userEmail?.split('@')[0]}</p>
-          <p className="text-[10px] text-fg-subtle capitalize truncate">{log.userRole?.toLowerCase().replace('_', ' ')}</p>
+          <p className="text-2xs text-fg-subtle capitalize truncate">{log.userRole?.toLowerCase().replace('_', ' ')}</p>
         </div>
 
         {/* Time */}
         <div className="flex flex-col justify-center">
-          <p className="text-[12px] text-fg-2 font-medium">{formatDistanceToNow(new Date(log.createdAt), { addSuffix: true })}</p>
-          <p className="text-[10px] text-fg-subtle">{format(new Date(log.createdAt), 'dd MMM HH:mm')}</p>
+          <p className="text-2xs text-fg-2 font-medium">{formatDistanceToNow(new Date(log.createdAt), { addSuffix: true })}</p>
+          <p className="text-2xs text-fg-subtle">{format(new Date(log.createdAt), 'dd MMM HH:mm')}</p>
         </div>
 
         {/* Expand indicator */}
@@ -114,8 +114,8 @@ function LogRow({ log }: { log: any }) {
       {/* Expanded: show changed values */}
       {expanded && hasChanges && (
         <div className="px-5 pb-4 pt-1">
-          <div className="bg-surface border border-line rounded-lg overflow-hidden text-xs">
-            <div className="bg-surface-2 px-3 py-1.5 border-b border-line text-[10px] font-semibold text-fg-muted uppercase tracking-wide">
+          <div className="bg-surface border border-line rounded-2xl overflow-hidden text-xs">
+            <div className="bg-surface-2 px-3 py-1.5 border-b border-line text-2xs font-semibold text-fg-muted tracking-wide">
               Changed Values
             </div>
             <div className="divide-y divide-line">
@@ -220,14 +220,14 @@ export default function AuditLogPage() {
               <Filter className="w-3.5 h-3.5" />
               Filters
               {activeFilterCount > 0 && (
-                <span className="bg-brand-500 text-white text-[10px] font-semibold w-4 h-4 rounded-full flex items-center justify-center">
+                <span className="bg-brand-500 text-white text-2xs font-semibold w-4 h-4 rounded-full flex items-center justify-center">
                   {activeFilterCount}
                 </span>
               )}
             </button>
             <Button
               onClick={exportCsv}
-              icon={<Upload className="w-4 h-4" />}
+              icon={<Upload className="w-4" />}
               label="Export CSV"
               disabled={logs.length === 0}
               className="text-white"
@@ -238,7 +238,7 @@ export default function AuditLogPage() {
 
         {/* Filters panel */}
         {showFilters && (
-          <div className="bg-surface rounded-xl border border-line p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="bg-surface rounded-2xl border border-line p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
               <label className="block text-xs font-medium text-fg-2 mb-1">Action</label>
               <Select
@@ -285,11 +285,11 @@ export default function AuditLogPage() {
         )}
 
         {/* Log table */}
-        <div className="bg-surface rounded-md border border-line overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-line overflow-hidden">
           {/* Column headers */}
           <div className="hidden md:grid grid-cols-[130px_120px_1fr_100px_130px_16px] gap-3 px-5 py-2.5 bg-surface-2 border-b border-line">
             {['Action', 'Entity', 'Description', 'User', 'Time', ''].map(h => (
-              <p key={h} className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wide">{h}</p>
+              <p key={h} className="text-2xs font-semibold text-fg-subtle tracking-wide">{h}</p>
             ))}
           </div>
 

@@ -295,9 +295,9 @@ export default function EmployeesPage() {
                             </button>
 
                             {showFilters && (
-                                <div className="filter-popover absolute right-0 mt-2 w-72 bg-surface border border-line shadow-xl rounded-md p-4 z-30 origin-top-right">
+                                <div className="filter-popover absolute right-0 mt-2 w-72 bg-surface border border-line shadow-xl rounded-2xl p-4 z-30 origin-top-right">
                                     <div className="flex items-center justify-between mb-3 border-b border-line pb-2">
-                                        <h3 className="text-[15px]  font-medium text-fg">Filters</h3>
+                                        <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Filters</h3>
                                         <button onClick={() => { setStatus(''); setDepartmentId(''); setDesignationId(''); setEmploymentType(''); setHasLogin(''); setLeaveType(''); setPage(1); }} className="text-xs text-brand-600 hover:text-brand-700 font-medium">Clear All</button>
                                     </div>
                                     <div className="space-y-4 max-h-[360px] overflow-y-auto pr-1.5 pb-8 scrollbar-thin">
@@ -376,12 +376,12 @@ export default function EmployeesPage() {
                         </div>
                         {(hasPermission('employees:create')) && (
                             <button onClick={() => setShowImport(true)}
-                                className="flex items-center justify-center gap-1.5 text-sm font-medium text-fg-2 bg-surface border border-line cursor-pointer px-4 py-2.5 rounded-md hover:bg-surface-3 transition-colors flex-1 sm:flex-none">
+                                className="flex items-center justify-center gap-1.5 text-sm font-medium text-fg-2 bg-surface border border-line cursor-pointer px-4 py-2.5 rounded-2xl hover:bg-surface-3 transition-colors flex-1 sm:flex-none">
                                 <Download className="w-4 h-4" /> Import
                             </button>
                         )}
                         <button onClick={handleExport}
-                            className="flex items-center justify-center gap-1.5 text-sm font-medium text-fg-2 bg-surface border border-line cursor-pointer px-4 py-2.5 rounded-md hover:bg-surface-3 transition-colors flex-1 sm:flex-none">
+                            className="flex items-center justify-center gap-1.5 text-sm font-medium text-fg-2 bg-surface border border-line cursor-pointer px-4 py-2.5 rounded-2xl hover:bg-surface-3 transition-colors flex-1 sm:flex-none">
                             <Upload className="w-4 h-4" /> Export
                         </button>
                     </div>
@@ -391,7 +391,7 @@ export default function EmployeesPage() {
                             {selectedIds.length > 0 && hasPermission('employees:delete') && (
                                 <Button
                                     label={`Delete (${selectedIds.length})`}
-                                    icon={<Trash2 className="w-4 h-4 shrink-0" />}
+                                    icon={<Trash2 className="w-4 shrink-0" />}
                                     onClick={() => setDeleteTarget({ ids: selectedIds })}
                                     className="flex-1 lg:flex-none animate-fade-in w-full sm:w-auto bg-red-600 hover:bg-red-500 text-white text-sm font-semibold px-4 py-2 rounded-md transition-colors cursor-pointer whitespace-nowrap"
                                 />
@@ -399,8 +399,8 @@ export default function EmployeesPage() {
                             {hasPermission('employees:create') && (
                                 <Button
                                     onClick={() => setShowAddModal(true)}
-                                    label="Create Employee"
-                                    icon={<Plus className="w-4 h-4 shrink-0" />}
+                                    label="Add employee"
+                                    icon={<Plus className="w-4 shrink-0" />}
                                     className='w-full text-white lg:w-auto'
                                 />
                             )}
@@ -409,10 +409,10 @@ export default function EmployeesPage() {
                 </div>
 
                 {/* Table */}
-                <div className="bg-surface shadow overflow-x-auto min-h-[350px]">
+                <div className="min-h-[350px] overflow-x-auto rounded-2xl bg-surface">
                     <table className="w-full text-sm min-w-[800px] whitespace-nowrap">
                         <thead>
-                            <tr className="bg-gradient-to-r from-surface-2 to-surface border-b border-line">
+                            <tr className="border-b border-line">
                                 {canDeleteEmployees && (
                                     <th className="px-5 py-4 w-10 text-left">
                                         <Input type="checkbox" checked={isAllSelected} onChange={handleSelectAll}
@@ -420,13 +420,13 @@ export default function EmployeesPage() {
                                     </th>
                                 )}
                                 {['Employee', 'Department', 'Designation', 'Joined', 'Type', 'Status'].map(h => (
-                                    <th key={h} className="text-left px-5 py-4 text-[11px] font-semibold text-fg uppercase tracking-wide">{h}</th>
+                                    <th key={h} className="text-left px-5 py-4 text-2xs font-semibold text-fg tracking-wide">{h}</th>
                                 ))}
                                 {meta?.customColumns?.map((col: any) => (
-                                    <th key={col.key} className="text-left px-5 py-4 text-[11px] font-semibold text-fg uppercase tracking-wide">{col.label}</th>
+                                    <th key={col.key} className="text-left px-5 py-4 text-2xs font-semibold text-fg tracking-wide">{col.label}</th>
                                 ))}
                                 {(canEditEmployees || canDeleteEmployees) && (
-                                    <th className="px-5 py-4 text-right text-[11px] font-semibold text-fg uppercase tracking-wide w-20">Actions</th>
+                                    <th className="px-5 py-4 text-right text-2xs font-semibold text-fg tracking-wide w-20">Actions</th>
                                 )}
                             </tr>
                         </thead>
@@ -452,7 +452,7 @@ export default function EmployeesPage() {
                                                     <p className="font-semibold text-fg text-sm group-hover:text-brand-600 transition-colors leading-tight">
                                                         {emp.firstName} {emp.lastName}
                                                     </p>
-                                                    <p className="text-[11px] text-fg-muted font-medium leading-tight mt-0.5">{emp.employeeCode} · {emp.email}</p>
+                                                    <p className="text-2xs text-fg-muted font-medium leading-tight mt-0.5">{emp.employeeCode} · {emp.email}</p>
                                                 </div>
                                             </div>
                                         </td>
@@ -461,7 +461,7 @@ export default function EmployeesPage() {
                                         <td className="px-5 py-3 text-sm text-fg-muted">{formatDate(emp.joiningDate)}</td>
                                         <td className="px-5 py-3 text-sm text-fg-muted">{employmentTypeLabel[emp.employmentType]}</td>
                                         <td className="px-5 py-3">
-                                            <span className={`text-[11px] font-semibold px-2 py-1 rounded-full ${statusConfig[emp.status]?.color}`}>
+                                            <span className={`text-2xs font-semibold px-2 py-1 rounded-full ${statusConfig[emp.status]?.color}`}>
                                                 {statusConfig[emp.status]?.label}
                                             </span>
                                         </td>
@@ -479,7 +479,7 @@ export default function EmployeesPage() {
                                         })}
                                         {(canEditEmployees || canDeleteEmployees) && (
                                             <td className="px-5 py-3 text-right relative" onClick={(e) => e.stopPropagation()}>
-                                                <button onClick={(e) => handleMenuToggle(emp.id, e)}
+                                                <button onClick={(e) => handleMenuToggle(emp.id, e)} aria-label={`Actions for ${emp.firstName} ${emp.lastName ?? ''}`}
                                                     className="p-1 rounded-full hover:bg-surface-3 text-fg-subtle hover:text-fg-2 transition-colors inline-flex items-center justify-center">
                                                     <MoreVertical className="w-4 h-4" />
                                                 </button>
@@ -630,7 +630,7 @@ export default function EmployeesPage() {
 
             {createAccountTarget && (
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4" onClick={() => setCreateAccountTarget(null)}>
-                    <div className="bg-surface rounded-md w-full max-w-md p-6 animate-scale-up border border-line relative" onClick={e => e.stopPropagation()}>
+                    <div className="bg-surface rounded-3xl w-full max-w-md p-6 animate-scale-up border border-line relative" onClick={e => e.stopPropagation()}>
                         <button
                             onClick={() => setCreateAccountTarget(null)}
                             className="absolute right-4 top-4 p-1 hover:bg-surface-2 rounded-lg text-fg-subtle hover:text-fg-2 transition-colors cursor-pointer"
@@ -693,7 +693,7 @@ export default function EmployeesPage() {
                                 }}
                                 disabled={createAccountMutation.isPending}
                                 label={createAccountMutation.isPending ? 'Creating...' : 'Create Account'}
-                                icon={<Key className="w-4 h-4" />}
+                                icon={<Key className="w-4" />}
                                 className="flex-1 text-white text-sm py-2"
                             />
                         </div>

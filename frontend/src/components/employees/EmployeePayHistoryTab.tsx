@@ -39,14 +39,14 @@ export default function EmployeePayHistoryTab({ employeeId }: { employeeId: stri
   }, [detailData]);
 
   if (isLoading) {
-    return <div className="p-6 bg-surface rounded-xl h-64 animate-pulse border border-line shadow-xs" />;
+    return <div className="p-6 bg-surface rounded-2xl h-64 animate-pulse border border-line" />;
   }
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="bg-surface rounded-xl border border-line overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-line overflow-hidden">
         <div className="px-6 py-4 border-b border-line flex items-center justify-between">
-          <h2 className="text-[15px]  font-medium text-fg">Payslip History</h2>
+          <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Payslip History</h2>
         </div>
         
         {(!payslips || payslips.length === 0) ? (
@@ -66,13 +66,13 @@ export default function EmployeePayHistoryTab({ employeeId }: { employeeId: stri
                 className="px-4 sm:px-6 py-4 flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 hover:bg-surface-2 cursor-pointer transition-colors group"
               >
                 <div className="w-10 h-10 sm:w-12 sm:h-12 bg-surface-3 rounded-xl flex flex-col items-center justify-center shrink-0 border border-line">
-                  <span className="text-[10px] sm:text-xs font-semibold text-fg-muted uppercase tracking-wider">{MONTHS_S[r.month-1]}</span>
+                  <span className="text-2xs sm:text-xs font-semibold text-fg-muted tracking-wider">{MONTHS_S[r.month-1]}</span>
                   <span className="text-xs sm:text-sm font-semibold text-fg leading-none mt-0.5">{r.year}</span>
                 </div>
                 
                 <div className="w-full sm:flex-1 sm:w-auto min-w-0 order-3 sm:order-none mt-1 sm:mt-0">
                   <p className="text-sm font-semibold text-fg hidden sm:block">{MONTHS[r.month-1]} {r.year}</p>
-                  <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1 mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-fg-muted">
+                  <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1 mt-0.5 sm:mt-1 text-2xs sm:text-xs text-fg-muted">
                     <span className="whitespace-nowrap">{r.presentDays}/{r.workingDays} days</span>
                     {r.lopDays > 0 && <span className="text-red-400 whitespace-nowrap">· {r.lopDays} LOP</span>}
                     <span className="whitespace-nowrap">· Gross: {INR(r.grossEarnings)}</span>
@@ -82,7 +82,7 @@ export default function EmployeePayHistoryTab({ employeeId }: { employeeId: stri
 
                 <div className="text-right shrink-0 ml-auto order-2 sm:order-none">
                   <p className="text-sm sm:text-base font-semibold text-fg">{INR(r.netPay)}</p>
-                  <span className={`text-[9px] sm:text-[10px] font-medium px-1.5 py-0.5 rounded-full ${STATUS[r.status]?.color}`}>
+                  <span className={`text-2xs sm:text-2xs font-medium px-1.5 py-0.5 rounded-full ${STATUS[r.status]?.color}`}>
                     {STATUS[r.status]?.label}
                   </span>
                 </div>

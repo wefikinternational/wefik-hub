@@ -7,7 +7,7 @@ import Topbar from '@/components/layout/Topbar';
 import NoPermission from '@/components/ui/NoPermission';
 import api from '@/lib/api';
 import {
-  LearningTabs, Modal, TARGET_TYPES, btnGhost, btnPrimary, cardCls, errMsg, inputCls, labelCls, unwrap, useLearningAccess,
+  Modal, TARGET_TYPES, btnGhost, btnPrimary, cardCls, errMsg, inputCls, labelCls, unwrap, useLearningAccess,
 } from '@/components/learning/shared';
 import EmployeePicker, { PickedEmployee } from '@/components/learning/EmployeePicker';
 
@@ -45,7 +45,6 @@ export default function LearningRulesPage() {
     <div>
       <Topbar title="Assignment Rules" breadcrumb={['Learning']} />
       <div className="p-4 md:p-6">
-        <LearningTabs />
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <p className="text-sm text-fg-muted flex-1 min-w-[260px]">
             Rules enroll people automatically — now, when someone joins, and when their department, job role or level changes.
@@ -71,7 +70,7 @@ export default function LearningRulesPage() {
         ) : (
           <div className={`${cardCls} overflow-x-auto`}>
             <table className="w-full text-sm">
-              <thead className="bg-surface-2 text-xs text-fg-muted uppercase">
+              <thead className="bg-surface-2 text-xs text-fg-muted">
                 <tr>
                   <th className="text-left px-4 py-2.5">Who</th>
                   <th className="text-left px-4 py-2.5">Gets</th>

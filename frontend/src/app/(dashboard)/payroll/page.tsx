@@ -147,7 +147,7 @@ export default function PayrollPage() {
 	const CheckboxIcon = allSelectableSelected ? CheckSquare : someSelected ? MinusSquare : Square;
 
 	return (
-		<div className="bg-gradient-to-b from-surface-2/50 to-surface min-h-screen">
+		<div className=" min-h-screen">
 			<Topbar title="Payroll" breadcrumb={['Finance']} />
 			<div className="px-5 py-6 space-y-6">
 
@@ -155,21 +155,21 @@ export default function PayrollPage() {
 					<>
 						{/* Stats */}
 						<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-							<div className=" rounded-md bg-surface px-5 py-4 flex items-center gap-4 hover:shadow-md hover:border-line-strong hover:border-line-strong transition-all duration-300 group border border-line shadow-xs">
-								<div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-brand-500 group-hover:scale-110 transition-transform">
-									<DollarSign className="w-5 h-5 text-white" />
+							<div className="rounded-2xl bg-surface px-5 py-4 flex items-center gap-4 hover:shadow-md hover:border-line-strong hover:border-line-strong transition-all duration-300 group border border-line">
+								<div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 area area-learning ">
+									<DollarSign className="w-5 h-5 " />
 								</div>
 								<div className="min-w-0">
 									<p className="text-xs text-fg-muted leading-none">Gross → Net — {MONTHS[month - 1]}</p>
 									<p className="text-lg font-semibold text-fg mt-0.5 leading-none">{INR(stats?.totalNet)}</p>
 									{stats?.totalGross > 0
-										? <p className="text-[10px] text-fg-subtle mt-0.5">Gross {INR(stats?.totalGross)} · Ded {INR(stats?.totalDeductions)}</p>
-										: <p className="text-[10px] text-amber-500 mt-0.5">No payroll run yet</p>}
+										? <p className="text-2xs text-fg-subtle mt-0.5">Gross {INR(stats?.totalGross)} · Ded {INR(stats?.totalDeductions)}</p>
+										: <p className="text-2xs text-amber-500 mt-0.5">No payroll run yet</p>}
 								</div>
 							</div>
-							<div className="bg-surface rounded-md px-5 py-4 flex items-center gap-4 hover:shadow-md hover:border-line-strong hover:border-line-strong transition-all duration-300 group border border-line shadow-xs">
-								<div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-emerald-500 shadow-sm group-hover:scale-110 transition-transform">
-									<Users className="w-5 h-5 text-white" />
+							<div className="bg-surface rounded-2xl px-5 py-4 flex items-center gap-4 hover:shadow-md hover:border-line-strong hover:border-line-strong transition-all duration-300 group border border-line">
+								<div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 area area-learning">
+									<Users className="w-5 h-5 " />
 								</div>
 								<div>
 									<p className="text-xs text-fg-muted leading-none">Employees Processed</p>
@@ -177,25 +177,25 @@ export default function PayrollPage() {
 										{stats?.employeesOnPayroll ?? 0}
 										<span className="text-xs text-fg-subtle font-normal"> / {stats?.activeEmployees ?? 0}</span>
 									</p>
-									{stats?.coveragePct > 0 && <p className="text-[10px] text-fg-subtle mt-0.5">{stats.coveragePct}% coverage</p>}
-									{stats?.employeesOnPayroll === 0 && <p className="text-[10px] text-amber-500 mt-0.5">Run payroll to process</p>}
+									{stats?.coveragePct > 0 && <p className="text-2xs text-fg-subtle mt-0.5">{stats.coveragePct}% coverage</p>}
+									{stats?.employeesOnPayroll === 0 && <p className="text-2xs text-amber-500 mt-0.5">Run payroll to process</p>}
 								</div>
 							</div>
-							<div className="bg-surface rounded-md px-5 py-4 flex items-center gap-4 hover:shadow-md hover:border-line-strong hover:border-line-strong transition-all duration-300 group border border-line shadow-xs">
-								<div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-violet-500 shadow-sm group-hover:scale-110 transition-transform">
-									<Settings className="w-5 h-5 text-white" />
+							<div className="bg-surface rounded-2xl px-5 py-4 flex items-center gap-4 hover:shadow-md hover:border-line-strong hover:border-line-strong transition-all duration-300 group border border-line">
+								<div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 area area-pay">
+									<Settings className="w-5 h-5 " />
 								</div>
 								<div>
 									<p className="text-xs text-fg-muted leading-none">Salary Structures</p>
 									<p className="text-lg font-semibold text-fg mt-0.5 leading-none">{stats?.structuresConfigured ?? 0}</p>
 									{stats?.activeEmployees > 0 && stats?.structuresConfigured < stats?.activeEmployees && (
-										<p className="text-[10px] text-amber-500 mt-0.5">{stats.activeEmployees - stats.structuresConfigured} missing</p>
+										<p className="text-2xs text-amber-500 mt-0.5">{stats.activeEmployees - stats.structuresConfigured} missing</p>
 									)}
 								</div>
 							</div>
-							<div className="bg-surface rounded-md px-5 py-4 flex items-center gap-4 hover:shadow-md hover:border-line-strong hover:border-line-strong transition-all duration-300 group border border-line shadow-xs">
-								<div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-amber-500 shadow-sm group-hover:scale-110 transition-transform">
-									<TrendingUp className="w-5 h-5 text-white" />
+							<div className="bg-surface rounded-2xl px-5 py-4 flex items-center gap-4 hover:shadow-md hover:border-line-strong hover:border-line-strong transition-all duration-300 group border border-line">
+								<div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 area area-time">
+									<TrendingUp className="w-5 h-5 " />
 								</div>
 								<div>
 									<p className="text-xs text-fg-muted leading-none">YTD {year} Total</p>
@@ -268,11 +268,11 @@ export default function PayrollPage() {
 						</div>
 
 						{/* Table */}
-						<div className="bg-surface rounded-md border border-line overflow-hidden">
+						<div className="bg-surface rounded-2xl border border-line overflow-hidden">
 							<div className="overflow-x-auto">
 								<table className="w-full text-sm">
 									<thead>
-										<tr className="px-6 py-4 border-b border-line bg-gradient-to-r from-surface-2 to-surface">
+										<tr className="px-6 py-4 border-b border-line">
 											<th className="px-6 py-3 w-10">
 												{selectableRecords.length > 0 && (
 													<button onClick={toggleAll} className="text-fg-subtle hover:text-brand-600 transition-colors">
@@ -281,7 +281,7 @@ export default function PayrollPage() {
 												)}
 											</th>
 											{['Employee', 'Working Days', 'Present', 'LOP', 'Gross', 'Deductions', 'Net Pay', 'Status', 'Action'].map(h => (
-												<th key={h} className="text-left px-6 py-3 text-[11px] font-semibold text-fg-muted uppercase tracking-wider whitespace-nowrap">{h}</th>
+												<th key={h} className="text-left px-6 py-3 text-2xs font-semibold text-fg-muted tracking-wider whitespace-nowrap">{h}</th>
 											))}
 										</tr>
 									</thead>
@@ -305,7 +305,7 @@ export default function PayrollPage() {
 																className="w-6 h-6 rounded-full object-cover shrink-0" />
 															<div>
 																<p className="text-[13px] font-semibold text-fg leading-tight">{r.employee?.firstName} {r.employee?.lastName}</p>
-																<p className="text-[10px] text-fg-subtle">{r.employee?.department?.name}</p>
+																<p className="text-2xs text-fg-subtle">{r.employee?.department?.name}</p>
 															</div>
 														</div>
 													</td>
@@ -320,7 +320,7 @@ export default function PayrollPage() {
 													<td className="px-6 py-3 text-sm text-red-500 font-medium">{INR(r.totalDeductions)}</td>
 													<td className="px-6 py-3 text-[15px] text-fg font-semibold">{INR(r.netPay)}</td>
 													<td className="px-6 py-3">
-														<span className={`text-[11px] font-medium px-1.5 py-0.5 rounded-full ${STATUS[r.status]?.color}`}>
+														<span className={`text-2xs font-medium px-1.5 py-0.5 rounded-full ${STATUS[r.status]?.color}`}>
 															{STATUS[r.status]?.label}
 														</span>
 													</td>

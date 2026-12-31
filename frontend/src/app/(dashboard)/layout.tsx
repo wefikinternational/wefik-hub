@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth';
 import api from '@/lib/api';
 import Sidebar from '@/components/layout/Sidebar';
+import BottomBar from '@/components/layout/BottomBar';
 import PlanBanner from '@/components/layout/PlanBanner';
 import ModalScrollLock from '@/components/layout/ModalScrollLock';
 import { LayoutProvider } from '@/lib/LayoutContext';
@@ -44,7 +45,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
 	if (loading) {
 		return (
-			<div className="min-h-screen bg-canvas flex items-center justify-center">
+			<div className="min-h-screen flex items-center justify-center">
 				<div className="animate-spin rounded-full h-6 w-6 border-2 border-brand-500 border-t-transparent" />
 			</div>
 		);
@@ -54,18 +55,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 	return (
 		<SocketProvider>
 			<LayoutProvider>
-				<div className="flex min-h-screen bg-canvas">
+				<div className="flex min-h-screen">
 					<ModalScrollLock />
 					<CredentialsHost />
 					<ChangePasswordModal />
 					<CommandPalette />
 					<AppHeader />
 					<Sidebar />
-					<main className="flex-1 lg:ml-[240px] pt-14 min-h-screen min-w-0">
+					<BottomBar />
+					<main className="flex-1 min-h-screen min-w-0 pb-24 pt-16 lg:ml-[232px] lg:pb-10">
 						<PlanBanner />
 
 						{/* Re-keyed per route so each page fades in (disabled by prefers-reduced-motion). */}
-						<div key={pathname} className="animate-page-in">
+						<div key={pathname} className="mx-auto max-w-[1480px] animate-page-in">
 							{children}
 						</div>
 					</main>

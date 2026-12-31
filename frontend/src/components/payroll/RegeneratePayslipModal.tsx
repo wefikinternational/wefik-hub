@@ -165,7 +165,7 @@ export function RegeneratePayslipModal({
 
     return (
         <div className="fixed inset-0 bg-gray-900/40 flex items-center justify-center z-[120] p-4">
-            <div className="bg-surface rounded-md w-full max-w-3xl flex flex-col max-h-[90vh] overflow-hidden shadow-2xl border border-line shadow-xs">
+            <div className="bg-surface rounded-3xl w-full max-w-3xl flex flex-col max-h-[90vh] overflow-hidden shadow-2xl border border-line">
 
                 {/* Header */}
                 <div className="px-6 py-5 flex items-start justify-between bg-surface shrink-0">
@@ -178,7 +178,7 @@ export function RegeneratePayslipModal({
                             <span className="font-semibold text-fg">{emp?.firstName} {emp?.lastName}</span>
                             <span className="text-fg-subtle">•</span>
                             <span className="text-fg-muted">{emp?.department?.name || 'Department'}</span>
-                            <span className="px-2 py-0.5 rounded text-[10px] bg-brand-50 text-brand-600 font-semibold ml-2 uppercase tracking-wider">
+                            <span className="px-2 py-0.5 rounded text-2xs bg-brand-50 text-brand-600 font-semibold ml-2 tracking-wider">
                                 {MONTHS[month - 1]} {year}
                             </span>
                         </div>
@@ -191,23 +191,23 @@ export function RegeneratePayslipModal({
                 {/* Summary Cards */}
                 <div className="grid grid-cols-3 border-y border-line bg-surface shrink-0 divide-x divide-line">
                     <div className="p-5">
-                        <p className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider mb-1">Gross Earnings</p>
+                        <p className="text-2xs font-semibold text-fg-muted tracking-wider mb-1">Gross Earnings</p>
                         <p className="text-2xl font-semibold text-emerald-500 mb-0.5">{INR(grossEarnings)}</p>
-                        <p className="text-[10px] text-fg-subtle truncate">
+                        <p className="text-2xs text-fg-subtle truncate">
                             {activeEarnings.map(c => c.name).filter(Boolean).join(' + ') || 'No earnings'}
                         </p>
                     </div>
                     <div className="p-5">
-                        <p className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider mb-1">Total Deductions</p>
+                        <p className="text-2xs font-semibold text-fg-muted tracking-wider mb-1">Total Deductions</p>
                         <p className="text-2xl font-semibold text-red-500 mb-0.5">{INR(totalDeductions)}</p>
-                        <p className="text-[10px] text-fg-subtle truncate">
+                        <p className="text-2xs text-fg-subtle truncate">
                             {activeDeductions.map(c => c.name).filter(Boolean).join(' + ') || 'No deductions'}
                         </p>
                     </div>
                     <div className="p-5">
-                        <p className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider mb-1">Net Pay</p>
+                        <p className="text-2xs font-semibold text-fg-muted tracking-wider mb-1">Net Pay</p>
                         <p className="text-2xl font-semibold text-brand-600 mb-0.5">{INR(netPay)}</p>
-                        <p className="text-[10px] text-fg-subtle">Payable for {MONTHS[month - 1].charAt(0) + MONTHS[month - 1].slice(1).toLowerCase()}</p>
+                        <p className="text-2xs text-fg-subtle">Payable for {MONTHS[month - 1].charAt(0) + MONTHS[month - 1].slice(1).toLowerCase()}</p>
                     </div>
                 </div>
 
@@ -217,9 +217,9 @@ export function RegeneratePayslipModal({
                     <div>
                         <div className="flex items-center gap-2 mb-3">
                             <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
-                            <h3 className="text-xs font-semibold text-fg-2 uppercase tracking-wider">Earnings</h3>
+                            <h3 className="text-xs font-semibold text-fg-2 tracking-wider">Earnings</h3>
                         </div>
-                        <div className="border border-line rounded-xl divide-y divide-line bg-surface">
+                        <div className="border border-line rounded-2xl divide-y divide-line bg-surface">
                             {activeEarnings.map((c, i) => (
                                 <div key={`earn-${c.code || i}`} className="flex items-center gap-4 p-3.5 hover:bg-surface-2/50 transition-colors">
                                     {c.code && snapshot.includes(c) ? (
@@ -238,7 +238,7 @@ export function RegeneratePayslipModal({
                                             />
                                         </div>
                                     )}
-                                    <div className="px-2 py-0.5 bg-emerald-50 text-emerald-600 font-semibold text-[10px] rounded uppercase tracking-widest shrink-0">
+                                    <div className="px-2 py-0.5 bg-emerald-50 text-emerald-600 font-semibold text-2xs rounded tracking-widest shrink-0">
                                         Earning
                                     </div>
                                     <div className="flex items-center relative shrink-0">
@@ -289,9 +289,9 @@ export function RegeneratePayslipModal({
                     <div>
                         <div className="flex items-center gap-2 mb-3">
                             <div className="w-1.5 h-1.5 rounded-full bg-red-500"></div>
-                            <h3 className="text-xs font-semibold text-fg-2 uppercase tracking-wider">Deductions</h3>
+                            <h3 className="text-xs font-semibold text-fg-2 tracking-wider">Deductions</h3>
                         </div>
-                        <div className="border border-line rounded-xl divide-y divide-line bg-surface">
+                        <div className="border border-line rounded-2xl divide-y divide-line bg-surface">
                             {activeDeductions.map((c, i) => (
                                 <div key={`ded-${c.code || i}`} className="flex items-center gap-4 p-3.5 hover:bg-surface-2/50 transition-colors">
                                     {c.code && snapshot.includes(c) ? (
@@ -310,7 +310,7 @@ export function RegeneratePayslipModal({
                                             />
                                         </div>
                                     )}
-                                    <div className="px-2 py-0.5 bg-red-50 text-red-600 font-semibold text-[10px] rounded uppercase tracking-widest shrink-0">
+                                    <div className="px-2 py-0.5 bg-red-50 text-red-600 font-semibold text-2xs rounded tracking-widest shrink-0">
                                         Deduction
                                     </div>
                                     <div className="flex items-center relative shrink-0">
@@ -401,14 +401,14 @@ export function RegeneratePayslipModal({
                         <Button
                             onClick={onClose}
                             label="Cancel"
-                            className='!bg-surface !text-fg-2 !border !border-line hover:!bg-surface-2 font-semibold px-5'
+                            variant="secondary"
                         />
                         <Button
                             onClick={() => regenerateMutation.mutate()}
                             loading={regenerateMutation.isPending}
                             disabled={regenerateMutation.isPending}
                             label="Regenerate payslip"
-                            className='text-white font-semibold bg-brand-600 hover:bg-brand-700 shadow-sm shadow-brand-500/20 px-5'
+                            
                             icon={<RefreshCw className="w-4 h-4" />}
                         />
                     </div>

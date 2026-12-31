@@ -26,7 +26,7 @@ export function LeaveCustomFields({ values, onChange }: {
 
   return (
     <div className="space-y-3">
-      <p className="text-xs font-semibold text-fg-muted uppercase tracking-wide">Additional Information</p>
+      <p className="text-xs font-semibold text-fg-muted tracking-wide">Additional Information</p>
       {fields.map((field: any) => (
         <div key={field.id}>
           <label className="block text-sm font-medium text-fg-2 mb-1.5">

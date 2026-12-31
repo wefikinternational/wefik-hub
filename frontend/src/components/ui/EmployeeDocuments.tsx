@@ -59,9 +59,9 @@ function UploadModal({ employeeId, categories, onClose, initialCategory }: { emp
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4">
-      <div className="bg-surface rounded-xl shadow-2xl w-full max-w-md p-6 space-y-4 border border-line shadow-xs">
+      <div className="bg-surface rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4 border border-line">
         <div className="flex items-center justify-between">
-          <h2 className="text-[15px]  font-medium text-fg">Upload Document</h2>
+          <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Upload Document</h2>
           <button onClick={onClose} className="text-fg-subtle hover:text-fg-2"><X className="w-4 h-4" /></button>
         </div>
 
@@ -248,7 +248,7 @@ export default function EmployeeDocuments({ employeeId, canUpload = false }: { e
                         <span className="text-fg-2">{cat.label}</span>
                       </td>
                       <td className="px-6 py-4 text-center">
-                        <span className="text-fg-2 uppercase text-xs font-semibold">{fileType}</span>
+                        <span className="text-fg-2 text-xs font-semibold">{fileType}</span>
                       </td>
                       <td className="px-6 py-4 text-center">
                         <span className="text-fg-2">{format(new Date(doc.createdAt), 'MMM dd, yyyy')}</span>
@@ -289,7 +289,7 @@ export default function EmployeeDocuments({ employeeId, canUpload = false }: { e
 
       {deleteConfirm && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4">
-          <div className="bg-surface rounded-xl shadow-xl w-full max-w-sm p-6 border border-line shadow-xs">
+          <div className="bg-surface rounded-3xl shadow-xl w-full max-w-sm p-6 border border-line">
             <Trash2 className="w-8 h-8 text-red-500 mb-3" />
             <h3 className="font-semibold text-fg">Delete "{deleteConfirm.name}"?</h3>
             <p className="text-sm text-fg-muted mt-1 mb-4">This file will be permanently removed.</p>

@@ -77,10 +77,10 @@ function RoleModal({ role, modules, onClose }: { role?: any; modules: any[]; onC
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-            <div className="bg-surface rounded-md w-full max-w-2xl max-h-[90vh] flex flex-col">
+            <div className="bg-surface rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col">
                 {/* Header */}
                 <div className="flex items-center justify-between px-5 py-4 border-b border-line">
-                    <h2 className="text-[15px]  font-medium text-fg">{role?.id ? 'Edit Role' : 'Create Custom Role'}</h2>
+                    <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">{role?.id ? 'Edit Role' : 'Create Custom Role'}</h2>
                     <button onClick={onClose} className="p-1 hover:bg-surface-3 rounded-lg"><X className="w-4 h-4" /></button>
                 </div>
 
@@ -253,11 +253,11 @@ export default function RolesPage() {
                         {[...Array(4)].map((_, i) => <div key={i} className="h-32 bg-surface-3 rounded-xl animate-pulse" />)}
                     </div>
                 ) : isPlanError ? (
-                    <div className="bg-surface rounded-xl border border-line">
+                    <div className="bg-surface rounded-2xl border border-line">
                         <UpgradeGate message={planErrorMsg} feature="Roles & Permissions (RBAC)" requiredPlan="ENTERPRISE" />
                     </div>
                 ) : roles.length === 0 ? (
-                    <div className="text-center py-16 bg-surface rounded-xl border border-line">
+                    <div className="text-center py-16 bg-surface rounded-2xl border border-line">
                         <Shield className="w-12 h-12 text-gray-200 mx-auto mb-3" />
                         <p className="text-sm font-medium text-fg-muted">No custom roles yet</p>
                         <p className="text-xs text-fg-subtle mt-1">Click "Seed Defaults" to add pre-built roles, or create your own.</p>
@@ -271,7 +271,7 @@ export default function RolesPage() {
                                         <div className="flex items-center gap-2">
                                             <p className="text-sm font-semibold text-fg truncate">{role.name}</p>
                                             {role.isDefault && (
-                                                <span className="text-[9px] font-semibold bg-surface-3 text-fg-muted px-1.5 py-0.5 rounded-full uppercase">Default</span>
+                                                <span className="text-2xs font-semibold bg-surface-3 text-fg-muted px-1.5 py-0.5 rounded-full">Default</span>
                                             )}
                                         </div>
                                         {role.description && <p className="text-xs text-fg-subtle mt-0.5 line-clamp-2">{role.description}</p>}
@@ -315,7 +315,7 @@ export default function RolesPage() {
 
             {deleteConfirm && (
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-                    <div className="bg-surface rounded-xl shadow-xl w-full max-w-sm p-6">
+                    <div className="bg-surface rounded-3xl shadow-xl w-full max-w-sm p-6">
                         <Trash2 className="w-8 h-8 text-red-500 mb-3" />
                         <h3 className="font-semibold text-fg">Delete "{deleteConfirm.name}"?</h3>
                         <p className="text-sm text-fg-muted mt-1 mb-4">Users assigned this role will revert to their system role.</p>

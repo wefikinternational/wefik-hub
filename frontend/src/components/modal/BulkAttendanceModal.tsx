@@ -85,7 +85,7 @@ export default function BulkAttendanceModal({
 
     return (
         <div className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4">
-            <div className="bg-surface rounded-md w-full max-w-md flex flex-col max-h-[90vh] border border-line shadow-xs">
+            <div className="bg-surface rounded-3xl w-full max-w-md flex flex-col max-h-[90vh] border border-line">
                 <div className="flex justify-between items-center p-4 border-b border-line bg-surface-2/50 rounded-t-md">
                     <div>
                         <h2 className="text-lg font-semibold text-fg">Bulk Edit Attendance</h2>
@@ -154,11 +154,11 @@ export default function BulkAttendanceModal({
                     </div>
                 </div>
 
-                <div className="p-4 border-t border-line bg-surface-2/50 flex justify-end gap-3 rounded-b-md">
+                <div className="p-4 border-t border-line bg-surface-2/50 flex justify-end gap-3 rounded-b-3xl">
                     <Button
                         onClick={onClose}
                         label='Cancel'
-                        className='bg-surface text-fg-2 border border-line-strong hover:bg-surface-2'
+                        variant="secondary"
                     />
 
                     <Button
@@ -166,7 +166,7 @@ export default function BulkAttendanceModal({
                         disabled={selectedIds.length === 0 || createMutation.isPending}
                         label={createMutation.isPending ? 'Saving...' : `Save for ${selectedIds.length}`}
                         loading={createMutation.isPending}
-                        className='bg-brand-600 text-white hover:bg-brand-700'
+                        
                     />
                 </div>
             </div>

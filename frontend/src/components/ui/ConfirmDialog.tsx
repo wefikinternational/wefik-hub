@@ -52,7 +52,7 @@ export default function ConfirmDialog({
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4" onClick={onCancel}>
-            <div className="bg-surface rounded-xl w-full max-w-sm p-6 text-center animate-scale-up border border-line shadow-xl relative" onClick={e => e.stopPropagation()}>
+            <div className="bg-surface rounded-3xl w-full max-w-sm p-6 text-center animate-scale-up border border-line shadow-xl relative" onClick={e => e.stopPropagation()}>
                 <button
                     onClick={onCancel}
                     className="absolute right-3 top-3 p-1.5 hover:bg-surface-3 rounded-md text-fg-subtle hover:text-fg-2 transition-colors cursor-pointer"
@@ -77,7 +77,7 @@ export default function ConfirmDialog({
                 <div className="flex gap-2.5 mt-6 w-full">
                     <button
                         onClick={onCancel}
-                        className="flex-1 h-9 border border-line-strong bg-surface text-fg-2 text-sm font-medium rounded-md shadow-xs hover:bg-surface-3 transition-colors"
+                        className="flex-1 h-9 border border-line-strong bg-surface text-fg-2 text-sm font-medium rounded-md hover:bg-surface-3 transition-colors"
                     >
                         Cancel
                     </button>

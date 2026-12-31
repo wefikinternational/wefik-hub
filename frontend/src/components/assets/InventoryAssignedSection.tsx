@@ -43,7 +43,7 @@ export default function InventoryAssignedSection({ items }: { items?: any[] }) {
         <div className="mt-6">
             <div className="flex items-center gap-2 border-b border-line pb-2 mb-3">
                 <Package className="w-4 h-4 text-fg-subtle" />
-                <h4 className="text-xs font-semibold text-fg-muted uppercase tracking-widest">From the asset inventory</h4>
+                <h4 className="text-xs font-semibold text-fg-muted tracking-widest">From the asset inventory</h4>
             </div>
             <div className="space-y-3">
                 {items.map((a) => (

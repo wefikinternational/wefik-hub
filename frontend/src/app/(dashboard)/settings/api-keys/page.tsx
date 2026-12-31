@@ -90,11 +90,11 @@ function NewKeyModal({ scopeDefs, onClose }: { scopeDefs: any[]; onClose: () => 
 
   if (createdKey) return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-surface rounded-xl shadow-2xl w-full max-w-md p-6 border border-line shadow-xs">
+      <div className="bg-surface rounded-3xl shadow-2xl w-full max-w-md p-6 border border-line">
         <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center mb-4">
           <Key className="w-5 h-5 text-emerald-600" />
         </div>
-        <h2 className="text-[15px]  font-medium text-fg mb-1">API Key Created</h2>
+        <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg mb-1">API Key Created</h2>
         <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
           <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
           <p className="text-xs text-amber-700 font-medium">Copy this key now — it will never be shown again.</p>
@@ -121,9 +121,9 @@ function NewKeyModal({ scopeDefs, onClose }: { scopeDefs: any[]; onClose: () => 
         }
       }}
     >
-      <div className="bg-surface rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col">
+      <div className="bg-surface rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between px-5 py-4 border-b border-line">
-          <h2 className="text-[15px]  font-medium text-fg">New API Key</h2>
+          <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">New API Key</h2>
           <button onClick={onClose} className="text-fg-subtle hover:text-fg-2 text-lg leading-none">✕</button>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
@@ -139,7 +139,7 @@ function NewKeyModal({ scopeDefs, onClose }: { scopeDefs: any[]; onClose: () => 
             <div className="border border-line rounded-xl overflow-hidden divide-y divide-line">
               {SCOPE_GROUPS.map(group => (
                 <div key={group.label} className="p-3">
-                  <p className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wide mb-2">{group.label}</p>
+                  <p className="text-2xs font-semibold text-fg-subtle tracking-wide mb-2">{group.label}</p>
                   <div className="flex flex-wrap gap-2">
                     {group.scopes.map(s => {
                       const def = scopeDefs.find((d: any) => d.key === s);
@@ -226,7 +226,7 @@ export default function ApiKeysPage() {
       <div className="px-5 py-4 space-y-5">
 
         {isPlanGated ? (
-          <div className="bg-surface rounded-xl border border-line">
+          <div className="bg-surface rounded-2xl border border-line">
             <UpgradeGate feature="API Access" requiredPlan="ENTERPRISE" />
           </div>
         ) : (
@@ -241,7 +241,7 @@ export default function ApiKeysPage() {
               <Button
                 onClick={() => setShowModal(true)}
                 label="New API Key"
-                icon={<Plus className="w-3.5 h-3.5" />}
+                icon={<Plus className="w-3.5" />}
                 className='text-white'
               />
             </div>
@@ -272,9 +272,9 @@ export default function ApiKeysPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <p className="text-sm font-semibold text-fg">{key.name}</p>
-                          {!key.isActive && <span className="text-[10px] bg-red-100 text-red-600 font-semibold px-1.5 py-0.5 rounded-full">REVOKED</span>}
+                          {!key.isActive && <span className="text-2xs bg-red-100 text-red-600 font-semibold px-1.5 py-0.5 rounded-full">REVOKED</span>}
                           {key.expiresAt && new Date(key.expiresAt) < new Date() && (
-                            <span className="text-[10px] bg-amber-100 text-amber-700 font-semibold px-1.5 py-0.5 rounded-full">EXPIRED</span>
+                            <span className="text-2xs bg-amber-100 text-amber-700 font-semibold px-1.5 py-0.5 rounded-full">EXPIRED</span>
                           )}
                         </div>
                         <div className="flex items-center gap-3 mt-1 flex-wrap">
@@ -290,7 +290,7 @@ export default function ApiKeysPage() {
                         </div>
                         <div className="flex flex-wrap gap-1 mt-2">
                           {(key.scopes as string[]).map(s => (
-                            <span key={s} className="text-[10px] font-mono bg-brand-50 text-brand-700 px-1.5 py-0.5 rounded">{s}</span>
+                            <span key={s} className="text-2xs font-mono bg-brand-50 text-brand-700 px-1.5 py-0.5 rounded">{s}</span>
                           ))}
                         </div>
                       </div>
@@ -327,7 +327,7 @@ export default function ApiKeysPage() {
             }
           }}
         >
-          <div className="bg-surface rounded-xl shadow-xl w-full max-w-sm p-6">
+          <div className="bg-surface rounded-3xl shadow-xl w-full max-w-sm p-6">
             <Trash2 className="w-8 h-8 text-red-500 mb-3" />
             <h3 className="font-semibold text-fg">Delete "{deleteConfirm.name}"?</h3>
             <p className="text-sm text-fg-muted mt-1 mb-4">Any integrations using this key will stop working immediately.</p>

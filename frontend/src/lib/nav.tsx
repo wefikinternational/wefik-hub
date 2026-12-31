@@ -4,119 +4,99 @@ import { usePathname } from 'next/navigation';
 import api from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import {
-	LayoutDashboard, Users, Building2, AlarmClock,
-	Clock, Calendar, DollarSign, BarChart3, Receipt,
-	Shield, Settings, FileText, Bell, Building, Key as KeyIcon, BookOpen, User,
-	Layers, Sliders, Database, DoorOpen, Package, CircleHelp, GraduationCap,
+	AlarmClock, BarChart3, BookOpen, Building, Building2, Calendar, CalendarDays, CircleHelp, Clock, Database, DoorOpen,
+	FileText, GraduationCap, House, Key as KeyIcon, Laptop, Layers, PartyPopper, Receipt, Settings, Shield, Sliders, User, Users, Wallet,
 } from 'lucide-react';
 
-/** Navigation shared by the sidebar, the top bar breadcrumb and the command palette. */
+/** Navigation shared by the menu, the tabs on top of each page and the search box. */
 export type Role = 'SUPER_ADMIN' | 'ORG_ADMIN' | 'HR_MANAGER' | 'REPORTING_MANAGER' | 'EMPLOYEE';
 
 export interface NavItem { href: string; label: string; icon: any; roles: Role[]; }
-export interface NavGroup { label: string; roles: Role[]; items: NavItem[]; }
+/** One entry of the menu; its items are the tabs on top of its pages. `account` groups live in the menu under the person's picture. */
+export interface NavGroup { label: string; icon: any; area: string; account?: boolean; items: NavItem[]; }
 
 const HR_ROLES: Role[] = ['ORG_ADMIN', 'HR_MANAGER', 'REPORTING_MANAGER'];
 const ALL_ORG: Role[] = ['ORG_ADMIN', 'HR_MANAGER', 'REPORTING_MANAGER', 'EMPLOYEE'];
 const ADMIN_HR: Role[] = ['ORG_ADMIN', 'HR_MANAGER'];
+const STAFF: Role[] = ['HR_MANAGER', 'REPORTING_MANAGER', 'EMPLOYEE'];
+const EVERYONE: Role[] = ['SUPER_ADMIN', ...ALL_ORG];
+const ADMIN: Role[] = ['ORG_ADMIN'];
 
 /** Learning admin pages (everything under /learning except the learner hand-off). */
 const isLearningAdminHref = (href: string) => href.startsWith('/learning') && href !== '/learning/open';
 
 export const NAV_GROUPS: NavGroup[] = [
+	{ label: 'Home', icon: House, area: 'office', items: [{ href: '/dashboard', label: 'Home', icon: House, roles: EVERYONE }] },
+	{ label: 'Companies', icon: Building, area: 'office', items: [{ href: '/organizations', label: 'Companies', icon: Building, roles: ['SUPER_ADMIN'] }] },
 	{
-		label: 'Overview',
-		roles: ['SUPER_ADMIN', 'ORG_ADMIN', 'HR_MANAGER', 'REPORTING_MANAGER', 'EMPLOYEE'],
-		items: [
-			{ href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['SUPER_ADMIN', 'ORG_ADMIN', 'HR_MANAGER', 'REPORTING_MANAGER', 'EMPLOYEE'] },
-			{ href: '/profile', label: 'My Profile', icon: User, roles: ['HR_MANAGER', 'REPORTING_MANAGER', 'EMPLOYEE'] },
-			{ href: '/organizations', label: 'Organizations', icon: Shield, roles: ['SUPER_ADMIN'] },
-		],
-	},
-	{
-		label: 'People',
-		roles: ADMIN_HR,
-		items: [
+		label: 'People', icon: Users, area: 'people', items: [
 			{ href: '/employees', label: 'Employees', icon: Users, roles: ADMIN_HR },
-			{ href: '/settings/org-structure', label: 'Org Structure', icon: Building2, roles: ['ORG_ADMIN', 'HR_MANAGER'] },
+			{ href: '/settings/org-structure', label: 'Departments and roles', icon: Building2, roles: ADMIN_HR },
 		],
 	},
 	{
-		label: 'Attendance',
-		roles: ALL_ORG,
-		items: [
-			{ href: '/shifts', label: 'Shifts', icon: AlarmClock, roles: ADMIN_HR },
-			{ href: '/shifts/roster', label: 'Shift Roster', icon: Calendar, roles: ADMIN_HR },
+		label: 'Time', icon: Clock, area: 'time', items: [
 			{ href: '/attendance', label: 'Attendance', icon: Clock, roles: ALL_ORG },
-			{ href: '/attendance/overtime', label: 'Overtime', icon: FileText, roles: HR_ROLES },
+			{ href: '/attendance/overtime', label: 'Overtime', icon: AlarmClock, roles: HR_ROLES },
+			{ href: '/shifts', label: 'Shifts', icon: Layers, roles: ADMIN_HR },
+			{ href: '/shifts/roster', label: 'Roster', icon: CalendarDays, roles: ADMIN_HR },
 		],
 	},
 	{
-		label: 'Leave',
-		roles: ALL_ORG,
-		items: [
-			{ href: '/leaves', label: 'My Leaves', icon: Calendar, roles: ['HR_MANAGER', 'REPORTING_MANAGER', 'EMPLOYEE'] },
-			{ href: '/leaves/all-requests', label: 'All Requests', icon: FileText, roles: HR_ROLES },
-			{ href: '/leaves/calendar', label: 'Team Calendar', icon: Bell, roles: ALL_ORG },
-			{ href: '/leaves/holidays', label: 'Holidays', icon: FileText, roles: ADMIN_HR },
-			{ href: '/leaves/policies', label: 'Policies', icon: Settings, roles: ADMIN_HR },
+		label: 'Leave', icon: CalendarDays, area: 'leave', items: [
+			{ href: '/leaves', label: 'My leave', icon: CalendarDays, roles: STAFF },
+			{ href: '/leaves/all-requests', label: 'Requests', icon: FileText, roles: HR_ROLES },
+			{ href: '/leaves/calendar', label: 'Team calendar', icon: Calendar, roles: ALL_ORG },
+			{ href: '/leaves/holidays', label: 'Holidays', icon: PartyPopper, roles: ADMIN_HR },
+			{ href: '/leaves/policies', label: 'Policies', icon: Sliders, roles: ADMIN_HR },
 		],
 	},
 	{
-		label: 'Learning',
-		roles: ALL_ORG,
-		items: [
-			{ href: '/learning/open', label: 'My Learning', icon: GraduationCap, roles: ALL_ORG },
+		label: 'Learning', icon: GraduationCap, area: 'learning', items: [
 			{ href: '/learning', label: 'Courses', icon: BookOpen, roles: ADMIN_HR },
-			{ href: '/learning/paths', label: 'Learning Paths', icon: Layers, roles: ADMIN_HR },
-			{ href: '/learning/rules', label: 'Assignment Rules', icon: Sliders, roles: ADMIN_HR },
-			{ href: '/learning/question-banks', label: 'Question Bank', icon: Database, roles: ADMIN_HR },
-			{ href: '/learning/progress', label: 'Learning Progress', icon: BarChart3, roles: ADMIN_HR },
+			{ href: '/learning/progress', label: 'Progress', icon: BarChart3, roles: ADMIN_HR },
+			{ href: '/learning/paths', label: 'Paths', icon: Layers, roles: ADMIN_HR },
+			{ href: '/learning/rules', label: 'Rules', icon: Sliders, roles: ADMIN_HR },
+			{ href: '/learning/question-banks', label: 'Question bank', icon: Database, roles: ADMIN_HR },
+			{ href: '/learning/open', label: 'My learning', icon: GraduationCap, roles: ALL_ORG },
 		],
 	},
 	{
-		label: 'Workplace',
-		roles: ALL_ORG,
-		items: [
-			{ href: '/conference-booking', label: 'Conference Booking', icon: DoorOpen, roles: ALL_ORG },
-			{ href: '/assets', label: 'Asset Inventory', icon: Package, roles: ALL_ORG },
+		label: 'Pay', icon: Wallet, area: 'pay', items: [
+			{ href: '/payroll', label: 'Payroll', icon: Wallet, roles: ADMIN_HR },
+			{ href: '/payroll/my', label: 'My payslips', icon: FileText, roles: STAFF },
+			{ href: '/expenses/my', label: 'My expenses', icon: Receipt, roles: STAFF },
+			{ href: '/expenses/approvals', label: 'Expense approvals', icon: Receipt, roles: HR_ROLES },
+			{ href: '/payroll/components', label: 'Components', icon: Layers, roles: ADMIN_HR },
+			{ href: '/payroll/templates', label: 'Templates', icon: Sliders, roles: ADMIN_HR },
+			{ href: '/payroll/settings', label: 'Pay settings', icon: Settings, roles: ADMIN_HR },
 		],
 	},
 	{
-		label: 'Finance',
-		roles: ALL_ORG,
-		items: [
-			{ href: '/payroll', label: 'Payroll', icon: DollarSign, roles: ADMIN_HR },
-			{ href: '/payroll/components', label: 'Salary Components', icon: Layers, roles: ADMIN_HR },
-			{ href: '/payroll/templates', label: 'Salary Templates', icon: Sliders, roles: ADMIN_HR },
-			{ href: '/payroll/my', label: 'My Payslips', icon: FileText, roles: ['HR_MANAGER', 'REPORTING_MANAGER', 'EMPLOYEE'] },
-			{ href: '/expenses/my', label: 'My Expenses', icon: Receipt, roles: ['HR_MANAGER', 'REPORTING_MANAGER', 'EMPLOYEE'] },
-			{ href: '/expenses/approvals', label: 'All Expense', icon: Receipt, roles: HR_ROLES },
-			{ href: '/reports', label: 'Reports', icon: BarChart3, roles: ADMIN_HR },
-			{ href: '/payroll/settings', label: 'Settings', icon: Settings, roles: ['ORG_ADMIN', 'HR_MANAGER'] },
+		label: 'Office', icon: Laptop, area: 'office', items: [
+			{ href: '/assets', label: 'Equipment', icon: Laptop, roles: ALL_ORG },
+			{ href: '/conference-booking', label: 'Meeting rooms', icon: DoorOpen, roles: ALL_ORG },
+		],
+	},
+	{ label: 'Reports', icon: BarChart3, area: 'reports', items: [{ href: '/reports', label: 'Reports', icon: BarChart3, roles: ADMIN_HR }] },
+	{
+		label: 'Settings', icon: Settings, area: 'office', items: [
+			{ href: '/settings/company', label: 'Company', icon: Building, roles: ADMIN },
+			{ href: '/settings/work-policy', label: 'Work policy', icon: Calendar, roles: ADMIN_HR },
+			{ href: '/settings/users', label: 'Users', icon: Users, roles: ADMIN },
+			{ href: '/settings/roles', label: 'Roles', icon: Shield, roles: ADMIN },
+			{ href: '/settings/custom-fields', label: 'Custom fields', icon: Database, roles: ADMIN },
+			{ href: '/settings/billing', label: 'Billing', icon: Receipt, roles: ADMIN },
+			{ href: '/settings/audit', label: 'Audit log', icon: FileText, roles: ADMIN },
+			{ href: '/settings/api-keys', label: 'API keys', icon: KeyIcon, roles: ADMIN },
+			{ href: '/settings/api-docs', label: 'API guide', icon: BookOpen, roles: ADMIN },
 		],
 	},
 	{
-		label: 'Settings',
-		roles: ['ORG_ADMIN', 'HR_MANAGER', 'REPORTING_MANAGER', 'EMPLOYEE'],
-		items: [
-			{ href: '/profile/settings', label: 'Account Settings', icon: Settings, roles: ['ORG_ADMIN', 'HR_MANAGER', 'REPORTING_MANAGER', 'EMPLOYEE'] },
-			{ href: '/settings/company', label: 'Company Profile', icon: Building, roles: ['ORG_ADMIN'] },
-			{ href: '/settings/work-policy', label: 'Work Policy', icon: Calendar, roles: ['ORG_ADMIN', 'HR_MANAGER'] },
-			{ href: '/settings/audit', label: 'Audit Log', icon: FileText, roles: ['ORG_ADMIN'] },
-			{ href: '/settings/roles', label: 'Roles & Permissions', icon: Shield, roles: ['ORG_ADMIN'] },
-			{ href: '/settings/custom-fields', label: 'Custom Fields', icon: Settings, roles: ['ORG_ADMIN'] },
-			{ href: '/settings/billing', label: 'Plan & Billing', icon: DollarSign, roles: ['ORG_ADMIN'] },
-			{ href: '/settings/api-keys', label: 'API Keys', icon: KeyIcon, roles: ['ORG_ADMIN'] },
-			{ href: '/settings/api-docs', label: 'API Documentation', icon: BookOpen, roles: ['ORG_ADMIN'] },
-			{ href: '/settings/users', label: 'Users & Access', icon: Users, roles: ['ORG_ADMIN'] },
-		],
-	},
-	{
-		label: 'Help',
-		roles: ['SUPER_ADMIN', 'ORG_ADMIN', 'HR_MANAGER', 'REPORTING_MANAGER', 'EMPLOYEE'],
-		items: [
-			{ href: '/help', label: 'User Guide', icon: CircleHelp, roles: ['SUPER_ADMIN', 'ORG_ADMIN', 'HR_MANAGER', 'REPORTING_MANAGER', 'EMPLOYEE'] },
+		label: 'Account', icon: User, area: 'office', account: true, items: [
+			{ href: '/profile', label: 'My profile', icon: User, roles: STAFF },
+			{ href: '/profile/settings', label: 'Account settings', icon: Settings, roles: ALL_ORG },
+			{ href: '/help', label: 'Help', icon: CircleHelp, roles: EVERYONE },
 		],
 	},
 ];
@@ -232,8 +212,11 @@ export function useNavGroups() {
 		.filter(g => g.items.length > 0);
 
 	const displayRole = customRoleName ?? ROLE_LABEL[role] ?? role;
-	const itemLabel = (item: NavItem) => item.href === '/assets' && role !== 'ORG_ADMIN' && role !== 'HR_MANAGER' ? 'My Assets' : item.label;
+	const itemLabel = (item: NavItem) => item.href === '/assets' && role !== 'ORG_ADMIN' && role !== 'HR_MANAGER' ? 'My equipment' : item.label;
 	const activeGroup = visibleGroups.find(g => g.items.some(i => isActive(i.href)));
 	const activeItem = activeGroup?.items.find(i => isActive(i.href));
-	return { visibleGroups, isActive, role, displayRole, itemLabel, activeGroup, activeItem };
+	/** The menu without the account pages. */
+	const menu = visibleGroups.filter(g => !g.account);
+	const account = visibleGroups.find(g => g.account)?.items ?? [];
+	return { visibleGroups, menu, account, isActive, role, displayRole, itemLabel, activeGroup, activeItem };
 }

@@ -1,6 +1,4 @@
 'use client';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useAuth } from '@/lib/auth';
@@ -12,12 +10,12 @@ export const inputCls =
   'w-full px-3 py-2 bg-surface border border-line rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500/30 placeholder-fg-subtle text-fg';
 export const labelCls = 'block text-xs font-semibold text-fg-2 mb-1';
 export const btnPrimary =
-  'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-main px-[18px] text-[14px] font-medium text-on-main transition-colors disabled:cursor-not-allowed disabled:opacity-50';
 export const btnGhost =
-  'inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-line bg-surface hover:bg-surface-2 text-fg-2 text-sm font-medium disabled:opacity-50';
+  'inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-surface-3 px-4 text-[14px] font-medium text-fg transition-colors hover:bg-surface-4 disabled:opacity-50';
 export const btnDanger =
-  'inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-red-200 bg-surface hover:bg-red-50 text-red-600 text-sm font-medium disabled:opacity-50';
-export const cardCls = 'bg-surface border border-line rounded-xl';
+  'inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-red-50 px-4 text-[14px] font-medium text-red-700 transition-colors hover:bg-red-100 disabled:opacity-50';
+export const cardCls = 'bg-surface rounded-2xl';
 
 /** What the signed-in user may do in Learning admin. Mirrors backend PermissionsGuard. */
 export function useLearningAccess() {
@@ -35,37 +33,6 @@ export function useLearningAccess() {
   };
 }
 
-const TABS = [
-  { href: '/learning', label: 'Courses' },
-  { href: '/learning/paths', label: 'Learning Paths' },
-  { href: '/learning/rules', label: 'Assignment Rules' },
-  { href: '/learning/question-banks', label: 'Question Bank' },
-  { href: '/learning/progress', label: 'Progress & Grading' },
-];
-
-export function LearningTabs() {
-  const pathname = usePathname();
-  return (
-    <div className="flex gap-1 border-b border-line mb-5 overflow-x-auto">
-      {TABS.map((t) => {
-        const active = t.href === '/learning' ? pathname === '/learning' || pathname.startsWith('/learning/courses') : pathname.startsWith(t.href);
-        return (
-          <Link
-            key={t.href}
-            href={t.href}
-            className={cn(
-              'px-4 py-2 text-sm font-medium border-b-2 -mb-px whitespace-nowrap',
-              active ? 'border-brand-600 text-brand-700' : 'border-transparent text-fg-muted hover:text-fg',
-            )}
-          >
-            {t.label}
-          </Link>
-        );
-      })}
-    </div>
-  );
-}
-
 const STATUS_STYLE: Record<string, string> = {
   DRAFT: 'bg-surface-3 text-fg-2',
   PUBLISHED: 'bg-green-50 text-green-700',
@@ -81,7 +48,7 @@ const STATUS_STYLE: Record<string, string> = {
 
 export function StatusBadge({ status }: { status: string }) {
   return (
-    <span className={cn('inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold', STATUS_STYLE[status] ?? 'bg-surface-3 text-fg-2')}>
+    <span className={cn('inline-flex px-2 py-0.5 rounded-full text-2xs font-semibold', STATUS_STYLE[status] ?? 'bg-surface-3 text-fg-2')}>
       {status.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase())}
     </span>
   );
@@ -115,7 +82,7 @@ export function Modal({
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-line">
-          <h3 className="text-[15px]  font-medium text-fg">{title}</h3>
+          <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">{title}</h3>
           <button onClick={onClose} className="p-1 rounded hover:bg-surface-3 text-fg-muted" aria-label="Close">
             <X className="w-4 h-4" />
           </button>

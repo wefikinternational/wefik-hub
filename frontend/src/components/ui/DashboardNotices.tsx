@@ -1,6 +1,8 @@
 'use client';
 import { useState, useMemo } from 'react';
-import { Plus, Trash2, X, Check, Info, Loader2, FileText, AlertTriangle, Calendar, User, Users, ChevronRight } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
+import { format } from 'date-fns';
+import { Btn, Panel } from '@/components/ui/primitives';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { toast } from 'sonner';
@@ -59,110 +61,32 @@ export default function DashboardNotices({ notices, isManager, className = '' }:
 
     return (
         <>
-            <div className={`bg-surface max-h-[400px] flex flex-col overflow-hidden rounded-md ${className} border border-line shadow-xs`}>
-                <div className="px-4 py-3 md:px-6 md:py-4 border-b border-line bg-gradient-to-r from-surface-2 to-surface flex flex-col sm:flex-row justify-between sm:items-center gap-3 sm:gap-0">
-                    <div className="flex items-center gap-2">
-                        <FileText className="w-5 h-5 text-violet-500 shrink-0" />
-                        <h2 className="text-[15px]  font-medium text-fg ">All Notices</h2>
-                        {unreadCount > 0 && (
-                            <span className="ml-2 bg-rose-500 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
-                                {unreadCount} New
-                            </span>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-3 self-end sm:self-auto">
-                        <span className="text-[10px] md:text-xs font-semibold text-fg-muted">{notices.length} Notices</span>
-                        {isManager && (
-                            <Button
-                                onClick={() => setIsAdding(true)}
-                                icon={<Plus className="w-4 h-4" />}
-                                label="Post Notice"
-                                className="!bg-brand-600 text-white text-xs hover:!bg-brand-700 py-1 px-2.5 font-medium rounded-md shadow-2xs"
-                            />
-                        )}
-                    </div>
-                </div>
-
-                <div className="p-3 md:p-4 overflow-y-auto space-y-2 flex-1 scrollbar-none">
-                    {notices.length === 0 ? (
-                        <div className="text-center py-8 text-fg-subtle">
-                            <Info className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                            <p className="text-sm font-medium">No notices posted yet</p>
-                        </div>
-                    ) : (
-                        notices.map((n) => {
+            <Panel className={className} title={<>Notices{unreadCount > 0 && <span className="ml-2 inline-flex h-6 items-center rounded-full bg-pick px-2.5 align-middle text-[13px] font-medium text-on-pick">{unreadCount} new</span>}</>}
+                action={isManager && <Btn size="sm" variant="secondary" onClick={() => setIsAdding(true)}>Post a notice</Btn>}>
+                {notices.length === 0 ? <p className="text-[15px] text-fg-muted">No notices yet.</p> : (
+                    <ul className="-mx-3 max-h-96 overflow-y-auto">
+                        {notices.map((n) => {
                             const isRead = n.isRead || localReadNotices.has(n.id);
                             return (
-                                <div
-                                    key={n.id}
-                                    onClick={() => handleNoticeClick(n)}
-                                    className={`group border rounded-lg p-3 md:p-4 transition-all duration-200 cursor-pointer relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${!isRead
-                                        ? 'bg-gradient-to-r from-violet-50/50 to-surface border-violet-200 shadow-2xs hover:border-violet-300'
-                                        : 'bg-surface border-line hover:border-line hover:bg-surface-2/50'
-                                        }`}
-                                >
-                                    <div className="flex items-start gap-3 flex-1 min-w-0">
-                                        <div className={`w-10 h-10 rounded-lg flex flex-col items-center justify-center shrink-0 border ${n.type === 'ALERT' ? 'bg-rose-50 border-rose-100 text-rose-600' :
-                                            n.type === 'HOLIDAY' ? 'bg-amber-50 border-amber-100 text-amber-600' :
-                                                n.type === 'POLICY' ? 'bg-blue-50 border-blue-100 text-blue-600' :
-                                                    'bg-violet-50 border-violet-100 text-violet-600'
-                                            }`}>
-                                            <span className="text-[9px] font-semibold uppercase leading-none opacity-75">
-                                                {new Date(n.createdAt || n.date).toLocaleString('default', { month: 'short' })}
-                                            </span>
-                                            <span className="text-xs font-semibold leading-none mt-0.5">
-                                                {new Date(n.createdAt || n.date).getDate().toString().padStart(2, '0')}
-                                            </span>
-                                        </div>
-
-                                        <div className="min-w-0 flex-1">
-                                            <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                                <span className={`text-[9px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider ${n.type === 'ALERT' ? 'bg-rose-100 text-rose-700' :
-                                                    n.type === 'HOLIDAY' ? 'bg-amber-100 text-amber-700' :
-                                                        n.type === 'POLICY' ? 'bg-blue-100 text-blue-700' :
-                                                            'bg-violet-100 text-violet-700'
-                                                    }`}>
-                                                    {n.type || 'INFO'}
-                                                </span>
-                                                {!isRead && (
-                                                    <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0" title="Unread" />
-                                                )}
-                                                <span className="text-[10px] text-fg-subtle">
-                                                    {new Date(n.createdAt || n.date).getFullYear()}
-                                                </span>
-                                            </div>
-                                            <h3 className={`text-xs md:text-sm font-semibold truncate ${!isRead ? 'text-fg font-semibold' : 'text-fg-2'}`}>
-                                                {n.title}
-                                            </h3>
-                                            {n.message && (
-                                                <p className="text-[11px] md:text-xs text-fg-muted line-clamp-1 mt-0.5">
-                                                    {n.message}
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                                        {isManager && (
-                                            <button
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    setDeleteModal({ isOpen: true, id: n.id });
-                                                }}
-                                                className="p-1.5 text-fg-subtle hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors opacity-0 group-hover:opacity-100"
-                                                title="Delete notice"
-                                            >
-                                                <Trash2 className="w-3.5 h-3.5" />
-                                            </button>
-                                        )}
-                                        <ChevronRight className="w-4 h-4 text-fg-subtle group-hover:text-fg-2 group-hover:translate-x-0.5 transition-all" />
-                                    </div>
-                                </div>
+                                <li key={n.id} className="group flex items-center rounded-xl transition-colors hover:bg-surface-2">
+                                    <button onClick={() => handleNoticeClick(n)} className="flex min-w-0 flex-1 items-start gap-3 px-3 py-2.5 text-left">
+                                        <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${isRead ? 'bg-transparent' : 'bg-brand-500'}`} aria-label={isRead ? undefined : 'New'} />
+                                        <span className="min-w-0 flex-1">
+                                            <span className={`block truncate text-[15px] text-fg ${isRead ? 'font-medium' : 'font-semibold'}`}>{n.title}</span>
+                                            {n.message && <span className="line-clamp-1 text-[14px] text-fg-muted">{n.message}</span>}
+                                        </span>
+                                        <span className="shrink-0 text-[14px] text-fg-muted">{format(new Date(n.createdAt || n.date), 'd MMM')}</span>
+                                    </button>
+                                    {isManager && (
+                                        <button onClick={() => setDeleteModal({ isOpen: true, id: n.id })} aria-label={`Delete notice: ${n.title}`} title="Delete"
+                                            className="mr-1 grid h-10 w-10 shrink-0 place-items-center rounded-full text-fg-subtle transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"><Trash2 className="h-[18px] w-[18px]" /></button>
+                                    )}
+                                </li>
                             );
-                        })
-                    )}
-                </div>
-            </div>
+                        })}
+                    </ul>
+                )}
+            </Panel>
 
             {/* Confirm Delete Modal */}
             <ConfirmAlertModal
@@ -180,10 +104,10 @@ export default function DashboardNotices({ notices, isManager, className = '' }:
             {/* Notice Details Modal */}
             {selectedNotice && (
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4 animate-in fade-in duration-200" onClick={() => setSelectedNotice(null)}>
-                    <div className="bg-surface rounded-md animate-scale-up w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200 border border-line shadow-xs" onClick={e => e.stopPropagation()}>
-                        <div className="px-6 py-4 border-b border-line flex items-center justify-between bg-gradient-to-r from-surface-2 to-surface">
+                    <div className="bg-surface rounded-3xl animate-scale-up w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200 border border-line" onClick={e => e.stopPropagation()}>
+                        <div className="px-6 py-4 border-b border-line flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider ${selectedNotice.type === 'ALERT' ? 'bg-rose-100 text-rose-700' :
+                                <span className={`text-2xs font-semibold px-2 py-0.5 rounded-full tracking-wider ${selectedNotice.type === 'ALERT' ? 'bg-rose-100 text-rose-700' :
                                     selectedNotice.type === 'HOLIDAY' ? 'bg-amber-100 text-amber-700' :
                                         selectedNotice.type === 'POLICY' ? 'bg-blue-100 text-blue-700' :
                                             'bg-violet-100 text-violet-700'
@@ -214,7 +138,7 @@ export default function DashboardNotices({ notices, isManager, className = '' }:
                             <Button
                                 onClick={() => setSelectedNotice(null)}
                                 label="Close"
-                                className="bg-surface-3 text-fg-2 hover:bg-surface-4 border-none shadow-none text-sm font-semibold px-5"
+                                variant="secondary"
                             />
                         </div>
                     </div>

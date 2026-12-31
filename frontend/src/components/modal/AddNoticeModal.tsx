@@ -41,9 +41,9 @@ export default function AddNoticeModal({ onClose }: { onClose: () => void }) {
 
     return (
         <div className="fixed inset-0 bg-gray-900/40 flex items-center justify-center z-[120] p-4" onClick={onClose}>
-            <div className="bg-surface animate-scale-up rounded-md w-full max-w-lg overflow-hidden flex flex-col border border-line shadow-xs" onClick={e => e.stopPropagation()}>
+            <div className="bg-surface animate-scale-up rounded-3xl w-full max-w-lg overflow-hidden flex flex-col border border-line" onClick={e => e.stopPropagation()}>
                 <div className="px-6 py-4 border-b border-line flex items-center justify-between bg-surface-2">
-                    <p className="text-sm font-semibold text-fg ">New Notice</p>
+                    <p className="text-sm font-semibold text-fg">New Notice</p>
                     <button onClick={onClose} className="text-fg-subtle hover:text-fg-2">
                         <X className="w-5 h-5" />
                     </button>
@@ -97,7 +97,7 @@ export default function AddNoticeModal({ onClose }: { onClose: () => void }) {
                         <button type="button" onClick={onClose} className="px-6 cursor-pointer py-2 border border-line text-fg-2 rounded-lg hover:bg-surface-2 transition-colors font-medium text-sm w-full">
                             Cancel
                         </button>
-                        <Button type="submit" loading={addMutation.isPending} label="Post" icon={<Check className="w-4 h-4" />} className="w-full text-white" />
+                        <Button type="submit" loading={addMutation.isPending} label="Post" icon={<Check className="w-4" />} className="w-full text-white" />
                     </div>
                 </form>
             </div>

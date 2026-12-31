@@ -79,14 +79,11 @@ export default function LeaveCalendarPage() {
     );
 
     return (
-        <div className="bg-gradient-to-b from-surface-2/50 to-surface min-h-[calc(100vh-64px)]">
+        <div className=" min-h-[calc(100vh-64px)]">
             <Topbar title="Team Leave Calendar" />
             <div className="px-5 py-6">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5">
-                    <Link href="/leaves" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg-2 transition-colors">
-                        <ArrowLeft className="w-4 h-4" /> Back to Leaves
-                    </Link>
-                    <div className="flex items-center py-1 justify-between gap-2 bg-surface border border-line rounded-md overflow-hidden px-1 w-full sm:w-auto">
+                    <div className="flex items-center py-1 justify-between gap-2 bg-surface border border-line rounded-2xl overflow-hidden px-1 w-full sm:w-auto">
                         <button onClick={prev} className="p-2 hover:bg-surface-2 text-fg-subtle transition-colors rounded-lg">
                             <ChevronLeft className="w-4 h-4" />
                         </button>
@@ -101,7 +98,7 @@ export default function LeaveCalendarPage() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
                     {/* Calendar grid */}
-                    <div className="lg:col-span-3 bg-surface rounded-md shadow overflow-hidden border border-line shadow-xs">
+                    <div className="lg:col-span-3 bg-surface rounded-2xl shadow overflow-hidden border border-line">
                         <div className="overflow-x-auto">
                             <div className="min-w-[600px] sm:min-w-full">
                                 {/* Day headers */}
@@ -115,7 +112,7 @@ export default function LeaveCalendarPage() {
                                 <div className="grid grid-cols-7">
                                     {/* Empty cells for first week */}
                                     {[...Array(firstDow)].map((_, i) => (
-                                        <div key={`empty-${i}`} className="min-h-[100px] border-b border-r border-line bg-surface-2/50" />
+                                        <div key={`empty-${i}`} className="min-h-[100px] border-b border-r border-line" />
                                     ))}
 
                                     {[...Array(daysInMonth)].map((_, i) => {
@@ -133,19 +130,19 @@ export default function LeaveCalendarPage() {
                                                         isWeekend ? 'text-fg-subtle' : 'text-fg-2'
                                                         }`}>{d}</span>
                                                     {holiday && (
-                                                        <span className="text-[9px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-full font-medium truncate max-w-[70px] border border-purple-200">{holiday}</span>
+                                                        <span className="text-2xs bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-full font-medium truncate max-w-[70px] border border-purple-200">{holiday}</span>
                                                     )}
                                                 </div>
                                                 <div className="space-y-1">
                                                     {dayLeaves.slice(0, 3).map((l: any) => (
                                                         <div key={l.id}
-                                                            className={`${leaveColorMap[l.leaveType]} text-white text-[10px] px-1.5 py-0.5 rounded truncate font-medium shadow-sm`}
+                                                            className={`${leaveColorMap[l.leaveType]} text-white text-2xs px-1.5 py-0.5 rounded truncate font-medium shadow-sm`}
                                                             title={`${l.employee.firstName} ${l.employee.lastName} — ${l.leaveType}`}>
                                                             {l.employee.firstName} {l.employee.lastName}
                                                         </div>
                                                     ))}
                                                     {dayLeaves.length > 3 && (
-                                                        <button onClick={(e) => { e.stopPropagation(); setExpandedDay(d); }} className="text-[10px] text-brand-600 hover:text-brand-700 font-medium px-1 cursor-pointer w-full text-left bg-brand-50 hover:bg-brand-100 rounded py-0.5 transition-colors">
+                                                        <button onClick={(e) => { e.stopPropagation(); setExpandedDay(d); }} className="text-2xs text-brand-600 hover:text-brand-700 font-medium px-1 cursor-pointer w-full text-left bg-brand-50 hover:bg-brand-100 rounded py-0.5 transition-colors">
                                                             +{dayLeaves.length - 3} more
                                                         </button>
                                                     )}
@@ -155,7 +152,7 @@ export default function LeaveCalendarPage() {
                                                 {expandedDay === d && (
                                                     <>
                                                         <div className="fixed inset-0 z-40" onClick={() => setExpandedDay(null)} />
-                                                        <div className="absolute top-10 left-1/2 -translate-x-1/2 z-50 w-56 bg-surface rounded-xl shadow-2xl border border-line overflow-hidden">
+                                                        <div className="absolute top-10 left-1/2 -translate-x-1/2 z-50 w-56 bg-surface rounded-2xl shadow-2xl border border-line overflow-hidden">
                                                             <div className="flex items-center justify-between px-4 py-2.5 bg-surface-2 border-b border-line">
                                                                 <span className="text-xs font-semibold text-fg">{monthNames[month - 1]} {d}, {year}</span>
                                                                 <button onClick={(e) => { e.stopPropagation(); setExpandedDay(null); }} className="text-fg-subtle hover:text-fg-2 transition-colors p-1 rounded-md hover:bg-surface-4">
@@ -186,8 +183,8 @@ export default function LeaveCalendarPage() {
 
                             {/* Holidays this month */}
                             {Object.keys(holidayMap).length > 0 && (
-                                <div className="bg-surface rounded-xl border border-line p-4">
-                                    <h3 className="text-[15px]  font-medium text-fg mb-3">Holidays</h3>
+                                <div className="bg-surface rounded-2xl border border-line p-4">
+                                    <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg mb-3">Holidays</h3>
                                     <div className="space-y-2">
                                         {Object.entries(holidayMap).sort(([a], [b]) => +a - +b).map(([day, name]) => (
                                             <div key={day} className="flex items-center gap-2.5">
@@ -202,8 +199,8 @@ export default function LeaveCalendarPage() {
                             )}
                         </div>
                     </div>
-                    <div className="bg-surface rounded-md shadow p-4 border border-line shadow-xs">
-                        <h3 className="text-[15px]  font-medium text-fg mb-3">On Leave This Month</h3>
+                    <div className="bg-surface rounded-2xl shadow p-4 border border-line">
+                        <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg mb-3">On Leave This Month</h3>
                         {uniqueEmployees.length === 0 ? (
                             <p className="text-sm text-fg-subtle">No approved leaves</p>
                         ) : (
@@ -218,7 +215,7 @@ export default function LeaveCalendarPage() {
                                                 <p className="text-xs font-medium text-fg truncate">{e.firstName} {e.lastName}</p>
                                                 <div className="flex flex-wrap gap-1 mt-1">
                                                     {empLeaves.map((l: any) => (
-                                                        <span key={l.id} className={`text-[9px] text-white px-1.5 py-0.5 rounded shadow-sm ${leaveColorMap[l.leaveType]}`}>
+                                                        <span key={l.id} className={`text-2xs text-white px-1.5 py-0.5 rounded shadow-sm ${leaveColorMap[l.leaveType]}`}>
                                                             {l.leaveType}
                                                         </span>
                                                     ))}

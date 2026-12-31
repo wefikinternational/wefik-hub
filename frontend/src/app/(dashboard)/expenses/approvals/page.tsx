@@ -133,7 +133,6 @@ export default function ExpenseApprovalsPage() {
 
                 <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-4">
                     <div>
-                        <h1 className="text-xl font-semibold text-fg tracking-tight">Expense Approvals</h1>
                         <p className="text-sm text-fg-muted mt-1">Review and process employee expense claims.</p>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-4 sm:items-end w-full md:w-auto">
@@ -154,7 +153,7 @@ export default function ExpenseApprovalsPage() {
                         </div>
                         <Button
                             label="Manage Categories"
-                            icon={<Settings2 className="w-4 h-4" />}
+                            icon={<Settings2 className="w-4" />}
                             onClick={() => setIsManageCatsOpen(true)}
                             className="bg-surface border border-line text-fg-2 hover:bg-surface-2 !h-[42px] w-full sm:w-auto"
                         />
@@ -163,31 +162,31 @@ export default function ExpenseApprovalsPage() {
 
                 {/* Stats Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="bg-surface rounded-md p-5 flex items-center gap-4 border border-line shadow-xs">
+                    <div className="bg-surface rounded-2xl p-5 flex items-center gap-4 border border-line">
                         <div className="w-12 h-12 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
                             <ClipboardList className="w-5 h-5" />
                         </div>
                         <div>
                             <p className="text-xs text-fg-muted font-medium">Pending Approvals</p>
                             <h3 className="text-xl font-semibold text-fg mt-1">{pendingCount}</h3>
-                            <p className={`text-[10px] font-medium mt-1 flex items-center gap-1 ${newPendingToday > 0 ? 'text-amber-600' : 'text-fg-subtle'}`}>
+                            <p className={`text-2xs font-medium mt-1 flex items-center gap-1 ${newPendingToday > 0 ? 'text-amber-600' : 'text-fg-subtle'}`}>
                                 {newPendingToday > 0 ? <ArrowUp className="w-3 h-3" /> : null} {newPendingToday > 0 ? `${newPendingToday} new today` : 'No new requests'}
                             </p>
                         </div>
                     </div>
-                    <div className="bg-surface rounded-md p-5 flex items-center gap-4 border border-line shadow-xs">
+                    <div className="bg-surface rounded-2xl p-5 flex items-center gap-4 border border-line">
                         <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                             <Wallet className="w-5 h-5" />
                         </div>
                         <div>
                             <p className="text-xs text-fg-muted font-medium">Approved Amount</p>
                             <h3 className="text-xl font-semibold text-fg mt-1">{compactINR(approvedAmount)}</h3>
-                            <p className={`text-[10px] font-medium mt-1 flex items-center gap-1 ${approvedGrowth >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                            <p className={`text-2xs font-medium mt-1 flex items-center gap-1 ${approvedGrowth >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
                                 <ArrowUp className={`w-3 h-3 ${approvedGrowth < 0 ? 'rotate-180' : ''}`} /> {Math.abs(approvedGrowth)}% vs last month
                             </p>
                         </div>
                     </div>
-                    <div className="bg-surface rounded-md p-5 flex gap-4 w-full border border-line shadow-xs">
+                    <div className="bg-surface rounded-2xl p-5 flex gap-4 w-full border border-line">
                         <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                             <UserCheck className="w-5 h-5" />
                         </div>
@@ -195,21 +194,21 @@ export default function ExpenseApprovalsPage() {
                             <p className="text-xs text-fg-muted font-medium">Reimbursed Amount</p>
                             <h3 className="text-xl font-semibold text-fg mt-0.5">{compactINR(reimbursedAmount)}</h3>
                             <div className="mt-2.5 w-full flex items-center gap-2">
-                                <span className="text-[10px] text-blue-600 font-medium whitespace-nowrap">{reimbursedPercent}% of approved</span>
+                                <span className="text-2xs text-blue-600 font-medium whitespace-nowrap">{reimbursedPercent}% of approved</span>
                                 <div className="h-1.5 flex-1 bg-blue-100 rounded-full overflow-hidden">
                                     <div className="h-full bg-blue-500 rounded-full" style={{ width: `${reimbursedPercent}%` }}></div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div className="bg-surface rounded-md p-5 flex gap-4 w-full border border-line shadow-xs">
+                    <div className="bg-surface rounded-2xl p-5 flex gap-4 w-full border border-line">
                         <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                             <Clock className="w-5 h-5" />
                         </div>
                         <div>
                             <p className="text-xs text-fg-muted font-medium">Pending Amount</p>
                             <h3 className="text-xl font-semibold text-fg mt-1">{compactINR(pendingAmount)}</h3>
-                            <p className="text-[10px] text-fg-subtle font-medium mt-1">Awaiting approval</p>
+                            <p className="text-2xs text-fg-subtle font-medium mt-1">Awaiting approval</p>
                         </div>
                     </div>
                 </div>
@@ -223,16 +222,16 @@ export default function ExpenseApprovalsPage() {
                         <p className="text-fg-muted text-sm mt-1">There are no {statusFilter.toLowerCase()} expense claims right now.</p>
                     </div>
                 ) : (
-                    <div className="bg-surface rounded-md overflow-hidden overflow-x-auto shadow-sm border border-line shadow-xs">
+                    <div className="bg-surface rounded-2xl overflow-hidden overflow-x-auto shadow-sm border border-line">
                         <table className="min-w-full divide-y divide-line">
                             <thead className="bg-surface-2">
                                 <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Employee</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Date</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Category & Details</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Amount</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Status</th>
-                                    <th className="px-6 py-3 text-right text-xs font-medium text-fg-muted uppercase tracking-wider">Actions</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">Employee</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">Date</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">Category & Details</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">Amount</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">Status</th>
+                                    <th className="px-6 py-3 text-right text-xs font-medium text-fg-muted tracking-wider">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="bg-surface divide-y divide-line">
@@ -317,7 +316,7 @@ export default function ExpenseApprovalsPage() {
                                         <Button
                                             label="Add"
                                             type="submit"
-                                            icon={<Plus className="w-4 h-4" />}
+                                            icon={<Plus className="w-4" />}
                                             disabled={!newCatName.trim() || createCatMutation.isPending}
                                             loading={createCatMutation.isPending}
                                             className="bg-brand-600 hover:bg-brand-700 text-white shrink-0"
@@ -325,14 +324,14 @@ export default function ExpenseApprovalsPage() {
                                     </form>
 
                                     <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
-                                        <h3 className="text-xs font-semibold text-fg-muted uppercase tracking-wider mb-3">Existing Categories</h3>
+                                        <h3 className="text-xs font-semibold text-fg-muted tracking-wider mb-3">Existing Categories</h3>
                                         {catsLoading ? (
                                             <div className="flex justify-center py-4"><span className="loader"></span></div>
                                         ) : categories.length === 0 ? (
                                             <p className="text-sm text-fg-muted text-center py-4">No categories created yet.</p>
                                         ) : (
                                             categories.map((cat: any) => (
-                                                <div key={cat.id} className="flex items-center justify-between p-3 bg-surface border border-line rounded-md group">
+                                                <div key={cat.id} className="flex items-center justify-between p-3 bg-surface border border-line rounded-2xl group">
                                                     <span className="text-sm font-medium text-fg">{cat.name}</span>
                                                     <button
                                                         onClick={() => handleDeleteCategory(cat.id)}
@@ -415,14 +414,14 @@ export default function ExpenseApprovalsPage() {
                                     <Button
                                         label="Cancel"
                                         onClick={() => setViewingExpense(null)}
-                                        className="!bg-surface !text-fg-2 border border-line-strong hover:!bg-surface-3 px-4"
+                                        variant="secondary"
                                     />
                                     {viewingExpense.status === 'PENDING' && (
                                         <>
                                             <Button
                                                 label="Reject"
                                                 onClick={() => { handleAction(viewingExpense.id, 'REJECTED'); setViewingExpense(null); }}
-                                                className="!bg-surface !text-rose-600 border border-rose-200 hover:!bg-rose-50 px-4"
+                                                variant="outline-danger"
                                             />
                                             <Button
                                                 label="Approve"

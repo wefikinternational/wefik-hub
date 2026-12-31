@@ -131,15 +131,15 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4">
-            <div className="bg-surface rounded-md w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl border border-line shadow-xs">
+            <div className="bg-surface rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl border border-line">
                 <div className="flex items-center justify-between px-5 py-4 border-b border-line">
                     <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 bg-brand-100 rounded-lg flex items-center justify-center">
                             <FileSpreadsheet className="w-4 h-4 text-brand-600" />
                         </div>
                         <div>
-                            <h2 className="text-[15px]  font-medium text-fg">Import Attendance</h2>
-                            <p className="text-[10px] text-fg-subtle">Load past attendance from an Excel spreadsheet</p>
+                            <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Import Attendance</h2>
+                            <p className="text-2xs text-fg-subtle">Load past attendance from an Excel spreadsheet</p>
                         </div>
                     </div>
                     <button type="button" onClick={handleClose} aria-label="Close" className="p-1 hover:bg-surface-3 rounded-lg text-fg-subtle cursor-pointer">
@@ -165,7 +165,7 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
                                     <span className="w-6 h-6 bg-brand-100 text-brand-700 text-xs font-semibold rounded-full flex items-center justify-center border border-brand-200">1</span>
                                     <p className="text-sm font-semibold text-fg">Download &amp; fill the template</p>
                                 </div>
-                                <div className="bg-surface rounded-xl border border-line p-4 space-y-3 ml-2">
+                                <div className="bg-surface rounded-2xl border border-line p-4 space-y-3 ml-2">
                                     <button
                                         type="button"
                                         onClick={downloadTemplate}
@@ -239,25 +239,25 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
                             {stage === 'preview' && preview && (
                                 <div className="space-y-3">
                                     <div className="flex items-center gap-2">
-                                        <span className="w-5 h-5 bg-brand-600 text-white text-[10px] font-semibold rounded-full flex items-center justify-center">3</span>
+                                        <span className="w-5 h-5 bg-brand-600 text-white text-2xs font-semibold rounded-full flex items-center justify-center">3</span>
                                         <p className="text-xs font-semibold text-fg-2">Review</p>
                                     </div>
                                     <div className="grid grid-cols-4 gap-2">
                                         <div className="bg-surface-2 rounded-xl p-3 text-center border border-line">
                                             <p className="text-xl font-semibold text-fg">{preview.totalRows}</p>
-                                            <p className="text-[10px] text-fg-muted mt-0.5">Total rows</p>
+                                            <p className="text-2xs text-fg-muted mt-0.5">Total rows</p>
                                         </div>
                                         <div className={`rounded-xl p-3 text-center border ${preview.willCreate > 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-surface-2 border-line'}`}>
                                             <p className={`text-xl font-semibold ${preview.willCreate > 0 ? 'text-emerald-700' : 'text-fg-subtle'}`}>{preview.willCreate}</p>
-                                            <p className="text-[10px] text-fg-muted mt-0.5">New</p>
+                                            <p className="text-2xs text-fg-muted mt-0.5">New</p>
                                         </div>
                                         <div className={`rounded-xl p-3 text-center border ${preview.willUpdate > 0 ? 'bg-blue-50 border-blue-200' : 'bg-surface-2 border-line'}`}>
                                             <p className={`text-xl font-semibold ${preview.willUpdate > 0 ? 'text-blue-700' : 'text-fg-subtle'}`}>{preview.willUpdate}</p>
-                                            <p className="text-[10px] text-fg-muted mt-0.5">Will update</p>
+                                            <p className="text-2xs text-fg-muted mt-0.5">Will update</p>
                                         </div>
                                         <div className={`rounded-xl p-3 text-center border ${preview.invalidCount > 0 ? 'bg-red-50 border-red-200' : 'bg-surface-2 border-line'}`}>
                                             <p className={`text-xl font-semibold ${preview.invalidCount > 0 ? 'text-red-600' : 'text-fg-subtle'}`}>{preview.invalidCount}</p>
-                                            <p className="text-[10px] text-fg-muted mt-0.5">Issues</p>
+                                            <p className="text-2xs text-fg-muted mt-0.5">Issues</p>
                                         </div>
                                     </div>
 
@@ -279,7 +279,7 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
                                             {showWarnings && (
                                                 <div className="divide-y divide-line max-h-36 overflow-y-auto">
                                                     {warnRows.map((r) => (
-                                                        <div key={r.row} className="flex items-start gap-3 px-4 py-2 text-[11px]">
+                                                        <div key={r.row} className="flex items-start gap-3 px-4 py-2 text-2xs">
                                                             <span className="text-fg-subtle shrink-0 font-mono w-12">Row {r.row}</span>
                                                             <span className="text-fg-muted shrink-0 max-w-[110px] truncate">{r.email}</span>
                                                             <span className="text-yellow-800 flex-1">{r.date}: fill the Shift column to get a late mark</span>
@@ -302,7 +302,7 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
                                             {showErrors && (
                                                 <div className="divide-y divide-line max-h-40 overflow-y-auto">
                                                     {invalidRows.map((r) => (
-                                                        <div key={r.row} className="flex items-start gap-3 px-4 py-2 text-[11px]">
+                                                        <div key={r.row} className="flex items-start gap-3 px-4 py-2 text-2xs">
                                                             <span className="text-fg-subtle shrink-0 font-mono w-12">Row {r.row}</span>
                                                             <span className="text-fg-muted shrink-0 max-w-[110px] truncate">{r.email}</span>
                                                             <span className="text-red-600 flex-1">{r.issues.join('; ')}</span>
@@ -329,19 +329,19 @@ export function ImportAttendanceModal({ isOpen, onClose, onSuccess }: Props) {
                                 <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center">
                                     <Check className="w-7 h-7 text-emerald-600" />
                                 </div>
-                                <h3 className="text-[15px]  font-medium text-fg">Import complete</h3>
+                                <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Import complete</h3>
                                 <p className="text-sm text-fg-2">{result.message}</p>
                             </div>
                             <div className="grid grid-cols-3 gap-2 text-center">
-                                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><p className="text-xl font-semibold text-emerald-700">{result.createdCount}</p><p className="text-[10px] text-fg-muted">New</p></div>
-                                <div className="bg-blue-50 border border-blue-200 rounded-xl p-3"><p className="text-xl font-semibold text-blue-700">{result.updatedCount}</p><p className="text-[10px] text-fg-muted">Updated</p></div>
-                                <div className="bg-surface-2 border border-line rounded-xl p-3"><p className="text-xl font-semibold text-fg-2">{result.skippedCount}</p><p className="text-[10px] text-fg-muted">Skipped</p></div>
+                                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><p className="text-xl font-semibold text-emerald-700">{result.createdCount}</p><p className="text-2xs text-fg-muted">New</p></div>
+                                <div className="bg-blue-50 border border-blue-200 rounded-xl p-3"><p className="text-xl font-semibold text-blue-700">{result.updatedCount}</p><p className="text-2xs text-fg-muted">Updated</p></div>
+                                <div className="bg-surface-2 border border-line rounded-xl p-3"><p className="text-xl font-semibold text-fg-2">{result.skippedCount}</p><p className="text-2xs text-fg-muted">Skipped</p></div>
                             </div>
                             {result.errorCount > 0 && (
                                 <div className="border border-red-200 rounded-xl divide-y divide-line max-h-36 overflow-y-auto">
                                     <p className="px-4 py-2 text-xs font-semibold text-red-700 bg-red-50">{result.errorCount} row(s) could not be saved</p>
                                     {result.errors.map((er: any) => (
-                                        <div key={er.row} className="px-4 py-2 text-[11px] text-red-600">Row {er.row} ({er.email}): {er.message}</div>
+                                        <div key={er.row} className="px-4 py-2 text-2xs text-red-600">Row {er.row} ({er.email}): {er.message}</div>
                                     ))}
                                 </div>
                             )}

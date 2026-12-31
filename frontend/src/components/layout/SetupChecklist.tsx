@@ -102,7 +102,7 @@ export default function SetupChecklist() {
               {!step.done && (
                 <button
                   onClick={() => router.push(STEP_LINKS[step.key] ?? '/dashboard')}
-                  className="flex items-center gap-0.5 text-[10px] text-brand-500 hover:text-brand-700 font-semibold shrink-0 border border-brand-200 hover:bg-brand-50 px-2 py-1 rounded-md transition-colors">
+                  className="flex items-center gap-0.5 text-2xs text-brand-500 hover:text-brand-700 font-semibold shrink-0 border border-brand-200 hover:bg-brand-50 px-2 py-1 rounded-md transition-colors">
                   Start <ArrowRight className="w-3 h-3" />
                 </button>
               )}
@@ -114,7 +114,7 @@ export default function SetupChecklist() {
       {/* Footer hint */}
       {!collapsed && (
         <div className="px-4 py-2 border-t border-line bg-surface-2">
-          <p className="text-[10px] text-fg-subtle">
+          <p className="text-2xs text-fg-subtle">
             Steps are marked automatically when you complete them. Click the ○ circle to mark manually.
           </p>
         </div>

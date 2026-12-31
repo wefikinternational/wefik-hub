@@ -18,7 +18,7 @@ export default function ChangePasswordModal() {
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[200] p-4">
-      <div role="dialog" aria-modal="true" aria-labelledby="force-pw-title" className="bg-surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-line shadow-xs">
+      <div role="dialog" aria-modal="true" aria-labelledby="force-pw-title" className="bg-surface rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-line">
         <div className="bg-gradient-to-r from-brand-600 to-brand-700 px-6 py-5">
           <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center mb-3">
             <Lock className="w-5 h-5 text-white" />

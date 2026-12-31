@@ -112,15 +112,12 @@ export default function HolidaysPage() {
     };
 
     return (
-        <div className="min-h-screen bg-surface-2/50 pb-12">
+        <div className="min-h-screen pb-12">
             <Topbar title="Holiday Calendar" subtitle={`Manage and schedule company holidays for ${year}`} />
 
             <div className="p-6 max-w-7xl mx-auto space-y-6">
                 {/* Header Navigation & Year Filter */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-surface p-4 rounded-xl border border-line shadow-xs">
-                    <Link href="/leaves" className="inline-flex items-center gap-2 text-sm font-medium text-fg-2 hover:text-brand-600 transition-colors">
-                        <ArrowLeft className="w-4 h-4" /> Back to Leaves
-                    </Link>
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-surface p-4 rounded-2xl border border-line">
                     <div className="flex items-center gap-3 w-full sm:w-auto">
                         <div className="w-36">
                             <Select
@@ -134,21 +131,21 @@ export default function HolidaysPage() {
                                 setForm({ name: '', date: `${year}-01-01`, restricted: false });
                                 setShowAdd(true);
                             }}
-                            icon={<Plus className="w-4 h-4" />}
+                            icon={<Plus className="w-4" />}
                             label="Add Holiday"
-                            className="bg-brand-600 hover:bg-brand-700 text-white font-medium shadow-xs"
+                            className="bg-brand-600 hover:bg-brand-700 text-white font-medium"
                         />
                     </div>
                 </div>
 
                 {/* Summary Stat Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="bg-surface p-4 rounded-xl border border-line shadow-xs flex items-center gap-4">
+                    <div className="bg-surface p-4 rounded-2xl border border-line flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 shrink-0">
                             <CalendarDays className="w-6 h-6" />
                         </div>
                         <div>
-                            <p className="text-xs font-semibold text-fg-subtle uppercase tracking-wider">Total Holidays</p>
+                            <p className="text-xs font-semibold text-fg-subtle tracking-wider">Total Holidays</p>
                             <div className="flex items-baseline gap-2">
                                 <span className="text-2xl font-semibold text-fg">{holidays.length}</span>
                                 <span className="text-xs text-fg-muted">in {year}</span>
@@ -156,12 +153,12 @@ export default function HolidaysPage() {
                         </div>
                     </div>
 
-                    <div className="bg-surface p-4 rounded-xl border border-line shadow-xs flex items-center gap-4">
+                    <div className="bg-surface p-4 rounded-2xl border border-line flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 shrink-0">
                             <CheckCircle2 className="w-6 h-6" />
                         </div>
                         <div>
-                            <p className="text-xs font-semibold text-fg-subtle uppercase tracking-wider">Standard Holidays</p>
+                            <p className="text-xs font-semibold text-fg-subtle tracking-wider">Standard Holidays</p>
                             <div className="flex items-baseline gap-2">
                                 <span className="text-2xl font-semibold text-fg">{standardCount}</span>
                                 <span className="text-xs text-fg-muted">Mandatory</span>
@@ -169,12 +166,12 @@ export default function HolidaysPage() {
                         </div>
                     </div>
 
-                    <div className="bg-surface p-4 rounded-xl border border-line shadow-xs flex items-center gap-4">
+                    <div className="bg-surface p-4 rounded-2xl border border-line flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 shrink-0">
                             <Star className="w-6 h-6" />
                         </div>
                         <div>
-                            <p className="text-xs font-semibold text-fg-subtle uppercase tracking-wider">Restricted Holidays</p>
+                            <p className="text-xs font-semibold text-fg-subtle tracking-wider">Restricted Holidays</p>
                             <div className="flex items-baseline gap-2">
                                 <span className="text-2xl font-semibold text-fg">{restrictedCount}</span>
                                 <span className="text-xs text-fg-muted">Optional</span>
@@ -189,17 +186,17 @@ export default function HolidaysPage() {
                     <div className="lg:col-span-2 space-y-5">
                         {isLoading ? (
                             [...Array(3)].map((_, i) => (
-                                <div key={i} className="bg-surface p-4 rounded-xl border border-line space-y-3 animate-pulse">
+                                <div key={i} className="bg-surface p-4 rounded-2xl border border-line space-y-3 animate-pulse">
                                     <div className="h-4 bg-surface-3 rounded w-1/4" />
                                     <div className="h-12 bg-surface-2 rounded-lg" />
                                 </div>
                             ))
                         ) : Object.keys(monthGroups).length === 0 ? (
-                            <div className="bg-surface rounded-2xl border border-line py-16 px-6 text-center shadow-xs">
+                            <div className="bg-surface rounded-2xl border border-line py-16 px-6 text-center">
                                 <div className="w-16 h-16 rounded-2xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 mx-auto mb-4">
                                     <Calendar className="w-8 h-8" />
                                 </div>
-                                <h3 className="text-[15px]  font-medium text-fg">No holidays added for {year}</h3>
+                                <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">No holidays added for {year}</h3>
                                 <p className="text-sm text-fg-muted mt-1 max-w-md mx-auto">
                                     Click "Add Holiday" above or click common holidays on the right to populate your calendar.
                                 </p>
@@ -208,18 +205,18 @@ export default function HolidaysPage() {
                                         setForm({ name: '', date: `${year}-01-01`, restricted: false });
                                         setShowAdd(true);
                                     }}
-                                    icon={<Plus className="w-4 h-4" />}
+                                    icon={<Plus className="w-4" />}
                                     label="Add First Holiday"
                                     className="mt-5 bg-brand-600 hover:bg-brand-700 text-white font-medium"
                                 />
                             </div>
                         ) : (
                             Object.entries(monthGroups).sort(([a], [b]) => +a - +b).map(([monthIdx, monthHols]: any) => (
-                                <div key={monthIdx} className="bg-surface rounded-xl border border-line shadow-xs overflow-hidden transition-all hover:border-line">
+                                <div key={monthIdx} className="bg-surface rounded-2xl border border-line overflow-hidden transition-all hover:border-line">
                                     <div className="px-5 py-3 bg-surface-2/70 border-b border-line flex items-center justify-between">
-                                        <h3 className="text-xs font-semibold text-fg-2 uppercase tracking-wider flex items-center gap-2">
+                                        <h3 className="text-xs font-semibold text-fg-2 tracking-wider flex items-center gap-2">
                                             <span>{monthNames[+monthIdx]}</span>
-                                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-surface-4/60 text-fg-2">
+                                            <span className="text-2xs font-semibold px-2 py-0.5 rounded-full bg-surface-4/60 text-fg-2">
                                                 {monthHols.length} {monthHols.length === 1 ? 'Holiday' : 'Holidays'}
                                             </span>
                                         </h3>
@@ -232,7 +229,7 @@ export default function HolidaysPage() {
                                                         ? 'bg-amber-50 border-amber-200 text-amber-800' 
                                                         : 'bg-brand-50 border-brand-200 text-brand-700'
                                                 }`}>
-                                                    <span className="text-xs font-semibold uppercase leading-none text-fg-muted">
+                                                    <span className="text-xs font-semibold leading-none text-fg-muted">
                                                         {monthAbbs[new Date(h.date).getMonth()]}
                                                     </span>
                                                     <span className="text-base font-semibold leading-tight mt-0.5">
@@ -243,11 +240,11 @@ export default function HolidaysPage() {
                                                     <div className="flex items-center gap-2">
                                                         <p className="text-sm font-semibold text-fg truncate">{h.name}</p>
                                                         {h.restricted ? (
-                                                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100/70 text-amber-800 border border-amber-200">
+                                                            <span className="inline-flex items-center gap-1 text-2xs font-semibold px-2 py-0.5 rounded-full bg-amber-100/70 text-amber-800 border border-amber-200">
                                                                 <Star className="w-3 h-3 text-amber-600 fill-amber-500" /> Restricted
                                                             </span>
                                                         ) : (
-                                                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100">
+                                                            <span className="inline-flex items-center gap-1 text-2xs font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100">
                                                                 <Tag className="w-3 h-3 text-brand-500" /> Standard
                                                             </span>
                                                         )}
@@ -272,9 +269,9 @@ export default function HolidaysPage() {
                     </div>
 
                     {/* Common Holidays Preset Panel */}
-                    <div className="bg-surface rounded-xl border border-line shadow-xs p-5 h-fit space-y-4">
+                    <div className="bg-surface rounded-2xl border border-line p-5 h-fit space-y-4">
                         <div className="border-b border-line pb-3">
-                            <h3 className="text-[15px]  font-medium text-fg flex items-center gap-2">
+                            <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg flex items-center gap-2">
                                 <Sparkles className="w-4 h-4 text-amber-500 fill-amber-400" /> Common Holidays
                             </h3>
                             <p className="text-xs text-fg-muted mt-0.5">
@@ -312,7 +309,7 @@ export default function HolidaysPage() {
                                             )}
                                             <div>
                                                 <p className="font-semibold">{p.name}</p>
-                                                <p className="text-[11px] text-fg-subtle font-medium">
+                                                <p className="text-2xs text-fg-subtle font-medium">
                                                     {String(p.day).padStart(2, '0')}/{String(p.month).padStart(2, '0')}/{year}
                                                 </p>
                                             </div>
@@ -320,14 +317,14 @@ export default function HolidaysPage() {
 
                                         <div>
                                             {isPending ? (
-                                                <span className="text-[10px] text-fg-subtle font-medium">Updating...</span>
+                                                <span className="text-2xs text-fg-subtle font-medium">Updating...</span>
                                             ) : added ? (
-                                                <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-100/90 px-2 py-0.5 rounded group-hover:bg-red-100 group-hover:text-red-700 transition-colors">
+                                                <span className="inline-flex items-center gap-1 text-2xs font-semibold tracking-wider text-emerald-700 bg-emerald-100/90 px-2 py-0.5 rounded group-hover:bg-red-100 group-hover:text-red-700 transition-colors">
                                                     <span className="group-hover:hidden">Added</span>
                                                     <span className="hidden group-hover:inline">Remove</span>
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-brand-700 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 group-hover:bg-brand-600 group-hover:text-white transition-colors">
+                                                <span className="inline-flex items-center gap-1 text-2xs font-semibold tracking-wider text-brand-700 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 group-hover:bg-brand-600 group-hover:text-white transition-colors">
                                                     + Add
                                                 </span>
                                             )}
@@ -343,7 +340,7 @@ export default function HolidaysPage() {
             {/* Add Holiday Form Card Modal */}
             {showAdd && (
                 <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[120] p-4" onClick={() => !addMutation.isPending && setShowAdd(false)}>
-                    <div className="bg-surface rounded-2xl w-full max-w-lg shadow-2xl border border-line overflow-hidden animate-scale-up relative" onClick={e => e.stopPropagation()}>
+                    <div className="bg-surface rounded-3xl w-full max-w-lg shadow-2xl border border-line overflow-hidden animate-scale-up relative" onClick={e => e.stopPropagation()}>
                         {/* Modal Header */}
                         <div className="bg-gradient-to-r from-brand-600 to-brand-700 p-5 text-white flex items-center justify-between">
                             <div className="flex items-center gap-3">
@@ -367,7 +364,7 @@ export default function HolidaysPage() {
                         <div className="p-6 space-y-5">
                             {/* Preset quick selection chips */}
                             <div>
-                                <label className="block text-xs font-semibold text-fg-muted uppercase tracking-wider mb-2">
+                                <label className="block text-xs font-semibold text-fg-muted tracking-wider mb-2">
                                     Quick Select Preset Holiday
                                 </label>
                                 <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
@@ -399,7 +396,7 @@ export default function HolidaysPage() {
                             <hr className="border-line" />
 
                             <div>
-                                <label className="block text-xs font-semibold text-fg-2 uppercase tracking-wide mb-1.5">
+                                <label className="block text-xs font-semibold text-fg-2 tracking-wide mb-1.5">
                                     Holiday Name <span className="text-red-500">*</span>
                                 </label>
                                 <Input
@@ -410,7 +407,7 @@ export default function HolidaysPage() {
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-fg-2 uppercase tracking-wide mb-1.5">
+                                <label className="block text-xs font-semibold text-fg-2 tracking-wide mb-1.5">
                                     Holiday Date <span className="text-red-500">*</span>
                                 </label>
                                 <Input
@@ -427,7 +424,7 @@ export default function HolidaysPage() {
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-fg-2 uppercase tracking-wide mb-2">
+                                <label className="block text-xs font-semibold text-fg-2 tracking-wide mb-2">
                                     Holiday Category
                                 </label>
                                 <div className="grid grid-cols-2 gap-3">
@@ -443,7 +440,7 @@ export default function HolidaysPage() {
                                             <span className="text-xs font-semibold text-fg">Standard Holiday</span>
                                             <CheckCircle2 className={`w-4 h-4 ${!form.restricted ? 'text-brand-600' : 'text-fg-subtle'}`} />
                                         </div>
-                                        <p className="text-[11px] text-fg-muted leading-tight">Company-wide official paid day off for all staff.</p>
+                                        <p className="text-2xs text-fg-muted leading-tight">Company-wide official paid day off for all staff.</p>
                                     </div>
 
                                     <div
@@ -458,7 +455,7 @@ export default function HolidaysPage() {
                                             <span className="text-xs font-semibold text-fg">Restricted Holiday</span>
                                             <Star className={`w-4 h-4 ${form.restricted ? 'text-amber-500 fill-amber-400' : 'text-fg-subtle'}`} />
                                         </div>
-                                        <p className="text-[11px] text-fg-muted leading-tight">Optional / floating holiday subject to approval.</p>
+                                        <p className="text-2xs text-fg-muted leading-tight">Optional / floating holiday subject to approval.</p>
                                     </div>
                                 </div>
                             </div>
@@ -470,14 +467,14 @@ export default function HolidaysPage() {
                                 onClick={() => setShowAdd(false)}
                                 disabled={addMutation.isPending}
                                 label="Cancel"
-                                className="flex-1 !bg-surface !text-fg-2 border border-line-strong hover:!bg-surface-3 disabled:opacity-50 font-medium py-2.5"
+                                variant="secondary" className="flex-1"
                             />
                             <Button
                                 onClick={() => addMutation.mutate(form)}
                                 disabled={!form.name || !form.date || addMutation.isPending}
                                 loading={addMutation.isPending}
                                 label={addMutation.isPending ? 'Saving...' : 'Save Holiday'}
-                                className="flex-1 text-white bg-brand-600 hover:bg-brand-700 disabled:opacity-50 font-medium py-2.5 shadow-xs"
+                                className="flex-1"
                             />
                         </div>
                     </div>

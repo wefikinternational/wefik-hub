@@ -30,11 +30,11 @@ export function ConfirmAlertModal({
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4">
-            <div className="bg-surface border border-line rounded-xl shadow-xl animate-scale-up max-w-sm w-full p-6 text-center">
+            <div className="bg-surface border border-line rounded-3xl shadow-xl animate-scale-up max-w-sm w-full p-6 text-center">
                 <div className="flex justify-center mb-4">
                     {icon}
                 </div>
-                <h2 className="text-[15px]  font-medium text-fg mb-1.5">
+                <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg mb-1.5">
                     {title}
                 </h2>
                 <p className="text-[13px] text-fg-muted mb-6 leading-relaxed">
@@ -45,7 +45,7 @@ export function ConfirmAlertModal({
                     <button
                         onClick={onCancel}
                         disabled={isLoading}
-                        className="flex-1 h-9 rounded-md cursor-pointer font-medium text-sm transition-colors bg-surface border border-line-strong shadow-xs hover:bg-surface-3 text-fg-2 disabled:opacity-50 disabled:pointer-events-none"
+                        className="flex-1 h-9 rounded-md cursor-pointer font-medium text-sm transition-colors bg-surface border border-line-strong hover:bg-surface-3 text-fg-2 disabled:opacity-50 disabled:pointer-events-none"
                     >
                         {cancelText}
                     </button>

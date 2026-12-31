@@ -95,7 +95,7 @@ function DonutChart({ data, total }: { data: { label: string, value: number, col
         <div className="w-32 h-32 relative shrink-0">
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-0">
                 <span className="text-2xl font-semibold text-fg leading-none">{total}</span>
-                <span className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider mt-1">Total</span>
+                <span className="text-2xs font-semibold text-fg-subtle tracking-wider mt-1">Total</span>
             </div>
             <ResponsiveContainer width="100%" height="100%" className="z-10">
                 <PieChart>
@@ -435,18 +435,18 @@ export default function AttendanceMatrix({ isHR, canViewAllAttendance, canEditAt
         ];
 
         return (
-            <div className="bg-surface border border-line rounded-md p-4 sm:p-6 mb-4 sm:mb-6 flex flex-col md:flex-row items-center md:items-center gap-6 md:gap-10">
+            <div className="bg-surface border border-line rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6 flex flex-col md:flex-row items-center md:items-center gap-6 md:gap-10">
                 <div className="shrink-0 hidden md:flex items-center justify-center border-b md:border-b-0 md:border-r border-line pb-4 md:pb-0 md:pr-10 w-full md:w-auto">
                     <DonutChart data={chartData} total={s.totalActive || 0} />
                 </div>
                 <div className="flex-1 w-full flex flex-col justify-center py-2">
-                    <h3 className="text-[15px]  font-medium text-fg mb-4 sm:mb-5 text-center md:text-left">Today's Attendance Overview</h3>
+                    <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg mb-4 sm:mb-5 text-center md:text-left">Today's Attendance Overview</h3>
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         {chartData.map((item, idx) => (
                             <div key={idx} className="flex flex-col gap-1.5 p-3.5 rounded-xl bg-surface-2/50 border border-line">
                                 <div className="flex items-center gap-2">
                                     <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-                                    <span className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider truncate">{item.label}</span>
+                                    <span className="text-2xs font-semibold text-fg-muted tracking-wider truncate">{item.label}</span>
                                 </div>
                                 <div className="text-2xl font-semibold text-fg mt-1">{item.value}</div>
                                 <div className="text-xs text-fg-subtle font-medium">
@@ -463,7 +463,7 @@ export default function AttendanceMatrix({ isHR, canViewAllAttendance, canEditAt
     return (
         <div className="space-y-4 sm:space-y-6">
             {renderStats()}
-            <div className="bg-surface rounded-md p-4 sm:p-6 border border-line space-y-4 sm:space-y-6">
+            <div className="bg-surface rounded-2xl p-4 sm:p-6 border border-line space-y-4 sm:space-y-6">
                 {/* Header section */}
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full border-b border-line pb-4 sm:pb-6">
                     <div className="flex flex-col sm:flex-row sm:items-center border border-line rounded-md px-3 sm:px-4 py-2 w-full lg:w-fit relative z-30 gap-3 sm:gap-6 bg-surface-2/50" ref={dropdownRef}>
@@ -498,7 +498,7 @@ export default function AttendanceMatrix({ isHR, canViewAllAttendance, canEditAt
 
                             {/* Employee Dropdown */}
                             {activeDropdown === 'employee' && isHR && (
-                                <div className="absolute top-full left-0 mt-2 w-72 bg-surface border border-line rounded-xl shadow-xl z-[120] overflow-hidden">
+                                <div className="absolute top-full left-0 mt-2 w-72 bg-surface border border-line rounded-2xl shadow-xl z-[120] overflow-hidden">
                                     <div className="p-3 border-b border-line bg-surface-2/50">
                                         <Input
                                             type="text"
@@ -524,8 +524,8 @@ export default function AttendanceMatrix({ isHR, canViewAllAttendance, canEditAt
                                             >
                                                 <img src={emp.profilePhoto || getAvatarUrl(`${emp.firstName} ${emp.lastName}`)} alt="" className="w-7 h-7 rounded-full bg-surface-3 object-cover shrink-0" />
                                                 <div className="flex flex-col min-w-0">
-                                                    <span className="uppercase truncate font-semibold text-xs leading-tight">{emp.firstName} {emp.lastName}</span>
-                                                    <span className="text-[11px] text-fg-subtle font-medium leading-tight mt-0.5">{emp.employeeCode || 'No ID'}</span>
+                                                    <span className="truncate font-semibold text-xs leading-tight">{emp.firstName} {emp.lastName}</span>
+                                                    <span className="text-2xs text-fg-subtle font-medium leading-tight mt-0.5">{emp.employeeCode || 'No ID'}</span>
                                                 </div>
                                             </div>
                                         ))}
@@ -543,7 +543,7 @@ export default function AttendanceMatrix({ isHR, canViewAllAttendance, canEditAt
                                     else { setMonth(month - 1); }
                                     setPage(1);
                                 }}
-                                className="p-1 hover:bg-surface-3 rounded-md transition-colors text-fg-2"
+                                aria-label="Previous month" className="p-1 hover:bg-surface-3 rounded-md transition-colors text-fg-2"
                             >
                                 <ChevronLeft className="w-4 h-4" />
                             </button>
@@ -558,7 +558,7 @@ export default function AttendanceMatrix({ isHR, canViewAllAttendance, canEditAt
                                     else { setMonth(month + 1); }
                                     setPage(1);
                                 }}
-                                className="p-1 hover:bg-surface-3 rounded-md transition-colors text-fg-2"
+                                aria-label="Next month" className="p-1 hover:bg-surface-3 rounded-md transition-colors text-fg-2"
                             >
                                 <ChevronRight className="w-4 h-4" />
                             </button>
@@ -576,7 +576,7 @@ export default function AttendanceMatrix({ isHR, canViewAllAttendance, canEditAt
                             </div>
 
                             {activeDropdown === 'year' && (
-                                <div className="absolute top-full right-0 mt-1 w-24 bg-surface border border-line rounded-md shadow-lg z-[120] py-1 max-h-60 overflow-y-auto">
+                                <div className="absolute top-full right-0 mt-1 w-24 bg-surface border border-line rounded-2xl shadow-lg z-[120] py-1 max-h-60 overflow-y-auto">
                                     {Array.from({ length: 7 }, (_, i) => now.getFullYear() + 1 - i).map(y => (
                                         <div
                                             key={y}
@@ -595,20 +595,20 @@ export default function AttendanceMatrix({ isHR, canViewAllAttendance, canEditAt
                             <Button
                                 onClick={() => setIsBulkModalOpen(true)}
                                 label="Bulk Edit"
-                                className="text-white"
+                                
                             />
                         )}
                         {canEditAttendance && (
                             <Button
                                 onClick={() => setIsImportOpen(true)}
-                                icon={<Download className="w-4 h-4" />}
+                                icon={<Download className="w-4" />}
                                 label="Import"
                                 className="text-white"
                             />
                         )}
                         <Button
                             onClick={handleExport}
-                            icon={<Upload className="w-4 h-4" />}
+                            icon={<Upload className="w-4" />}
                             label="Export"
                             className="text-white"
                         />
@@ -677,7 +677,7 @@ export default function AttendanceMatrix({ isHR, canViewAllAttendance, canEditAt
                                     {canEditAttendance && (
                                         <input
                                             type="checkbox"
-                                            className="w-3.5 h-3.5 border-line-strong rounded text-brand-600 focus:ring-brand-500 cursor-pointer"
+                                            aria-label="Select" className="w-3.5 h-3.5 border-line-strong rounded text-brand-600 focus:ring-brand-500 cursor-pointer"
                                             checked={
                                                 (employeeFilter && bulkSelectedIds.includes(employeeFilter)) ||
                                                 (!employeeFilter && allEmployees.length > 0 && bulkSelectedIds.length === allEmployees.length)
@@ -695,26 +695,26 @@ export default function AttendanceMatrix({ isHR, canViewAllAttendance, canEditAt
                                             }}
                                         />
                                     )}
-                                    <span className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider truncate">Employee</span>
+                                    <span className="text-2xs font-semibold text-fg-muted tracking-wider truncate">Employee</span>
                                 </div>
                                 <div className="flex-1 flex px-2 bg-surface-2">
                                     {daysArray.map(day => {
                                         const date = new Date(year, month - 1, day);
                                         return (
                                             <div key={day} className="flex-1 min-w-[28px] flex flex-col items-center justify-center gap-0.5">
-                                                <span className="text-[9px] font-semibold text-fg-subtle uppercase">{weekdaysShort[date.getDay()]}</span>
+                                                <span className="text-2xs font-semibold text-fg-subtle">{weekdaysShort[date.getDay()]}</span>
                                                 <span className="text-xs font-semibold text-fg">{day}</span>
                                             </div>
                                         )
                                     })}
                                 </div>
                                 <div className={`shrink-0 flex items-center justify-between sticky right-0 z-20 bg-surface-2 border-l border-line shadow-[-2px_0_5px_-2px_rgba(0,0,0,0.05)] px-2 sm:px-4 transition-all duration-300 ${isAttendanceExpanded ? 'w-[140px] sm:w-[280px]' : 'w-[70px] sm:w-[110px]'}`}>
-                                    <span className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider hidden sm:block">
+                                    <span className="text-2xs font-semibold text-fg-muted tracking-wider hidden sm:block">
                                         {isAttendanceExpanded ? 'Attendance' : 'Att.'}
                                     </span>
                                     <button
                                         onClick={() => setIsAttendanceExpanded(!isAttendanceExpanded)}
-                                        className="p-1 hover:bg-surface-4 rounded-md transition-colors"
+                                        aria-label="More or less detail" className="p-1 hover:bg-surface-4 rounded-md transition-colors"
                                     >
                                         {isAttendanceExpanded ? <ChevronRight className="w-4 h-4 text-fg-subtle" /> : <ChevronLeft className="w-4 h-4 text-fg-subtle" />}
                                     </button>
@@ -731,7 +731,7 @@ export default function AttendanceMatrix({ isHR, canViewAllAttendance, canEditAt
                                                     {canEditAttendance && (
                                                         <input
                                                             type="checkbox"
-                                                            className="w-3.5 h-3.5 border-line-strong rounded text-brand-600 focus:ring-brand-500 cursor-pointer"
+                                                            aria-label="Select" className="w-3.5 h-3.5 border-line-strong rounded text-brand-600 focus:ring-brand-500 cursor-pointer"
                                                             checked={bulkSelectedIds.includes(row.employee.id)}
                                                             onChange={(e) => {
                                                                 if (e.target.checked) {
@@ -745,12 +745,12 @@ export default function AttendanceMatrix({ isHR, canViewAllAttendance, canEditAt
                                                     <img src={row.employee.profilePhoto || getAvatarUrl(`${row.employee.firstName} ${row.employee.lastName}`)} alt="" className="w-8 h-8 rounded-full hidden sm:block shrink-0" />
                                                     <div className="min-w-0 flex-1">
                                                         <div className="flex items-center gap-1 sm:gap-2 min-w-0">
-                                                            <span className="text-[11px] sm:text-xs font-semibold text-fg uppercase truncate flex-1">{row.employee.firstName} {row.employee.lastName}</span>
+                                                            <span className="text-2xs sm:text-xs font-semibold text-fg truncate flex-1">{row.employee.firstName} {row.employee.lastName}</span>
                                                             {row.employee.isMe && (
-                                                                <span className="bg-gray-600 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded shrink-0">You</span>
+                                                                <span className="bg-gray-600 text-white text-2xs font-semibold px-1.5 py-0.5 rounded shrink-0">You</span>
                                                             )}
                                                         </div>
-                                                        <p className="text-[10px] sm:text-[11px] text-fg-muted font-medium truncate">
+                                                        <p className="text-2xs sm:text-2xs text-fg-muted font-medium truncate">
                                                             {row.employee.employeeCode ? `${row.employee.employeeCode} · ` : ''}{row.employee.department?.name || 'Employee'}
                                                         </p>
                                                     </div>
@@ -780,7 +780,7 @@ export default function AttendanceMatrix({ isHR, canViewAllAttendance, canEditAt
                                                                                 {cell.checkIn && !isNaN(new Date(cell.checkIn).getTime()) && <div>In: {format(new Date(cell.checkIn), 'hh:mm a')}</div>}
                                                                                 {cell.checkOut && !isNaN(new Date(cell.checkOut).getTime()) && <div>Out: {format(new Date(cell.checkOut), 'hh:mm a')}</div>}
                                                                                 {cell.lateMark && <div className="text-yellow-500 mt-1">Late arrival</div>}
-                                                                                <div className="text-[10px] text-fg-muted mt-1.5 pt-1.5 border-t border-gray-700/50">
+                                                                                <div className="text-2xs text-fg-muted mt-1.5 pt-1.5 border-t border-gray-700/50">
                                                                                     {cell.shiftName || 'Shift not assigned'}
                                                                                 </div>
                                                                             </>
@@ -795,7 +795,7 @@ export default function AttendanceMatrix({ isHR, canViewAllAttendance, canEditAt
                                                     <CircularProgress percent={presentPercentage} size={28} strokeWidth={4} />
                                                     <div className="flex flex-col justify-center w-10 shrink-0">
                                                         <span className="text-xs font-semibold text-fg leading-none">{presentPercentage}%</span>
-                                                        <span className="text-[9px] font-semibold text-fg-muted leading-none mt-1">{row.totalPresent}/{workingDaysInMonth}</span>
+                                                        <span className="text-2xs font-semibold text-fg-muted leading-none mt-1">{row.totalPresent}/{workingDaysInMonth}</span>
                                                     </div>
                                                     {isAttendanceExpanded && (
                                                         <div className="flex items-end pb-[4px] gap-[2px] flex-1 h-[24px]">

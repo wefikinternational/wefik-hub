@@ -185,13 +185,12 @@ export default function MyExpensesPage() {
 
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <h1 className="text-xl font-semibold text-fg tracking-tight">Expense Claims</h1>
                         <p className="text-sm text-fg-muted mt-1">Track and submit your business expenses.</p>
                     </div>
                     <Button
                         label="Submit Expense"
                         onClick={() => setIsModalOpen(true)}
-                        icon={<Plus className="w-4 h-4" />}
+                        icon={<Plus className="w-4" />}
                         className="bg-brand-600 hover:bg-brand-700 text-white w-full sm:w-auto justify-center"
                     />
                 </div>
@@ -200,7 +199,7 @@ export default function MyExpensesPage() {
                 {expenses.length > 0 && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         {/* Pending */}
-                        <div className="bg-surface rounded-md p-5 border border-line flex items-start gap-4 ">
+                        <div className="bg-surface rounded-2xl p-5 border border-line flex items-start gap-4">
                             <div className="w-12 h-12 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
                                 <ClipboardList className="w-6 h-6" />
                             </div>
@@ -208,12 +207,12 @@ export default function MyExpensesPage() {
                                 <p className="text-xs text-fg-muted font-medium">Pending</p>
                                 <h3 className="text-xl font-semibold text-fg mt-1">{pendingCount}</h3>
                                 <p className="text-sm font-medium text-fg-2 mt-1">{INR(pendingAmount)}</p>
-                                <p className="text-[10px] text-fg-subtle mt-1">Awaiting approval</p>
+                                <p className="text-2xs text-fg-subtle mt-1">Awaiting approval</p>
                             </div>
                         </div>
 
                         {/* Approved */}
-                        <div className="bg-surface rounded-md p-5 border border-line flex items-start gap-4">
+                        <div className="bg-surface rounded-2xl p-5 border border-line flex items-start gap-4">
                             <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                                 <CheckCircle2 className="w-6 h-6" />
                             </div>
@@ -221,12 +220,12 @@ export default function MyExpensesPage() {
                                 <p className="text-xs text-fg-muted font-medium">Approved</p>
                                 <h3 className="text-xl font-semibold text-fg mt-1">{approvedCount}</h3>
                                 <p className="text-sm font-medium text-fg-2 mt-1">{INR(approvedAmount)}</p>
-                                <p className="text-[10px] text-fg-subtle mt-1">All time</p>
+                                <p className="text-2xs text-fg-subtle mt-1">All time</p>
                             </div>
                         </div>
 
                         {/* Reimbursed */}
-                        <div className="bg-surface rounded-md p-5 border border-line flex items-start gap-4">
+                        <div className="bg-surface rounded-2xl p-5 border border-line flex items-start gap-4">
                             <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                                 <Wallet className="w-6 h-6" />
                             </div>
@@ -234,12 +233,12 @@ export default function MyExpensesPage() {
                                 <p className="text-xs text-fg-muted font-medium">Reimbursed</p>
                                 <h3 className="text-xl font-semibold text-fg mt-1">{reimbursedCount}</h3>
                                 <p className="text-sm font-medium text-fg-2 mt-1">{INR(reimbursedAmount)}</p>
-                                <p className="text-[10px] text-fg-subtle mt-1">Paid to you</p>
+                                <p className="text-2xs text-fg-subtle mt-1">Paid to you</p>
                             </div>
                         </div>
 
                         {/* Rejected */}
-                        <div className="bg-surface rounded-md p-5 border border-line flex items-start gap-4">
+                        <div className="bg-surface rounded-2xl p-5 border border-line flex items-start gap-4">
                             <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
                                 <XIcon className="w-6 h-6" />
                             </div>
@@ -258,21 +257,21 @@ export default function MyExpensesPage() {
                         {isLoading ? (
                             <div className="flex justify-center p-10"><span className="loader"></span></div>
                         ) : expenses.length === 0 ? (
-                            <div className="bg-surface rounded-md p-10 text-center border border-line">
+                            <div className="bg-surface rounded-2xl p-10 text-center border border-line">
                                 <Receipt className="w-10 h-10 mx-auto text-fg-subtle mb-3" />
                                 <h3 className="text-fg font-medium">No expenses found</h3>
                                 <p className="text-fg-muted text-sm mt-1">You haven't submitted any expense claims yet.</p>
                             </div>
                         ) : (
-                            <div className="bg-surface border border-line rounded-md overflow-hidden overflow-x-auto scrollbar-none">
+                            <div className="bg-surface border border-line rounded-2xl overflow-hidden overflow-x-auto scrollbar-none">
                                 <table className="min-w-full divide-y divide-line">
                                     <thead className="bg-surface-2">
                                         <tr>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Date</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Category</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Amount</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Status</th>
-                                            <th className="px-6 py-3 text-right text-xs font-medium text-fg-muted uppercase tracking-wider">Action</th>
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">Date</th>
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">Category</th>
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">Amount</th>
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">Status</th>
+                                            <th className="px-6 py-3 text-right text-xs font-medium text-fg-muted tracking-wider">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody className="bg-surface divide-y divide-line">
@@ -323,7 +322,7 @@ export default function MyExpensesPage() {
                     {expenses.length > 0 && (
                         <div className="space-y-6">
                             {/* Expense Summary */}
-                            <div className="bg-surface rounded-md p-5 border border-line">
+                            <div className="bg-surface rounded-2xl p-5 border border-line">
                                 <div className="flex flex-wrap justify-between items-center mb-5 gap-2">
                                     <h3 className="font-semibold text-fg text-sm xl:text-base whitespace-nowrap">Expense Summary</h3>
                                     <Select required options={filterOptions} value={summaryFilter} onChange={setSummaryFilter} className="w-28 xl:w-32 shrink-0" triggerClassName="!h-8 !text-xs w-full" />
@@ -349,7 +348,7 @@ export default function MyExpensesPage() {
                             </div>
 
                             {/* Top Categories */}
-                            <div className="bg-surface rounded-md p-5 border border-line">
+                            <div className="bg-surface rounded-2xl p-5 border border-line">
                                 <div className="flex flex-wrap justify-between items-center mb-5 gap-2">
                                     <h3 className="font-semibold text-fg text-sm xl:text-base whitespace-nowrap">Top Categories</h3>
                                     <Select required options={filterOptions} value={categoryFilter} onChange={setCategoryFilter} className="w-28 xl:w-32 shrink-0" triggerClassName="!h-8 !text-xs w-full" />
@@ -387,7 +386,7 @@ export default function MyExpensesPage() {
                                                                 <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: COLORS[i % COLORS.length] }}></div>
                                                                 <div className="text-fg-muted truncate">{cat.name}</div>
                                                             </div>
-                                                            <div className="text-[10px] text-fg-subtle ml-3.5 mt-0.5 truncate">{INR(cat.value)}</div>
+                                                            <div className="text-2xs text-fg-subtle ml-3.5 mt-0.5 truncate">{INR(cat.value)}</div>
                                                         </div>
                                                         <div className="font-medium text-fg-2 shrink-0">{percent}%</div>
                                                     </div>
@@ -401,7 +400,7 @@ export default function MyExpensesPage() {
                             </div>
 
                             {/* Recent Reimbursements */}
-                            <div className="bg-surface rounded-md p-5 border border-line">
+                            <div className="bg-surface rounded-2xl p-5 border border-line">
                                 <div className="flex flex-wrap justify-between items-center mb-5 gap-2">
                                     <h3 className="font-semibold text-fg text-sm xl:text-base whitespace-nowrap">Recent Reimbursements</h3>
                                     <button className="text-xs text-brand-600 font-semibold hover:text-brand-700 shrink-0">View All</button>
@@ -417,7 +416,7 @@ export default function MyExpensesPage() {
                                                 </div>
                                                 <div className="text-right flex flex-col items-end">
                                                     <p className="text-sm font-semibold text-fg">{INR(exp.amount)}</p>
-                                                    <span className="inline-block mt-1 px-1.5 py-0.5 bg-emerald-50 text-emerald-600 text-[10px] font-medium rounded">Paid</span>
+                                                    <span className="inline-block mt-1 px-1.5 py-0.5 bg-emerald-50 text-emerald-600 text-2xs font-medium rounded">Paid</span>
                                                 </div>
                                             </div>
                                         ))}
@@ -448,7 +447,7 @@ export default function MyExpensesPage() {
                                                 <div className="p-2 bg-brand-50 text-brand-600 rounded-lg">
                                                     <FileText className="w-5 h-5" />
                                                 </div>
-                                                <h3 className="text-[15px]  font-medium text-fg">Basic Information</h3>
+                                                <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Basic Information</h3>
                                             </div>
 
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
@@ -475,7 +474,7 @@ export default function MyExpensesPage() {
                                             <div>
                                                 <label className="block text-xs font-semibold text-fg-2 mb-2">Description / Purpose <span className="text-red-500">*</span></label>
                                                 <Textarea required rows={4} value={description} onChange={e => setDescription(e.target.value)} className="!py-3" placeholder="What was this expense for?" />
-                                                <p className="text-right text-[10px] text-fg-subtle mt-1.5 font-medium">{description.length} / 250</p>
+                                                <p className="text-right text-2xs text-fg-subtle mt-1.5 font-medium">{description.length} / 250</p>
                                             </div>
                                         </div>
 
@@ -486,7 +485,7 @@ export default function MyExpensesPage() {
                                                     <ImageIcon className="w-5 h-5" />
                                                 </div>
                                                 <div>
-                                                    <h3 className="text-[15px]  font-medium text-fg leading-tight">Upload Receipt</h3>
+                                                    <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg leading-tight">Upload Receipt</h3>
                                                     <p className="text-xs text-fg-muted mt-0.5">Attach invoice, bill or any proof of payment</p>
                                                 </div>
                                             </div>
@@ -528,8 +527,8 @@ export default function MyExpensesPage() {
                                     </div>
 
                                     <div className="mt-auto sm:mt-10 pt-6 sm:border-t border-line flex flex-col-reverse sm:flex-row justify-end gap-3">
-                                        <Button label="Cancel" type="button" onClick={() => setIsModalOpen(false)} className="w-full sm:w-auto !bg-surface !text-fg-2 border border-line-strong hover:!bg-surface-2 px-6 py-2.5 font-semibold justify-center" />
-                                        <Button label="Submit Claim" type="submit" loading={submitMutation.isPending} disabled={submitMutation.isPending} className="w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white px-8 py-2.5 font-semibold shadow-sm justify-center" />
+                                        <Button label="Cancel" type="button" onClick={() => setIsModalOpen(false)} variant="secondary" className="w-full sm:w-auto justify-center" />
+                                        <Button label="Submit Claim" type="submit" loading={submitMutation.isPending} disabled={submitMutation.isPending} className="w-full sm:w-auto justify-center" />
                                     </div>
                                 </form>
                             </div>
@@ -599,7 +598,7 @@ export default function MyExpensesPage() {
                                     <Button
                                         label="Close"
                                         onClick={() => setViewingExpense(null)}
-                                        className="!bg-surface !text-fg-2 border border-line-strong hover:!bg-surface-3 px-4"
+                                        variant="secondary"
                                     />
                                 </div>
                             </div>

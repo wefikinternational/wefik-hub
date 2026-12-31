@@ -112,7 +112,7 @@ function ResetPasswordForm() {
               label={loading ? 'Resetting password…' : 'Reset password'}
               type="submit"
               size="lg"
-              className="w-full !mt-7"
+              className="w-full"
             />
           </form>
         </>
@@ -133,7 +133,7 @@ function ResetPasswordForm() {
           <Button
             onClick={() => router.push('/login')}
             label="Sign in now"
-            icon={<ArrowRight className="w-4 h-4" />}
+            icon={<ArrowRight className="w-4" />}
             size="lg"
             className="w-full flex-row-reverse"
           />

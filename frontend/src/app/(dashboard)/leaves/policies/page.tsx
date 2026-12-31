@@ -65,7 +65,7 @@ function PolicyModal({ policy, onClose }: any) {
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-surface rounded-xl shadow-xl w-full max-w-lg p-4 sm:p-6 max-h-[95vh] overflow-y-auto flex flex-col border border-line shadow-xs">
+      <div className="bg-surface rounded-3xl shadow-xl w-full max-w-lg p-4 sm:p-6 max-h-[95vh] overflow-y-auto flex flex-col border border-line">
         <div className="flex items-center justify-between mb-5 shrink-0">
           <h2 className="text-base font-semibold">{policy?.id ? 'Edit' : 'New'} Leave Policy</h2>
           <button onClick={onClose} className="p-1 hover:bg-surface-3 rounded-lg"><X className="w-4 h-4" /></button>
@@ -352,7 +352,7 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-start justify-center z-50 p-3 sm:p-4 overflow-y-auto pt-6 sm:pt-10" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="bg-surface rounded-md w-full max-w-5xl flex flex-col max-h-[95vh] sm:max-h-[90vh] overflow-hidden border border-line shadow-xs" onClick={e => e.stopPropagation()}>
+      <div className="bg-surface rounded-2xl w-full max-w-5xl flex flex-col max-h-[95vh] sm:max-h-[90vh] overflow-hidden border border-line" onClick={e => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-line bg-surface shrink-0">
           <div className="flex items-center gap-3">
@@ -360,7 +360,7 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
               <Users className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-[15px]  font-medium text-fg">Allocate Leave Policies</h2>
+              <h2 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">Allocate Leave Policies</h2>
               <p className="text-xs text-fg-muted mt-0.5">Select employees and choose which leave policies to allocate.</p>
             </div>
           </div>
@@ -389,9 +389,9 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
             <div className="flex flex-col border border-line rounded-xl bg-surface-2/50 p-4">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-[15px]  font-medium text-fg">1. Select Employees</h3>
+                  <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">1. Select Employees</h3>
                   {selectedEmployees.length > 0 && (
-                    <span className="text-[10px] font-semibold bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full">{selectedEmployees.length} Selected</span>
+                    <span className="text-2xs font-semibold bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full">{selectedEmployees.length} Selected</span>
                   )}
                 </div>
                 <label className="flex items-center gap-1.5 cursor-pointer hover:bg-surface-3 px-2 py-1 rounded-md transition-colors">
@@ -409,7 +409,7 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
                 <Filter className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle" />
               </div>
 
-              <div className="flex-1 bg-surface border border-line rounded-lg overflow-hidden flex flex-col">
+              <div className="flex-1 bg-surface border border-line rounded-2xl overflow-hidden flex flex-col">
                 <div className="flex-1 overflow-y-auto min-h-[250px]">
                   {paginatedEmployees.length === 0 ? (
                     <div className="flex items-center justify-center h-full p-4 text-sm text-fg-subtle">No employees found.</div>
@@ -436,7 +436,7 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
 
                 {/* Pagination */}
                 <div className="flex items-center justify-between px-4 py-2 border-t border-line bg-surface-2/50 shrink-0">
-                  <span className="text-[11px] font-medium text-fg-muted">
+                  <span className="text-2xs font-medium text-fg-muted">
                     Showing {employees.length === 0 ? 0 : (page - 1) * itemsPerPage + 1} to {Math.min(page * itemsPerPage, employees.length)} of {employees.length} employees
                   </span>
                   <div className="flex items-center gap-1">
@@ -458,8 +458,8 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
             {/* Right Column: Choose Policies */}
             <div className="flex flex-col border border-line rounded-xl bg-surface-2/50 p-4">
               <div className="flex items-center gap-2 mb-3">
-                <h3 className="text-[15px]  font-medium text-fg">2. Choose Leave Policies</h3>
-                <span className="text-[10px] font-semibold bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full">{selectedPoliciesCount} Selected</span>
+                <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">2. Choose Leave Policies</h3>
+                <span className="text-2xs font-semibold bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full">{selectedPoliciesCount} Selected</span>
               </div>
               <p className="text-xs text-fg-muted mb-4">Select leave types and set entitlements</p>
 
@@ -482,13 +482,13 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
                       </div>
                       <div className="flex-1 min-w-0 pr-2">
                         <p className="text-sm font-semibold text-fg truncate">{p.leaveType}</p>
-                        <p className="text-[11px] text-fg-muted mt-0.5 leading-tight line-clamp-2">
+                        <p className="text-2xs text-fg-muted mt-0.5 leading-tight line-clamp-2">
                           {p.description || 'For short-term personal needs'} <br />
                           <span className="text-fg-subtle">{p.annualDays} days/year • Auto pro-rated for new joiners</span>
                         </p>
                       </div>
                       <div className="shrink-0 flex flex-col items-end">
-                        <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider mb-1">Entitlement</label>
+                        <label className="text-2xs font-semibold text-fg-subtle tracking-wider mb-1">Entitlement</label>
                         <div className="flex items-center gap-1.5">
                           <Input
                             type="number" min={0} max={365} step={0.1}
@@ -511,7 +511,7 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
 
         {/* Bottom Summary Banner */}
         {selectedEmployees.length > 0 && (
-          <div className="mx-5 mb-5 mt-4 px-4 py-3 bg-brand-50 border border-brand-100 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ">
+          <div className="mx-5 mb-5 mt-4 px-4 py-3 bg-brand-50 border border-brand-100 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-start sm:items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center shrink-0">
                 <Users className="w-4 h-4" />
@@ -535,7 +535,7 @@ function EmployeeAllocatorModal({ policies, onClose }: { policies: any[], onClos
 
         {/* Footer Actions */}
         <div className="px-5 py-4 border-t border-line bg-surface-2 shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <button onClick={onClose} className="w-full sm:w-auto px-4 py-2 border border-line bg-surface text-fg-2 text-sm font-semibold rounded-lg hover:bg-surface-2 transition-colors">
+          <button onClick={onClose} className="w-full sm:w-auto px-4 py-2 border border-line bg-surface text-fg-2 text-sm font-semibold rounded-2xl hover:bg-surface-2 transition-colors">
             Cancel
           </button>
           <button onClick={() => allocateMutation.mutate()} disabled={allocateMutation.isPending || selectedEmployees.length === 0 || selectedPoliciesCount === 0 || (hasOverrides && !isManualHRAllocation)}
@@ -604,14 +604,11 @@ export default function LeavePoliciesPage() {
     <div>
       <Topbar title="Leave Policies" subtitle={`${policies.length} types configured`} />
       <div className="p-4 sm:p-6 mx-auto space-y-5">
-        <Link href="/leaves" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg-2 transition-colors">
-          <ArrowLeft className="w-4 h-4" /> Back to Leaves
-        </Link>
 
         {/* Policy list header */}
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div>
-            <h2 className="text-[15px]  font-medium text-fg">Leave Types & Allocations</h2>
+            
             <p className="text-xs text-fg-muted mt-0.5">Manage leave entitlements and view allocated employees for each policy.</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
@@ -619,20 +616,20 @@ export default function LeavePoliciesPage() {
               onClick={() => setImportModal(true)}
               disabled={!policies.length}
               label="Import"
-              icon={<FileSpreadsheet className="w-4 h-4 shrink-0 text-emerald-600" />}
-              className="bg-surface hover:bg-surface-4"
+              icon={<FileSpreadsheet className="w-4 shrink-0" />}
+              variant="secondary"
             />
             <Button
               onClick={() => setAllocatorModal(true)}
               disabled={!policies.length}
               label="Allocate Policies"
-              icon={<UserPlus className="w-4 h-4 shrink-0" />}
-              className="bg-surface hover:bg-surface-4"
+              icon={<UserPlus className="w-4 shrink-0" />}
+              variant="secondary"
             />
             <Button
               onClick={() => setModal({})}
               label="Add Policy"
-              icon={<Plus className="w-4 h-4 shrink-0" />}
+              icon={<Plus className="w-4 shrink-0" />}
               className="text-white"
             />
           </div>
@@ -650,7 +647,7 @@ export default function LeavePoliciesPage() {
               const leaveBg = getPolicyBg(p.leaveType);
 
               return (
-                <div key={p.id} className="bg-surface rounded-md p-5 hover:shadow-md hover:border-line-strong transition-all flex flex-col justify-between group relative border border-line shadow-xs">
+                <div key={p.id} className="bg-surface rounded-2xl p-5 hover:shadow-md hover:border-line-strong transition-all flex flex-col justify-between group relative border border-line">
                   <div>
                     {/* Card Header */}
                     <div className="flex items-start justify-between gap-3 mb-3">
@@ -725,7 +722,7 @@ export default function LeavePoliciesPage() {
               );
             })}
             {policies.length === 0 && (
-              <div className="col-span-full text-center py-12 text-fg-subtle bg-surface rounded-xl border border-line">
+              <div className="col-span-full text-center py-12 text-fg-subtle bg-surface rounded-2xl border border-line">
                 <p className="font-medium text-fg-2">No leave policies yet</p>
                 <p className="text-sm mt-1 text-fg-subtle">Add your first leave type above</p>
               </div>

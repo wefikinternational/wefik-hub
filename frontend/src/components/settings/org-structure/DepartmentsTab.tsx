@@ -31,7 +31,7 @@ function DeptModal({ dept, onClose, departmentsList }: any) {
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4">
-      <div className="bg-surface rounded-md w-full max-w-[520px] overflow-hidden flex flex-col max-h-[90vh] border border-line shadow-xs">
+      <div className="bg-surface rounded-2xl w-full max-w-[520px] overflow-hidden flex flex-col max-h-[90vh] border border-line">
         {/* Header */}
         <div className="relative bg-gradient-to-r from-brand-50/80 via-surface to-brand-50/30 px-6 py-5 border-b border-line flex items-start justify-between">
           <div className="flex items-center gap-4 relative z-10">
@@ -96,7 +96,7 @@ function DeptModal({ dept, onClose, departmentsList }: any) {
                 placeholder="e.g. Responsible for software development and engineering operations..."
                 maxLength={250}
               />
-              <span className="absolute bottom-2 right-3 text-[10px] font-medium text-fg-subtle">
+              <span className="absolute bottom-2 right-3 text-2xs font-medium text-fg-subtle">
                 {description.length}/250
               </span>
             </div>
@@ -121,7 +121,7 @@ function DeptModal({ dept, onClose, departmentsList }: any) {
             })}
             disabled={!name || mutation.isPending}
             label={mutation.isPending ? 'Saving…' : (dept?.id ? 'Save Changes' : 'Create Department')}
-            icon={!mutation.isPending && <Save className="w-4 h-4" />}
+            icon={!mutation.isPending && <Save className="w-4" />}
             className="text-white px-5 py-2 font-semibold shadow-sm"
           />
         </div>
@@ -158,7 +158,7 @@ export default function DepartmentsTab() {
           <Button
             onClick={() => setModal({})}
             label="Add Department"
-            icon={<Plus className="w-4 h-4" />}
+            icon={<Plus className="w-4" />}
             className="py-2 text-white"
           />
         </div>
@@ -170,7 +170,7 @@ export default function DepartmentsTab() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {departments?.map((d: any) => (
-            <div key={d.id} className="bg-surface rounded-xl border border-line p-5 hover:shadow-md transition-shadow">
+            <div key={d.id} className="bg-surface rounded-2xl border border-line p-5 hover:shadow-md transition-shadow">
               <div className="flex items-start justify-between">
                 <div className="w-10 h-10 bg-brand-50 rounded-lg flex items-center justify-center text-brand-600 font-semibold text-sm">
                   {d.code || <Building2 className="w-5 h-5" />}
@@ -212,7 +212,7 @@ export default function DepartmentsTab() {
                   <span>{d._count?.employees ?? 0} {d._count?.employees === 1 ? 'employee' : 'employees'}</span>
                 </div>
                 {d.code && (
-                  <span className="bg-surface-3 text-fg-muted px-2 py-0.5 rounded text-[10px] uppercase tracking-wider font-semibold">
+                  <span className="bg-surface-3 text-fg-muted px-2 py-0.5 rounded text-2xs tracking-wider font-semibold">
                     CODE: {d.code}
                   </span>
                 )}

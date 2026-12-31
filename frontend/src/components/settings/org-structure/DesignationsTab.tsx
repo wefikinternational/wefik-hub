@@ -35,7 +35,7 @@ function DesigModal({ desig, levels, departments, onClose }: any) {
 
     return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4">
-      <div className="bg-surface rounded-md w-full max-w-[520px] overflow-hidden flex flex-col max-h-[90vh] border border-line shadow-xs">
+      <div className="bg-surface rounded-2xl w-full max-w-[520px] overflow-hidden flex flex-col max-h-[90vh] border border-line">
         {/* Header */}
         <div className="relative bg-gradient-to-r from-brand-50/80 via-surface to-brand-50/30 px-6 py-5 border-b border-line flex items-start justify-between">
           <div className="flex items-center gap-4 relative z-10">
@@ -155,7 +155,7 @@ function DesigModal({ desig, levels, departments, onClose }: any) {
                                 placeholder="e.g. Responsible for leading the engineering team and delivering high-quality solutions..."
                                 maxLength={250}
                             />
-                            <span className="absolute bottom-2 right-3 text-[10px] font-medium text-fg-subtle">
+                            <span className="absolute bottom-2 right-3 text-2xs font-medium text-fg-subtle">
                                 {description.length}/250
                             </span>
                         </div>
@@ -246,7 +246,7 @@ export default function DesignationsTab() {
                     <Button
                         onClick={() => setModal({})}
                         label="Add Designation"
-                        icon={<Plus className="w-4 h-4" />}
+                        icon={<Plus className="w-4" />}
                         className="py-2 text-white"
                     />
                 </div>
@@ -261,10 +261,10 @@ export default function DesignationsTab() {
                     {/* Mobile View */}
                     <div className="block md:hidden space-y-4">
                         {designations?.map((desig: any) => (
-                            <div key={desig.id} className="bg-surface border border-line rounded-lg p-4">
+                            <div key={desig.id} className="bg-surface border border-line rounded-2xl p-4">
                                 <div className="flex justify-between items-start mb-3">
                                     <div>
-                                        <h3 className="text-[15px]  font-medium text-fg">{desig.name}</h3>
+                                        <h3 className="text-[19px] font-semibold tracking-[-0.012em] text-fg">{desig.name}</h3>
                                         {desig.description && <p className="text-xs text-fg-muted mt-1 line-clamp-2">{desig.description}</p>}
                                     </div>
                                     {canEdit && (
@@ -328,25 +328,25 @@ export default function DesignationsTab() {
                             </div>
                         ))}
                         {!designations?.length && (
-                            <div className="bg-surface border border-line rounded-lg p-6 text-center text-fg-muted text-sm">
+                            <div className="bg-surface border border-line rounded-2xl p-6 text-center text-fg-muted text-sm">
                                 No designations configured yet.
                             </div>
                         )}
                     </div>
 
                     {/* Desktop View */}
-                    <div className="hidden md:block bg-surface border border-line rounded-lg overflow-hidden">
+                    <div className="hidden md:block bg-surface border border-line rounded-2xl overflow-hidden">
                         <div className="overflow-x-auto custom-scrollbar">
                             <table className="min-w-full divide-y divide-line">
                                 <thead className="bg-surface-2">
                                     <tr>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Job Title</th>
-                                        <th className="px-6 py-3 text-center text-xs font-medium text-fg-muted uppercase tracking-wider">Level</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Track</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted uppercase tracking-wider">Salary Band</th>
-                                        <th className="px-6 py-3 text-center text-xs font-medium text-fg-muted uppercase tracking-wider">Manager</th>
-                                        <th className="px-6 py-3 text-center text-xs font-medium text-fg-muted uppercase tracking-wider">Employees</th>
-                                        {canEdit && <th className="px-6 py-3 text-right text-xs font-medium text-fg-muted uppercase tracking-wider">Actions</th>}
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">Job Title</th>
+                                        <th className="px-6 py-3 text-center text-xs font-medium text-fg-muted tracking-wider">Level</th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">Track</th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-fg-muted tracking-wider">Salary Band</th>
+                                        <th className="px-6 py-3 text-center text-xs font-medium text-fg-muted tracking-wider">Manager</th>
+                                        <th className="px-6 py-3 text-center text-xs font-medium text-fg-muted tracking-wider">Employees</th>
+                                        {canEdit && <th className="px-6 py-3 text-right text-xs font-medium text-fg-muted tracking-wider">Actions</th>}
                                     </tr>
                                 </thead>
                                 <tbody className="bg-surface divide-y divide-line">

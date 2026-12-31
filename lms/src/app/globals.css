@@ -148,11 +148,20 @@
   body {
     font-family: var(--font-sans);
     background-color: var(--canvas);
-    /* Faint dot grid, as on cloudflare.com. */
+    color: var(--fg);
+  }
+
+  /* Faint dot grid, as on cloudflare.com. On its own layer: a fixed background on <body> is
+     painted again on every scroll step, which makes scrolling jerky. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image: radial-gradient(var(--dot) 1px, transparent 1px);
     background-size: 18px 18px;
-    background-attachment: fixed;
-    color: var(--fg);
+    will-change: transform;
   }
 
   ::selection {

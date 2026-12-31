@@ -5,34 +5,7 @@ import { ArrowRight, CheckCircle2, Loader2, Maximize, Minimize, Pause, Play, Rot
 import { BrandMark } from '@/components/Brand';
 import { cn } from '@/lib/format';
 import { WatchGate } from '@/lib/watch-gate';
-
-declare global {
-  interface Window {
-    YT?: any;
-    onYouTubeIframeAPIReady?: () => void;
-  }
-}
-
-let apiPromise: Promise<any> | null = null;
-function loadYouTubeApi(): Promise<any> {
-  if (window.YT?.Player) return Promise.resolve(window.YT);
-  apiPromise ??= new Promise((resolve, reject) => {
-    const before = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => { before?.(); resolve(window.YT); };
-    const s = document.createElement('script');
-    s.src = 'https://www.youtube.com/iframe_api';
-    s.async = true;
-    s.onerror = () => { apiPromise = null; reject(new Error('YouTube could not be reached. Check your connection and try again.')); };
-    document.head.appendChild(s);
-  });
-  return apiPromise;
-}
-
-const ERRORS: Record<number, string> = {
-  100: 'This video was removed. Please tell your trainer.',
-  101: 'This video can no longer be played here. Please tell your trainer.',
-  150: 'This video can no longer be played here. Please tell your trainer.',
-};
+import { ENDED, PAUSED, PLAYING, UNSTARTED, YouTubeFrame } from '@/lib/youtube-frame';
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -60,7 +33,7 @@ export default function LessonPlayer({ videoId, title, credit, watchedTo, done, 
 }) {
   const shell = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
-  const player = useRef<any>(null);
+  const player = useRef<YouTubeFrame | null>(null);
   const gate = useRef<WatchGate | null>(null);
   const reportRef = useRef(onReport);
   reportRef.current = onReport;
@@ -74,16 +47,18 @@ export default function LessonPlayer({ videoId, title, credit, watchedTo, done, 
   const [volume, setVolume] = useState(100);
   const [note, setNote] = useState<{ text: string; warn?: boolean } | null>(null);
   const [full, setFull] = useState(false);
+  /** Some browsers start sound only from a tap on the video itself: then our cover steps aside. */
+  const [tap, setTap] = useState(false);
 
   const report = useCallback(async () => {
     const p = player.current;
-    if (!p?.getCurrentTime || !gate.current) return null;
+    if (!p || !gate.current) return null;
     const segments = gate.current.takeSegments();
     return reportRef.current({ segments, positionSec: p.getCurrentTime() || 0, durationSec: p.getDuration() || 0 });
   }, []);
 
   const close = useCallback(() => {
-    try { player.current?.destroy?.(); } catch { /* already gone */ }
+    player.current?.destroy();
     player.current = null;
   }, []);
 
@@ -96,7 +71,7 @@ export default function LessonPlayer({ videoId, title, credit, watchedTo, done, 
     if (!player.current) return;
     if (result && !result.completed && !doneRef.current) {
       gate.current = new WatchGate(result.watchedToSec);
-      player.current.seekTo(result.watchedToSec, true);
+      player.current.seekTo(result.watchedToSec);
       player.current.playVideo();
       setNote({ text: 'A part of the video was not saved, perhaps because of the connection. Please watch it again from here.', warn: true });
       return;
@@ -112,21 +87,14 @@ export default function LessonPlayer({ videoId, title, credit, watchedTo, done, 
     setPhase('loading');
     setNote(null);
     try {
-      const YT = await loadYouTubeApi();
       if (!host.current) return;
-      const spot = document.createElement('div');
-      host.current.replaceChildren(spot);
-      const p: any = await new Promise((ok, fail) => {
-        const made = new YT.Player(spot, {
-          videoId, host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%',
-          playerVars: { controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, iv_load_policy: 3, cc_load_policy: 1, cc_lang_pref: 'en' },
-          events: { onReady: () => ok(made), onError: (e: any) => fail(new Error(ERRORS[e.data] ?? 'The video could not be played. Try again.')) },
-        });
-      });
+      const p = await YouTubeFrame.open(host.current, videoId, title);
+      if (!host.current) return p.destroy(); // the learner has left
+      p.onError = (text) => { void report(); close(); setPhase('start'); setPlaying(false); setNote({ text, warn: true }); };
       player.current = p;
       const from = doneRef.current ? 0 : watchedTo;
       gate.current = new WatchGate(doneRef.current ? Infinity : from);
-      if (from > 3) p.seekTo(from, true);
+      if (from > 3) p.seekTo(from);
       p.playVideo();
       setPhase('on');
     } catch (err) {
@@ -134,36 +102,38 @@ export default function LessonPlayer({ videoId, title, credit, watchedTo, done, 
       setPhase('start');
       setNote({ text: (err as Error).message, warn: true });
     }
-  }, [videoId, watchedTo]);
+  }, [videoId, title, watchedTo, close, report]);
 
   useEffect(() => {
     if (phase !== 'on') return;
     let last = performance.now();
+    const opened = last;
     let was = false;
     const timer = setInterval(() => {
       const p = player.current;
-      if (!p?.getCurrentTime || busy.current) return;
-      if (p.getPlaybackRate?.() !== 1) p.setPlaybackRate?.(1);
+      if (!p || busy.current) return;
+      if (p.getPlaybackRate() !== 1) p.setPlaybackRate(1);
       const state = p.getPlayerState();
       const now = performance.now();
       const at = p.getCurrentTime() || 0;
       const of = p.getDuration() || 0;
-      const isOn = state === 1;
+      const isOn = state === PLAYING;
       const back = gate.current!.tick(at, isOn, now);
       if (back !== null && Number.isFinite(back)) {
-        p.seekTo(back, true);
+        p.seekTo(back);
         setNote({ text: 'Skipping ahead is off. You are back where you stopped.', warn: true });
         return;
       }
       setPlaying(isOn);
+      setTap(state === UNSTARTED && now - opened > 3500);
       setTime({ at, of, seen: Math.min(gate.current!.furthest, of) });
-      if ((isOn && now - last > 10_000) || (was && !isOn && state === 2)) { last = now; void report(); }
+      if ((isOn && now - last > 10_000) || (was && !isOn && state === PAUSED)) { last = now; void report(); }
       was = isOn;
-      if (state === 0 || (of > 0 && at >= of - 0.35)) void finish();
+      if (state === ENDED || (of > 0 && at >= of - 0.35)) void finish();
     }, 250);
     const hide = () => {
       if (!document.hidden || !player.current) return;
-      if (player.current.getPlayerState?.() === 1) { player.current.pauseVideo(); setNote({ text: 'Paused, because you left this page.' }); }
+      if (player.current.getPlayerState() === PLAYING) { player.current.pauseVideo(); setNote({ text: 'Paused, because you left this page.' }); }
       void report();
     };
     document.addEventListener('visibilitychange', hide);
@@ -182,7 +152,7 @@ export default function LessonPlayer({ videoId, title, credit, watchedTo, done, 
     if (phase !== 'on') return;
     if (playing) player.current?.pauseVideo(); else { setNote(null); player.current?.playVideo(); }
   };
-  const back = () => player.current?.seekTo(Math.max(0, (player.current.getCurrentTime() || 0) - 10), true);
+  const back = () => player.current?.seekTo(Math.max(0, player.current.getCurrentTime() - 10));
   const loud = (v: number) => { setVolume(v); if (v) player.current?.unMute(); player.current?.setVolume(v); };
   const mute = () => loud(volume ? 0 : 100);
   const screen = () => (document.fullscreenElement ? document.exitFullscreen() : shell.current?.requestFullscreen?.());
@@ -191,7 +161,7 @@ export default function LessonPlayer({ videoId, title, credit, watchedTo, done, 
     const box = e.currentTarget.getBoundingClientRect();
     const to = ((e.clientX - box.left) / box.width) * time.of;
     if (to > gate.current!.furthest) return setNote({ text: 'You can go back, but not ahead. Watch this part first.', warn: true });
-    player.current.seekTo(Math.max(0, to), true);
+    player.current.seekTo(Math.max(0, to));
   };
   const keys = (e: React.KeyboardEvent) => {
     if (phase !== 'on' || (e.target as HTMLElement).closest('input')) return;
@@ -207,7 +177,7 @@ export default function LessonPlayer({ videoId, title, credit, watchedTo, done, 
       <div ref={shell} role="region" aria-label={`Video lesson: ${title}`} tabIndex={-1} onKeyDown={keys}
         className={cn('flex flex-col overflow-hidden bg-[#151413] text-[#fbf8f3] outline-none', full ? 'h-full justify-center' : 'rounded-2xl ring-1 ring-black/20 dark:ring-white/10')}>
         <div className={cn('relative w-full overflow-hidden bg-black', full ? 'min-h-0 flex-1' : 'aspect-video')}>
-          <div ref={host} className="pointer-events-none absolute inset-0 [&_iframe]:h-full [&_iframe]:w-full" />
+          <div ref={host} className={cn('absolute inset-0 [&_iframe]:h-full [&_iframe]:w-full', !tap && 'pointer-events-none')} />
 
           {(phase === 'start' || phase === 'loading') && (
             <button type="button" onClick={begin} disabled={phase === 'loading'} aria-label={`Play: ${title}`}
@@ -223,7 +193,7 @@ export default function LessonPlayer({ videoId, title, credit, watchedTo, done, 
             </button>
           )}
 
-          {phase === 'on' && (
+          {phase === 'on' && !tap && (
             <button type="button" tabIndex={-1} onClick={toggle} aria-hidden className={cn('absolute inset-0 grid place-items-center transition-colors', playing ? 'bg-transparent' : 'bg-[#151413]/55')}>
               {!playing && <span className="grid h-20 w-20 place-items-center rounded-full bg-[#a3e635] text-[#191817]"><Play className="ml-1 h-8 w-8 fill-current" /></span>}
             </button>
@@ -267,7 +237,7 @@ export default function LessonPlayer({ videoId, title, credit, watchedTo, done, 
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-[13px]">
-        <p role="status" className={cn('flex-1 basis-64', note?.warn ? 'text-red-600' : 'text-fg-muted')}>{note?.text ?? (phase === 'on' && !done ? 'You can go back, but not ahead.' : '')}</p>
+        <p role="status" className={cn('flex-1 basis-64', note?.warn ? 'text-red-600' : 'text-fg-muted')}>{note?.text ?? (tap ? 'Tap the video to start it.' : phase === 'on' && !done ? 'You can go back, but not ahead.' : '')}</p>
         {credit && <p className="text-fg-muted">Video by <a className="underline" href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener noreferrer">{credit}</a> on YouTube</p>}
       </div>
     </div>

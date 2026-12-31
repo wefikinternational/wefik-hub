@@ -42,12 +42,12 @@ export default function LearningProgressPage() {
       <Topbar title="Progress & Grading" breadcrumb={['Learning']} />
       <div className="p-4 md:p-6">
         <LearningTabs />
-        <div className="inline-flex bg-surface-3 rounded-lg p-1 mb-5">
+        <div className="flex w-fit max-w-full overflow-x-auto scrollbar-none bg-surface-3 rounded-lg p-1 mb-5">
           {views.filter((v) => v.show).map((v) => (
             <button
               key={v.key}
               onClick={() => setView(v.key)}
-              className={cn('px-3 py-1.5 text-sm rounded-md font-medium', current === v.key ? 'bg-surface shadow-sm text-fg' : 'text-fg-muted')}
+              className={cn('shrink-0 whitespace-nowrap px-3 py-1.5 text-sm rounded-md font-medium', current === v.key ? 'bg-surface shadow-sm text-fg' : 'text-fg-muted')}
             >
               {v.label}
             </button>
